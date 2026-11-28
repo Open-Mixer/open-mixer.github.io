@@ -32,6 +32,36 @@ Description: one shared source of truth for every OpenMixer knob, range, default
  .
  Its documentation is on openmixer.org.
 
+Package: nodejs-plugin-hostd-protocol
+Architecture: all
+Version: 0.21.7
+Multi-Arch: foreign
+Priority: optional
+Section: javascript
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 273
+Depends: nodejs, libplugin-hostd-protocol0 (= 0.21.7), plugin-hostd-protocol-contract (= 0.21.7), omx-contract (>= 0.24.1), omx-contract-data (>= 0.24.1)
+Filename: ./all/nodejs-plugin-hostd-protocol_0.21.7_all.deb
+Size: 47236
+MD5sum: 3408af27e198d18a49aceea3bfb6009e
+SHA1: 5e250cd01f12c69aa07c89bb4773b526b07827a3
+SHA256: 472d3bc3786efb2e654b70fb9ae41333c6a7f8e8d59a788aff9ea8fefbed42fb
+SHA512: 5725233a0ab33d9b6ccfa910d023d59e0281c26983c4ffd6d13fd2538181069751a355b1845a8d9f8a8c138bafc90c2bc222313938928409379b5499685aad79
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol, its TypeScript codec and client for Node
+ The npm package @openmixer/plugin-hostd-protocol as npm pack packs it,
+ installed under /usr/lib/node_modules/@openmixer/plugin-hostd-protocol, where
+ a Node program links its installed @openmixer packages from: the table-driven
+ TypeScript codec (the package's own export, Protocol), the thin client over
+ it (./client: the transport and curvePoints), the codec vectors
+ (./codec-vectors), the reply shapes as JSON Schema (./schemas/*) and as
+ TypeScript types (./shapes/*). The codec reads the files
+ libplugin-hostd-protocol0 and plugin-hostd-protocol-contract install; its
+ @openmixer/omx-contract is the omx-contract package's tree, never a copy.
+ .
+ Its documentation is on openmixer.org.
+
 Package: omx-contract-data
 Architecture: all
 Version: 0.24.1
@@ -844,6 +874,157 @@ Description: C headers to drive plugin-hostd from your own controller
  .
  Its documentation is on openmixer.org.
 
+Package: plugin-hostd-protocol-contract
+Architecture: all
+Version: 0.21.7
+Multi-Arch: foreign
+Priority: optional
+Section: libs
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 202
+Depends: omx-contract (>= 0.24.1)
+Filename: ./all/plugin-hostd-protocol-contract_0.21.7_all.deb
+Size: 32380
+MD5sum: 9e661e6fa4a20f228c234a42c0eb87cf
+SHA1: 392cf7159dbf07cd0a5a67278b8cbb83185c5497
+SHA256: f5d4aab2268bf5e0ce1d9994c2c5f5bffc60c2958821d40562a951e1b14a64bf
+SHA512: 2c655ec506b9064cad53d28bc83edc13b208f3f83333baff1afd9014cd1a3c1b48cde0cbabfc3de31fa9078783f620553ac298efebb216738f92b98c9d37e2ed
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol, its verbs in omx-contract's contract directory
+ The domain plugin-hostd-protocol, the verbs and reply codes
+ plugin-hostd adds to mod-host's protocol, in omx-contract's contract directory,
+ under /usr/share/omx-contract/contract.d/plugin-hostd-protocol, beside its
+ domains probe, pin and estimate.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd-protocol-l10n-ca
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 22
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-ca_0.21.7_all.deb
+Size: 4872
+MD5sum: 56d9a9881b402028c5d3d600d38c6c00
+SHA1: 142810dab6d862fff2932096045c93f9900ad62a
+SHA256: 006b4b74b6dd11d21658767e27a8911b62eec5fefe440c140e54e3fabe487e85
+SHA512: c315e297a8047a576b1c877e47ee03f1ce1a2a3789439b2b7b48aaeac61afae2199fea8c84726413a151f4e0c98fbd3b3a48dd2d154ff2e3596cbaffa8719995
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: ca catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language ca, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
+Package: plugin-hostd-protocol-l10n-de
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 26
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-de_0.21.7_all.deb
+Size: 6760
+MD5sum: c098ced24d30f4b9f64009e060ff6b20
+SHA1: 9459057953e1e1a60c64a029e148a67a73fbcab2
+SHA256: da8d123919f6dec13954185d946ad3e754ecb19e1280dc5817f40ebbbffc0c19
+SHA512: 8900090ffacbb46d5c8735238f95b34f5f752681a04c8458ec1b92d9b5b66b0394a5ac8de84de35e49d8dd8b3212bbbc70b41144bc46457275671cbfcb144c38
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: de catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language de, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
+Package: plugin-hostd-protocol-l10n-es
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 25
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-es_0.21.7_all.deb
+Size: 6540
+MD5sum: 54b9ae48e739a1049fee8fb0c303feec
+SHA1: 7befc7a2c3709ff3dd96be36ebf7a3182b4235fa
+SHA256: 2198f0bdb6158d1f79684bbf57971fa8d76b8bec1578327da9dcaae491a6db96
+SHA512: f4cc18ecca99b4cede3a42383af1db016e3d31759bbb686bd73463f1e4a6fcece41f42ab4be369a48bf20aacae4e2c0cb00553fe2bf56b80dc0a8236d491d47e
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: es catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language es, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
+Package: plugin-hostd-protocol-l10n-fr
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 26
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-fr_0.21.7_all.deb
+Size: 6668
+MD5sum: a64ed377e9719a31e58a6549a1a7e196
+SHA1: 2736399828db2357f759d95c3c0de8e1d327e8f9
+SHA256: 5fb8842f93449a07598a3b6e50746598981f52a058a1894df9f1653c682c0b65
+SHA512: c0b808782eb89e94ade8d065858da0c36c8ccc5bbbc2b45d2cbbb78c74f539e7a0e8fafde5d2dbf2592002a7766dfaf3238ef2c9743b3232e64e9dd59cbea126
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: fr catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language fr, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
+Package: plugin-hostd-protocol-l10n-it
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 26
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-it_0.21.7_all.deb
+Size: 6568
+MD5sum: 82822a7be9bddd0eb3b0bf873e9a4886
+SHA1: 48872e19f2619c97dc11799dd6cf4ae48e56b8b7
+SHA256: 67c647db1f4f4f715fad17aff28fcd41930e5a930f8cb9492b301bcae4f5dd85
+SHA512: 9f715eb17d72ab14872a186b90e1a26a2141653adbe211f8a53b250a3f86dd922c846fef61815930e3717b89b104e95cbbec39fa502f64e974c71b6c3c2dbf80
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: it catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language it, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
+Package: plugin-hostd-protocol-l10n-pt
+Architecture: all
+Version: 0.21.7
+Priority: optional
+Section: localization
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 25
+Depends: plugin-hostd-protocol-contract (= 0.21.7)
+Filename: ./all/plugin-hostd-protocol-l10n-pt_0.21.7_all.deb
+Size: 6512
+MD5sum: ad97fbe87c42734edb13fe4edeb5737c
+SHA1: 660ff07524d3816b6fab03a812d8215459c099f6
+SHA256: b9691fdd563e01cafbde72400d37a27536f20b4c95ea7af9e70599f07bd5e221
+SHA512: 347d4c36a797324990efbb7a4f9eca48f13f131009843c9597ceee4f850618e4442b78d1e7bf9911e64375cbc8412130ee147dcd7f349b37ddddad51d001e49e
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: pt catalog of plugin-hostd-protocol's codes
+ The sentences of plugin-hostd-protocol's codes in the language pt, read by
+ every surface that shows them on a host in that locale; without it a surface
+ shows the English source sentence.
+
 Package: plugin-qualify-l10n-ca
 Architecture: all
 Version: 0.22.1
@@ -1048,6 +1229,62 @@ Description: plugin database: reader for Python
  .
  Its documentation is on openmixer.org.
 
+Package: python3-plugin-hostd-client
+Architecture: all
+Version: 0.21.7
+Multi-Arch: foreign
+Priority: optional
+Section: python
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 17
+Depends: python3, python3-plugin-hostd-protocol (= 0.21.7)
+Filename: ./all/python3-plugin-hostd-client_0.21.7_all.deb
+Size: 4240
+MD5sum: 6a4c365077d65a9c5b32d2fb0ce9d07a
+SHA1: 4955ab2f8f954b7b24a393e5dadc50bb1a028ac6
+SHA256: 11229e4784def22b632df873763dd5b11ead09a5edb82e8e2fbc68f8383a0b13
+SHA512: 5437c3f3e831c172c8f5bdd303c880fc5e39f4f6b9eac1b3d0f7669615e6b4d6dd9b82834e7e9c9982875c000624c3f28e285ea0c235e27202eab8738db3d498
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd line protocol, its Python client
+ plugin_hostd_client, the Python client of the plugin-hostd line protocol: a
+ command is one line ended by a NUL, a reply one NUL-ended line; send,
+ try_send (a timeout or a closed peer named, never raised) and expect. The
+ transport every test of plugin-hostd, omx-clap-host and the controllers
+ imports; the codec of the declared commands and replies is
+ plugin_hostd_protocol. plugin-hostd-tests before 0.21.0 carried the same
+ module under /usr/libexec/plugin-hostd/tests/lib.
+ .
+ Its documentation is on openmixer.org.
+
+Package: python3-plugin-hostd-protocol
+Architecture: all
+Version: 0.21.7
+Multi-Arch: foreign
+Priority: optional
+Section: python
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 50
+Depends: python3, libplugin-hostd-protocol0 (= 0.21.7), plugin-hostd-protocol-contract (= 0.21.7), omx-contract (>= 0.24.1), omx-contract-data (>= 0.24.1)
+Filename: ./all/python3-plugin-hostd-protocol_0.21.7_all.deb
+Size: 13120
+MD5sum: 77048804eb3d60b32b05278c101f4829
+SHA1: 80a6ef70ac9552434628f1eddc49e427d3772252
+SHA256: 034477645c0fd6d80254600c3fa2b3d7b302b49349068594ab4c84d05aaf81f7
+SHA512: 2ce3649bbc0cd75db94941f52d2daa34156b19089279f27f1dea2a72b93186a180657b5b9983fb8cd2ae16c445e333c319da6fd8553600d19b27c1b6274dbc05
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol, its Python codec
+ plugin_hostd_protocol: one codec over the files plugin-hostd-protocol
+ installs, which encodes and decodes every command the protocol declares,
+ parses the replies, feedback lines and protocol errors, and gives each reply
+ code its sentence. A controller speaks the protocol through it and restates
+ nothing; nodejs-plugin-hostd-protocol (the npm package
+ @openmixer/plugin-hostd-protocol) is the same codec in TypeScript. The
+ transport is plugin_hostd_client.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libomx-domain-dev
 Architecture: amd64
 Version: 0.24.1
@@ -1219,6 +1456,63 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
  contracts and ThreadSanitizer). Programs link the library statically; no
  shared library exists.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libplugin-hostd-protocol-dev
+Architecture: amd64
+Version: 0.21.7
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 564
+Depends: libplugin-hostd-protocol0 (= 0.21.7)
+Filename: ./amd64/libplugin-hostd-protocol-dev_0.21.7_amd64.deb
+Size: 97300
+MD5sum: 97ba9d60b76dc5f0bd137d0d253f9694
+SHA1: dabb524ee65c5825da572ceddad0eb008e076481
+SHA256: 4800a6a44caf8356114c82970966d0fc411b9ab0a686d69f773fded93b389e06
+SHA512: 4177910ca5dbbd3f956a6dece500c83e70a057155bd9845d78335ed69e7db31d80fa149271601e850878248d5d4ff1663e95f5724585e83188b7fee3f28e5817
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol library, development files
+ Headers, the pkg-config file, the scenario corpus and its runner of
+ libplugin-hostd-protocol. The headers have the names and the API of
+ libmod-host-protocol's, so a host built against mod-host-protocol changes only
+ the package name it asks pkg-config for.
+ .
+ It also carries the declared protocol: plugin-hostd/protocol.h and the
+ headers it includes, the one verb table, the grammar of a line in ABNF, and
+ the protocol as JSON, each named by a pkg-config variable.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libplugin-hostd-protocol0
+Architecture: amd64
+Version: 0.21.7
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 303
+Provides: plugin-hostd-protocol (= 0.21.7)
+Depends: libc6 (>= 2.38)
+Filename: ./amd64/libplugin-hostd-protocol0_0.21.7_amd64.deb
+Size: 69188
+MD5sum: 1a2968dcd62fea1c4f17776f9ad959f7
+SHA1: 06274489f77a010ee6f65e6bd5c0441c021a48d4
+SHA256: a88fd9cf49b2e2cb5ff1a9d0628242e902de4f2354a456b23490d06b9c4a6a1b
+SHA512: fbc01e2a4255491ef3a84148035a14c4d4b01cf4609f617b0f72a6aa696bb9a13ada7b734ba6ebc555805a61920b63ddc37daddbe1828541ea4038bd14478b2a
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol library, a superset of mod-host's text protocol
+ The socket server, line protocol and command dispatch that plugin-hostd and
+ omx-clap-host answer their controllers with: mod-host's text protocol, so any
+ mod-host client works unchanged.
+ .
+ It provides plugin-hostd-protocol, the name of the library's RPM, so a
+ package that depends on that name installs from either channel.
  .
  Its documentation is on openmixer.org.
 
@@ -1721,6 +2015,63 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
  contracts and ThreadSanitizer). Programs link the library statically; no
  shared library exists.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libplugin-hostd-protocol-dev
+Architecture: arm64
+Version: 0.21.7
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 564
+Depends: libplugin-hostd-protocol0 (= 0.21.7)
+Filename: ./arm64/libplugin-hostd-protocol-dev_0.21.7_arm64.deb
+Size: 97300
+MD5sum: 374a62b667a56d9322ab5a50b6dcaafd
+SHA1: 051cd8fd899d4dd391f14d3ee9f04d2af69916ff
+SHA256: a9a5c8422bfa57ff76785ad89e345b39db437c3b01983406cab4be40dcc72557
+SHA512: 38294cd7739d65214a3c18132d5ae06284a0ebe6631067d74c180c627844816c1ab67db657b3b56985401054d4c61f064d9bf92ad4b1d6fda678b5da55694fe1
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol library, development files
+ Headers, the pkg-config file, the scenario corpus and its runner of
+ libplugin-hostd-protocol. The headers have the names and the API of
+ libmod-host-protocol's, so a host built against mod-host-protocol changes only
+ the package name it asks pkg-config for.
+ .
+ It also carries the declared protocol: plugin-hostd/protocol.h and the
+ headers it includes, the one verb table, the grammar of a line in ABNF, and
+ the protocol as JSON, each named by a pkg-config variable.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libplugin-hostd-protocol0
+Architecture: arm64
+Version: 0.21.7
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: plugin-hostd-protocol
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 339
+Provides: plugin-hostd-protocol (= 0.21.7)
+Depends: libc6 (>= 2.38)
+Filename: ./arm64/libplugin-hostd-protocol0_0.21.7_arm64.deb
+Size: 65796
+MD5sum: 996eb4eb92c02282583a8d3158f812da
+SHA1: 4e3acf9cf963f8b5785a26d424537dafb470af90
+SHA256: ea4eef3c86a08ea9ca09c7b987131dc48095e7082c6738b3b00dd9cd957be6a9
+SHA512: 9acb1652b929c62094a30cea7ad25a41854f38748693f50f3fcb4457b0129164e69847b0e48169e447c1b22a628de48343920dd72fb7ec52c39af103384cb69f
+Homepage: https://github.com/Open-Mixer/plugin-hostd-protocol
+Description: plugin-hostd protocol library, a superset of mod-host's text protocol
+ The socket server, line protocol and command dispatch that plugin-hostd and
+ omx-clap-host answer their controllers with: mod-host's text protocol, so any
+ mod-host client works unchanged.
+ .
+ It provides plugin-hostd-protocol, the name of the library's RPM, so a
+ package that depends on that name installs from either channel.
  .
  Its documentation is on openmixer.org.
 
