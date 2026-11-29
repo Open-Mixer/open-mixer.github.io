@@ -24,6 +24,32 @@ Description: omx-dsp's kernel and instance declarations, read at run time
  .
  Its documentation is on openmixer.org.
 
+Package: omx-dsp-contract
+Architecture: all
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 384
+Depends: omx-contract-data (>= 0.24.3)
+Filename: ./all/omx-dsp-contract_0.34.9_all.deb
+Size: 65824
+MD5sum: 718a4f5cde6c77ace85c5de9d1a3bbf2
+SHA1: 8ce54f4db08e859003395615f1d593c890376619
+SHA256: d427d13e91fef668f8e322e925c94a984959d21bd7b19cf4ff3c3a630a9b738c
+SHA512: 65c141ac40a1137225ebbd079010267e55c3ee6cd06b18ed61c587beae6db4268e30b091f533271abb9d381da424d757ba9a4db30b3a510bd7b358a51f854d6d
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: omx-dsp's kernel and instance declarations, read at run time
+ omx-dsp's package of omx-contract's contract directory: the declarations of
+ its kernels and instance faces (their controls, units and readouts) under
+ /usr/share/omx-contract/contract.d/omx-dsp. A program that reads them while
+ it runs (a panel, the omx-contract command) needs this package, not the
+ development one.
+ .
+ Its documentation is on openmixer.org.
+
 Package: omx-dsp-wasm
 Architecture: all
 Version: 0.34.8
@@ -39,6 +65,34 @@ MD5sum: e60c89447e66eb7054a48f0431e73a6a
 SHA1: 09629f5a598d0c3e826fafba672e6e537d717888
 SHA256: 09621034836905d4ea304b25a58f08b2c9f89bb771afdbbf11587e3d2f6a70f5
 SHA512: 6070f0231e0fc6aab4f8599914f02946d82e5ec8627676f1f794d18a75100e51d53c0f3fba4536ed05a41bd7424e43953f2c569a2cdc2f74befb38050f9d545d
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: omx-dsp's curve function as a WebAssembly module, with its JavaScript loader
+ The curve function of omx-dsp (the points of an EQ or transfer curve from a
+ panel description's terms) compiled to one WebAssembly module,
+ /usr/share/omx-dsp/wasm/omx-dsp.wasm, and the loader that loads it, beside it
+ under /usr/share/omx-dsp/: dist/index.js, the files the npm package
+ @openmixer/omx-dsp publishes (package.json, dist/, src/, oracle/, wasm/), the
+ same files. A Node program imports /usr/share/omx-dsp/dist/index.js and calls
+ loadCurve on the module; a browser bundles the same files. The arithmetic is
+ the console's and the plugins', not a second implementation of it.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-dsp-wasm
+Architecture: all
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 333
+Filename: ./all/omx-dsp-wasm_0.34.9_all.deb
+Size: 69816
+MD5sum: 1fa265fafcb6c39379a4a6d0b0522735
+SHA1: 387673de1fe29b95ae1718911a5c10c3f0f90768
+SHA256: 9df5216e97d42318c603d25e4d414ff249dede3785f4faaae360f8e7412f7b92
+SHA512: a3b05d366dcf56c799d0b7ee5fa5ea10ab1b997a9efd467bcd4b4c0275eac5420adfff82108e0c0c4954af4026f5968b82b28b04398ff56949cca8a6e891ec6e
 Homepage: https://github.com/Open-Mixer/omx-dsp
 Description: omx-dsp's curve function as a WebAssembly module, with its JavaScript loader
  The curve function of omx-dsp (the points of an EQ or transfer curve from a
@@ -88,6 +142,42 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  .
  Its documentation is on openmixer.org.
 
+Package: libomxdsp-dev
+Architecture: amd64
+Version: 0.34.9
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 3989
+Depends: libomx-contract-dev (>= 0.24.3), omx-dsp-contract (= 0.34.9)
+Filename: ./amd64/libomxdsp-dev_0.34.9_amd64.deb
+Size: 598680
+MD5sum: 865945071a6a9ab6096780ca971f9984
+SHA1: 881c95e280e6de788315e9319d4d452faa371f09
+SHA256: 51c43ee23a719e8164c734953b1e7c7f2c0ea225d02261d3c32347b0d46f95f5
+SHA512: 73cc20faac87f288e1e6a67e65a2bcd152c7ab10b7c391c33c880abed725710be80a0d9486d7d69f227d5026ac698ce5ee901a82edb496a3bd5e2d54eb54daf1
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: audio toolbox of the OpenMixer console, a real-time-safe C library
+ libomxdsp is the sound of the OpenMixer console, as a library: the filters,
+ envelopes, delays, limiters, gates, compressors and other building blocks of
+ a mixer channel, written in plain C that never allocates, locks or calls the
+ system while audio is running. The console and the omx plugins are built from
+ this same code, so an effect sounds the same on the desk and in your DAW,
+ sample for sample. Link it into your own plugin, effect or audio tool and
+ start from parts that are already tested against exact results at every
+ sample rate.
+ .
+ This package holds the headers and the static library in three flavours,
+ each with its pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
+ (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
+ contracts and ThreadSanitizer). Programs link the library statically; the
+ one shared library, libomxdsp-view0, is the meter view law for a ctypes
+ caller.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libomxdsp-view0
 Architecture: amd64
 Version: 0.34.8
@@ -103,6 +193,33 @@ MD5sum: 8776dd0543aec934ee7eb0b9330f9d38
 SHA1: 94d507adde33f1301109026f82317825efac4a1f
 SHA256: 83ca85f18c83de0d1898c9bd9136b5d3acfb07a2be06b9b2e5502975398b441c
 SHA512: 564c2592b37a3c848df4b6687b1707f2dfbb49caacb2f457c0fa87c66825324e077e01964335633cf83ae46be0efe67a959088110ea7e5ce27093dad838059d9
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: OpenMixer meter view law as a shared library, for a ctypes caller
+ libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
+ functions a program in another language can call (Python through ctypes):
+ the peak marker that takes a louder level at once and falls by the time
+ elapsed, and the clip light that stays lit until it is cleared. Zynthian's
+ plugin panels draw their meters with it, so a meter falls the same on the
+ Zynthian screen as on the console's. A C program compiles the same law in
+ from libomxdsp's header instead.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libomxdsp-view0
+Architecture: amd64
+Version: 0.34.9
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 29
+Filename: ./amd64/libomxdsp-view0_0.34.9_amd64.deb
+Size: 4232
+MD5sum: f5490bc268f4a11a3764ca8b2781a059
+SHA1: fdc1abdecb96e5883ef996ef8f776a728120026a
+SHA256: 1ff101998af78393202c9cf32e79b1f97da750e2cb7e032837d2f81d3da9f5ba
+SHA512: 054dbfd0bb98ee27f832a2e786924380099dd4a2e7208d4bcfd7397e86897562932c590ffe506ae86cbb6a67dbba0ca8a0346fdc1f7bd9dcbbca75e21eb345b8
 Homepage: https://github.com/Open-Mixer/omx-dsp
 Description: OpenMixer meter view law as a shared library, for a ctypes caller
  libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
@@ -145,6 +262,36 @@ Description: static real-time gate for plugin and engine C built on libomxdsp
  .
  Its documentation is on openmixer.org.
 
+Package: omx-rt-gate
+Architecture: amd64
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 232
+Depends: libomxdsp-dev (= 0.34.9), gcc, libc6 (>= 2.38)
+Filename: ./amd64/omx-rt-gate_0.34.9_amd64.deb
+Size: 56748
+MD5sum: ef7f076128435c9fecde6b7e093a5d68
+SHA1: 83346318a55e38df9b2a7b8301520405a834c7e5
+SHA256: d806c2d28f5bf7d6297c6c3f22bf8377536ca962437290aac140613234a0694b
+SHA512: cb2eb80ff8ee9334a7f0f3d44a2e3d2f157117fe2b9f0ce1f25330c535961a7c68dd176f680cee91f572338327ac94e659a410eef3b6539ad37637af7d86daf0
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: static real-time gate for plugin and engine C built on libomxdsp
+ omx-rt-gate proves that the real-time code of a plugin or an audio engine
+ never allocates, locks, sleeps, does I/O or logs. It compiles each real-time
+ source with the project's own flags, reads the compiler's call graph, finds
+ the functions a host calls from its audio thread in the plugin's LV2, CLAP,
+ PipeWire or JACK tables, and follows every call from there, through
+ libomxdsp's own code too. Each finding names the call, its place and the path
+ from the entry point. The tables it judges against ship with it: one
+ forbidden list, one class table and the thread roles of each ABI, with
+ libomxdsp's thread tags and call graphs.
+ .
+ Its documentation is on openmixer.org.
+
 Package: omx-rta-read
 Architecture: amd64
 Version: 0.34.8
@@ -161,6 +308,33 @@ MD5sum: 1fdbf6c47d7a96e7015e8296c10ddc7e
 SHA1: edfb2026a485ad4d670a6c6c6372eebd7b3b1f1d
 SHA256: 2c7b5efb0bad0d5a449fab0eb3a026dcd5829c5bfa3760865021a2cc24875340
 SHA512: cda167aa0512fcd699d122728b3ea3efa0c1ea662d3b06c1b8b62612c9d2924be2f123af216a1f7720571d2284f6f0a4fdf4df0a576fd83d422b76a94810a394
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: spectrum of a JACK signal, read and never fed
+ omx-rta-read reads the spectrum of a processor's signal in a JACK graph,
+ what it is given and what it gives, and writes it as log-spaced bands, one
+ JSON line ten times a second, for a panel to draw. It is a JACK client with
+ input ports only, connected only from the ports it watches, so it never
+ feeds the mix. It runs only while something reads it. The window, the
+ bands and their gates are the OpenMixer console's, from libomxdsp.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-rta-read
+Architecture: amd64
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 40
+Depends: libc6 (>= 2.38), libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125
+Filename: ./amd64/omx-rta-read_0.34.9_amd64.deb
+Size: 13184
+MD5sum: 1d04098e10bde655a5bf2d3e4bb34e41
+SHA1: 6667493f0595d71381ac81c0e4399cde2bb3fa9a
+SHA256: 025fdd1260cdbbc7fc3d533eb4a5a2d80ba996c768a6611a122aebdef464ea39
+SHA512: 4436abd339eddbc13819c33261121b62a95c125dadfc77cd19e5b43530d02289e09a0fb17c5201aa2024a6a64f29a0f624f67224ee39526e7f2835ef4640104e
 Homepage: https://github.com/Open-Mixer/omx-dsp
 Description: spectrum of a JACK signal, read and never fed
  omx-rta-read reads the spectrum of a processor's signal in a JACK graph,
@@ -208,6 +382,42 @@ Description: audio toolbox of the OpenMixer console, a real-time-safe C library
  .
  Its documentation is on openmixer.org.
 
+Package: libomxdsp-dev
+Architecture: arm64
+Version: 0.34.9
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 3955
+Depends: libomx-contract-dev (>= 0.24.3), omx-dsp-contract (= 0.34.9)
+Filename: ./arm64/libomxdsp-dev_0.34.9_arm64.deb
+Size: 595244
+MD5sum: c0f41ef6d2981ac5cb4b53cb763a0827
+SHA1: 1c08c86c78391a2e0e3e40844ccab86e326144b2
+SHA256: 74dbff9da79063cbb149d75aab9a0233263b32f65dff0400c6df1878d905921a
+SHA512: 1a66ec8cadf9d07fd7525dfec319856c6b0a25cf8ff419c7afb0eb075b534e02852427bea0a13c04dd57b8cd683a25b9144ddd142db503b6bd5fa3d2fa7a3dcc
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: audio toolbox of the OpenMixer console, a real-time-safe C library
+ libomxdsp is the sound of the OpenMixer console, as a library: the filters,
+ envelopes, delays, limiters, gates, compressors and other building blocks of
+ a mixer channel, written in plain C that never allocates, locks or calls the
+ system while audio is running. The console and the omx plugins are built from
+ this same code, so an effect sounds the same on the desk and in your DAW,
+ sample for sample. Link it into your own plugin, effect or audio tool and
+ start from parts that are already tested against exact results at every
+ sample rate.
+ .
+ This package holds the headers and the static library in three flavours,
+ each with its pkg-config file: libomxdsp.a (omxdsp), libomxdsp-contracts.a
+ (omxdsp-contracts, contracts compiled in) and libomxdsp-tsan.a (omxdsp-tsan,
+ contracts and ThreadSanitizer). Programs link the library statically; the
+ one shared library, libomxdsp-view0, is the meter view law for a ctypes
+ caller.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libomxdsp-view0
 Architecture: arm64
 Version: 0.34.8
@@ -223,6 +433,33 @@ MD5sum: 41d78eab39b8ca981b428cca0c38014c
 SHA1: 06ac792f9edcc436256b6a0c7c4351ec987d781c
 SHA256: 7b418652bc70a502d893a66c1625b48cbf389169bcb66da815743b01d459cfa9
 SHA512: 752be239b2f54a8104985ffb5db2b4e678287e5c9e62bf52042a0014dbf1b2b6fa766e8ec6e0e488827154e2abb0a660761421e9b97f9b05d51ea17a585bb987
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: OpenMixer meter view law as a shared library, for a ctypes caller
+ libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
+ functions a program in another language can call (Python through ctypes):
+ the peak marker that takes a louder level at once and falls by the time
+ elapsed, and the clip light that stays lit until it is cleared. Zynthian's
+ plugin panels draw their meters with it, so a meter falls the same on the
+ Zynthian screen as on the console's. A C program compiles the same law in
+ from libomxdsp's header instead.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libomxdsp-view0
+Architecture: arm64
+Version: 0.34.9
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 81
+Filename: ./arm64/libomxdsp-view0_0.34.9_arm64.deb
+Size: 4400
+MD5sum: 19bc3c82d679417df5366dbac4cdb8ee
+SHA1: 9691ac53774917bf69aa2fbed3e8fd7e9c0701af
+SHA256: 9e96167a4e9233b9345193b8166bab9de303e47af74e8d4303dbeb4d8f7c5d71
+SHA512: 30a953b54ad2d91b260365fd492362d0fa00e29bc42d208505848efc3f3e67a2a32b03b53d6b809c303215cae206fa852a61d70e802cedac02feb34822934c2d
 Homepage: https://github.com/Open-Mixer/omx-dsp
 Description: OpenMixer meter view law as a shared library, for a ctypes caller
  libomxdsp-view.so.0 is how an OpenMixer meter is drawn, as four plain
@@ -265,6 +502,36 @@ Description: static real-time gate for plugin and engine C built on libomxdsp
  .
  Its documentation is on openmixer.org.
 
+Package: omx-rt-gate
+Architecture: arm64
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 292
+Depends: libomxdsp-dev (= 0.34.9), gcc, libc6 (>= 2.38)
+Filename: ./arm64/omx-rt-gate_0.34.9_arm64.deb
+Size: 54792
+MD5sum: 5e185a1162d44b10aa756f7d478cb616
+SHA1: dcc613652fa00d896ac05c05d35ccf216bfea8c2
+SHA256: 0c9457dfdb898548d5527b6fc2325df6555067f6f261223bdf9a3c19b6d349d2
+SHA512: 091a92be7645e2177e8152a15daca4536af8662ff582cc7b8f5b82a0997151a667a186d777083b41225d475e79a8e8ca28ac6a89089ecd999cc3af01e27267ac
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: static real-time gate for plugin and engine C built on libomxdsp
+ omx-rt-gate proves that the real-time code of a plugin or an audio engine
+ never allocates, locks, sleeps, does I/O or logs. It compiles each real-time
+ source with the project's own flags, reads the compiler's call graph, finds
+ the functions a host calls from its audio thread in the plugin's LV2, CLAP,
+ PipeWire or JACK tables, and follows every call from there, through
+ libomxdsp's own code too. Each finding names the call, its place and the path
+ from the entry point. The tables it judges against ship with it: one
+ forbidden list, one class table and the thread roles of each ABI, with
+ libomxdsp's thread tags and call graphs.
+ .
+ Its documentation is on openmixer.org.
+
 Package: omx-rta-read
 Architecture: arm64
 Version: 0.34.8
@@ -281,6 +548,33 @@ MD5sum: 76af3ef06a917c1e351a103e69931fda
 SHA1: 2e8e29e9eb42feacb52687c111a7f8369f6d21df
 SHA256: fe1d359f08f2f7ef5d3560da78e4628c9dceaa150e9f072824527069e26b6f5c
 SHA512: cbdf4272627c891627501e881548c31ea50864d9ac9209ec4c1c1d83f1e67c98905ecd76ea44b6e469794cba7de2f3deec6d0b1b7f9e65aef13f7886fc7ae285
+Homepage: https://github.com/Open-Mixer/omx-dsp
+Description: spectrum of a JACK signal, read and never fed
+ omx-rta-read reads the spectrum of a processor's signal in a JACK graph,
+ what it is given and what it gives, and writes it as log-spaced bands, one
+ JSON line ten times a second, for a panel to draw. It is a JACK client with
+ input ports only, connected only from the ports it watches, so it never
+ feeds the mix. It runs only while something reads it. The window, the
+ bands and their gates are the OpenMixer console's, from libomxdsp.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-rta-read
+Architecture: arm64
+Version: 0.34.9
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-dsp
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 80
+Depends: libc6 (>= 2.38), libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125
+Filename: ./arm64/omx-rta-read_0.34.9_arm64.deb
+Size: 13184
+MD5sum: d5376336965c7896752170a7ec4a2e97
+SHA1: b1a7241f2915c8d3bc91a21e65baf04e36e4f0a2
+SHA256: 166a7c88939c4b384156bce68fce7c184f6159e51a71d6ca507ae1cf0e5e2f77
+SHA512: 839860b67b57638d156e7c5be4c346ed33f5bcc1d9967cf0fe68c82ca46328c32ceeb28919e004bfe91345d3f8e463d6cfdca0e0ae0612c65d5e1e7caf5219a4
 Homepage: https://github.com/Open-Mixer/omx-dsp
 Description: spectrum of a JACK signal, read and never fed
  omx-rta-read reads the spectrum of a processor's signal in a JACK graph,
