@@ -1,3 +1,235 @@
+Package: libomx-contract-dev
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 118
+Depends: omx-contract-data (= 0.25.0)
+Recommends: omx-contract (= 0.25.0)
+Filename: ./all/libomx-contract-dev_0.25.0_all.deb
+Size: 25048
+MD5sum: 065c11ab5925681d14e07e1f27dff7a8
+SHA1: 76b0bf78b8df7c270eba8eaca66dc819e9c39ea9
+SHA256: fe125ca95e913de3b3dbf230100f93147baa7d08b379c889022c6b2f8a0ffd9a
+SHA512: 55c91918160e7aa0790675999d51e9a9a299e511a8dfda494b6212bf9bd546fbd07dbf409ab55a68592f9d4c343f09995f8e4f7805b869c6f3f889a166f1b7c0
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: one shared source of truth for every OpenMixer knob, range, default
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. That is why the console, the DSP library and the plugins agree
+ on what a knob does and how far it turns. The declarations are plain JSON with
+ a JSON Schema, so tools in any language can read them, and they are rendered
+ as C headers for the code that is built from them.
+ .
+ This package holds the c render under /usr/include/omxcontract,
+ omx-contract.pc and install-contract-dir.sh, which an owner's build
+ installs its definitions with. The data it builds against is
+ omx-contract-data, which it depends on. A consumer names it with no
+ version: it builds against the release installed beside it.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-contract-data
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 317
+Filename: ./all/omx-contract-data_0.25.0_all.deb
+Size: 44076
+MD5sum: 13a23b04a8102aa48dec7f747ff5f5a0
+SHA1: ae046ae715c65b76d768be395cf6a95971794e3c
+SHA256: 863768495347cf414ee230c279c5192318760aacec9b316e3d404f2ff6870364
+SHA512: 7f65c93f36a8032bff3e26abba57a4102560e8dc741acde58d34d14837c45bd1a3da486cf810f5e210fd9c5813fd148acc6d5f648d839b3096409cb381c1ca0f
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: OpenMixer declarations read at run time: contract directory, schema
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the files a program reads at run time: omx-contract's
+ own package of the contract directory
+ (/usr/share/omx-contract/contract.d/omx-contract/, where every owner
+ installs its definitions beside it), the JSON Schema, the resolved json
+ render, the vocabulary's schema fragment and the resource hints' Turtle,
+ under /usr/share/omx-contract. A package that reads them at run time
+ depends on this one, never on the development package.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-contract-l10n-ca
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 64
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-ca_0.25.0_all.deb
+Size: 15980
+MD5sum: 4e69d5cf7c5ec0ab2d8eecd027a85a0b
+SHA1: dbe7596d63ce8d9706f670c63727f943fc48d988
+SHA256: 58f5b7a8a7800e7d41f9a4adce1c67797e3ed32ffa33a10d8a519b08ce086147
+SHA512: 09f8b75f6776bc2f0f011ebafb68d783b78a9b92b297e9406b244cf2038c0c9ef9d7b4a24f1f72dbd05b31751f7b1f8a499930c3772e6119e5a443ffa9d30e43
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Catalan sentences of the OpenMixer declarations' codes and words
+ The Catalan catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/ca.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-de
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 70
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-de_0.25.0_all.deb
+Size: 18236
+MD5sum: 95058062e4c5d3f0afb6cdc9aa4ca67e
+SHA1: 5a589aee6c6771ee63e74001142c22d9b963f9bc
+SHA256: ffc35b6a0c4ed57de52101246f7981dd33044515362a57c59220114f406ea39a
+SHA512: d8b5695a5a93f9512d238a8b1b2dd9769d18650d19207a60822f97cb8f7a319515c652ffff18b161657bdd18a1137bc6ffbab6cb6ae90477f31bd12e35f88215
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: German sentences of the OpenMixer declarations' codes and words
+ The German catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/de.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-es
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 69
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-es_0.25.0_all.deb
+Size: 17712
+MD5sum: 6fd33153bce27fe5f80d820803bd7130
+SHA1: fb9c5167b6173d4adf9ac7346885c8cb81ca711f
+SHA256: d76ee860e8e74b13fd6193be136519a30dcf2a2bd92aa3a0d5189511b175b01b
+SHA512: d41e1ace1024973ed58466825a1dcebdfb1a19e2f56e1ab9b6f831cdcec0140649dd85e4603d671adaf223feec4c14c43e1e541756c94a60e5817869185d3ca4
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Spanish sentences of the OpenMixer declarations' codes and words
+ The Spanish catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/es.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-fr
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 69
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-fr_0.25.0_all.deb
+Size: 17912
+MD5sum: 22c666a8ccce73fc6c6538b09890fe92
+SHA1: 3f3f8e61809db0f89a836e1edda6d70b513755de
+SHA256: d11b8cccc6730516e4645fc710192b880afb3f4ee8f4384b8761124785a74cac
+SHA512: e8acef3147e2e66a753c4e16d2f053fa508c69345edbe2464ee2bf00a7e710270adaf86d6494e743ca47f12d58602167ce43a78cd52f84ae527952c3c05191ab
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: French sentences of the OpenMixer declarations' codes and words
+ The French catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/fr.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-it
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 69
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-it_0.25.0_all.deb
+Size: 17708
+MD5sum: cc5de8f9a34a6a00468f2f181dd73f34
+SHA1: 32dbe15cffd3d746adec8fcbe7e6ba0718a5c8cc
+SHA256: 163b6319521044719264f3e87b140a88a45a69c30122cd29e60b724da26fa00f
+SHA512: a142ae90450769b08b9e1a4150525a914b60d9c124e40148a2d6c1b58a4cd8ebe538bde6aac4e4512a2634a0ff4f6be931f2d2b40f8ad31cc0d66c51776d2be8
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Italian sentences of the OpenMixer declarations' codes and words
+ The Italian catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/it.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-pt
+Architecture: all
+Version: 0.25.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 68
+Depends: omx-contract-data (= 0.25.0)
+Filename: ./all/omx-contract-l10n-pt_0.25.0_all.deb
+Size: 17632
+MD5sum: 89083a04aa3456d5584819acf42c80fa
+SHA1: 490d20fe969d08553bb6b3e8aefbeb62cb2cbb5b
+SHA256: 6892e56be0679fae2807554f0e14e2f4a276e55e84590818abc674f76f26eb02
+SHA512: 4ca351a94eef6f3bca93a54b6e9ccce323f6452b4f0c070902b89e07e895c7929884d7bf865835d78fad1c02b3c1560e215ec133fc822d0b04cbf6419123580c
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Portuguese sentences of the OpenMixer declarations' codes and words
+ The Portuguese catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/pt.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: devel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 2366
+Depends: nodejs, omx-contract-data (= 0.25.0)
+Recommends: pkgconf | pkg-config
+Filename: ./all/omx-contract_0.25.0_all.deb
+Size: 337468
+MD5sum: 35b8dcfefb3d137b2d6da8eeb4a6b30c
+SHA1: 9fba9b5faa8116b82472b76f688df413c7c24658
+SHA256: 1d5d3f2350bfd3c195a90cb951a2d49df827bf6cf12ea7a10e57d85457d286be
+SHA512: 28ef466710287575b58471dc3c2d3f38b3fb0423d8b2eb3228da8e268636afe32b5284066834461c8ee9a7172b5990c61445d8537eb65bad7d588ae577bea3a3
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: command that checks and renders the OpenMixer declarations
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the omx-contract command, which validates, formats and
+ renders the declarations, and reads the contract directory the packages
+ install their definitions into as one checked set. It carries the npm
+ packages it runs on (ajv and its dependencies), so it needs node and
+ nothing else.
+ .
+ Its documentation is on openmixer.org.
+
 Package: plugin-db-contract
 Architecture: all
 Version: 0.5.4
@@ -151,6 +383,35 @@ Description: pt catalog of plugin-db's codes
  that shows them on a host in that locale; without it a surface shows the
  English source sentence.
 
+Package: python3-omx-contract
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: python
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 32
+Depends: python3:any
+Filename: ./all/python3-omx-contract_0.25.0_all.deb
+Size: 7852
+MD5sum: 908c5c57e2bafd17993a310bc526a16c
+SHA1: 3d8b13b3cdd126c21466ca4eddbe786e2cbf5190
+SHA256: ba851e8ee3b33efa50fa538f43a36eac7c0e355c2857650b2f11f10cf1126b87
+SHA512: 2dd88b54c43c6b0311ebc9bfb4aaf8bb9f7d2a83f57623584c0bca216d5595fa1bed37d35a78a99b568019d31a50cd2511dcb0000da70616bd9c60a8a62edb3a
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: omx-contract's readers for Python: import omx_contract.catalog
+ The Python package omx_contract: omx_contract.catalog reads an owner's
+ catalogs (the sentence of a code in a language, falling back to its English
+ source), omx_contract.scale is the position law of a control
+ (scale_position, scale_value). A program writes
+ `import omx_contract.catalog` instead of loading a file by its path.
+ .
+ Each submodule is the file omx-contract-data ships under
+ /usr/share/omx-contract, byte for byte; those files stay there for one
+ release.
+ .
+ Its documentation is on openmixer.org.
+
 Package: python3-plugin-db
 Architecture: all
 Version: 0.5.4
@@ -175,6 +436,56 @@ Description: plugin database: reader for Python
  and of the TypeScript twin hold it to the same answers.
  .
  Its documentation is on openmixer.org.
+
+Package: libomx-domain-dev
+Architecture: amd64
+Version: 0.25.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 66
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.25.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./amd64/libomx-domain-dev_0.25.0_amd64.deb
+Size: 13864
+MD5sum: e7aa23d8b8565a73b43beb4111ac5df8
+SHA1: 671052c844572ebf9c4df2c5a1951d8f2f75668a
+SHA256: a97740d3a7b8069cf108164e6588096f8cba9158978a628bec21366a9bb4e2a0
+SHA512: 189180af6aac3fc02b2cc00edef1479f661fe7e170a791b9b4f4df5336d63d7c79c18f8c77fe81e01ba7f17d84ae2b9306c1a7375d2f6a3b795b240907fdb1e4
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
+Package: libomx-domain0
+Architecture: amd64
+Version: 0.25.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 55
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./amd64/libomx-domain0_0.25.0_amd64.deb
+Size: 15816
+MD5sum: 361b8ae273d0138570d180b325850b8c
+SHA1: 598020861cb58f308ec74ec64c26fca6f15e9524
+SHA256: 2f0d7436dc017774262241e4f96f30a630259991a909324ee6624033a606f3e1
+SHA512: 1a68adf1965a637eb137dca30d8f4c11a7104356013959e6de751bb5895aae7e8614b072c4de98d12f490d86699bf4f1f99579e6182cc5ec99a8f905d0443b9e
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
 
 Package: plugin-db-dev
 Architecture: amd64
@@ -223,6 +534,56 @@ Description: plugin database: pin, show and verify plugins
  loads no plugin.
  .
  Its documentation is on openmixer.org.
+
+Package: libomx-domain-dev
+Architecture: arm64
+Version: 0.25.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 118
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.25.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./arm64/libomx-domain-dev_0.25.0_arm64.deb
+Size: 13952
+MD5sum: c2c37d6b30130dd02a2428e9e5b7960f
+SHA1: 9bfbdf1a23c4003a5eed3e9d29d45ba56a348167
+SHA256: 433db31a23fcc0fe7f3780a2f5b5c30585780befb0d170d989eafe8d6be69604
+SHA512: 85abfc855d3913e19551d9a9771b5f89eebe3db26d5e258c2b14cd552e981b9fa5923814bb1a17026f25a82837b4efc04d7d62cc42691307d30df521877d8149
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
+Package: libomx-domain0
+Architecture: arm64
+Version: 0.25.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 83
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./arm64/libomx-domain0_0.25.0_arm64.deb
+Size: 15328
+MD5sum: 6a1ee123184b2e9f82718ccc2c48526e
+SHA1: eb5356a0df7139702a4c77b46082fc847a140e48
+SHA256: 8f7992649a866175bf8f7b3e77ec43664000c68dd987af6e8b4852ee15e66f91
+SHA512: 18914b100b454bbef63cd745a30f10ac9aec0841ffde00e0517b1fed8d29ff7d6b70e2fa8344f4b1eb6ab6a74f3b903645ae4de6de99eb6d040e9fb6a7827346
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
 
 Package: plugin-db-dev
 Architecture: arm64
