@@ -6674,6 +6674,27 @@ Description: DDL of the OpenMixer qualification store
  /usr/share/plugin-qualification-db/qualification.sql. The writer creates a
  user layer from it, and test fixtures read it with no checkout.
 
+Package: plugin-qualification-db-schema
+Architecture: all
+Version: 0.1.7
+Multi-Arch: foreign
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 51
+Filename: ./all/plugin-qualification-db-schema_0.1.7_all.deb
+Size: 10148
+MD5sum: 7298d9831f97a74a906401d217eece65
+SHA1: d1cd7cc8ab4d9fa28a09c460c1544b22c8efc440
+SHA256: efa7cb7739fc947a0915498892a54284cfa7c16e6862a3c12e3fe8e312dba5fb
+SHA512: 03e211ae9e6eca4fa08bbf837cd1d42239ee0d28afab53c23efdd1c4e7c180db50d959f5f734dd3bbad7d3beae5604f5a688cb30a1ab968ef1632a9b294c2512
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: DDL of the OpenMixer qualification store
+ The SQL that creates the qualification store, one copy, at
+ /usr/share/plugin-qualification-db/qualification.sql. The writer creates a
+ user layer from it, and test fixtures read it with no checkout.
+
 Package: plugin-qualification-db-write
 Architecture: all
 Version: 0.1.0
@@ -6786,6 +6807,30 @@ MD5sum: dec4e34dac42d5ce491efcb4d7abde95
 SHA1: 5126d7d09d88f72025d68a4f14cb927136f60ec8
 SHA256: 3147b1fada62b16503316c1de45d10ae4a0fdb009dfbc4b9cf74e5d48c71179d
 SHA512: 52321ff53cb7179c51763c935655b6376c112976c059bd908a04890fd18ee4f6bb5d6dc02e9fbb119bfb5c4beaf55db0f06e7ddc611b6fe07faceb7fc7b42ea6
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: writer of the OpenMixer qualification store's user and system layers
+ plugin-qualification-db-write put reads one qualification record on standard
+ input and replaces the record of its key in the layer of the scope; delete
+ removes one. Every word is checked against the installed contract domains and
+ the binary's path, file list and key against the rules of the store; a
+ refusal is named on standard error and writes nothing.
+
+Package: plugin-qualification-db-write
+Architecture: all
+Version: 0.1.7
+Multi-Arch: foreign
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 84
+Depends: python3, python3-jsonschema, libsqlite3-0 (>= 3.37.0), plugin-qualification-db-schema (= 0.1.7)
+Filename: ./all/plugin-qualification-db-write_0.1.7_all.deb
+Size: 20252
+MD5sum: d35269467825b2b3f944139076c94fb5
+SHA1: ba9220757c539925fc3f6eefa64d006439c85478
+SHA256: 4a9c3e8276284e6ef2d28f21a93a1d8b57908f83be33e42f334f449fb56f5e2d
+SHA512: df4d7f2dbe30de8dc439673df5aebab3cf0ceba2ff7dc75fe044f40fef66b7bfbca5b9983f5c9b976c9bf6453858ecb5a3de5f1fa594142498ba26863ed0c212
 Homepage: https://github.com/Open-Mixer/plugin-db-qualification
 Description: writer of the OpenMixer qualification store's user and system layers
  plugin-qualification-db-write put reads one qualification record on standard
@@ -9967,6 +10012,27 @@ Description: reader of the OpenMixer qualification store, development files
  The header, the shared library link and plugin-qualification-db.pc, whose
  variable schema names the DDL of plugin-qualification-db-schema.
 
+Package: libplugin-qualification-db-dev
+Architecture: amd64
+Version: 0.1.7
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: libplugin-qualification-db0 (= 0.1.7), plugin-qualification-db-schema (= 0.1.7), libsqlite3-dev (>= 3.37.0), libomx-domain-dev (>= 0.25.0)
+Filename: ./amd64/libplugin-qualification-db-dev_0.1.7_amd64.deb
+Size: 7424
+MD5sum: 468672ce7c80faf17abc8091410bb994
+SHA1: 4628cf9a251b3045748cdfe54ea4e45f0c9bda5a
+SHA256: 1e901e36f45250a3f17aa3b579922c7111ec4da666f539518fa1901c686e5fb2
+SHA512: de902a8d1a1ec10a7c78c922b96af73346831a4201116cd2fc193337aa14878d873a99209de68a4d3a3291a163445349c8144eee443ea35ff572983289415fd4
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: reader of the OpenMixer qualification store, development files
+ The header, the shared library link and plugin-qualification-db.pc, whose
+ variable schema names the DDL of plugin-qualification-db-schema.
+
 Package: libplugin-qualification-db0
 Architecture: amd64
 Version: 0.1.1
@@ -10052,6 +10118,29 @@ MD5sum: c67094c789fcfc729d38d98f01b3bf34
 SHA1: a50a3bb93c72a908d71afd0a3a7694cdd8090126
 SHA256: 73be6ea7f8edefaacd2f229ba0b28e42d7c89f30a50f8b64111b725b997429dd
 SHA512: 90e7c4aa39c725aa63b642c100a58396f6011dfee2fee5638ec2c6e9ddeedba36dbcfe0fb3d4aff02ffbe5885b8d457cee210a26969974994443f993ed3f1ef9
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: reader of the OpenMixer qualification store
+ The C library that reads the qualification store: the base database of
+ plugin-qualification-records and a user layer, merged by whole record, with
+ every word column checked against the contract domains that own its words.
+ It reads figures at start-up, never in a real-time path.
+
+Package: libplugin-qualification-db0
+Architecture: amd64
+Version: 0.1.7
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 168
+Depends: libc6 (>= 2.38), libomx-domain0 (>= 0.25.0), libsqlite3-0 (>= 3.37.0), libssl3t64 (>= 3.0.0)
+Filename: ./amd64/libplugin-qualification-db0_0.1.7_amd64.deb
+Size: 46468
+MD5sum: 6b4fc071f610eb989608f5ca104eac67
+SHA1: e8adfdfc83dbca539fb59b1d67eea4380e07495b
+SHA256: 000b01f5786f0a772165d91a2d9df4263fd4f39bf929be0493b2a013e93c2816
+SHA512: d4df69d5aca32db4eb5c6322ea40ba634e63fe5a90f1f511dbd594c304f94f86c74218ee17c98ba66b54aea23736d814e4442c412344c37a12dbcb56ae725c16
 Homepage: https://github.com/Open-Mixer/plugin-db-qualification
 Description: reader of the OpenMixer qualification store
  The C library that reads the qualification store: the base database of
@@ -11544,6 +11633,27 @@ Description: command to query the OpenMixer qualification store
  database and the user layer, one JSON object per line; check opens both
  layers and the words they hold.
 
+Package: plugin-qualification-db
+Architecture: amd64
+Version: 0.1.7
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 38
+Depends: libc6 (>= 2.38), libplugin-qualification-db0 (>= 0.1.7)
+Filename: ./amd64/plugin-qualification-db_0.1.7_amd64.deb
+Size: 12456
+MD5sum: a9c7b4c7b0a20c4b126b8f32bfe83390
+SHA1: 2c4f3a4164b2580dd79f9535bdb124996d16e562
+SHA256: bb46e08169392ae88a307c9fae0eaebb00d4298d909beda115ee52f2d8bf6d83
+SHA512: 0087bbbedab41af48ab5b6546df4bd1ffd024881801bb9ca80c1f2b30460e8ff9770299c5d9f9d36761cfcd1686cf19018c7e76f070c64e993fbc257e0aecc34
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: command to query the OpenMixer qualification store
+ plugin-qualification-db query --json prints the results of the base
+ database and the user layer, one JSON object per line; check opens both
+ layers and the words they hold.
+
 Package: plugin-qualification-records
 Architecture: amd64
 Version: 0.1.1
@@ -11667,6 +11777,42 @@ MD5sum: 2194424d5fd840e5a7840941a26d7e3c
 SHA1: 5d4821026cc1bccea08efa09fded17370f734289
 SHA256: b4cf08ac97c0c789a650bb36b8029b90a1615d2310d161de5b2fc69224055002
 SHA512: c2ee25c9375eb803d749f456ef58433bd6408f819721f4d7540ffd616e02387ff9fb85b16b80729e85765fc499988adbabce73fab516c109e0d3768ade6d3fbc
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: plugin-db qualification layer: records of OpenMixer plugin sets
+ The qualification layer of the plugin database: the plugin-qualify records
+ of the plugin sets measured on a reference machine of a host class.
+ plugin-qualify-sync takes a plugin from them instead of measuring it, and
+ only when every file of the installed plugin hashes as the measured one
+ did; any other plugin is measured on the machine as before. The sync
+ chooses the set of the machine's class and cell.
+ .
+ Each architecture carries the sets of its machine classes:
+ .
+  arm64: the rpi5 class, the zynthian-vangelis set measured on a Raspberry
+  Pi 5 with ZynthianOS. Hardware records: measured on the machine's own
+  audio interface; the verdicts hold, the figures describe that interface
+  and are not compared with the reference tier.
+ .
+  amd64: the x86-64 class, the fedora44 sets, one per sample rate and
+  quantum. Provisional records: measured on JACK's dummy driver without
+  real-time priority; the crash, hang and unmeasured verdicts hold, the
+  cost, latency and xrun figures are not reference figures.
+
+Package: plugin-qualification-records
+Architecture: amd64
+Version: 0.1.7
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 679897
+Recommends: plugin-qualify
+Filename: ./amd64/plugin-qualification-records_0.1.7_amd64.deb
+Size: 29072364
+MD5sum: 77f759865732eb6580c5e298aeb057aa
+SHA1: d8d4f96679fbe4ff262156842e3d1d540fcdccb7
+SHA256: 49ae228c4f1eb5aec5a5eee317f598a4abea4373c3dde3dada8148e18cbaa877
+SHA512: fe9571b80e89e0505692817ff51cffe75775a2324149d59d0d90f3e50bc3d0514a507d59d19e1b3f45123fcd878134cdd12ba61d20bceb6d2606eb94dc1ee7c2
 Homepage: https://github.com/Open-Mixer/plugin-db-qualification
 Description: plugin-db qualification layer: records of OpenMixer plugin sets
  The qualification layer of the plugin database: the plugin-qualify records
@@ -13748,6 +13894,27 @@ Description: reader of the OpenMixer qualification store, development files
  The header, the shared library link and plugin-qualification-db.pc, whose
  variable schema names the DDL of plugin-qualification-db-schema.
 
+Package: libplugin-qualification-db-dev
+Architecture: arm64
+Version: 0.1.7
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: libplugin-qualification-db0 (= 0.1.7), plugin-qualification-db-schema (= 0.1.7), libsqlite3-dev (>= 3.37.0), libomx-domain-dev (>= 0.25.0)
+Filename: ./arm64/libplugin-qualification-db-dev_0.1.7_arm64.deb
+Size: 7424
+MD5sum: 365f36c3472bf6b0829a447b42b129cb
+SHA1: 7ec1358cde528499a8c4ff27954ddcfd243e8b08
+SHA256: eb821f1353a6dda14d61239864039f0999249d83c5dd3df8c38a0bdc3e8dd1fc
+SHA512: f5bb8a58f2f7b483f74eec3067fb27639dd05464ce3b06190af873571de7cb22ee74f440c6d8cc11aea542b662391ffb5b8e006c797cac899257639df3c99a95
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: reader of the OpenMixer qualification store, development files
+ The header, the shared library link and plugin-qualification-db.pc, whose
+ variable schema names the DDL of plugin-qualification-db-schema.
+
 Package: libplugin-qualification-db0
 Architecture: arm64
 Version: 0.1.0
@@ -13856,6 +14023,29 @@ MD5sum: 4bb79e0376133ca5c6c110ce65ca96a3
 SHA1: 1c5586178070fdcb6cecd6d1dedbceb976008997
 SHA256: ea15004fc45a33b0b4885b5b6e599fbb0f70e2a9cd20b4e9aa5366e2302752c6
 SHA512: 76f34078d9a295a575cd1e6a8929975d8f79b35a35f4616aa950722e086a3c6a69c4440ae044f24b6cd4804b11431185082a13fbf9f1c2f5dfe15c962dc3ebfa
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: reader of the OpenMixer qualification store
+ The C library that reads the qualification store: the base database of
+ plugin-qualification-records and a user layer, merged by whole record, with
+ every word column checked against the contract domains that own its words.
+ It reads figures at start-up, never in a real-time path.
+
+Package: libplugin-qualification-db0
+Architecture: arm64
+Version: 0.1.7
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 212
+Depends: libc6 (>= 2.38), libomx-domain0 (>= 0.25.0), libsqlite3-0 (>= 3.37.0), libssl3t64 (>= 3.0.0)
+Filename: ./arm64/libplugin-qualification-db0_0.1.7_arm64.deb
+Size: 43468
+MD5sum: fc27936913a898000bbdc5b6c5415cee
+SHA1: 867a05368e26a76ed2e43ad545749a721fabc30a
+SHA256: 22d4220a8713739eb19a3ea27fa110b9c77d965e7a8e9704aab117a094267fd2
+SHA512: 57be18d41be6bc989e83f35a9bacbc28e669a296d54169ee82c540a7b78095dd48e8ed7a6ddd25406da1a022249a80b0dcdb8f85fbca9c4d5982c60a72689424
 Homepage: https://github.com/Open-Mixer/plugin-db-qualification
 Description: reader of the OpenMixer qualification store
  The C library that reads the qualification store: the base database of
@@ -15823,6 +16013,27 @@ Description: command to query the OpenMixer qualification store
  database and the user layer, one JSON object per line; check opens both
  layers and the words they hold.
 
+Package: plugin-qualification-db
+Architecture: arm64
+Version: 0.1.7
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 82
+Depends: libc6 (>= 2.38), libplugin-qualification-db0 (>= 0.1.7)
+Filename: ./arm64/plugin-qualification-db_0.1.7_arm64.deb
+Size: 12516
+MD5sum: 5bab9fe38b6321bf167381035991db87
+SHA1: fbc3b041d03e0d174640f96c847790a00e04c715
+SHA256: 286a0863a336bf0be372b18847dc885081613a791a1a3feb06d5df25b1b5a423
+SHA512: d635c06b4c6481f2dc49a0ca24e7e22c7fd8d5b0d4e00985851ec18b45bdb870c43c38787d0caf6314dc4e3f5fcb0d2be7104ca2052a9dfd62501162d8ed31e7
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: command to query the OpenMixer qualification store
+ plugin-qualification-db query --json prints the results of the base
+ database and the user layer, one JSON object per line; check opens both
+ layers and the words they hold.
+
 Package: plugin-qualification-records
 Architecture: arm64
 Version: 0.1.0
@@ -15982,6 +16193,42 @@ MD5sum: 0e2d0e545b1ea9aab4e0b8b3b0e8db7e
 SHA1: 7b34099f70e41290c6fd7b5391f05bd21afc0b49
 SHA256: 12e9576cf8cfd65c2652ac6a9a721c7c7a454dcf053a2a3174d51f8b068d29f8
 SHA512: 2f6ec5e2cf90e8c28be3d854ed95ab1b22217815df90b664928d6f1ed7a110873eab976d026ccdefeb7c4fa9dc2247ff4ce1650bfee7b83f2467f9b0e9a7638c
+Homepage: https://github.com/Open-Mixer/plugin-db-qualification
+Description: plugin-db qualification layer: records of OpenMixer plugin sets
+ The qualification layer of the plugin database: the plugin-qualify records
+ of the plugin sets measured on a reference machine of a host class.
+ plugin-qualify-sync takes a plugin from them instead of measuring it, and
+ only when every file of the installed plugin hashes as the measured one
+ did; any other plugin is measured on the machine as before. The sync
+ chooses the set of the machine's class and cell.
+ .
+ Each architecture carries the sets of its machine classes:
+ .
+  arm64: the rpi5 class, the zynthian-vangelis set measured on a Raspberry
+  Pi 5 with ZynthianOS. Hardware records: measured on the machine's own
+  audio interface; the verdicts hold, the figures describe that interface
+  and are not compared with the reference tier.
+ .
+  amd64: the x86-64 class, the fedora44 sets, one per sample rate and
+  quantum. Provisional records: measured on JACK's dummy driver without
+  real-time priority; the crash, hang and unmeasured verdicts hold, the
+  cost, latency and xrun figures are not reference figures.
+
+Package: plugin-qualification-records
+Architecture: arm64
+Version: 0.1.7
+Priority: optional
+Section: sound
+Source: plugin-db-qualification
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 44320
+Recommends: plugin-qualify
+Filename: ./arm64/plugin-qualification-records_0.1.7_arm64.deb
+Size: 2180144
+MD5sum: 7a6f07ed53bc0c890f4afae23fd9ba99
+SHA1: 191b097528fcf7aeeafd8b726da894411a88950d
+SHA256: 2f65ce8638cda2065498bead3e5c551cba61fb078a7c55e15cdc8489a1d79257
+SHA512: f0952822e8f8e4eb0f127670f817a49cd4081ae2192b9fb0f48c90113c42e159a925af54b769c3d85b4c6be70fc1092df5787c529339cd81b5083cdeb8823d6d
 Homepage: https://github.com/Open-Mixer/plugin-db-qualification
 Description: plugin-db qualification layer: records of OpenMixer plugin sets
  The qualification layer of the plugin database: the plugin-qualify records
