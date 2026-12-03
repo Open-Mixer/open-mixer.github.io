@@ -44,7 +44,7 @@ name: Prune the package repository
 # metadata is regenerated and before the push), and the prune is run again.
 # tree names the channel tree: . (the channel root, rpm/ and deb/) or staging (staging/rpm and staging/deb, the staging
 # channel: its own dnf repository file and its own apt Label, OpenMixer-Staging, regenerated as promote-wave makes them).
-# batch keeps every deletion outside the N packages (source packages) whose deletions are the oldest builds: the
+# batch keeps every deletion outside the N packages (package names) whose deletions are the oldest builds: the
 # backlog goes a few packages per run (owner, 2026-12-03: every channel keeps the newest 2, the rest removed slowly, #35).
 # Apart from the selection, a plan that deletes one of the newest builds of a package is refused, naming it.
 # The schedule: every night, the root at 02:17 UTC and staging at 05:17 UTC, newest 2, batch 10, plan then apply, in the

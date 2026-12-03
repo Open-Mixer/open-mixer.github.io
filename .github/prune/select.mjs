@@ -39,18 +39,17 @@
 // --tree reads every rpm/fedora/<release>/<dir>/repodata and deb/debian/<suite>/Packages of a checkout, and
 // also deletes package files that no index lists. --url reads the served indexes of the named directories.
 // --expect-clean exits 1 when anything would be deleted: the check that a pruned tree is what the plan said.
-// --batch N deletes only the builds of the N packages (source packages: an rpm's sourcerpm, a deb's Source) whose
+// --batch N deletes only the builds of the N packages (package names, as dnf and apt list them) whose
 // deletions hold the oldest build time, and keeps every other deletion for a later run ('not in this run's batch');
 // the plan's "batch" names them. --batch-from plan.json restricts to that plan's batch (the apply re-plans with it,
 // and --expect-clean with it checks the batch is gone). A scheduled prune runs with a small batch (#35).
-// --tree is any channel tree: the root (.) or staging; the plan's paths are relative to it.
-// Paths in the plan are relative to the channel root (rpm/..., deb/...).
+// Paths in the plan are relative to the tree (rpm/..., deb/...): the channel root, or staging/ for --tree staging.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { parseKeepList, keepEntries, missing, pendingPins } from './keeplist.mjs';
-import { parseKeep, parsePrimary, parsePackages, selectRepo, parseDrop, unusedPins, pinsLost, uninstallable, judgeUninstallable, report, batchKey, pickBatch, restrictToBatch, newestDeleted } from './prune.mjs';
+import { parseKeep, parsePrimary, parsePackages, selectRepo, parseDrop, unusedPins, pinsLost, uninstallable, judgeUninstallable, report, batchKey, pickBatch, newestDeleted } from './prune.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -178,23 +177,45 @@ async function main() {
     }
   }
 
-  // the batch (#35): --batch N deletes the builds of the N packages whose deletions are oldest, every other deletion
-  // stays for a later run; --batch-from plan.json is that plan's batch again (the apply's re-plans and clean checks)
+  // the batch (#35): --batch N deletes the builds of at most N packages, the ones whose deletions are oldest; every
+  // other deletion stays for a later run. Everything outside the batch is kept before the closure, so a build of the
+  // batch that a staying package needs stays too; a package held so (nothing of it can go this run) does not count,
+  // and the next oldest joins, until N packages delete something or none is left. --batch-from plan.json is that
+  // plan's batch again (the apply's re-plans and clean checks).
+  const why = (n) => `not in this run's batch of ${n}`;
+  const rerun = (names, n) => selected.map(({ r, pkgs }) => {
+    const b = selectRepo(pkgs, keep, { newest, closure: !flag('--skip-closure'), batch: { names: new Set(names), why: why(n) } });
+    for (const row of [...b.keep, ...b.delete]) row.path = `${row.format}/${row.repo}/${row.file}`;
+    return { r: b, pkgs };
+  });
+  const deleting = (sel) => new Set(sel.flatMap(({ r }) => r.delete).map(batchKey));
   let batch = null;
+  let chosen = selected;
   if (opt('--batch') !== undefined && opt('--batch-from') !== undefined) throw new Error('give at most one of --batch and --batch-from');
   if (opt('--batch') !== undefined && opt('--batch') !== '') {
     const n = Number(opt('--batch'));
     if (!Number.isInteger(n) || n < 1) throw new Error('--batch takes a whole number of packages, at least 1');
     if (drops.length) throw new Error('--batch prunes the oldest packages, --drop names its own: give one of them');
     const deletions = selected.flatMap(({ r }) => r.delete);
-    batch = { size: n, over: new Set(deletions.map(batchKey)).size, names: pickBatch(deletions, n, selected.flatMap(({ r }) => [...r.keep, ...r.delete])) };
+    const order = pickBatch(deletions, Infinity, selected.flatMap(({ r }) => [...r.keep, ...r.delete]));
+    let names = order.slice(0, n);
+    chosen = rerun(names, n);
+    for (let rest = order.slice(n); deleting(chosen).size < n && rest.length;) {
+      names = [...names, ...rest.slice(0, n - deleting(chosen).size)];
+      rest = order.filter((k) => !names.includes(k));
+      chosen = rerun(names, n);
+    }
+    const going = deleting(chosen);
+    batch = { size: n, over: order.length, names, held: names.filter((k) => !going.has(k)) };
   } else if (opt('--batch-from')) {
     const from = JSON.parse(fs.readFileSync(opt('--batch-from'), 'utf8')).batch;
-    if (from) batch = { ...from, over: new Set(selected.flatMap(({ r }) => r.delete).map(batchKey)).size };
+    if (from) {
+      chosen = rerun(from.names, from.size);
+      batch = { ...from, over: deleting(selected).size };
+    }
   }
   const results = [];
-  for (let { r, pkgs } of selected) {
-    if (batch) r = restrictToBatch(r, batch.names, `not in this run's batch of ${batch.size}`);
+  for (const { r, pkgs } of chosen) {
     // only what the plan NEWLY breaks fails it; a dependent that already did not install is named, unchanged
     const judged = judgeUninstallable(pkgs.filter(judgedIn), new Set(r.keep.map((x) => x.file)));
     r.uninstallable = judged.refused;
@@ -221,7 +242,7 @@ async function main() {
   }
 
   const plan = {
-    batch: batch && { size: batch.size, names: batch.names },
+    batch: batch && { size: batch.size, names: batch.names, held: batch.held || [] },
     keep: results.flatMap((r) => r.keep),
     delete: results.flatMap((r) => r.delete),
     orphans: orphans.sort(),
@@ -245,7 +266,11 @@ async function main() {
   if (plan.missingPins.length) console.log(`\nkeep-list lines the channel does not serve (a note: nothing of theirs to keep):\n${plan.missingPins.map((n) => '  ' + n).join('\n')}`);
   if (plan.warnings.length) console.log(`\nkeep.yml pins that match nothing:\n${plan.warnings.map((n) => '  ' + n).join('\n')}`);
   const count = (rows, f) => rows.filter((r) => r.format === f).length;
-  if (batch) console.log(`\nbatch: ${batch.names.length} of the ${batch.over} package(s) with something to delete, oldest first (at most ${batch.size}): ${batch.names.join(' ') || 'none'}`);
+  if (batch) {
+    const held = new Set(batch.held || []);
+    console.log(`\nbatch: ${batch.names.length - held.size} of the ${batch.over} package(s) with something to delete, oldest first (batch of ${batch.size}; a held package's dependents join it): ${batch.names.filter((k) => !held.has(k)).join(' ') || 'none'}`);
+    if (held.size) console.log(`  held this run (a package outside the batch needs what they would delete): ${[...held].join(' ')}`);
+  }
   console.log('\nsummary:');
   const mib = (rows, f) => (rows.filter((r) => r.format === f).reduce((n, r) => n + (r.size || 0), 0) / 1048576).toFixed(1);
   for (const f of ['rpm', 'deb'].filter(want)) {

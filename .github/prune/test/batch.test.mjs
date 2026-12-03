@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parsePrimary, pickBatch, restrictToBatch, newestDeleted } from '../prune.mjs';
+import { parsePrimary, pickBatch, selectRepo, newestDeleted } from '../prune.mjs';
 
 const select = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'select.mjs');
 const rpm = (name, ver, built, src = name) => `<package type="rpm"><name>${name}</name><arch>noarch</arch><version epoch="0" ver="${ver}" rel="1.fc45"/>
@@ -38,7 +38,7 @@ test('parsePrimary reads the build time', () => {
   assert.equal(q.built, 0, 'no time element: 0, never NaN');
 });
 
-test('pickBatch: the packages whose deletions are oldest, by source, capped; a deb-only package takes its rpm age', () => {
+test('pickBatch: the package names whose deletions are oldest, capped; a deb takes its source package\'s rpm age', () => {
   const rows = [
     { format: 'rpm', name: 'b-devel', arch: 'x86_64', source: 'b-1-1.src.rpm', built: 300 },
     { format: 'rpm', name: 'a', arch: 'noarch', source: 'a-1-1.src.rpm', built: 200 },
@@ -46,12 +46,21 @@ test('pickBatch: the packages whose deletions are oldest, by source, capped; a d
     { format: 'deb', name: 'd', arch: 'amd64', source: 'd', built: 0 },
   ];
   const all = [...rows, { format: 'rpm', name: 'c', arch: 'x86_64', source: 'c-9-1.src.rpm', built: 100 }];
-  assert.deepEqual(pickBatch(rows, 10, all), ['c', 'a', 'b', 'd']);
-  assert.deepEqual(pickBatch(rows, 2, all), ['c', 'a']);
-  const r = restrictToBatch({ keep: [], delete: rows, notes: [] }, ['a'], 'later');
-  assert.deepEqual(r.delete.map((x) => x.name), ['a']);
-  assert.equal(r.keep.length, 3);
-  assert.ok(r.keep.every((x) => x.reason === 'later'));
+  assert.deepEqual(pickBatch(rows, 10, all), ['libc0', 'a', 'b-devel', 'd']);
+  assert.deepEqual(pickBatch(rows, 2, all), ['libc0', 'a']);
+});
+
+test('selectRepo batch: outside the batch stays, and a build of the batch a staying package needs stays too', () => {
+  // app 1..4 requires lib = its own version exactly; lib is a source of its own, older by build time
+  const app = (v, t) => rpm('app', v, t).replace('</package>', '').replace('<format>', `<format><rpm:requires><rpm:entry name="lib" flags="EQ" epoch="0" ver="${v}" rel="1.fc45"/></rpm:requires>`) + '</package>';
+  const pkgs = parsePrimary(`<metadata>${['1', '2', '3', '4'].map((v, i) => app(v, 100 + i) + rpm('lib', v, 10 + i)).join('')}</metadata>`, 'fedora/45', 'noarch');
+  const full = selectRepo(pkgs, [], { newest: 2 });
+  assert.deepEqual(full.delete.map((r) => r.name + r.version).sort(), ['app1-1.fc45', 'app2-1.fc45', 'lib1-1.fc45', 'lib2-1.fc45']);
+  const r = selectRepo(pkgs, [], { newest: 2, batch: { names: new Set(['lib']), why: 'later' } });
+  assert.deepEqual(r.delete, [], 'lib 1 and 2 are needed by app 1 and 2, which stay: nothing of the batch can go yet');
+  assert.ok(r.keep.filter((x) => x.name === 'app').every((x) => x.reason === 'later' || /newest/.test(x.reason)));
+  const both = selectRepo(pkgs, [], { newest: 2, batch: { names: new Set(['lib', 'app']), why: 'later' } });
+  assert.deepEqual(both.delete.map((x) => x.name + x.version).sort(), ['app1-1.fc45', 'app2-1.fc45', 'lib1-1.fc45', 'lib2-1.fc45']);
 });
 
 test('cli: --batch 1 deletes the oldest package only, names it, and --batch-from repeats that batch', () => {
@@ -62,9 +71,9 @@ test('cli: --batch 1 deletes the oldest package only, names it, and --batch-from
   const one = run(dir, '--batch', '1', '--json', path.join(dir, 'plan.json'));
   assert.equal(one.status, 0, one.stderr);
   const plan = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json')));
-  assert.deepEqual(plan.batch, { size: 1, names: ['zzz'] }, 'zzz is older by build time, though later by name');
+  assert.deepEqual(plan.batch, { size: 1, names: ['zzz'], held: [] }, 'zzz is older by build time, though later by name');
   assert.deepEqual(plan.delete.map((r) => r.file).sort(), ['noarch/zzz-1-1.fc45.noarch.rpm', 'noarch/zzz-2-1.fc45.noarch.rpm']);
-  assert.match(one.stdout, /batch: 1 of the 2 package\(s\) with something to delete, oldest first \(at most 1\): zzz/);
+  assert.match(one.stdout, /batch: 1 of the 2 package\(s\) with something to delete, oldest first \(batch of 1; [^)]*\): zzz/);
   assert.match(one.stdout, /keep {3}2-1\.fc45 .*not in this run's batch of 1/);
   const again = run(dir, '--batch-from', path.join(dir, 'plan.json'), '--json', path.join(dir, 'again.json'));
   assert.equal(again.status, 0, again.stderr);
@@ -98,4 +107,20 @@ test('newestDeleted: a duplicate file of a kept build may go, the last file of i
   const pkgs = parsePrimary(dup, 'fedora/44', 'noarch');
   assert.deepEqual(newestDeleted(pkgs, new Set(['noarch/again/dup-2-1.fc45.noarch.rpm']), 2), []);
   assert.deepEqual(newestDeleted(pkgs, new Set(['noarch/again/dup-2-1.fc45.noarch.rpm', 'noarch/dup-2-1.fc45.noarch.rpm']), 2), ['fedora/44 dup 2-1.fc45 (noarch): one of the newest 2 builds for noarch']);
+});
+
+test('cli: a batch package held by a staying dependent does not count; the next oldest joins', () => {
+  const app = (v, t) => rpm('app', v, t).replace('<format>', `<format><rpm:requires><rpm:entry name="lib" flags="EQ" epoch="0" ver="${v}" rel="1.fc45"/></rpm:requires>`);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-held-'));
+  const rd = path.join(dir, 'rpm/fedora/45/noarch/repodata');
+  fs.mkdirSync(rd, { recursive: true });
+  fs.writeFileSync(path.join(rd, 'repomd.xml'), '<repomd><data type="primary"><location href="repodata/primary.xml"/></data></repomd>');
+  fs.writeFileSync(path.join(rd, 'primary.xml'), `<metadata>${['1', '2', '3', '4'].map((v, i) => app(v, 100 + i) + rpm('lib', v, 10 + i)).join('')}</metadata>`);
+  fs.writeFileSync(path.join(dir, 'keep.yml'), 'keep:\n');
+  const r = run(dir, '--batch', '1', '--json', path.join(dir, 'plan.json'));
+  assert.equal(r.status, 0, r.stderr);
+  const plan = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json')));
+  assert.deepEqual(plan.batch, { size: 1, names: ['lib', 'app'], held: [] }, 'lib alone deletes nothing: app joins, and both go');
+  assert.deepEqual(plan.delete.map((x) => x.name + x.version).sort(), ['app1-1.fc45', 'app2-1.fc45', 'lib1-1.fc45', 'lib2-1.fc45']);
+  fs.rmSync(dir, { recursive: true });
 });

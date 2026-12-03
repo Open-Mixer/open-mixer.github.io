@@ -698,6 +698,10 @@ export function selectRepo(pkgs, keep, opts = {}) {
     notes.push(`${p.name}: ${F.show(p.evr)} is dropped, its exact dependency has no build on every architecture`);
   }
 
+  // the batch (#35): what is outside it stays this run, before the closure, so a build of the batch that a staying
+  // package needs stays too and the plan never breaks what it was told to leave alone
+  if (opts.batch) for (const p of pkgs) if (!opts.batch.names.has(batchKey(p))) mark(p, opts.batch.why);
+
   // what a kept package needs and only a deleted package would provide stays as well
   const providers = providerIndex(binaries);
   const byFile = new Map(pkgs.map((p) => [p.file, p]));
@@ -858,28 +862,24 @@ export function newestDeleted(pkgs, deletedFiles, n, exempt = new Set()) {
   return [...out].sort();
 }
 
-// The batch: a scheduled prune deletes the builds of a few source packages per run, never the whole backlog at once
-// (owner, 2026-12-03: keep 2, remove slowly, #35). A row's package is its source package (an rpm's sourcerpm name,
-// a deb's Source, a source package's own name), so one package's rpm and deb builds go in the same run.
-// pick(rows, n) orders the packages that have something to delete by the oldest build time among their deletions
-// (rpm metadata carries it; a package whose deletions are debs only takes the oldest rpm build of the same source,
-// and one with no rpm build at all comes after every dated one), then by name, and returns the first n.
-// restrictToBatch moves every deletion outside the named packages back to keep, with the reason why.
-export const batchKey = (row) => (row.arch === 'src' ? row.name : sourceName(row) || row.name);
+// The batch: a scheduled prune deletes the old builds of a few packages per run, never the whole backlog at once
+// (owner, 2026-12-03: keep 2, remove slowly, #35). A package is a package name as dnf and apt list it (a binary
+// package's name; a source rpm's, its source name), the unit the owner counts the backlog in.
+// pickBatch(rows, n) orders the packages that have something to delete by the oldest build time among their
+// deletions (rpm metadata carries it; a deb takes the oldest rpm build of its source package, and one with no rpm
+// build at all comes after every dated one), then by name, and returns the first n.
+// selectRepo's batch option keeps everything outside the named packages, before its closure.
+export const batchKey = (row) => row.name;
+const ageKey = (row) => (row.arch === 'src' ? row.name : sourceName(row) || row.name);
 export function pickBatch(deletions, n, all = deletions) {
-  const minBuilt = (rows) => {
-    const m = new Map();
-    for (const r of rows) { const k = batchKey(r), t = r.built || Infinity; if (!m.has(k) || t < m.get(k)) m.set(k, t); }
-    return m;
-  };
-  const anyBuild = minBuilt(all);
-  const oldest = new Map([...minBuilt(deletions)].map(([k, t]) => [k, t === Infinity ? anyBuild.get(k) ?? Infinity : t]));
+  const bySource = new Map();
+  for (const r of all) { const k = ageKey(r); if (r.built && !(bySource.get(k) <= r.built)) bySource.set(k, r.built); }
+  const oldest = new Map();
+  for (const r of deletions) {
+    const k = batchKey(r), t = r.built || bySource.get(ageKey(r)) || Infinity;
+    if (!oldest.has(k) || t < oldest.get(k)) oldest.set(k, t);
+  }
   return [...oldest].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, n).map(([k]) => k);
-}
-export function restrictToBatch(result, names, why) {
-  const inBatch = new Set(names);
-  const moved = result.delete.filter((r) => !inBatch.has(batchKey(r)));
-  return { ...result, keep: [...result.keep, ...moved.map((r) => ({ ...r, reason: why }))], delete: result.delete.filter((r) => inBatch.has(batchKey(r))) };
 }
 
 export function report(results) {
