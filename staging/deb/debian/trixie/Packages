@@ -9580,6 +9580,39 @@ Description: first test of a Digidesign Control|24 or ProControl
  .
  Its documentation is on openmixer.org.
 
+Package: diginet-tools
+Architecture: amd64
+Version: 0.1.13
+Priority: optional
+Section: utils
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 106
+Depends: adduser, libcap2-bin, libc6 (>= 2.34), libdiginet-transport0 (>= 0.1.13), libdiginet0 (>= 0.1.13)
+Filename: ./amd64/diginet-tools_0.1.13_amd64.deb
+Size: 29320
+MD5sum: ea2cbd70132f9286d514fc789bb506dd
+SHA1: b5f246fab2ae4af5de80caf7d003068db8c7bc03
+SHA256: af296e0c25af29bf7c23956f37b7b1572f02da9ddef006abd539cc016d00e218
+SHA512: a22ba56be1c929d9664a7ec632eb2819b6a7396b58681d0d48e60a742b38d00d7e1c47cf47b1b713087b08ba6ffeecbe19d8a40f1f4dafb347daa0ca32d973cd
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: first test of a Digidesign Control|24 or ProControl
+ diginet-probe wakes a Control|24 or ProControl cabled to a network interface,
+ moves a fader, lights a lamp, writes a scribble strip, logs and decodes every
+ key, touch and turn, and ends with a summary of what the desk answered. It is
+ given the one capability it needs to open a packet socket, cap_net_raw, on
+ install.
+ .
+ diginet-census walks every control of the desk, one by one, with an operator
+ at the desk, and records what the desk sent in a form the test suite reads
+ back. It too is given cap_net_raw on install.
+ .
+ diginet-packet-helper opens the packet socket that hears a desk on every
+ network interface and hands it to the program that started it, so that
+ program needs no capability. It too is given cap_net_raw on install.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libdiginet-dev
 Architecture: amd64
 Version: 0.1.12
@@ -9596,6 +9629,32 @@ MD5sum: 1bb7836f9421efc62dd5ab8b00b8440e
 SHA1: c649b57d8435a71481aab17dce5a9c2b73093c79
 SHA256: 0abc1746e42089a7bd684aabbe274c724a9ce06bada2bd3790f60177de6b2ffb
 SHA512: 6652e4d887cd37de8574daa7cb4ba963ed06ed76e845868598ad1fd929db3b2c8b7ba4907d2d1c7f2d42d31a2b633c003572622d26514cec76f730b99863263d
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: Control|24 and ProControl libraries, development files
+ Headers, the pkg-config files libdiginet and libdiginet-transport, and the
+ Kaitai Struct grammar of the protocol, diginet.ksy, for building programs
+ that drive a Control|24 or ProControl; and libdiginet-emu, a static desk
+ emulator with its headers and pkg-config file, for testing them without a
+ desk.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libdiginet-dev
+Architecture: amd64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 108
+Depends: libdiginet0 (= 0.1.13), libdiginet-transport0 (= 0.1.13)
+Filename: ./amd64/libdiginet-dev_0.1.13_amd64.deb
+Size: 27036
+MD5sum: 021fc5fc061ee98bdec4c738ac6043bc
+SHA1: 928f1b4fcd19ad1fe2a192c6cb5df23230f0f07c
+SHA256: f78466726be1e22d4028b811bf54d13ff9ccd73ffc575914fdb31decfc7e2ae5
+SHA512: 612638685803324e5abdf089d9cb907a6eee763702294c35c50d121210b48ac19a0ba4750f50047d2a50e34c4b8a237cea75e18be129262b16232a65efd554b9
 Homepage: https://github.com/Open-Mixer/libdiginet
 Description: Control|24 and ProControl libraries, development files
  Headers, the pkg-config files libdiginet and libdiginet-transport, and the
@@ -9631,6 +9690,31 @@ Description: transport layer for the Digidesign Control|24 and ProControl
  .
  Its documentation is on openmixer.org.
 
+Package: libdiginet-transport0
+Architecture: amd64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 50
+Depends: libc6 (>= 2.17), libdiginet0 (>= 0.1.13)
+Filename: ./amd64/libdiginet-transport0_0.1.13_amd64.deb
+Size: 14692
+MD5sum: 0753821bf447cffb7b9e79ae77718a4a
+SHA1: dca89fb1f17bf72546a9bc9b52ad2785cb32616b
+SHA256: da4ae43d7d46bf0a7b0b4bf386e7a2d027b253c5c8a8e5fa8504ea5c87c498d2
+SHA512: bf9a4a92912d83f928d63ea4a69668ecbdb0273ddd709c0b65ddb84ae25654f2b079cadbb8b59dcf480cee5b14bf04e573892d161fd47774e58e1961ac032488
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: transport layer for the Digidesign Control|24 and ProControl
+ libdiginet-transport carries the protocol of libdiginet over the wire: the
+ packet socket, discovery, the online handshake, acknowledgements, a keepalive
+ that ACKs never starve, retransmit, back-off, latest-wins coalescing and
+ display pacing. It never wakes a desk another host is using.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libdiginet0
 Architecture: amd64
 Version: 0.1.12
@@ -9647,6 +9731,35 @@ MD5sum: ffd8f365c78aadc385ffc4b389a18333
 SHA1: 0164276ed8b0fa4b07b400a1708efd10235e1895
 SHA256: 60f0b5384fdcd50c1c1ab41c8e1a626a03e2ee577a226b3f97d7ee7038c2b125
 SHA512: 73533db3e41588f420959051276f856454459579d275b6f95b6462552c1103a29121ab8ff1b4eb1ad1457ebe6fed8eb5cef7192bd3fb4649efc31355463b67fe
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: protocol library for the Digidesign Control|24 and ProControl
+ libdiginet speaks DigiNet, the raw Ethernet protocol of the Digidesign
+ Control|24 and ProControl control surfaces, so a Linux mixer or DAW can drive
+ one again: motor faders and their touch, V-Pots and their LED rings, every key
+ and lamp, scribble strips, meters, the counter and the jog wheel.
+ .
+ This is the protocol: the frame grammar, encoders and decoders for every
+ control, and one personality per desk. It refuses to encode the desk's
+ memory-writing message family.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libdiginet0
+Architecture: amd64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 58
+Depends: libc6 (>= 2.14)
+Filename: ./amd64/libdiginet0_0.1.13_amd64.deb
+Size: 15544
+MD5sum: a9f49c73098c45c8e554dfbb31ddf0ab
+SHA1: eca910e95c051fb81e3f4727d166d55de00e885a
+SHA256: aef920d8f9bd078ae477fb0e72674e12221355de6639bde2398a56c2eef8744f
+SHA512: e0d3e77cc8955bed93f49088c8932d2b2174b18936ec700d53ddc8611393dc16faefd7c8c9d729d437d496df250243667ecf72be56544920ec9c34a8778ea6fb
 Homepage: https://github.com/Open-Mixer/libdiginet
 Description: protocol library for the Digidesign Control|24 and ProControl
  libdiginet speaks DigiNet, the raw Ethernet protocol of the Digidesign
@@ -14337,6 +14450,39 @@ Description: first test of a Digidesign Control|24 or ProControl
  .
  Its documentation is on openmixer.org.
 
+Package: diginet-tools
+Architecture: arm64
+Version: 0.1.13
+Priority: optional
+Section: utils
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 222
+Depends: adduser, libcap2-bin, libc6 (>= 2.34), libdiginet-transport0 (>= 0.1.13), libdiginet0 (>= 0.1.13)
+Filename: ./arm64/diginet-tools_0.1.13_arm64.deb
+Size: 29048
+MD5sum: bb6ce9f00a54c528f4e730c7e37b6dfe
+SHA1: 8816345597ba18b53ff26854a22419d4d1f76c05
+SHA256: d936a4a8dda6d8dea058d098fbb84a5844775bad907d372043d2ae05f90ad9ae
+SHA512: 4b1af8b1d1b33e6893613051055027e51134116ff837464f043f81fd2c6c61841814f9143ab64f4a19e85717379ed7e7b260cb534b53210ad5bf6d9ce3a6fdea
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: first test of a Digidesign Control|24 or ProControl
+ diginet-probe wakes a Control|24 or ProControl cabled to a network interface,
+ moves a fader, lights a lamp, writes a scribble strip, logs and decodes every
+ key, touch and turn, and ends with a summary of what the desk answered. It is
+ given the one capability it needs to open a packet socket, cap_net_raw, on
+ install.
+ .
+ diginet-census walks every control of the desk, one by one, with an operator
+ at the desk, and records what the desk sent in a form the test suite reads
+ back. It too is given cap_net_raw on install.
+ .
+ diginet-packet-helper opens the packet socket that hears a desk on every
+ network interface and hands it to the program that started it, so that
+ program needs no capability. It too is given cap_net_raw on install.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libdiginet-dev
 Architecture: arm64
 Version: 0.1.12
@@ -14353,6 +14499,32 @@ MD5sum: 1154618e6f16b6f106314ff354c6514c
 SHA1: 624f3c2482f04a22c7043e0e653c7f798c351b24
 SHA256: 8712010215e4faaf143a3b7e439762ec89668caa9c83b29a0d79665fceee0262
 SHA512: 9a8b980acacfe2f4cc687d475e2da177c9ebdf90ce880bf07a4a53f573acf62633a05d92c9609b119a8ec892f0eaf449607a22fb588a9e0b89f9eb99e81d3329
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: Control|24 and ProControl libraries, development files
+ Headers, the pkg-config files libdiginet and libdiginet-transport, and the
+ Kaitai Struct grammar of the protocol, diginet.ksy, for building programs
+ that drive a Control|24 or ProControl; and libdiginet-emu, a static desk
+ emulator with its headers and pkg-config file, for testing them without a
+ desk.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libdiginet-dev
+Architecture: arm64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 108
+Depends: libdiginet0 (= 0.1.13), libdiginet-transport0 (= 0.1.13)
+Filename: ./arm64/libdiginet-dev_0.1.13_arm64.deb
+Size: 27156
+MD5sum: ee7c9a01977332b6ade8aa203483f25a
+SHA1: d94075b33a9879e98f2b7a72dff608314c093de6
+SHA256: 32e31be544d4e26890627a87c48b0174d7b3d11f8e655546130f0a0a85adb156
+SHA512: 898cf62888991c7e2829a8a14bf561da91368831ce67ee0a0aaf5f5e308c49bb062ae77ef665b65411a0048159a79c53a7d73cab34a46a1b1bcb75a2d722967b
 Homepage: https://github.com/Open-Mixer/libdiginet
 Description: Control|24 and ProControl libraries, development files
  Headers, the pkg-config files libdiginet and libdiginet-transport, and the
@@ -14388,6 +14560,31 @@ Description: transport layer for the Digidesign Control|24 and ProControl
  .
  Its documentation is on openmixer.org.
 
+Package: libdiginet-transport0
+Architecture: arm64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 82
+Depends: libc6 (>= 2.17), libdiginet0 (>= 0.1.13)
+Filename: ./arm64/libdiginet-transport0_0.1.13_arm64.deb
+Size: 14888
+MD5sum: 5eab286789bb713df56c0cb543311016
+SHA1: f4f71adfcdc8513822f1a6c657b5b9ebf7bad6a1
+SHA256: 73e68677d5b9c12218b0eaa0513fb01d7a4f1cd6006e258d45115e28fa83e598
+SHA512: d97eb54e6bc855a38bfc29c186f74e840fd025cc135384aa865ed66fd4d6b241e147bcb905d65a64626040931fe162fd9b2cc8f6a390e90e040cbc80f02b92a8
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: transport layer for the Digidesign Control|24 and ProControl
+ libdiginet-transport carries the protocol of libdiginet over the wire: the
+ packet socket, discovery, the online handshake, acknowledgements, a keepalive
+ that ACKs never starve, retransmit, back-off, latest-wins coalescing and
+ display pacing. It never wakes a desk another host is using.
+ .
+ Its documentation is on openmixer.org.
+
 Package: libdiginet0
 Architecture: arm64
 Version: 0.1.12
@@ -14404,6 +14601,35 @@ MD5sum: a2c4bf104e53cfb07c88d62fdc455a9b
 SHA1: e6d81e42ec4de259e09a0c0651f303610b65c6d2
 SHA256: d66f2c196ec0d7d3751848ad2f279946d295e30484ac24ad3fef53c08747b959
 SHA512: bd0222bf6da45754808f90dca70d7c2f5138ff02e0b64aa51b3b04ee6b0352dbef7fb74992fe575ac710e34fa6680c1b8dd49c5dd1f6ac963f14ea36cfff31c0
+Homepage: https://github.com/Open-Mixer/libdiginet
+Description: protocol library for the Digidesign Control|24 and ProControl
+ libdiginet speaks DigiNet, the raw Ethernet protocol of the Digidesign
+ Control|24 and ProControl control surfaces, so a Linux mixer or DAW can drive
+ one again: motor faders and their touch, V-Pots and their LED rings, every key
+ and lamp, scribble strips, meters, the counter and the jog wheel.
+ .
+ This is the protocol: the frame grammar, encoders and decoders for every
+ control, and one personality per desk. It refuses to encode the desk's
+ memory-writing message family.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libdiginet0
+Architecture: arm64
+Version: 0.1.13
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: libdiginet
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 82
+Depends: libc6 (>= 2.17)
+Filename: ./arm64/libdiginet0_0.1.13_arm64.deb
+Size: 15432
+MD5sum: 17b097eb12e06d5875b5883320030f34
+SHA1: e0a1dbe7ab0cd309ed5ae2d7392dfb4726840395
+SHA256: 2b0679833dfc1ad572c73245e33ae9776d8897dd085d4a705eb15c79afd610be
+SHA512: 6b85c90970c01b35edf6f9f509c58fae9794da47cc78a2fd8a7b5808d502e2f83e71390ee18e93e3a050d80729df2d7401f06ba627964a63b5149f76df410452
 Homepage: https://github.com/Open-Mixer/libdiginet
 Description: protocol library for the Digidesign Control|24 and ProControl
  libdiginet speaks DigiNet, the raw Ethernet protocol of the Digidesign
