@@ -6,7 +6,8 @@
 //
 //   select.mjs --keep keep.yml [--pins pins.json] --tree <channel checkout> [--json plan.json] [--expect-clean]
 //   --keeplist channel/keep-list.txt   the generated pins of Open-Mixer/.github; --newest N keeps the N newest builds of
-//                                      every package per architecture (default 1); a keep-list line the channel does not serve exits 1
+//                                      every package per architecture (default 1); a keep-list line the channel does not serve
+//                                      is printed as a note (it protects nothing) and is not a failure
 //   select.mjs --keep keep.yml --tree <channel checkout> --check plan.json
 //   select.mjs --keep keep.yml [--pins pins.json] --url https://www.openmixer.org [--rpm fedora/44/x86_64,...] [--deb bookworm,...]
 //
@@ -209,6 +210,9 @@ async function main() {
   if (plan.notes.length) console.log(`\nnotes:\n${plan.notes.map((n) => '  ' + n).join('\n')}`);
   if (plan.alreadyUninstallable.length) console.log(`\nkept packages that already did not install before the plan (not its doing, not a refusal):\n${plan.alreadyUninstallable.map((n) => '  ' + n).join('\n')}`);
   if (plan.pendingPins.length) console.log(`\nkeep-list floors pending (the channel serves no such package yet; not a refusal, resolved when it is served):\n${plan.pendingPins.map((n) => '  ' + n).join('\n')}`);
+  // a pin the channel does not serve protects nothing (the prune deletes only what is served): named, never a refusal
+  // (2026-11-27: five zynthian-sys omx-track pins on trixie/arm64 stopped every plan for a week, open-mixer.github.io#35)
+  if (plan.missingPins.length) console.log(`\nkeep-list lines the channel does not serve (a note: nothing of theirs to keep):\n${plan.missingPins.map((n) => '  ' + n).join('\n')}`);
   if (plan.warnings.length) console.log(`\nkeep.yml pins that match nothing:\n${plan.warnings.map((n) => '  ' + n).join('\n')}`);
   const count = (rows, f) => rows.filter((r) => r.format === f).length;
   console.log('\nsummary:');
@@ -220,10 +224,6 @@ async function main() {
   if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(plan, null, 2) + '\n');
   if (plan.refused.length) {
     console.error(`the drop names a cell its index cannot remove alone:\n${plan.refused.map((n) => '  ' + n).join('\n')}`);
-    process.exit(1);
-  }
-  if (plan.missingPins.length) {
-    console.error(`the keep-list names versions the channel does not serve:\n${plan.missingPins.map((n) => '  ' + n).join('\n')}`);
     process.exit(1);
   }
   if (plan.lost.length && drops.length) {

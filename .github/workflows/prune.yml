@@ -4,7 +4,7 @@ name: Prune the package repository
 # ruling of 2026-11-08, newest 2 since 2026-11-18) plus the pinned versions, and removes everything else. Run by hand, from main. The pinned
 # versions are keep.yml's, the generated channel/keep-list.txt of Open-Mixer/.github (the pins of the worker
 # image, the Zynthian omx-track install sets, plugin-qualify and .github/pins.txt, one line each naming its pin;
-# a line the channel does not serve fails the plan) and the ones openmixer's main and integration/* branches pin (.github/pins.txt, the @openmixer
+# a line the channel does not serve is a note: it protects nothing) and the ones openmixer's main and integration/* branches pin (.github/pins.txt, the @openmixer
 # specifiers of packages/*/package.json and pnpm-lock.yaml), read by .github/prune/pins.mjs; a plan that would
 # delete a pinned version fails, and so does one that leaves a kept package uninstallable (a dependency, a rich
 # range like (a >= 1 with a < 2) included, whose only satisfier it deletes).
