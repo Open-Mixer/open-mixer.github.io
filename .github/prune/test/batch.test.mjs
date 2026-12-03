@@ -92,3 +92,10 @@ test('newestDeleted names a deletion among the newest builds, per architecture, 
   assert.deepEqual(newestDeleted(pkgs, new Set([file('zzz', '3')]), 2, new Set(['zzz 3-1.fc45'])), []);
   assert.deepEqual(newestDeleted(pkgs, new Set([file('zzz', '2')]), 3).length, 1, 'newest 3: the second oldest of four is kept');
 });
+
+test('newestDeleted: a duplicate file of a kept build may go, the last file of it may not', () => {
+  const dup = `<metadata>${rpm('dup', '1', 1)}${rpm('dup', '2', 2)}${rpm('dup', '2', 3).replace('href="dup-2', 'href="again/dup-2')}</metadata>`;
+  const pkgs = parsePrimary(dup, 'fedora/44', 'noarch');
+  assert.deepEqual(newestDeleted(pkgs, new Set(['noarch/again/dup-2-1.fc45.noarch.rpm']), 2), []);
+  assert.deepEqual(newestDeleted(pkgs, new Set(['noarch/again/dup-2-1.fc45.noarch.rpm', 'noarch/dup-2-1.fc45.noarch.rpm']), 2), ['fedora/44 dup 2-1.fc45 (noarch): one of the newest 2 builds for noarch']);
+});

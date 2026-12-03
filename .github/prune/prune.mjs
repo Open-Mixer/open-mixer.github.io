@@ -823,8 +823,8 @@ export function selectNpm(name, packument, keep) {
 // ---------------------------------------------------------------- the report
 
 // per package and format: what stays and what goes, the architectures of one build folded into one line
-// The newest-N guard, checked on the plan apart from the selection that made it (#35): no deleted build is one of the
-// n newest builds (version-release) of its package for an architecture of its repository. Returns one line per
+// The newest-N guard, checked on the plan apart from the selection that made it (#35): none of the n newest builds
+// (version-release) of a package for an architecture of its repository loses its every file. Returns one line per
 // violation, naming package, build and architecture; the caller refuses the plan on any. `exempt` holds
 // "<name> <version>" of builds the selection itself drops on purpose (an indep build whose exact dependency has no
 // build on every architecture, named in its notes).
@@ -846,9 +846,12 @@ export function newestDeleted(pkgs, deletedFiles, n, exempt = new Set()) {
         if (top.length === n) break;
         top.push(b.evr);
       }
-      for (const b of own) {
-        if (!deletedFiles.has(b.file) || !top.some((e) => F.cmp(e, b.evr) === 0) || exempt.has(`${name} ${F.show(b.evr)}`)) continue;
-        out.add(`${b.repo} ${name} ${F.show(b.evr)} (${b.arch}): one of the newest ${n} builds for ${a}`);
+      // a build is deleted when no file of it is left for the architecture: a duplicate file of a kept build (the
+      // same version-release twice in the index) may go
+      for (const e of top) {
+        const files = own.filter((b) => F.cmp(e, b.evr) === 0);
+        if (files.some((b) => !deletedFiles.has(b.file)) || exempt.has(`${name} ${F.show(e)}`)) continue;
+        for (const b of files) out.add(`${b.repo} ${name} ${F.show(b.evr)} (${b.arch}): one of the newest ${n} builds for ${a}`);
       }
     }
   }
