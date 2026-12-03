@@ -320,6 +320,8 @@ export function parsePrimary(xml, repo, dir) {
       format: 'rpm', repo, dir, name, arch, evr,
       file: `${dir}/${unxml(b.match(/<location [^>]*href="([^"]*)"/)[1])}`,
       size: Number(attr((b.match(/<size [^>]*\/>/) || [''])[0], 'package') || 0),
+      // the build time (seconds since the epoch), for the batch's oldest-first order; 0 when the index has none
+      built: Number(attr((b.match(/<time [^>]*\/>/) || [''])[0], 'build') || 0),
       source: (b.match(/<rpm:sourcerpm>([^<]*)<\/rpm:sourcerpm>/) || [])[1] || null,
       provides,
       // a rich dependency is read by parseRich; if/unless/else and file paths are left to dnf
@@ -612,7 +614,7 @@ function selectDrop(pkgs, F, drops) {
     }
   }
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     const d = dropFor(F, p, drops);
     if (d && d.binary) out.delete.push({ ...row, reason: `binary entry ${dropEntry(d)}` });
     else if (d) out.delete.push(row);
@@ -749,7 +751,7 @@ export function selectRepo(pkgs, keep, opts = {}) {
   };
   const out = { keep: [], delete: [], notes };
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     if (F.id === 'deb' && kept.has(p.file) && p.arch !== 'src') { const needs = needsOf(p); if (needs.length) row.needs = needs; }
     if (kept.has(p.file)) out.keep.push({ ...row, reason: kept.get(p.file) });
     else out.delete.push(row);
@@ -821,6 +823,62 @@ export function selectNpm(name, packument, keep) {
 // ---------------------------------------------------------------- the report
 
 // per package and format: what stays and what goes, the architectures of one build folded into one line
+// The newest-N guard, checked on the plan apart from the selection that made it (#35): no deleted build is one of the
+// n newest builds (version-release) of its package for an architecture of its repository. Returns one line per
+// violation, naming package, build and architecture; the caller refuses the plan on any. `exempt` holds
+// "<name> <version>" of builds the selection itself drops on purpose (an indep build whose exact dependency has no
+// build on every architecture, named in its notes).
+export function newestDeleted(pkgs, deletedFiles, n, exempt = new Set()) {
+  if (!pkgs.length) return [];
+  const F = fmt[pkgs[0].format];
+  const binaries = pkgs.filter((p) => p.arch !== 'src');
+  const arches = [...new Set(binaries.map((p) => p.arch).filter((a) => a !== F.indep))].sort();
+  const archList = arches.length ? arches : [F.indep];
+  const out = new Set();
+  const byName = new Map();
+  for (const p of binaries) (byName.get(p.name) || byName.set(p.name, []).get(p.name)).push(p);
+  for (const [name, builds] of byName) {
+    for (const a of archList) {
+      const own = builds.filter((b) => b.arch === a || b.arch === F.indep);
+      const top = [];
+      for (const b of [...own].sort((x, y) => F.cmp(y.evr, x.evr))) {
+        if (top.some((e) => F.cmp(e, b.evr) === 0)) continue;
+        if (top.length === n) break;
+        top.push(b.evr);
+      }
+      for (const b of own) {
+        if (!deletedFiles.has(b.file) || !top.some((e) => F.cmp(e, b.evr) === 0) || exempt.has(`${name} ${F.show(b.evr)}`)) continue;
+        out.add(`${b.repo} ${name} ${F.show(b.evr)} (${b.arch}): one of the newest ${n} builds for ${a}`);
+      }
+    }
+  }
+  return [...out].sort();
+}
+
+// The batch: a scheduled prune deletes the builds of a few source packages per run, never the whole backlog at once
+// (owner, 2026-12-03: keep 2, remove slowly, #35). A row's package is its source package (an rpm's sourcerpm name,
+// a deb's Source, a source package's own name), so one package's rpm and deb builds go in the same run.
+// pick(rows, n) orders the packages that have something to delete by the oldest build time among their deletions
+// (rpm metadata carries it; a package whose deletions are debs only takes the oldest rpm build of the same source,
+// and one with no rpm build at all comes after every dated one), then by name, and returns the first n.
+// restrictToBatch moves every deletion outside the named packages back to keep, with the reason why.
+export const batchKey = (row) => (row.arch === 'src' ? row.name : sourceName(row) || row.name);
+export function pickBatch(deletions, n, all = deletions) {
+  const minBuilt = (rows) => {
+    const m = new Map();
+    for (const r of rows) { const k = batchKey(r), t = r.built || Infinity; if (!m.has(k) || t < m.get(k)) m.set(k, t); }
+    return m;
+  };
+  const anyBuild = minBuilt(all);
+  const oldest = new Map([...minBuilt(deletions)].map(([k, t]) => [k, t === Infinity ? anyBuild.get(k) ?? Infinity : t]));
+  return [...oldest].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, n).map(([k]) => k);
+}
+export function restrictToBatch(result, names, why) {
+  const inBatch = new Set(names);
+  const moved = result.delete.filter((r) => !inBatch.has(batchKey(r)));
+  return { ...result, keep: [...result.keep, ...moved.map((r) => ({ ...r, reason: why }))], delete: result.delete.filter((r) => inBatch.has(batchKey(r))) };
+}
+
 export function report(results) {
   const lines = [];
   const groups = new Map();
