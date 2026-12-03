@@ -320,6 +320,8 @@ export function parsePrimary(xml, repo, dir) {
       format: 'rpm', repo, dir, name, arch, evr,
       file: `${dir}/${unxml(b.match(/<location [^>]*href="([^"]*)"/)[1])}`,
       size: Number(attr((b.match(/<size [^>]*\/>/) || [''])[0], 'package') || 0),
+      // the build time (seconds since the epoch), for the batch's oldest-first order; 0 when the index has none
+      built: Number(attr((b.match(/<time [^>]*\/>/) || [''])[0], 'build') || 0),
       source: (b.match(/<rpm:sourcerpm>([^<]*)<\/rpm:sourcerpm>/) || [])[1] || null,
       provides,
       // a rich dependency is read by parseRich; if/unless/else and file paths are left to dnf
@@ -612,7 +614,7 @@ function selectDrop(pkgs, F, drops) {
     }
   }
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     const d = dropFor(F, p, drops);
     if (d && d.binary) out.delete.push({ ...row, reason: `binary entry ${dropEntry(d)}` });
     else if (d) out.delete.push(row);
@@ -696,6 +698,10 @@ export function selectRepo(pkgs, keep, opts = {}) {
     notes.push(`${p.name}: ${F.show(p.evr)} is dropped, its exact dependency has no build on every architecture`);
   }
 
+  // the batch (#35): what is outside it stays this run, before the closure, so a build of the batch that a staying
+  // package needs stays too and the plan never breaks what it was told to leave alone
+  if (opts.batch) for (const p of pkgs) if (!opts.batch.names.has(batchKey(p))) mark(p, opts.batch.why);
+
   // what a kept package needs and only a deleted package would provide stays as well
   const providers = providerIndex(binaries);
   const byFile = new Map(pkgs.map((p) => [p.file, p]));
@@ -749,7 +755,7 @@ export function selectRepo(pkgs, keep, opts = {}) {
   };
   const out = { keep: [], delete: [], notes };
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     if (F.id === 'deb' && kept.has(p.file) && p.arch !== 'src') { const needs = needsOf(p); if (needs.length) row.needs = needs; }
     if (kept.has(p.file)) out.keep.push({ ...row, reason: kept.get(p.file) });
     else out.delete.push(row);
@@ -821,6 +827,61 @@ export function selectNpm(name, packument, keep) {
 // ---------------------------------------------------------------- the report
 
 // per package and format: what stays and what goes, the architectures of one build folded into one line
+// The newest-N guard, checked on the plan apart from the selection that made it (#35): none of the n newest builds
+// (version-release) of a package for an architecture of its repository loses its every file. Returns one line per
+// violation, naming package, build and architecture; the caller refuses the plan on any. `exempt` holds
+// "<name> <version>" of builds the selection itself drops on purpose (an indep build whose exact dependency has no
+// build on every architecture, named in its notes).
+export function newestDeleted(pkgs, deletedFiles, n, exempt = new Set()) {
+  if (!pkgs.length) return [];
+  const F = fmt[pkgs[0].format];
+  const binaries = pkgs.filter((p) => p.arch !== 'src');
+  const arches = [...new Set(binaries.map((p) => p.arch).filter((a) => a !== F.indep))].sort();
+  const archList = arches.length ? arches : [F.indep];
+  const out = new Set();
+  const byName = new Map();
+  for (const p of binaries) (byName.get(p.name) || byName.set(p.name, []).get(p.name)).push(p);
+  for (const [name, builds] of byName) {
+    for (const a of archList) {
+      const own = builds.filter((b) => b.arch === a || b.arch === F.indep);
+      const top = [];
+      for (const b of [...own].sort((x, y) => F.cmp(y.evr, x.evr))) {
+        if (top.some((e) => F.cmp(e, b.evr) === 0)) continue;
+        if (top.length === n) break;
+        top.push(b.evr);
+      }
+      // a build is deleted when no file of it is left for the architecture: a duplicate file of a kept build (the
+      // same version-release twice in the index) may go
+      for (const e of top) {
+        const files = own.filter((b) => F.cmp(e, b.evr) === 0);
+        if (files.some((b) => !deletedFiles.has(b.file)) || exempt.has(`${name} ${F.show(e)}`)) continue;
+        for (const b of files) out.add(`${b.repo} ${name} ${F.show(b.evr)} (${b.arch}): one of the newest ${n} builds for ${a}`);
+      }
+    }
+  }
+  return [...out].sort();
+}
+
+// The batch: a scheduled prune deletes the old builds of a few packages per run, never the whole backlog at once
+// (owner, 2026-12-03: keep 2, remove slowly, #35). A package is a package name as dnf and apt list it (a binary
+// package's name; a source rpm's, its source name), the unit the owner counts the backlog in.
+// pickBatch(rows, n) orders the packages that have something to delete by the oldest build time among their
+// deletions (rpm metadata carries it; a deb takes the oldest rpm build of its source package, and one with no rpm
+// build at all comes after every dated one), then by name, and returns the first n.
+// selectRepo's batch option keeps everything outside the named packages, before its closure.
+export const batchKey = (row) => row.name;
+const ageKey = (row) => (row.arch === 'src' ? row.name : sourceName(row) || row.name);
+export function pickBatch(deletions, n, all = deletions) {
+  const bySource = new Map();
+  for (const r of all) { const k = ageKey(r); if (r.built && !(bySource.get(k) <= r.built)) bySource.set(k, r.built); }
+  const oldest = new Map();
+  for (const r of deletions) {
+    const k = batchKey(r), t = r.built || bySource.get(ageKey(r)) || Infinity;
+    if (!oldest.has(k) || t < oldest.get(k)) oldest.set(k, t);
+  }
+  return [...oldest].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, n).map(([k]) => k);
+}
+
 export function report(results) {
   const lines = [];
   const groups = new Map();

@@ -94,7 +94,8 @@ test('a re-publish that leaves a directory unsigned fails the step', () => {
 
 test('prune.yml: the rpm job regenerates only through rpm-metadata.sh, given the plan\'s rpm delete list', () => {
   const rpmJob = workflow.slice(workflow.indexOf('\n  rpm:\n'), workflow.indexOf('\n  deb:\n'));
-  assert.match(rpmJob, /\.self\/\.github\/prune\/rpm-metadata\.sh build\/channel rpm-delete\.txt "\$OPENMIXER_GPG_KEY_ID" \.fmx\/\.github\/actions\/publish-rpms\/publish-tree\.sh/);
+  assert.match(rpmJob, /\.self\/\.github\/prune\/rpm-metadata\.sh "\$CH" rpm-delete\.txt "\$OPENMIXER_GPG_KEY_ID" \.fmx\/\.github\/actions\/publish-rpms\/publish-tree\.sh/);
+  assert.match(rpmJob, /CH: build\/channel\/\$\{\{ needs\.plan\.outputs\.tree \}\}/, "the tree pruned is the plan's (#35)");
   assert.equal(rpmJob.match(/publish-tree\.sh/g).length, 1, 'no other call of publish-tree.sh in the rpm job');
   // the delete list the script reads is the one the deletion step wrote, before it
   assert.ok(rpmJob.indexOf('> rpm-delete.txt') < rpmJob.indexOf('rpm-metadata.sh'));

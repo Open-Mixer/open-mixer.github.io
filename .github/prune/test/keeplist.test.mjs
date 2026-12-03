@@ -81,7 +81,7 @@ test('keep-list: a pin the channel does not serve is named (missing pin)', () =>
   assert.deepEqual(m.map((x) => x.split(':')[0]), ['foo 9.9-1 debian/bookworm/*', 'foo >=2.0 debian/bookworm/*', 'gone newest debian/bookworm/amd64', 'foo newest debian/trixie/*']);
 });
 
-test('cli: select.mjs exits 1 on a missing pin and on a tampered keep-list; --newest 3 prints sizes', () => {
+test('cli: a missing pin is a note and the plan exits 0; a tampered keep-list exits 1; --newest 3 prints sizes', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'keeplist-'));
   const suite = path.join(dir, 'deb/debian/bookworm');
   fs.mkdirSync(suite, { recursive: true });
@@ -95,8 +95,9 @@ test('cli: select.mjs exits 1 on a missing pin and on a tampered keep-list; --ne
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /deb: keep 4 \(0\.0 MiB\), delete 1 \(0\.0 MiB\)/);
   const gone = run(keepList([['foo', '7.7-1', 'debian/bookworm/*', 'p1']]));
-  assert.equal(gone.status, 1);
-  assert.match(gone.stderr, /does not serve[\s\S]*foo 7\.7-1/);
+  assert.equal(gone.status, 0, gone.stderr);
+  assert.match(gone.stdout, /does not serve \(a note[\s\S]*foo 7\.7-1/);
+  assert.match(gone.stdout, /deb: keep 3 \(0\.0 MiB\), delete 2/, 'an unserved pin keeps nothing and stops nothing');
   const bad = run(keepList([['foo', '1.0-1', 'debian/bookworm/*', 'p1']]).replace('1.0-1', '1.1-1'));
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /sum/);
@@ -130,7 +131,7 @@ test('keep-list: a pending:>=floor line is named as pending, never a missing pin
   assert.throws(() => parseKeepList(keepList([['foo', 'pending:1.0-1', 'debian/bookworm/*', 'p']])), /bad version/);
 });
 
-test('cli: a pending line prints and the plan exits 0; the same line without pending: exits 1', () => {
+test('cli: a pending line prints as pending; the same line without pending: prints as not served; both exit 0', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'keeplist-'));
   const suite = path.join(dir, 'deb/debian/bookworm');
   fs.mkdirSync(suite, { recursive: true });
@@ -143,6 +144,9 @@ test('cli: a pending line prints and the plan exits 0; the same line without pen
   const pend = run('pending:>=0.5');
   assert.equal(pend.status, 0, pend.stderr);
   assert.match(pend.stdout, /floors pending[\s\S]*foo-devel >=0\.5/);
-  assert.equal(run('>=0.5').status, 1);
+  const gone = run('>=0.5');
+  assert.equal(gone.status, 0, gone.stderr);
+  assert.match(gone.stdout, /does not serve \(a note[\s\S]*foo-devel >=0\.5/);
+  assert.doesNotMatch(gone.stdout, /floors pending/);
   fs.rmSync(dir, { recursive: true });
 });

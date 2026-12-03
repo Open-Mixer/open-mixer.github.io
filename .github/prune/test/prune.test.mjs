@@ -215,11 +215,8 @@ test('keep.yml is read in its one shape', () => {
 test('the repository keep.yml reads and names what the operator ruled', () => {
   const real = parseKeep(fs.readFileSync(path.join(here, '..', '..', '..', 'keep.yml'), 'utf8'));
   const flat = real.flatMap((e) => ['rpm', 'deb', 'npm'].flatMap((f) => (e[f] || []).map((n) => `${f} ${n} ${e.version}`))).sort();
-  assert.deepEqual(flat, [
-    'deb libomx-contract-dev 2.6.0',
-    'npm @openmixer/omx-contract 2.6.0',
-    'rpm omx-contract-devel 2.3.0', 'rpm omx-contract-devel 2.6.0', 'rpm omx-dsp-devel 0.6.1',
-  ]);
+  // omx-contract 2.6.0 and 2.3.0 left on 2026-12-03: the channel serves neither (pre-rename versions, purged), #35
+  assert.deepEqual(flat, ['rpm omx-dsp-devel 0.6.1']);
   for (const e of real) assert.ok(e.reason.length > 10);
 });
 
