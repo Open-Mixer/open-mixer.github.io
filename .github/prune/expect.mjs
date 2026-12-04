@@ -8,13 +8,22 @@
 //   expect.mjs --plan plan.json --format deb --repo debian/bookworm --arch amd64
 //
 // prints one line per kept package the architecture installs ("install <spec>[,<spec>...]", as dnf or apt
-// takes them) and one per package name with the version that must resolve as the newest ("newest <name> <version>").
+// takes them), one per package name with the version that must resolve as the newest ("newest <name> <version>"),
+// and one per build the plan deletes in the cell ("mask <name>-<version>-<release>.<arch>" for rpm, a dnf exclude;
+// "mask <name> <version>" for deb, an apt pin at -1). The masks make the channel as it is served look like the
+// planned one, so the check runs on the plan before anything is pushed, and the apply needs it green. Measured on the
+// served channel, 2026-12-04: fc45 x86_64 omx-clap-host resolves 0.38.1-1.fc45 unmasked and 0.37.0-1.fc45 with
+// --exclude=omx-clap-host-0.38.1-1.fc45.x86_64, and installing the excluded build fails (exit 1); trixie's candidate
+// moves from 0.38.1 to 0.37.0 under the -1 pin. An apt pin does not stop an explicit name=version install (exit 0),
+// which is why only kept builds (and their kept `needs`) ever appear on an install line.
 import fs from 'node:fs';
 import { rpmEvrCmp, debVersionCmp } from './prune.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); if (i < 0) throw new Error(`${k} is required`); return args[i + 1]; };
 const plan = JSON.parse(fs.readFileSync(opt('--plan'), 'utf8'));
+// a plan without its deletions would mask nothing and check the channel as served, not the plan: refused
+if (!Array.isArray(plan.keep) || !Array.isArray(plan.delete)) throw new Error(`${opt('--plan')}: not a plan (no keep and delete lists)`);
 const format = opt('--format'), repo = opt('--repo'), arch = opt('--arch');
 const indep = format === 'rpm' ? 'noarch' : 'all';
 
@@ -45,3 +54,5 @@ for (const r of rows) {
   if (!newest.has(r.name) || cmp(r.version, newest.get(r.name)) > 0) newest.set(r.name, r.version);
 }
 for (const [name, version] of [...newest].sort()) console.log(`newest ${name} ${version}`);
+const gone = plan.delete.filter((k) => k.format === format && k.repo === repo && (k.arch === arch || k.arch === indep));
+for (const r of gone) console.log(format === 'rpm' ? `mask ${r.name}-${r.version.replace(/^\d+:/, '')}.${r.arch}` : `mask ${r.name} ${r.version}`);
