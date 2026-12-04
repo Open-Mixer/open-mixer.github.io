@@ -476,7 +476,14 @@ function uninstallableRows(pkgs, keptFiles) {
 // is not the plan's doing: its line goes to `already` ("already uninstallable, unchanged") and does not fail
 // the plan. Everything else stays in `refused`, exactly as uninstallable() reports it. (ruled 2026-11-16: a
 // trixie/amd64 plugin-qualify retirement was refused over dependents apt could not install either way.)
-export function judgeUninstallable(pkgs, keptFiles, { installableBefore = installsBefore } = {}) {
+//
+// opts.owned: the names the channel serves in this format anywhere (every release and architecture, select.mjs). A
+// requirement on such a name that no build of the kept package's own cell satisfies, kept or deleted, cannot be
+// the distribution's: the cell lost it (2026-11-25: a drop whose --cells left aarch64 unjudged took omx-clap-core,
+// omx-clap-host 0.31 and plugin-hostd 0.20 from fedora/45 aarch64 and left plugin-qualify 0.20.3 there, and every
+// plan after it passed that as "from the distribution" until dnf refused it after a push). The plan cannot keep
+// what is not there, so the build is named in `already` with the requirement and its cell; never a refusal.
+export function judgeUninstallable(pkgs, keptFiles, { installableBefore = installsBefore, owned = new Set() } = {}) {
   const refused = [], already = [];
   const memo = new Map();
   for (const r of uninstallableRows(pkgs, keptFiles)) {
@@ -485,7 +492,34 @@ export function judgeUninstallable(pkgs, keptFiles, { installableBefore = instal
     if (memo.get(k)) refused.push(r.line);
     else already.push(`${r.pkg.format} ${r.pkg.repo} ${r.pkg.name} ${fmt[r.pkg.format].show(r.pkg.evr)} (${r.arch}): already uninstallable, unchanged`);
   }
+  already.push(...unmetInCell(pkgs, keptFiles, owned));
   return { refused, already: [...new Set(already)] };
+}
+
+// the kept binaries with a requirement on a name of the channel (this repository's providers, or opts.owned) that
+// no build of their own cell satisfies, one line per requirement and architecture
+export function unmetInCell(pkgs, keptFiles, owned = new Set()) {
+  if (!pkgs.length) return [];
+  const F = fmt[pkgs[0].format];
+  const binaries = pkgs.filter((p) => p.arch !== 'src');
+  const arches = [...new Set(binaries.map((p) => p.arch).filter((x) => x !== F.indep))].sort();
+  const archList = arches.length ? arches : [F.indep];
+  const providers = providerIndex(binaries);
+  const ours = (name) => providers.has(name) || owned.has(name);
+  const show = (alt) => [alt, ...(alt.and || [])].map((t) => t.op ? `${t.name} ${t.op} ${t.evr.ver ?? t.evr}` : t.name).join(' with ');
+  const out = [];
+  for (const p of binaries) {
+    if (!keptFiles.has(p.file)) continue;
+    for (const group of p.requires) {
+      if (!group.every((alt) => ours(alt.name))) continue; // an alternative the distribution may serve
+      if (group.some((alt) => [alt, ...(alt.and || [])].every((t) => p.provides.some((pr) => pr.name === t.name && F.satisfies(pr, t))))) continue;
+      for (const a of p.arch === F.indep ? archList : [p.arch]) {
+        if (groupCandidates(F, providers, p, group, a).length) continue;
+        out.push(`${p.format} ${p.repo} ${p.name} ${F.show(p.evr)} (${a}): already uninstallable, unchanged: requires ${group.map(show).join(' or ')}, which no build of ${p.repo} ${a} satisfies`);
+      }
+    }
+  }
+  return out;
 }
 
 // Does p install on architecture a from the repository as it is, the way the format's own installer resolves
@@ -715,7 +749,8 @@ export function selectRepo(pkgs, keep, opts = {}) {
           const cands = groupCandidates(F, providers, p, group, a);
           if (!cands.length || cands.some((c) => kept.has(c.file))) continue;
           const need = best(cands);
-          mark(need, `needed by ${p.name} ${F.show(p.evr)} (${p.arch})`);
+          // the plan names whose closure keeps it: "kept for plugin-qualify-0.20.3-1.fc45 (aarch64)"
+          mark(need, `kept for ${p.name}-${F.show(p.evr)} (${a})`);
           changed = true;
         }
       }

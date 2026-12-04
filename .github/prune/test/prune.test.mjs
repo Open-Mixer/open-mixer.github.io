@@ -264,7 +264,7 @@ test('rpm: what a kept package requires is kept, even an old version', () => {
   assert.ok(kept(r).includes('x86_64/tool-1.0-1.x86_64.rpm'));
   const lib = r.keep.find((k) => k.file === 'x86_64/libtool-runtime-1.0-1.x86_64.rpm');
   assert.ok(lib, 'tool 1.0 requires libtool-runtime = 1.0-1');
-  assert.match(lib.reason, /needed by tool 1\.0-1/);
+  assert.match(lib.reason, /^kept for tool-1\.0-1 \(x86_64\)$/);
   // without the pin, nothing needs it
   const bare = selectRepo(rpmPkgs(), keep.filter((e) => !(e.rpm || []).includes('tool')));
   assert.ok(deleted(bare).includes('x86_64/libtool-runtime-1.0-1.x86_64.rpm'));
@@ -433,7 +433,7 @@ test('cli: a tree is planned, unindexed files go, and the pruned tree checks cle
 test('expect: a deb installs with the kept packages of its source at its version', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prune-'));
   const planFile = path.join(tmp, 'plan.json');
-  fs.writeFileSync(planFile, JSON.stringify({ keep: selectRepo(debPkgs(), keep).keep }));
+  fs.writeFileSync(planFile, JSON.stringify(selectRepo(debPkgs(), keep)));
   const run = (...a) => spawnSync(process.execPath, [path.join(here, '..', 'expect.mjs'), '--plan', planFile, ...a], { encoding: 'utf8' });
   const out = run('--format', 'deb', '--repo', 'debian/bookworm', '--arch', 'amd64').stdout.split('\n');
   assert.ok(out.includes('install plugins=0.5.1,plugins-dev=0.5.1'), out.join('\n'));
