@@ -1,0 +1,10 @@
+04-pipewire-option pipewire-option-check.sh rc=0 pipewire-option-check: all ok
+05-pipewire-jack-close-fix pipewire-option-check.sh rc=0 pipewire-option-check: all ok
+02-plugin-hostd-backend modhost-backend-check.sh rc=2 missing: plugin-hostd
+02-plugin-hostd-backend plugin-hostd-ready-check.sh rc=0 0 failed
+03-ui-looks modhost-backend-check.sh rc=2 missing: plugin-hostd
+03-ui-looks plugin-hostd-ready-check.sh rc=0 0 failed
+03-ui-looks ui-looks-check.sh (no ZYNTHIAN_GUI_CONFIG given) rc=1 ui-looks: 1 failed: "against zynthian-ui: ZYNTHIAN_GUI_CONFIG names no file"
+03-ui-looks ui-looks-check.sh (ZYNTHIAN_GUI_CONFIG = 06b-vintage-look zyngui/zynthian_gui_config.py) rc=0 ui-looks: all checks pass
+dexed-recipe bash -n scripts/recipes/install_dexed_lv2.sh ok
+guitarix-gxtape-st bash -n scripts/recipes/install_guitarix.sh ok
