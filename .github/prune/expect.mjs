@@ -11,7 +11,11 @@
 // takes them), one per package name with the version that must resolve as the newest ("newest <name> <version>"),
 // and one per build the plan deletes in the cell ("mask <name>-<version>-<release>.<arch>" for rpm, a dnf exclude;
 // "mask <name> <version>" for deb, an apt pin at -1). The masks make the channel as it is served look like the
-// planned one, so the check runs on the plan before anything is pushed, and the apply needs it green.
+// planned one, so the check runs on the plan before anything is pushed, and the apply needs it green. Measured on the
+// served channel, 2026-12-04: fc45 x86_64 omx-clap-host resolves 0.38.1-1.fc45 unmasked and 0.37.0-1.fc45 with
+// --exclude=omx-clap-host-0.38.1-1.fc45.x86_64, and installing the excluded build fails (exit 1); trixie's candidate
+// moves from 0.38.1 to 0.37.0 under the -1 pin. An apt pin does not stop an explicit name=version install (exit 0),
+// which is why only kept builds (and their kept `needs`) ever appear on an install line.
 import fs from 'node:fs';
 import { rpmEvrCmp, debVersionCmp } from './prune.mjs';
 
