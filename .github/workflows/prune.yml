@@ -39,8 +39,9 @@ name: Prune the package repository
 # the quick set while OMX_RELEASE_MATRIX is quick, the whole matrix declared in the plan job otherwise), dnf and apt
 # run in each cell's own image, an arm cell on an arm runner. The workflow writes no cell of its own
 # (.github/prune/test/apply-cells.test.mjs).
-# The apply works on the commit the plan was made from or not at all: a publish that lands on main between the
-# plan and the push stops it with nothing pushed (.github/prune/unmoved.sh, checked after each pull, before the
+# The apply works on the tree the plan was made from or not at all: a publish into the pruned tree (<prefix>rpm and
+# <prefix>deb, PRUNED) that lands on main between the plan and the push stops it with nothing pushed; one elsewhere
+# (devel/<wave>, docs) does not (.github/prune/unmoved.sh, checked after each pull, before the
 # metadata is regenerated and before the push), and the prune is run again.
 # tree names the channel tree: . (the channel root, rpm/ and deb/) or staging (staging/rpm and staging/deb, the staging
 # channel: its own dnf repository file and its own apt Label, OpenMixer-Staging, regenerated as promote-wave makes them).
@@ -266,6 +267,7 @@ jobs:
       - name: The tree is the one the plan was made from
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -287,6 +289,7 @@ jobs:
       - name: Main has not moved since the plan, before the metadata is regenerated
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -380,6 +383,7 @@ jobs:
       - name: The pull is the tree the plan was made from
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -430,6 +434,7 @@ jobs:
       - name: Main has not moved since the plan, before the index is regenerated
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -459,6 +464,7 @@ jobs:
       - name: Main has not moved since the plan, before the push
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
