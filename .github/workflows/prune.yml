@@ -31,10 +31,16 @@ name: Prune the package repository
 #
 # apply=false (the default) is a dry run: it prints, per package and format, what would be kept and what
 # deleted, writes that plan to the job summary and as an artifact, and changes nothing.
-# apply=true deletes the plan's files from rpm/ and deb/, regenerates and re-signs the dnf metadata and the
-# apt index with the release workflows' own scripts (Open-Mixer/.github publish-rpms and publish-debs), pushes ONE
-# signed commit (the rpm job hands its result to the deb job, which pushes both: one Pages deployment),
-# and then checks that every kept version installs and that the newest of each is what resolves, in every cell of
+# Every plan, dry run or not, is checked BEFORE anything is pushed (#40): every kept version installs and the newest
+# of each is what resolves, from the channel as Pages serves the planned commit with the plan's deletions masked
+# (expect.mjs mask lines: a dnf exclude, an apt pin at -1), so the package manager sees the pruned channel. A kept
+# version that does not install unmasked either is named 'already uninstallable' (not the plan's doing, ruled
+# 2026-11-16); one the masks break fails the check, and the apply never starts. On 2026-12-04 these checks ran
+# after the push (run 47380947702): production served the prune they failed, and it had to be reverted (fbbd744a).
+# apply=true then deletes the plan's files from rpm/ and deb/, regenerates and re-signs the dnf metadata and the
+# apt index with the release workflows' own scripts (Open-Mixer/.github publish-rpms and publish-debs), and pushes ONE
+# signed commit (the rpm job hands its result to the deb job, which pushes both: one Pages deployment). The checks
+# run in every cell of
 # the shared matrix: the check-matrix action of Open-Mixer/.github renders the cells (quick.txt there, the one list:
 # the quick set while OMX_RELEASE_MATRIX is quick, the whole matrix declared in the plan job otherwise), dnf and apt
 # run in each cell's own image, an arm cell on an arm runner. The workflow writes no cell of its own
@@ -212,8 +218,10 @@ jobs:
 
   rpm:
     name: Prune rpm/
-    needs: plan
-    if: needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main'
+    # the kept-install checks of the plan, green before anything is deleted (#40); a check is skipped only for a
+    # format the plan has no cell of
+    needs: [plan, verify-dnf, verify-apt]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -323,8 +331,9 @@ jobs:
 
   deb:
     name: Prune deb/
-    needs: [plan, rpm]
-    if: needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main'
+    # the push: after the rpm half, and only on the checks the rpm half needed too (#40)
+    needs: [plan, rpm, verify-dnf, verify-apt]
+    if: ${{ needs.rpm.result == 'success' && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -478,8 +487,9 @@ jobs:
 
   verify-dnf:
     name: Kept RPMs install (fc${{ matrix.cell.fedora }} ${{ matrix.cell.arch }})
-    needs: [plan, deb]
-    if: needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && needs.plan.outputs.rpm-count != '0'
+    # the plan's check, before any push (#40): it changes nothing, so a dry run is checked too
+    needs: [plan]
+    if: needs.plan.outputs.rpm-count != '0'
     runs-on: ${{ matrix.cell.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
@@ -501,7 +511,8 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # the commit the plan was made from: its metadata is what Pages must serve for the masks to mean the plan
+          ref: ${{ needs.plan.outputs.sha }}
           sparse-checkout: |
             keep.yml
             .github/prune
@@ -517,10 +528,10 @@ jobs:
         with:
           name: prune-plan
           path: plan
-      - name: Wait for Pages to serve the pruned metadata
+      - name: Wait for Pages to serve the planned tree's metadata
         if: steps.served.outputs.served == 'true'
         run: |
-          # ends on the repomd revision the prune published; a slow publish is waited for, to the deadline
+          # ends on the repomd revision of the planned commit; a slow publish is waited for, to the deadline
           for d in "$ARCH" noarch; do
             test -s "${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" || continue
             node .github/prune/await.mjs "https://www.openmixer.org/${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" "${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" 3000 10 || exit 1
@@ -541,25 +552,35 @@ jobs:
           dnf -y makecache
           node .github/prune/expect.mjs --plan plan/plan.json --format rpm --repo "fedora/${{ matrix.cell.fedora }}" --arch "${{ matrix.cell.arch }}" > expect.txt
           # drop mode removed named versions only: the other builds were not touched, so the check is the newest
-          if [ -n "$DROP" ]; then grep '^newest' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          if [ -n "$DROP" ]; then grep -E '^(newest|mask) ' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          # the plan's deletions in this cell, excluded: dnf sees the channel as the plan leaves it
+          mask=()
+          masked=$(awk '$1 == "mask" {print $2}' expect.txt | paste -sd, -)
+          if [ -n "$masked" ]; then mask=(--exclude="$masked"); fi
+          echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in fedora/$FEDORA $ARCH"
           fail=0
           while read -r what a b; do
-            if [ "$what" = install ]; then
-              case $a in openmixer-release-*) echo "installs   $a (the channel's own setup)"; continue ;; esac
-              if dnf -y install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; then echo "installs   $a"
-              else echo "::error::$a does not install"; fail=1; fi
-            else
-              # repoquery prints the latest build of each arch: the newest is taken across them, by rpm's comparison
-              got=$(dnf repoquery -q "${repos[@]}" --latest-limit=1 "$a" | node .github/prune/newest-evr.mjs "$a")
-              if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi
-            fi
+            case $what in
+              install)
+                case $a in openmixer-release-*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                if dnf -y "${mask[@]}" install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; then echo "installs   $a"
+                # it does not install from the channel as served either: not the plan's doing, named (ruled 2026-11-16)
+                elif ! { dnf -y install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; }; then echo "::warning::already uninstallable, unchanged: $a does not install from the channel as served either"
+                else echo "::error::$a does not install once the plan's deletions are gone"; fail=1; fi ;;
+              newest)
+                # repoquery prints the latest build of each arch: the newest is taken across them, by rpm's comparison
+                got=$(dnf repoquery -q "${repos[@]}" "${mask[@]}" --latest-limit=1 "$a" | node .github/prune/newest-evr.mjs "$a")
+                if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi ;;
+              mask) ;;
+              *) echo "::error::expect.mjs line not understood: $what $a $b"; fail=1 ;;
+            esac
           done < expect.txt
           exit $fail
 
   verify-apt:
     name: Kept DEBs install (${{ matrix.cell.suite }} ${{ matrix.cell.arch }})
-    needs: [plan, deb]
-    if: needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && needs.plan.outputs.deb-count != '0'
+    needs: [plan]
+    if: needs.plan.outputs.deb-count != '0'
     runs-on: ${{ matrix.cell.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
@@ -582,7 +603,8 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # the commit the plan was made from: its metadata is what Pages must serve for the masks to mean the plan
+          ref: ${{ needs.plan.outputs.sha }}
           sparse-checkout: |
             keep.yml
             .github/prune
@@ -597,14 +619,14 @@ jobs:
         with:
           name: prune-plan
           path: plan
-      - name: Wait for Pages to serve the pruned index
+      - name: Wait for Pages to serve the planned tree's index
         if: steps.served.outputs.served == 'true'
         run: |
           for _ in $(seq 60); do
             curl -fsSL "https://www.openmixer.org/${PREFIX}deb/debian/$SUITE/InRelease" | cmp -s - "${PREFIX}deb/debian/$SUITE/InRelease" && exit 0
             sleep 10
           done
-          echo "::error::Pages still serves the old $SUITE index"; exit 1
+          echo "::error::Pages does not serve the planned commit's $SUITE index"; exit 1
       - name: Every kept version installs, and the newest resolves
         if: steps.served.outputs.served == 'true'
         run: |
@@ -624,18 +646,33 @@ jobs:
           apt-get update -qq
           node .github/prune/expect.mjs --plan plan/plan.json --format deb --repo "debian/${{ matrix.cell.suite }}" --arch "${{ matrix.cell.arch }}" > expect.txt
           # drop mode removed named versions only: the other builds were not touched, so the check is the newest
-          if [ -n "$DROP" ]; then grep '^newest' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          if [ -n "$DROP" ]; then grep -E '^(newest|mask) ' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          # the plan's deletions in this suite, pinned at -1: apt sees the channel as the plan leaves it
+          pref=/etc/apt/preferences.d/prune-plan.pref
+          awk '$1 == "mask" {printf "Package: %s\nPin: version %s\nPin-Priority: -1\n\n", $2, $3}' expect.txt > "$pref"
+          echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in debian/$SUITE"
           fail=0
           while read -r what a b; do
-            if [ "$what" = install ]; then
-              case $a in openmixer-release=*) echo "installs   $a (the channel's own setup)"; continue ;; esac
-              specs=${a//,/ }
-              # shellcheck disable=SC2086,SC2046 # one word per package
-              if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then echo "installs   $a"
-              else echo "::error::$a does not install"; fail=1; fi
-            else
-              got=$(apt-cache policy "$a" | awk '/Candidate:/ {print $2}')
-              if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi
-            fi
+            case $what in
+              install)
+                case $a in openmixer-release=*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                specs=${a//,/ }
+                # shellcheck disable=SC2086,SC2046 # one word per package
+                if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then echo "installs   $a"
+                else
+                  # unmasked: does it install from the channel as served? if not, it is not the plan's doing (ruled 2026-11-16)
+                  mv "$pref" "$pref.off"
+                  # shellcheck disable=SC2086,SC2046 # one word per package
+                  if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then
+                    echo "::error::$a does not install once the plan's deletions are gone"; fail=1
+                  else echo "::warning::already uninstallable, unchanged: $a does not install from the channel as served either"; fi
+                  mv "$pref.off" "$pref"
+                fi ;;
+              newest)
+                got=$(apt-cache policy "$a" | awk '/Candidate:/ {print $2}')
+                if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi ;;
+              mask) ;;
+              *) echo "::error::expect.mjs line not understood: $what $a $b"; fail=1 ;;
+            esac
           done < expect.txt
           exit $fail
