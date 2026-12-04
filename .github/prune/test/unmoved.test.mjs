@@ -67,12 +67,26 @@ const release = (fx) => {
   git(t, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
 };
 
-const unmoved = (tree, planned) => spawnSync(guard, [tree, planned], { env, encoding: 'utf8' });
+// the tree this prune works on: the root's rpm/ and deb/ (prune.yml sets PRUNED to <prefix>rpm <prefix>deb)
+const unmoved = (tree, planned) => spawnSync(guard, [tree, planned], { env: { ...env, PRUNED: 'rpm deb' }, encoding: 'utf8' });
+
+// a devel wave that publishes into its own channel, outside the pruned tree: 2026-12-04 14:42Z the staging prune
+// stopped on a devel-wave n28 publish (83e91b69) that touched nothing it prunes, and every scheduled prune since
+// stopped the same way while waves published, so nothing kept the site under the Pages limit
+const DEVEL = 'devel/devel-wave-x/rpm/fedora/44/x86_64';
+const develPublish = (fx) => {
+  const t = pull(fx);
+  mkdirSync(join(t, DEVEL), { recursive: true });
+  writeFileSync(join(t, DEVEL, 'wave-1.0.0-1.fc44.x86_64.rpm'), 'wave');
+  git(t, 'add', '-A');
+  git(t, 'commit', '-q', '-m', 'devel/devel-wave-x/rpm: publish');
+  git(t, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+};
 
 // the apply, in prune.yml's order; `at` names the step after which the release lands. Returns why it stopped.
-function apply(fx, at) {
+function apply(fx, at, publish = release) {
   const del = 'old-0.1.0-1.fc44.x86_64.rpm';
-  const step = (name) => { if (at === name) release(fx); };
+  const step = (name) => { if (at === name) publish(fx); };
   const check = (tree) => { const r = unmoved(tree, fx.planned); if (r.status !== 0) throw new Error(r.stderr); };
   try {
     // rpm job
@@ -135,6 +149,40 @@ for (const at of ['plan', 'rpm pull', 'rpm job', 'deb apply', 'last check']) {
   });
 }
 
+// the runner waits between the plan and the apply jobs (40 min on 2026-12-04) are the window this closes
+for (const at of ['plan', 'rpm pull', 'rpm job']) {
+  test(`a devel publish outside the pruned tree after the ${at} step does not stop the prune, and survives it`, () => {
+    const fx = fixture();
+    assert.equal(apply(fx, at, develPublish), 'pushed', 'a publish to another channel stopped the prune');
+    const s = served(fx);
+    assert.deepEqual(s.tree, ['proto-0.5.0-1.fc44.x86_64.rpm', 'proto-0.5.1-1.fc44.x86_64.rpm']);
+    assert.deepEqual(s.index, s.tree);
+    const t = pull(fx);
+    assert.deepEqual(readdirSync(join(t, DEVEL)), ['wave-1.0.0-1.fc44.x86_64.rpm'], 'the devel publish is still on main');
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+}
+
+// after the deb job's pull the commit it builds has that pull as its parent: a publish anywhere refuses the push
+for (const at of ['deb apply', 'last check']) {
+  test(`a devel publish after the ${at} step: git refuses the push, unforced, and main keeps it`, () => {
+    const fx = fixture();
+    assert.match(apply(fx, at, develPublish), /push refused/);
+    const t = pull(fx);
+    assert.deepEqual(readdirSync(join(t, DEVEL)), ['wave-1.0.0-1.fc44.x86_64.rpm']);
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+}
+
+test('with no PRUNED the guard stays exact: any move of main stops it', () => {
+  const fx = fixture();
+  develPublish(fx);
+  const r = spawnSync(guard, [pull(fx), fx.planned], { env, encoding: 'utf8' });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /main moved since the plan/);
+  rmSync(fx.dir, { recursive: true, force: true });
+});
+
 // the guard is only as good as its calls: every apply pull, regenerate and push in prune.yml is preceded by it
 test('prune.yml runs the guard after each pull, before each regenerate and right before the push', () => {
   const job = (name) => {
@@ -143,7 +191,8 @@ test('prune.yml runs the guard after each pull, before each regenerate and right
     return m[1].split(/\n      - /).slice(1);
   };
   const isGuard = (s) => /run: \.self\/\.github\/prune\/unmoved\.sh build\/channel "\$PLANNED"/.test(s)
-    && /PLANNED: \$\{\{ needs\.plan\.outputs\.sha \}\}/.test(s);
+    && /PLANNED: \$\{\{ needs\.plan\.outputs\.sha \}\}/.test(s)
+    && /PRUNED: \$\{\{ needs\.plan\.outputs\.prefix \}\}rpm \$\{\{ needs\.plan\.outputs\.prefix \}\}deb\n/.test(s);
   const expectGuarded = (steps, what, where) => {
     const i = steps.findIndex(what);
     assert.ok(i > 0, `${where}: step present`);
