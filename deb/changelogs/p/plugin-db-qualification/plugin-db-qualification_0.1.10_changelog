@@ -1,0 +1,117 @@
+plugin-db-qualification (0.1.10) unstable; urgency=medium
+
+  * debian/control: the arm64 records paragraph wrapped under 80 columns
+  * debian/control: the records description wrapped under 80 columns
+  * release: plugin-db-qualification 0.1.10, a patch: the reader hands each
+    file entry's scheme (#120)
+  * reader: pqdb_files_scheme hands each file entry's scheme; query --json
+    prints it, the record export carries a scheme that is not file/1 (#120)
+  * reader tests: each file entry's scheme in pqdb_files_scheme, query --json
+    and the record export round trip (red) (#120)
+  * spec: the reader hands each file entry's scheme (pqdb_files_scheme, query
+    --json, the record export) (#120)
+  * release: plugin-db-qualification 0.1.9, a patch: an older records base
+    migrated in memory on open (#122)
+  * reader: the rehash takes each installed file's digest once per migration
+    (#122)
+  * reader: a base older than the reader is migrated into an in-memory copy
+    on open, its file never written (#122)
+  * reader tests: a base at 2 or 1 under a user layer at 4 answers its rows,
+    its file untouched (red) (#122)
+  * spec: a base older than the reader is migrated in memory on open, its
+    file never written (#122)
+  * check: a dispatch off main reads the staging channel, as its pull request
+    into devel does
+  * check: run on workflow_dispatch, checking a lane branch as a pull request
+    into devel
+  * writer: an entry with pinDigest is held in its elf-load/1 digest at every
+    put, the key the binary entry's (#119)
+  * writer tests: a published record with pinDigest is held in its elf-load/1
+    digest, the key follows (red) (#119)
+  * records-db: an entry with pinDigest is held in its elf-load/1 digest, the
+    key the binary entry's (#119)
+  * records-db tests: an entry with pinDigest is held in its elf-load/1
+    digest, the key follows (red) (#119)
+  * records: the elf-load/1 digest of every record whose measured binary was
+    found, beside its file/1 (#119)
+  * tools: the elf-load/1 test out of the records job's discover, run by make
+    check (#119)
+  * check-records: refuse a pinDigest not of its shape, or on an entry not
+    file/1 (#119)
+  * check-records tests: a pinDigest not of its shape, or on an entry not
+    file/1, is refused by name (red) (#119)
+  * tools/elf-load-records.py: the elf-load/1 digest of a published record's
+    measured binary, beside its file/1 (#119)
+  * tools: test the elf-load/1 digest of a published record against pin.h's
+    (red) (#119)
+  * spec 3.9: the published records' elf-load/1 digest, beside their file/1
+    one (#119)
+  * tools: the rpi5 set list in the order the directory sorts
+  * check-records: refuse a record of several cells
+  * check-records tests: a multi-cell record is refused by name (red first)
+  * records/rpi5: remove the multi-cell zynthian-vangelis set
+  * records/rpi5: the per-cell sets of zynthian-vangelis, converted once, per
+    plugin
+  * tools/rpi5/split-cells.py: the one-shot that converts the rpi5 set to one
+    set per cell, per plugin
+  * tools/record-coverage.py: no plugin loses its record at a cell without a
+    replacement
+  * tools: test that no plugin loses its record at a cell without a
+    replacement (red)
+  * release: plugin-db-qualification 0.1.8, a patch: rebuilt against omx-clap
+    0.37.0 (ABI 23)
+  * release: plugin-db-qualification 0.1.7 (0.1.6 to 0.1.7), a patch: the deb
+    Build-Depends plugin-db-dev
+  * pqdb: the rehash reads no environment; pqdb_open_at_search carries its
+    search places
+  * spec 3.8: the rehash's search places are the command's to read, never the
+    library's
+  * test_no_figures: a layer at 2 opens at the store's version, 4
+  * release: no bootstrap of a pinned plugin-hostd commit; a merge to devel
+    builds on the wave channel's plugin-hostd-contract
+  * store 3: a migrated layer holds the word_check rows of no_figures' word
+    columns (format, host, reason), as a new layer does; the migration test
+    counts 3's empty tables and the three rows
+  * ci: the reader job installs plugin-db-devel and openssl-devel, which the
+    rehash's <plugin-db/pin.h> needs
+  * store 4: the scheme columns check a scheme's shape, no word list in the
+    DDL, and the writer refuses a scheme pin.h does not name
+    (file-scheme-unknown); test_17 went red on the quoted list and is green
+  * spec 3.8: the scheme column's CHECK is a scheme's shape, not a word list
+    (section 3.4); the writer refuses a scheme pin.h does not name,
+    file-scheme-unknown
+  * ci: the workflows read the wave a devel merge and a dry run build in
+    (push-wave)
+  * ci: the reader job installs no omx-contract-devel, which the build does
+    not read and the packaging does not declare
+  * ci: the reader's make check installs python3-jsonschema and the owners'
+    domains, as the spec's %check does
+  * spec: plugin-hostd's pins-from-the-store spec is named by its day and
+    title, not by a path in another tree
+  * release: plugin-db-qualification 0.1.6 (0.1.5 to 0.1.6), a patch
+  * store 4: every file digest names its scheme, and the reader rehashes a
+    user layer's installed files from 3 to 4
+  * spec 3.8: the rehash is the reader's; the writer's runner runs the SQL
+    step alone, and the writer's rehash is owed
+  * spec 3.8: user_version 4, the scheme of every stored file digest, and the
+    rehash of a user layer from its installed files
+  * release: a push to devel inside a wave reads the wave's channel and its
+    base
+  * release: plugin-db-qualification 0.1.5-2026112803, the reader gives
+    plugin-hostd a record's pin words; store user_version 3
+  * release: Debian is trixie only
+  * store 3: a quick check that ran with no figures, stored by the writer and
+    read back as a refusal
+  * spec: user_version 3, a quick check that ran with no figures is stored as
+    a refusal of its files
+  * ci: a job reading the wave's devel channel reads its base wave too
+  * reader: the groupable codes from the qualification domain, the
+    history-adjusted verdict, and a pool of cores read back
+  * spec: the pin's words read the groupable codes from the qualification
+    domain, the history adjustment and the pool word cores
+  * reader: pqdb_pin_of gives a record's pin words, pqdb_changed says a layer
+    is another file
+  * spec: the reader gives plugin-hostd a record's pin words and says when
+    the store changed
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Wed, 02 Dec 2026 09:50:51 +0000
