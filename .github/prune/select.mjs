@@ -214,14 +214,10 @@ async function main() {
       batch = { ...from, over: deleting(selected).size };
     }
   }
-  // the names the channel serves, per format, over every release and architecture: a requirement on one of them is
-  // ours to meet in the requiring build's cell, never the distribution's (prune.mjs unmetInCell)
-  const owned = { rpm: new Set(), deb: new Set() };
-  for (const p of all) if (p.arch !== 'src') for (const pr of p.provides) owned[p.format].add(pr.name);
   const results = [];
   for (const { r, pkgs } of chosen) {
     // only what the plan NEWLY breaks fails it; a dependent that already did not install is named, unchanged
-    const judged = judgeUninstallable(pkgs.filter(judgedIn), new Set(r.keep.map((x) => x.file)), { owned: owned[pkgs[0]?.format] });
+    const judged = judgeUninstallable(pkgs.filter(judgedIn), new Set(r.keep.map((x) => x.file)));
     r.uninstallable = judged.refused;
     r.alreadyUninstallable = judged.already;
     // the newest builds are never deleted outside drop mode, whatever the selection decided (#35)

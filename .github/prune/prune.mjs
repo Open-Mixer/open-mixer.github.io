@@ -477,13 +477,15 @@ function uninstallableRows(pkgs, keptFiles) {
 // the plan. Everything else stays in `refused`, exactly as uninstallable() reports it. (ruled 2026-11-16: a
 // trixie/amd64 plugin-qualify retirement was refused over dependents apt could not install either way.)
 //
-// opts.owned: the names the channel serves in this format anywhere (every release and architecture, select.mjs). A
-// requirement on such a name that no build of the kept package's own cell satisfies, kept or deleted, cannot be
-// the distribution's: the cell lost it (2026-11-25: a drop whose --cells left aarch64 unjudged took omx-clap-core,
-// omx-clap-host 0.31 and plugin-hostd 0.20 from fedora/45 aarch64 and left plugin-qualify 0.20.3 there, and every
-// plan after it passed that as "from the distribution" until dnf refused it after a push). The plan cannot keep
-// what is not there, so the build is named in `already` with the requirement and its cell; never a refusal.
-export function judgeUninstallable(pkgs, keptFiles, { installableBefore = installsBefore, owned = new Set() } = {}) {
+// A requirement on a name the kept build's own cell serves, that no build of that cell satisfies (kept or deleted),
+// is not the distribution's either: the cell lost the versions it needs (2026-11-25: a drop whose --cells left
+// aarch64 unjudged took omx-clap-host 0.31, omx-clap-core and plugin-hostd 0.20 from fedora/45 aarch64 and left
+// plugin-qualify 0.20.3 there; every plan after it passed it, until dnf refused it after a push). The plan cannot
+// keep what is not there, so the build is named in `already` with the requirement and its cell; never a refusal.
+// A name the cell does not serve at all (omx-clap-core there) stays the distribution's to the model: the same name
+// served for another architecture is no proof (libjack-jackd2-0 is ours on trixie arm64, Debian's on amd64). The
+// kept-install checks of prune.yml are the authority on those, before the push.
+export function judgeUninstallable(pkgs, keptFiles, { installableBefore = installsBefore } = {}) {
   const refused = [], already = [];
   const memo = new Map();
   for (const r of uninstallableRows(pkgs, keptFiles)) {
@@ -492,28 +494,28 @@ export function judgeUninstallable(pkgs, keptFiles, { installableBefore = instal
     if (memo.get(k)) refused.push(r.line);
     else already.push(`${r.pkg.format} ${r.pkg.repo} ${r.pkg.name} ${fmt[r.pkg.format].show(r.pkg.evr)} (${r.arch}): already uninstallable, unchanged`);
   }
-  already.push(...unmetInCell(pkgs, keptFiles, owned));
+  already.push(...unmetInCell(pkgs, keptFiles));
   return { refused, already: [...new Set(already)] };
 }
 
-// the kept binaries with a requirement on a name of the channel (this repository's providers, or opts.owned) that
-// no build of their own cell satisfies, one line per requirement and architecture
-export function unmetInCell(pkgs, keptFiles, owned = new Set()) {
+// the kept binaries with a requirement whose every alternative names a package their own cell serves, and that no
+// build of the cell satisfies, one line per requirement and architecture
+export function unmetInCell(pkgs, keptFiles) {
   if (!pkgs.length) return [];
   const F = fmt[pkgs[0].format];
   const binaries = pkgs.filter((p) => p.arch !== 'src');
   const arches = [...new Set(binaries.map((p) => p.arch).filter((x) => x !== F.indep))].sort();
   const archList = arches.length ? arches : [F.indep];
   const providers = providerIndex(binaries);
-  const ours = (name) => providers.has(name) || owned.has(name);
+  const inCell = (name, a) => (providers.get(name) || []).some(({ pkg }) => pkg.arch === a || pkg.arch === F.indep);
   const show = (alt) => [alt, ...(alt.and || [])].map((t) => t.op ? `${t.name} ${t.op} ${t.evr.ver ?? t.evr}` : t.name).join(' with ');
   const out = [];
   for (const p of binaries) {
     if (!keptFiles.has(p.file)) continue;
     for (const group of p.requires) {
-      if (!group.every((alt) => ours(alt.name))) continue; // an alternative the distribution may serve
       if (group.some((alt) => [alt, ...(alt.and || [])].every((t) => p.provides.some((pr) => pr.name === t.name && F.satisfies(pr, t))))) continue;
       for (const a of p.arch === F.indep ? archList : [p.arch]) {
+        if (!group.every((alt) => inCell(alt.name, a))) continue; // an alternative the distribution may serve
         if (groupCandidates(F, providers, p, group, a).length) continue;
         out.push(`${p.format} ${p.repo} ${p.name} ${F.show(p.evr)} (${a}): already uninstallable, unchanged: requires ${group.map(show).join(' or ')}, which no build of ${p.repo} ${a} satisfies`);
       }

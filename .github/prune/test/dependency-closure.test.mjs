@@ -11,9 +11,11 @@
 // < 0.21, none of them among their packages' newest 2.
 //
 // The second half is the state the tree is in since the drop of 2026-11-25 (run 45700553244, 1a3db795, a drop whose
-// --cells left aarch64 unjudged): those dependencies are gone from the aarch64 cell while the channel still serves
-// their names elsewhere. Nothing can keep what is not there; the plan names the build as already uninstallable, with
-// the requirement no build of its cell satisfies, instead of passing it as "from the distribution".
+// --cells left aarch64 unjudged): the aarch64 cell still serves omx-clap-host, but no build in plugin-qualify 0.20.3's
+// range. Nothing can keep what is not there; the plan names the build as already uninstallable, with the requirement
+// no build of its cell satisfies, instead of passing it as "from the distribution". A name the cell does not serve
+// at all stays the distribution's to the model, even when another architecture serves it (libjack-jackd2-0 is ours
+// on trixie arm64 and Debian's on amd64); the kept-install checks, before the push, are the authority on those.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -83,7 +85,8 @@ function servedBefore() {
 }
 
 // the channel as it is since the 2026-11-25 drop: the aarch64 cell lost omx-clap-core, plugin-hostd and every
-// omx-clap-host in plugin-qualify 0.20.3's range; x86_64 still serves the names
+// omx-clap-host in plugin-qualify 0.20.3's range; x86_64 still serves the names. trixie: libjack-jackd2-0 is served
+// for arm64 alone, and the amd64 omx-clap-host takes Debian's
 function servedNow() {
   return {
     aarch64: [
@@ -95,7 +98,11 @@ function servedNow() {
       ...['0.37.0', '0.38.1'].map((v) => rpmPkg('omx-clap-host', v, 'x86_64')),
       ...['0.22.0', '0.23.9'].map((v) => rpmPkg('plugin-hostd', v, 'x86_64')),
     ],
-    trixie: [debPkg('plugin-hostd', '0.23.9', 'amd64')],
+    trixie: [
+      debPkg('plugin-hostd', '0.23.9', 'amd64'),
+      debPkg('libjack-jackd2-0', '1.9.22~dfsg-4omx1', 'arm64'),
+      ...['amd64', 'arm64'].map((a) => debPkg('omx-clap-host', '0.38.1', a, 'libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125')),
+    ],
   };
 }
 
@@ -164,17 +171,14 @@ test('the sabotage: without the closure step the dependencies are deleted and th
   assert.ok(row(r.plan.delete, 'deb/debian/trixie/arm64/plugin-hostd_0.20.3_arm64.deb'), 'the arm64 plugin-hostd 0.20.3 is pruned');
 });
 
-test('today\'s tree: a kept build whose dependency its cell no longer serves is named, never passed as the distribution\'s', () => {
+test('today\'s tree: a kept build whose dependency its cell serves in no version it accepts is named, never passed as the distribution\'s', () => {
   const r = plan(servedNow());
   // not the plan's doing (nothing it deletes would satisfy it): named, not a refusal (ruled 2026-11-16)
   assert.equal(r.status, 0, r.stderr);
-  const named = r.plan.alreadyUninstallable.filter((l) => l.includes('plugin-qualify 0.20.3-1.fc45 (aarch64)'));
-  for (const dep of ['omx-clap-core', 'omx-clap-host', 'plugin-hostd']) {
-    assert.ok(named.some((l) => l.includes(`requires ${dep} >= `) && l.endsWith('which no build of fedora/45 aarch64 satisfies')), `${dep}: ${named.join(' | ')}`);
-  }
+  assert.deepEqual(r.plan.alreadyUninstallable, [
+    'rpm fedora/45 plugin-qualify 0.20.3-1.fc45 (aarch64): already uninstallable, unchanged: requires omx-clap-host >= 0.31.2 with omx-clap-host < 0.32, which no build of fedora/45 aarch64 satisfies',
+  ], 'the cell serves omx-clap-host outside the range; omx-clap-core, plugin-hostd (x86_64 only), libjack amd64 and libc.so.6 are not the cell\'s');
   assert.match(r.stdout, /already did not install before the plan[\s\S]*plugin-qualify 0\.20\.3-1\.fc45 \(aarch64\)/);
-  // a name the channel does not serve at all (libc.so.6) is still the distribution's and names nothing
-  assert.ok(!r.plan.alreadyUninstallable.some((l) => /libc\.so/.test(l)));
 });
 
 test('expect.mjs: the check of a plan masks what the plan deletes in its cell, so it runs before anything is pushed', () => {
