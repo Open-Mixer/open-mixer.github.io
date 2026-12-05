@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Meters: one extension for one fact</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="meters-one-extension-for-one-fact">Meters: one extension for one
+fact</h1>
+<p>A plugin's meters (its gain reduction, its levels) are one fact, and
+two CLAP extensions carried it: <code>org.openmixer.meters/1</code>,
+this repository's vendor extension (<code>omx_clap_ext.h</code>), and
+<code>clap.meters/1</code>, the CLAP meters extension
+(<code>include/clap/ext/draft/meters.h</code>, proposed to the CLAP SDK
+in free-audio/clap#521). The host read only the vendor one. A plugin
+that wanted every host to draw its meters had to serve both and publish
+each number twice.</p>
+<h2 id="decision">Decision</h2>
+<p><code>clap.meters/1</code> stays. <code>org.openmixer.meters/1</code>
+is removed: the host no longer asks for it, and
+<code>omx_clap_ext.h</code> no longer declares it. It is not kept as an
+alias, read second or under another name: a plugin that offers only the
+vendor extension has no meters here.</p>
+<p>Why <code>clap.meters/1</code>:</p>
+<ul>
+<li>It carries everything the vendor extension did: a stable id per
+meter, a name, a kind (a gain reduction in dB with CLAP's sign, a level
+in dBFS), a channel count, and a read that is safe from any thread.</li>
+<li>It carries what the vendor extension lacked: a display range, a flag
+promising that every channel of one read comes from the same block, an
+<code>other</code> kind, and a host callback for a meter list that
+changes.</li>
+<li>Any CLAP host can read it. The rule <code>omx_clap_ext.h</code>
+already states holds for meters too: what CLAP covers is read through
+CLAP. A vendor extension is for what CLAP has no word for, and CLAP has
+one for meters.</li>
+</ul>
+<p>Why not the vendor one: only OpenMixer's plugins speak it, it has no
+display range and no coherence promise, and keeping it beside the
+standard one leaves two answers to one question with the host choosing
+between them.</p>
+<h2 id="what-the-host-reads">What the host reads</h2>
+<p>For each plugin, at load, in this order:</p>
+<ol type="1">
+<li><code>clap.meters/1</code>: every channel of every meter is an
+output symbol (the naming rule in <code>doc/reference.md</code> is
+unchanged). At the host read rate (below) the host calls
+<code>get_values()</code> once per monitored meter and sends the
+channels it wrote; a call that writes none (the plugin has not processed
+since it was activated) sends nothing.</li>
+<li>Only when the plugin has no <code>clap.meters/1</code>:
+<code>clap.gain-adjustment-metering/0</code>, as before.</li>
+</ol>
+<p><code>get_values()</code> returns doubles; <code>output_set</code>
+carries the value as a float, as it carries every output. The display
+range and the flags are the plugin's to declare and the console's to
+draw: mod-host's <code>output_set</code> has no field for them, so the
+host does not forward them.</p>
+<h2 id="held-meters-the-plugin-holds-the-reader-recovers">Held meters:
+the plugin holds, the reader recovers</h2>
+<p>A meter is read between blocks, so what it shows depends on who keeps
+the value until the read. Two halves, and each has one owner:</p>
+<ul>
+<li><strong>The plugin holds.</strong> A meter whose <code>flags</code>
+carry <code>OMX_CLAP_METER_IS_HELD</code> (bit 8,
+<code>src/clap_host.h</code>) keeps the block value until the host reads
+it: the largest level of the blocks since the last read, the deepest
+gain reduction, and any clip. <code>get_values()</code> hands that over
+and starts again. It may be called from any thread but the audio role,
+and the plugin has one reader. A burst of 10 ms between two reads is in
+the next read. The audio thread does the keeping with one compare per
+block and nothing else; the host adds no work to it.</li>
+<li><strong>The reader recovers.</strong> The host reads at the rate
+omx-dsp declares for it, <code>hostReadHz</code> in
+<code>data/primitives/meter.json</code>, taken from the installed
+omx-dsp definitions when the host is built
+(<code>src/meter_reader.h</code>, <code>src/main.c</code> has no number
+of its own for it): 50 Hz, an idle interval of 20 ms. A gain reduction
+is stepped by <code>omx_meter_gr_step</code> over the time elapsed since
+the last read, on the deepest value since then: a deeper one is taken at
+once, a shallower one waits out the hold and then lands. A level is sent
+as it was read.</li>
+<li><strong>A plugin that holds nothing</strong> gives what it
+publishes: the last block it processed. Its meter is <code>unheld</code>
+(<code>effects_meter_held</code> answers 0): a burst between two reads
+is not in what it gives, and the host does not pretend otherwise. A
+foreign plugin's gain reduction is stepped the same way, on the one
+value it gives.</li>
+<li><strong>The clip word.</strong> A level meter with
+<code>OMX_CLAP_METER_HAS_CLIP</code> (bit 9) writes one value after its
+channels: 1 when a clip ran since the last read (the plugin holds it
+like the peak), 0 otherwise. The host sends it as the output
+<code>&lt;meter name&gt; clip</code> (<code>level_clip</code> for a
+meter called <code>level</code>) and latches it as the strip's clip is:
+lit by a clip, lit until <code>effects_meter_clip_clear</code>, which
+the next read follows with a 0. It is a digital clip, not a measure of
+anything analogue.</li>
+</ul>
+<h3 id="monitors-stop">Monitors stop</h3>
+<p><code>monitor_output_off &lt;instance&gt; &lt;symbol&gt;</code> ends
+a monitor: the output is not read again and nothing is sent for it. An
+output not monitored stays so, and a symbol the instance does not have
+is refused as <code>monitor_output</code> refuses it. A monitor also
+ends with the connection that set it: the host keeps the connection of
+every command (the socket's cookie, so a later connection that takes the
+same descriptor number is another one), and an idle tick that finds a
+monitor's connection gone stops it before reading. With nothing
+monitored the plugin is read zero times
+(<code>effects_meter_reads</code> counts the values read, and stays
+where it was). A controller that reconnects monitors again; plugin-hostd
+replays its ledger of monitors on a new connection.</p>
+<h2 id="in-process">In process</h2>
+<p>A program that links libomx-clap and runs a plugin in its own process
+reads the same extension through the library, never through the plugin
+itself:</p>
+<ul>
+<li><code>omx_clap_host_meter_count(in)</code> and
+<code>omx_clap_host_meter_info(in, index, &amp;meter)</code> answer the
+meters the plugin declared, read once when the instance is opened
+(<code>count()</code> and <code>get_info()</code> are main-thread
+calls). The answer carries everything <code>clap_meter_info_t</code>
+does: the id, the name, the kind, the flags, the channel count and the
+display range. The declarations are fixed for the instance's life, so
+any thread may read them.</li>
+<li><code>omx_clap_host_meter_values(in, id, values, capacity)</code>
+calls the plugin's <code>get_values()</code>, which the extension
+declares thread-safe, lock-free and wait-free: a telemetry thread reads
+it at its own rate, never the audio thread. It answers how many values
+it wrote, at most <code>capacity</code> and the meter's channel count
+(one more for a level meter flagged
+<code>OMX_CLAP_METER_HAS_CLIP</code>: its clip word, after the channels,
+reported as <code>&lt;meter name&gt; clip</code>), and 0 for an id the
+instance did not declare, or a plugin that has not processed since it
+was activated.</li>
+</ul>
+<p>The order is the one above, without the second step: in process only
+<code>clap.meters/1</code> is read. A plugin that serves none, or whose
+declarations cannot be read whole (a meter with no info, no name, no
+channel or more than <code>OMX_CLAP_METER_CHANNELS_MAX</code>, or more
+meters than <code>OMX_CLAP_METER_COUNT_MAX</code>), has no meters there,
+and it is still opened: a meter is something the console draws, never a
+reason to refuse the plugin. The library reads no meter on its own and
+passes nothing to the audio thread; the caller decides what to read and
+when.</p>
+<h2 id="the-declaration">The declaration</h2>
+<p>No released CLAP SDK ships <code>clap/ext/draft/meters.h</code> yet,
+so <code>src/clap_meters.h</code> declares the draft's id and structures
+exactly as the draft does. If the extension's id or layout changes
+before it is merged, this header follows it.</p>
+<h2 id="tests">Tests</h2>
+<p><code>tests/effects_meter_test.c</code> includes the host's
+<code>effects.c</code> and runs <code>outputs_notify</code> against the
+real core and omx-dsp: two plugins process the same blocks (one holds,
+one is foreign), and a 10 ms burst between two reads reaches
+<code>output_set</code> for the first and is missed, and named unheld,
+for the second; the reduction is held 300 ms and lands, at 20 ms ticks
+and at 4 ms ticks alike; the clip word stays lit until cleared; a
+stopped monitor and one whose connection ended are read zero times, also
+when the new connection has the old descriptor number.
+<code>make test-effects-meter-sabotage</code> breaks each of those
+guards in a copy and wants the test red.
+<code>tests/jack_meters_e2e.sh</code> repeats the connection end over
+the real socket.</p>
+<p><code>tests/fake_compressor.c</code> serves
+<code>clap.meters/1</code>, and one of its plugins serves only
+<code>org.openmixer.meters/1</code>.
+<code>tests/jack_meters_e2e.sh</code> holds the host to the order above
+over jack: every meter of <code>clap.meters/1</code> answers
+<code>monitor_output</code> and arrives as <code>output_set</code>, the
+standard gain adjustment is not an output beside it, and the plugin that
+offers only the vendor extension has no output at all.
+<code>tests/clap_core_test.c</code> holds the in-process read to the
+same declarations and values, and to a plugin whose declarations cannot
+be read whole having none.</p>
+</body>
+</html>

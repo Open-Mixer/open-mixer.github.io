@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>presets</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="presets-in-the-worker">Presets in the worker</h1>
+<p>What omx-clap-host does with presets, for CLAP plugins and for LV2
+plugins through the adapter: list a plugin's own presets, load one, save
+the instance into a preset file and load that file again. The design is
+plugin-hostd's (presets in the host); this page is the worker's side of
+it. The host never decides a path or a name: both arrive as arguments.
+Where files live, user banks, rename and delete are the consumer's.</p>
+<h2 id="verbs">Verbs</h2>
+<pre><code>preset_list &lt;N&gt;                    resp &lt;count&gt;
+preset_get &lt;N&gt; &lt;index&gt;             resp 0 &lt;load_key&gt; &lt;name&gt;
+preset_load &lt;N&gt; &lt;load_key | file&gt;  resp 0
+preset_save &lt;N&gt; &lt;dir&gt; &lt;file&gt; &lt;label&gt;  resp 0
+preset_show &lt;N&gt; &lt;load_key | file&gt;  resp 0 &lt;json&gt;</code></pre>
+<ul>
+<li><p><code>preset_list</code> counts the plugin's own presets: a CLAP
+plugin's through its file's <code>clap.preset-discovery-factory</code>
+(every provider, every location, as <code>omx_clap_host_presets</code>
+reads them), read by <code>omx-clap-scan --json &lt;file&gt;</code> in a
+process of its own: the discovery runs the plugin's own code, and beside
+a live instance it can break it (Surge XT 1.4 rebuilds tables its
+processing reads, and the instance died on the audio thread). Without
+the scanner beside the host (or <code>OMX_CLAP_SCAN</code>) it is read
+in process. An LV2 plugin's are listed through the adapter's entry,
+which lists every <code>pset:Preset</code> that applies to it by lilv:
+its bundle's, and those of every bundle on the LV2 path that names the
+plugin and holds no binary (the user's presets, a distribution's),
+loaded into the adapter's world at the add. An LV2 preset's
+<code>file:</code> URI is given with its directory resolved, so a preset
+has one key whether its bundle is reached through a link (plugin-hostd's
+narrowed world) or not, and <code>preset_load</code> takes either form.
+Only presets that name the instance's plugin count. A plugin that offers
+none answers <code>resp 0</code>.</p></li>
+<li><p><code>preset_get</code> answers one of them, 0 to count - 1, in
+the listing's order: the key <code>preset_load</code> and
+<code>preset_show</code> take, and its name (the rest of the line). The
+key is the preset's URI for LV2, <code>file:&lt;path&gt;</code> for a
+CLAP <code>FILE</code> location holding one preset,
+<code>file:&lt;path&gt;#&lt;key&gt;</code> for one inside a container,
+<code>plugin:&lt;key&gt;</code> for a <code>PLUGIN</code> location; a
+space and a <code>%</code> in it are written <code>%20</code> and
+<code>%25</code>. No key starts with <code>/</code>: an absolute path is
+a preset file of ours, which plugin-hostd reads before it reaches the
+worker. -902 for an index that is not one. The rows are those of the
+last <code>preset_list</code>; <code>preset_list</code> reads the
+plugin's presets again.</p></li>
+<li><p><code>preset_load</code> takes a key of <code>preset_get</code>
+(loaded through <code>clap.preset-load</code>), an LV2 preset's URI, or
+the path of a preset file below. A file's parameters are written as
+their exact values (a double, never through a float) and its state body
+is loaded with <code>clap.state-context</code> (<code>preset</code>
+context) or <code>clap.state</code>. A load is answered
+<code>resp 0</code> only when the plugin's <code>from_location</code>
+answered true and the plugin reported no error through the host's
+<code>clap.preset-load</code> <code>on_error</code> during the call
+(Surge XT answers true for a file it cannot open and reports it there);
+either failure answers <code>-104</code>. A <code>%20</code> or
+<code>%25</code> in a bare path is decoded as in a key.</p></li>
+<li><p><code>preset_save</code> takes mod-host's own four words
+(<code>EFFECT_PRESET_SAVE</code>, the form plugin-hostd-protocol's table
+declares): it writes the instance into the file
+<code>&lt;file&gt;</code> in the absolute directory
+<code>&lt;dir&gt;</code>, with the display name
+<code>&lt;label&gt;</code>, each one word, quoted when it holds a space.
+A relative directory and a file name that is empty or holds a
+<code>/</code> are refused. An existing preset file at that path keeps
+its <code>id</code>, <code>createdAt</code> and every field this host
+does not write; anything else at that path is refused.</p></li>
+<li><p><code>preset_show</code> answers what a load would apply, on one
+line of JSON: for a file, the document with each state body's
+<code>bytes</code> replaced by its decoded <code>size</code>; for a
+listed preset, its <code>name</code>, <code>loadKey</code> and
+<code>location</code>.</p>
+<p>For a listed preset <code>loadKey</code> is the key inside its
+location and <code>location</code> names where it lives:
+<code>plugin</code> for a <code>PLUGIN</code> location (a
+<code>plugin:&lt;key&gt;</code> key, or an LV2 preset's URI),
+<code>file://&lt;path&gt;</code> for a file, <code>loadKey</code> then
+the key inside a container or null for a file of one preset. A key the
+last <code>preset_list</code> does not hold is looked for in a listing
+read again; one the plugin does not list answers -523
+(<code>PRESET_NOT_OFFERED</code>), and a file that is no preset file
+-524 (<code>PRESET_INVALID</code>): the codes the domain
+plugin-hostd-protocol declares for <code>preset_show</code>, not
+<code>preset_load</code>'s <code>resp -104 &lt;code&gt;</code>.</p></li>
+</ul>
+<p>After a load the host reports every parameter whose value the load
+moved as mod-host's
+<code>param_set &lt;N&gt; &lt;symbol&gt; &lt;value&gt;</code> feedback
+line, the same line a value the plugin moves by itself gives
+(plugin-hostd relays it as the parameter-feedback event); the plugin's
+own output events are flushed first, through <code>clap.params</code>
+flush.</p>
+<h2 id="the-file">The file</h2>
+<p>The console's <code>org.openmixer.preset</code> format, extended
+additively. <code>org.openmixer.preset/1</code> is params-only and stays
+valid; a file with a state body is <code>org.openmixer.preset/2</code>.
+Any other version is refused, never guessed.</p>
+<pre><code>{
+  &quot;format&quot;: &quot;org.openmixer.preset/2&quot;,
+  &quot;plugin&quot;: { &quot;id&quot;: &quot;&lt;plugin id&gt;&quot;, &quot;version&quot;: &quot;&lt;descriptor version&gt;&quot;, &quot;fingerprint&quot;: &quot;omx-layout/1:&lt;sha256&gt;&quot; },
+  &quot;id&quot;: &quot;&lt;stable id&gt;&quot;, &quot;name&quot;: &quot;&lt;display name&gt;&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-22T21:00:00Z&quot;, &quot;modifiedAt&quot;: &quot;2026-10-22T21:00:00Z&quot;,
+  &quot;carries&quot;: &quot;params+state&quot;,
+  &quot;params&quot;: [ { &quot;symbol&quot;: &quot;&lt;symbol&gt;&quot;, &quot;unit&quot;: &quot;none&quot;, &quot;value&quot;: 0.25 } ],
+  &quot;state&quot;: { &quot;encoding&quot;: &quot;base64&quot;, &quot;context&quot;: &quot;preset&quot;, &quot;bytes&quot;: &quot;&lt;base64&gt;&quot; }
+}</code></pre>
+<ul>
+<li><code>plugin.id</code> is the CLAP id, or the LV2 plugin's URI.
+<code>plugin.version</code> is the descriptor's version (for LV2 the
+adapter's
+<code>&lt;lv2:minorVersion&gt;.&lt;lv2:microVersion&gt;</code>).
+<code>plugin.fingerprint</code> is the plugin's parameter layout digest,
+the <code>omx-layout/1</code> digest of a plugin's pin
+(<code>plugin-db/pin.h</code>): every parameter <code>clap.params</code>
+gives, its id, name, range, default and flags, as the instance had them
+after <code>init()</code>, recorded at its <code>add</code>. A preset
+belongs to the plugin's binary, not to the state a patch left it in: a
+plugin whose parameter names follow its patch (Surge XT) keeps its
+fingerprint across patches. A file whose id, version or fingerprint
+differs from the instance's is refused with
+<code>PRESET_PLUGIN_CHANGED</code> and nothing of it is applied.</li>
+<li><code>id</code> is minted by the consumer; a save that finds none
+writes one (the plugin id and the save's time).</li>
+<li><code>carries</code> is <code>params</code> when the plugin has only
+declared parameters (no <code>clap.state</code>), otherwise
+<code>params+state</code>: the values and the state body are both read.
+A <code>/1</code> file, or a <code>/2</code> that carries
+<code>params</code>, has no <code>state</code>.</li>
+<li><code>params</code>: every parameter row, <code>symbol</code> the
+name <code>param_set</code> takes (an LV2 control port's symbol, else
+the CLAP id in decimal), <code>value</code> the plain value printed with
+17 significant digits, so it reads back to the same double.</li>
+<li><code>state.context</code> is <code>preset</code> for CLAP,
+<code>lv2</code> for an LV2 plugin through the adapter (the body is then
+its state as Turtle). <code>state.files</code> is reserved for LV2 state
+paths.</li>
+<li>Optional fields <code>alias</code> (12 characters at most),
+<code>bank</code>, <code>tags</code> and <code>description</code> are
+written by the consumer and kept on rewrite; so is any field this host
+does not know.</li>
+</ul>
+<h2 id="refusals">Refusals</h2>
+<p>A refused preset verb answers <code>resp -104 &lt;code&gt;</code>,
+the code one of plugin-hostd's preset refusals:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRESET_NOT_OFFERED</code></td>
+<td>the key names no preset of the plugin, or the plugin offers no
+<code>clap.preset-load</code> for a key of <code>preset_get</code></td>
+</tr>
+<tr class="even">
+<td><code>PRESET_INVALID</code></td>
+<td>the file cannot be read or written, is not JSON, lacks a field, or
+has a state body that is not base64</td>
+</tr>
+<tr class="odd">
+<td><code>PRESET_NEEDS_STATE</code></td>
+<td>the file carries state and the plugin has no <code>clap.state</code>
+to take it</td>
+</tr>
+<tr class="even">
+<td><code>PRESET_PLUGIN_CHANGED</code></td>
+<td>the file's plugin id, version or fingerprint is not the instance's;
+an unknown format version also answers it with
+<code>PRESET_INVALID</code></td>
+</tr>
+<tr class="odd">
+<td><code>LOAD_REFUSED</code></td>
+<td>the plugin refused the load (or the save) of its state or
+preset</td>
+</tr>
+<tr class="even">
+<td><code>PRESET_NOT_APPLIED</code></td>
+<td>the plugin took the preset (or a preset file's state) and had not
+run once since when the wait for that ran out
+(<code>presetAppliedWaitUs</code> of <code>data/hosting.json</code>):
+its values may still be the previous ones. An instance that was
+processing is answered only once its plugin has run since the load, so a
+value read after <code>resp 0</code> is the preset's</td>
+</tr>
+</tbody>
+</table>
+<p>An unknown instance answers mod-host's <code>-1</code>.</p>
+<h2 id="tests">Tests</h2>
+<p><code>make test-jack-presets</code>
+(<code>tests/jack_presets_e2e.sh</code>): through the host over its
+socket in a private PipeWire, a CLAP plugin with state and parameters
+(<code>tests/fake_mover.clap</code>) and real plugins of the worker
+image when present: save then load into a fresh instance reproduces
+every parameter value exactly, compared as values; a changed version and
+a changed fingerprint refuse; a params-only plugin writes
+<code>carries</code> <code>params</code>; a plugin that ships factory
+presets lists a nonzero count, and a listed one loads. Each check has a
+sabotage arm.</p>
+</body>
+</html>

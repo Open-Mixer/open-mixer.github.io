@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>lv2-compatibility</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="lv2-compatibility">LV2 compatibility</h1>
+<p>OpenMixer hosts CLAP and LV2. An LV2 plugin runs natively: it is a
+real LV2 instance, loaded through lilv, with no emulation and no wrapper
+process. In omx-clap-host and in the console's engine the instance is
+loaded in process, and <code>libomx-clap-lv2</code>, the LV2 adapter
+this repository builds, maps the host interface: the plugin's ports and
+controls are presented as CLAP ports and parameters, so one hosting core
+drives both formats. The adapter is that mapping and nothing more; the
+plugin's own code runs as it would in any LV2 host. plugin-hostd hosts
+CLAP and LV2 plugins each in a worker process of its own: an LV2 plugin
+runs in an omx-clap-host worker (the first column below, through the
+daemon), or in mod-host when the adapter refuses it.</p>
+<p>Almost all of LV2 is supported: every port type (audio, control, CV,
+atom and event MIDI, the ll-plugins MIDI port, time, patch), the port
+groups and their channel maps, the port properties, the options, the
+worker, state with its path features, presets, the latency port, the
+fixed block length where the host declares it, the deprecated
+<code>uri-map</code>, <code>event</code> and <code>rtmempool</code>
+features that older plugins require, and the plugin's own bypass. The
+matrix names the test behind each row. What is not supported, each for
+its reason:</p>
+<ul>
+<li><code>bufsz:powerOf2BlockLength</code>, by default: neither
+omx-clap-host nor the console promises every block a length that is a
+power of two (a PipeWire quantum need not be one), so neither declares
+it, and only a host that pins its block may.</li>
+<li><code>bufsz:fixedBlockLength</code> in the console: the console's
+engine does not promise one block length, so it does not declare it;
+omx-clap-host does, since under JACK every cycle is the buffer
+size.</li>
+<li><code>instance-access</code> and <code>data-access</code>, refused
+on purpose: only a plugin's own UI needs them, and the console never
+shows one (the GUI decision).</li>
+<li>Native LV2 desktop UIs (<code>ui:X11UI</code>,
+<code>ui:GtkUI</code>, <code>ui:Qt5UI</code>): not hosted. The console
+draws a panel from the plugin's parameters, and omx-clap-host shows a
+plugin's own window for CLAP plugins only. modgui is planned in the
+console.</li>
+<li>A latency that moves under a parameter sweep is lossy: it is applied
+after a hold and a restart rather than per cycle.</li>
+</ul>
+<p>Rows (supported / lossy / refused on purpose / unsupported / not
+tested; the No GUI row is no feature and is not counted): in-process 53
+/ 9 / 2 / 3 / 0, plugin-hostd 2 / 0 / 0 / 4 / 61 of the same 67; Through
+omx-clap-host 15 / 1 / 0 / 0 / 0, plugin-hostd 3 / 0 / 0 / 0 / 13 of its
+16.</p>
+<h2 id="how-to-read-the-matrix">How to read the matrix</h2>
+<ul>
+<li><strong>in-process (<code>libomx-clap-lv2</code>)</strong> is the
+adapter this repository builds, linked into omx-clap-host and into the
+console's engine: the plugin's lilv instance, its ports and controls
+presented as CLAP ports and parameters.</li>
+<li><strong>plugin-hostd</strong> is the plugin added through
+plugin-hostd's socket. Its <code>lv2_worker</code> setting chooses who
+runs it: <code>auto</code> (the default) runs it in an omx-clap-host
+worker, the first column's adapter in a process of its own, and in
+mod-host when the adapter refuses it; <code>omx-clap-host</code> and
+<code>mod-host</code> pin one. A plugin in an omx-clap-host worker gets
+what the first column says, but this column says
+<strong>supported</strong> only where a test of plugin-hostd's runs the
+feature through the daemon and passes on its main branch. <strong>not
+tested</strong> means no such test exists yet, whatever the worker
+does.</li>
+<li>A cell says <strong>supported</strong> only when a test exercises
+the feature and passes in CI, and the cell names it. The tests are this
+repository's unless the cell names another one. Run them with
+<code>make test-lv2</code>.</li>
+<li><strong>lossy</strong> means the feature works, but not exactly as
+the LV2 specification describes it; the cell says how it differs.</li>
+<li><strong>refused on purpose</strong> means a decision keeps it out;
+the cell names it.</li>
+<li><strong>unsupported</strong> means it is not done; the cell says
+why, and where it is planned.</li>
+<li><code>tests/clap_lv2_identity.sh</code> runs one plugin through
+mod-host as the reference of the omx-clap-host rows below; it proves the
+output, not the features.</li>
+</ul>
+<p>The tests named below:</p>
+<table>
+<thead>
+<tr class="header">
+<th>name</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lv2_run_test</code></td>
+<td><code>lv2/tests/lv2_run_test.c</code>: the LV2 half of a block
+against the fake plugins</td>
+</tr>
+<tr class="even">
+<td><code>lv2_host_test</code></td>
+<td><code>lv2/tests/lv2_host_test.c</code>: bundles, ports, refusals and
+features against the fixture bundles, and the feature options as the
+feature probe sees them through the console's instances</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_features_test</code></td>
+<td><code>lv2/tests/lv2_features_test.c</code>: the feature provider of
+a host of its own (<code>omx_lv2_features.h</code>), each option as the
+feature probe sees it, no lilv</td>
+</tr>
+<tr class="even">
+<td><code>lv2_clap_test</code></td>
+<td><code>lv2/tests/lv2_clap_test.c</code>: the CLAP face, and
+libomx-clap's CLAP body around it</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_link_test</code></td>
+<td><code>lv2/tests/lv2_link_test.c</code>: a program built against the
+installed package</td>
+</tr>
+<tr class="even">
+<td><code>lv2_patch_test</code></td>
+<td><code>lv2/tests/lv2_patch_test.c</code>: the patch ports of the LV2
+half, against the patch fixture bundle</td>
+</tr>
+<tr class="odd">
+<td><code>jack_lv2_e2e</code></td>
+<td><code>tests/jack_lv2_e2e.sh</code>
+(<code>make test-jack-lv2</code>): omx-clap-host over jack in a PipeWire
+of its own, the fixture bundles on <code>LV2_PATH</code>, every value
+read back from the plugin's own meter port</td>
+</tr>
+<tr class="even">
+<td><code>jack_notes_out_e2e</code></td>
+<td><code>tests/jack_notes_out_e2e.sh</code>: omx-clap-host's
+<code>midi_out</code> port over jack, a note on and off through the LV2
+echo fixture among others</td>
+</tr>
+<tr class="odd">
+<td><code>identity</code></td>
+<td><code>tests/clap_lv2_identity.sh</code>: one plugin from the same
+input through mod-host, omx-clap-host's <code>lv2:</code> path and the
+adapter in process, compared bit for bit, then bypassed and compared
+with the input: mod-host passes it in the same frame, this host delayed
+by the latency the plugin has published.
+<code>make test-identity-lv2</code> runs the fixture in CI;
+<code>make test-identity</code> runs omx-delay from the omx-plugins
+packages four ways, its CLAP twin through omx-clap-host the fourth, on a
+workstation</td>
+</tr>
+<tr class="even">
+<td><code>parity</code></td>
+<td><code>tests/lv2_parity.py</code> (<code>tests/lv2_parity.sh</code>
+on a workstation): every installed LV2 plugin that mod-host and
+omx-clap-host both add, through both from the same cycles of one input
+(a private PipeWire whose only driver is the feeder's clock,
+<code>tests/jack_parity.c</code>), default parameters, two instances per
+host; each plugin classed IDENTICAL (bit for bit), WITHIN-TOLERANCE
+(under 1e-6 and under 1e-5 of the peak, at no offset, the reason named),
+SILENT (silent through both: proves nothing), DIFFERS (the largest
+difference, where, a cause: a port one host lacks, an output or MIDI
+input count, an offset, randomness in one host only, an instance silent,
+a random plugin beyond its own spread), NONDETERMINISTIC (random in both
+hosts, which agree instance by instance or stay within its spread),
+CRASH or HANG (which host), with both hosts' latency and CPU time, and
+the coverage table's plugins with no parity named.
+<code>make test-parity-self</code> runs its rules on fake recordings and
+breaks each once, seen red; <code>make test-parity-lv2</code> runs the
+fixture bundles end to end at 48 and 96 kHz, every one IDENTICAL, and
+again with the adapter's recordings one sample late, which must read
+red</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_locate_test</code></td>
+<td><code>tests/lv2_locate_test.c</code>
+(<code>make test-lv2-locate</code>): which bundle on
+<code>LV2_PATH</code> the host opens for a URI</td>
+</tr>
+<tr class="even">
+<td><code>clap_scan_test</code></td>
+<td><code>tests/clap_scan_test.c</code> and
+<code>tests/scan-fields-check.py</code> (<code>make test-fields</code>):
+<code>omx-clap-scan --fields</code> over the fake CLAP plugins and the
+LV2 fixture bundles</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd's own-host page job</td>
+<td>plugin-hostd's <code>tests/own_host_page.py run --audio</code> with
+<code>tests/own_host_lv2_probe.py</code>, in a clean Debian trixie
+container, amd64 and arm64: <code>add lv2:urn:openmixer:comp 0</code>
+through an omx-clap-host worker, its ratio set and read back by symbol,
+and a 1 kHz sine measured through it. It installs the published packages
+(plugin-hostd 0.10.0, omx-clap-host 0.21.0, omx-plugins-lv2 0.13.0), not
+the commit under test</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd's <code>jack_e2e.py</code></td>
+<td>plugin-hostd's <code>tests/jack_e2e.py</code>
+(<code>make test-jack</code>): the daemon with mod-host as the LV2
+worker, the stereo fixture
+<code>urn:plugin-hostd:test:stereo</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ports">Ports</h2>
+<table>
+<thead>
+<tr class="header">
+<th>LV2</th>
+<th>in-process (<code>libomx-clap-lv2</code>)</th>
+<th>plugin-hostd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Audio, one input and one output</td>
+<td>supported: one mono main port each way (<code>lv2_clap_test</code>
+fixture, <code>lv2_host_test</code> fixture)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Audio, two inputs and two outputs</td>
+<td>supported: one stereo main port each way (<code>lv2_clap_test</code>
+layout four-two: a stereo main input and output, by value;
+<code>lv2_clap_test</code> core: the 2×2 plugin on a mono lane)</td>
+<td>supported: through an omx-clap-host worker a 1 kHz sine into
+<code>in_1</code>, <code>in_2</code> comes out of <code>out_1</code>,
+<code>out_2</code> 1.9953 times as loud, the compressor's makeup at 6 dB
+and its ratio at 1 (the own-host page job); through mod-host the four
+ports are in the graph, no audio measured (<code>jack_e2e.py</code> own
+worker)</td>
+</tr>
+<tr class="odd">
+<td>Audio, side chains (<code>lv2:isSideChain</code>, or
+<code>pg:sideChainOf</code> on a port or group)</td>
+<td>supported: auxiliary whatever else the port-group rules say, one
+CLAP input per group (an ungrouped side chain one mono input), named by
+its group's <code>lv2:name</code> or <code>rdfs:label</code>, else its
+port's name, silent until the host binds a buffer to it
+(<code>lv2_clap_test</code> side chain, <code>lv2_host_test</code> side
+chain)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>An instrument: a MIDI input, one or two audio outputs, no audio
+input</td>
+<td>supported as a source: no CLAP audio input, a mono or stereo main
+output, the MIDI input its note input (below), played through
+<code>effect_&lt;N&gt;:midi_in</code> in omx-clap-host
+(<code>lv2_host_test</code> midi ports, <code>lv2_clap_test</code>
+instrument, <code>jack_lv2_e2e</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>A generator: one or two audio outputs and no input of any kind (an
+oscillator, a noise or tone source)</td>
+<td>supported as a source: no CLAP audio input, no note port, a mono or
+stereo main output of its own; <code>effect_&lt;N&gt;</code> has
+<code>out_&lt;k&gt;</code> and no input port, and a probe hears it
+(<code>lv2_host_test</code> sources, <code>lv2_clap_test</code>
+generator, <code>jack_lv2_e2e</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>A MIDI source: a MIDI output and no input of any kind (an arpeggio
+or sequence generator)</td>
+<td>supported as a pass-through tool: the strip's pair passes through
+untouched (<code>passthrough: host</code>), its notes on the CLAP note
+output (<code>lv2_host_test</code> sources, <code>lv2_clap_test</code>
+generator); omx-clap-host gives it
+<code>effect_&lt;N&gt;:midi_out</code> (<code>jack_lv2_e2e</code>: the
+port is there; no test reads notes from it)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Control ports alone: no audio port and no MIDI port either way; or a
+MIDI sink, a MIDI input and control ports with nothing out</td>
+<td>supported as a pass-through tool, the host's placement: the strip's
+audio passes through the stage bit for bit with no latency, named
+<code>passthrough: host</code>; the control inputs are parameters and
+the control outputs read-only parameters read after every block, a MIDI
+sink's notes arriving through its note input (<code>lv2_host_test</code>
+control only and MIDI sink, <code>lv2_clap_test</code> control only and
+MIDI sink, <code>jack_lv2_e2e</code>). Other plugins with no audio
+output and no MIDI output (CV ports only, a side-chain input only, a
+time or patch atom port only, a latency port only) are admitted the same
+way and untested. A plugin with no port at all is refused
+<code>hosting.topology.no-audio-output</code></td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Audio, any other layout</td>
+<td>supported: per side, side chains are auxiliary; then a declared main
+group with members (<code>pg:mainInput</code>,
+<code>pg:mainOutput</code>) is the main port, else the first group, else
+for ungrouped ports up to two, as many as the other side's main port is
+wide (one main port of that width: the other side's main group, or its
+ungrouped ports; its side chains and auxiliary groups never count), or
+the first two; every other group is one auxiliary port and every other
+ungrouped port one mono auxiliary port, in first-member order. The main
+ports may differ in width (mono in, stereo out). Up to 64 channels a
+port and 64 auxiliary ports a side, the side's CV ports counted with
+them; one more is refused <code>hosting.topology.port-too-wide</code> or
+<code>hosting.topology.too-many-ports</code>. The adapter does not judge
+width: the carrier does, the core refusing
+<code>hosting.topology.wider-than-strip</code> at activation on a
+two-leg lane. Proven by value through <code>process()</code>
+(<code>lv2_clap_test</code> layouts): four-two, main-aux, mono-stereo,
+bands (three auxiliary outputs), four-group-four (four inputs as wide as
+an output group of four), four-two-two (four inputs against an output
+group of two and two ungrouped outputs: a main pair and two mono aux),
+four-side (four inputs against two outputs and two side-chain outputs:
+the same); by their description (<code>lv2_host_test</code> layouts):
+two-mono, four-four, two-one, sixty-four, cv-sixty-four, empty-main (a
+main group without members is no main); by their refusal: sixty-five and
+cv-sixty-five (<code>too-many-ports</code>), wide-sixty-five
+(<code>port-too-wide</code>). <code>jack_lv2_e2e</code> racks the host
+fixture's mono-in stereo-out twin as <code>in_1</code> /
+<code>out_1 out_2</code></td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Port groups (<code>pg:mainInput</code>, <code>pg:mainOutput</code>,
+<code>pg:group</code>, <code>pg:sideChainOf</code>, the group's
+<code>rdf:type</code>)</td>
+<td>supported: every group is read, on both sides, by the rules above. A
+group typed in <code>port-groups.ttl</code> (mono, stereo, mid-side, 3.0
+to 7.1 wide, the ambisonic groups) whose members carry its designations
+is ordered by them: a surround group is a
+<code>CLAP_PORT_SURROUND</code> port, its map in CLAP surround ids; a
+full-order ambisonic group (<code>AmbisonicBH1P1Group</code>,
+<code>BH2P2</code>, <code>BH3P3</code>) a
+<code>CLAP_PORT_AMBISONIC</code> port in ACN order; a mixed-order
+ambisonic group a port of no type, its ACNs in the map. Where a port is
+surround the shim offers <code>clap.surround</code>, its
+<code>get_channel_map</code> the group's map and
+<code>is_channel_mask_supported</code> true for that group's own mask
+only; where a port is ambisonic it offers <code>clap.ambisonic</code>,
+whose <code>get_config</code> answers false and whose
+<code>is_config_supported</code> accepts ACN with SN3D only, the one
+configuration the adapter carries. LV2 port groups declare no
+normalisation, so the shim states none: the core reads ACN and SN3D
+through its fallback and marks the port <code>ambisonic_assumed</code>
+(the description's <code>assumed</code>), the convention read rather
+than declared. Any other group, or a typed one whose members lack its
+designations, stays in port index order: mono or stereo at one or two
+channels, of no type above two. Tested group types: stereo (main-aux),
+5.1 (five-one, by value), <code>AmbisonicBH1P1Group</code> (ambi-first,
+by value), <code>AmbisonicBH2P1Group</code> (ambi-mixed, by
+description); the other types are table entries, no fixture
+(<code>lv2_host_test</code> and <code>lv2_clap_test</code> layouts);
+five-one's map read by the core through <code>clap.surround</code>,
+ambi-first's ACN and SN3D through the core's fallback, marked assumed
+(<code>lv2_clap_test</code> <code>t_layouts_kinds</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Control input ports</td>
+<td>supported: a CLAP parameter each, id = port index, name, range and
+default from the TTL (an absent <code>lv2:minimum</code> or
+<code>lv2:maximum</code> is -1e9 or 1e9, as a patch parameter's; the
+default is <code>lv2:default</code>, else the minimum, else 0, inside
+the range: <code>lv2_host_test</code> ll midi,
+<code>lv2_clap_test</code> ll midi), written before the block's run
+(<code>lv2_clap_test</code> fixture)</td>
+<td>supported: set and read back by <code>lv2:symbol</code> through both
+workers: through omx-clap-host <code>param_set 0 ratio 8</code> reads
+back 8, and the makeup gain set the same way is heard (the own-host page
+job); through mod-host <code>gain</code> set to 0.25 reads back 0.25,
+and again after the worker is killed and respawned
+(<code>jack_e2e.py</code> own worker)</td>
+</tr>
+<tr class="odd">
+<td>Control output ports</td>
+<td>supported: a read-only CLAP parameter each, read back after every
+block, starting at the port's <code>lv2:default</code>, else its
+<code>lv2:minimum</code>, as mod-host starts it, for a plugin that reads
+its own output (<code>lv2_clap_test</code> fixture and props,
+<code>lv2_host_test</code> fixture)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Latency port (<code>lv2:latency</code>,
+<code>lv2:reportsLatency</code>)</td>
+<td>supported: <code>clap.latency</code> (<code>lv2_clap_test</code>
+latency and fixture, <code>lv2_run_test</code> pad)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>A latency that changes while running</td>
+<td>lossy: held until it has read unchanged for
+<code>latency_hold_ms</code>, then one restart; a change that comes back
+inside the hold is ignored. The restart is CLAP's alone: the LV2
+instance stays active and is not reset, so the plugin's history runs on
+through it, unless the rate, the block lengths the plugin was last told
+(a shorter block told through <code>options:interface</code> included)
+or a state load held for that activate change
+(<code>lv2_clap_test</code> latency, state; <code>lv2_host_test</code>
+keep). libomx-clap's restart after its warm-up stays a full LV2
+deactivate and activate (<code>lv2_clap_test</code> core)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>The plugin's own bypass (<code>lv2:enabled</code>, a
+<code>bypass</code> port)</td>
+<td>lossy: held at the value that keeps the plugin processing; the
+host's crossfade is the bypass. Turning the bypass off after a steady
+bypass resets the plugin (LV2 deactivate then activate, the worker
+joined before and started after) on the host's control thread, never in
+the audio path (<code>lv2_clap_test</code> fixture, core and worker,
+<code>lv2_host_test</code> fixture). A reset whose worker cannot start
+again leaves the plugin deactivated: <code>process()</code> fails until
+the next activate, and clap.log says why (<code>lv2_clap_test</code>
+reset)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>CV ports (<code>lv2:CVPort</code>)</td>
+<td>supported: each CV input one mono CLAP audio input after the
+auxiliary inputs, each CV output one mono CLAP audio output after the
+auxiliary outputs, not main, counted with the auxiliary ports against
+their limit of 64 on each side and capped by nothing else: 64 CV ports
+and no auxiliary port is the limit, one more on either side, alone or
+with auxiliary ports, is refused
+<code>hosting.topology.too-many-ports</code> (<code>lv2_host_test</code>
+layouts: cv-sixty-four, cv-sixty-four-out, cv-sixty-four-only,
+cv-sixty-four-only-out admitted; cv-sixty-five, cv-sixty-five-out,
+cv-sixty-five-only, cv-sixty-five-only-out refused), named by the port's
+<code>lv2:name</code>; every frame of a block is passed both ways,
+bit-identical with the plugin run directly (<code>lv2_clap_test</code>
+cv, <code>lv2_host_test</code> cv), sixteen a side each proven by value
+(<code>lv2_host_test</code> cv many, cv many-out: ams-lv2's
+multiphase_lfo has sixteen CV outputs). An input the host hands no
+buffer reads silence</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Atom and event ports, MIDI (<code>midi:MidiEvent</code>)</td>
+<td>supported: one MIDI input and one MIDI output, each a
+<code>clap.note-ports</code> port that prefers the MIDI dialect (the
+input also takes CLAP note events, below; the output offers MIDI only).
+Every channel message, sysex and system realtime byte arrives at its own
+length (a program change or channel pressure is two bytes) at its frame,
+and a frame past the block is held at its last. An input message of no
+bytes, or past the atom buffer (at least 1024 bytes;
+<code>rsz:minimumSize</code> is read only for a MIDI port that is the
+patch port too), is dropped and counted as <code>midi_in_dropped</code>
+(<code>lv2_host_test</code> midi run). An output message of up to three
+bytes, or a sysex, is passed on; anything else is not. omx-clap-host
+writes the output's messages of up to three bytes to
+<code>effect_&lt;N&gt;:midi_out</code> at their frame
+(<code>jack_notes_out_e2e</code>); a sysex is counted there and not
+sent, which no test checks (<code>lv2_clap_test</code> midi and midi
+refusal, <code>lv2_host_test</code> midi ports and midi run). A second
+atom MIDI port each way is fed an empty sequence or drained, the first
+in index order the note path's (<code>lv2_host_test</code> midi ports,
+<code>lv2_clap_test</code> two-in and two-out), and a port that takes
+both MIDI and <code>patch:Message</code> is the patch port too
+(<code>lv2_clap_test</code> midi+patch, <code>lv2_patch_test</code> MIDI
+twin). An <code>ev:EventPort</code> (the event extension's port, atom's
+predecessor) that supports <code>midi:MidiEvent</code> is read the same
+way, input and output, over an <code>LV2_Event_Buffer</code> of the atom
+MIDI buffer's bytes, <code>uri-map</code> and <code>event</code> offered
+for it: a CLAP note on and a raw MIDI message reach the plugin at their
+frames and what it writes comes back at its frames, a message past the
+buffer is dropped and counted as <code>midi_in_dropped</code>, and a
+second event port each way is fed an empty buffer or offered one and
+never read (<code>lv2_host_test</code> event and event run,
+<code>lv2_clap_test</code> event). An event is at most 65516 bytes (its
+padded length counts in 16 bits): a longer input message is dropped and
+counted, and the output is read only inside the buffer the plugin was
+given, in frames, up to its event count, from the data the host handed
+it (<code>lv2_host_test</code> event run and event big buffer). A table
+whose <code>midi:MidiEvent</code> id is past 16 bits, or 0 (a table that
+could not map it; 0 is the event extension's reference-counted type),
+refuses an <code>ev:EventPort</code> plugin with
+<code>hosting.no-realisation</code> before it is instantiated
+(<code>lv2_host_test</code> event wide table and event zero id). Beside
+an atom MIDI port, in either index order, the first MIDI port each way
+is the note path's and the other is fed empty or never read
+(<code>lv2_host_test</code> event mixed). An <code>ev:EventPort</code>
+that supports no <code>midi:MidiEvent</code> is refused with
+<code>hosting.features.midi-in-fed-empty</code>
+(<code>lv2_host_test</code> event). An <code>llext:MidiPort</code>
+(ll-plugins' MIDI port, the event extension's predecessor; zynadd
+declares its MIDI input as one) is read the same way, input and output,
+over an <code>LV2_MIDI</code> buffer
+(<code>lv2/core/lv2_ll_midi.h</code>, the ll header as zyn carries it:
+each event a double timestamp, a <code>size_t</code> size and the bytes)
+of the atom MIDI buffer's bytes: a CLAP note on and a raw MIDI message
+reach the plugin at their frames and what it writes comes back at its
+frames, a message past the buffer is dropped and counted as
+<code>midi_in_dropped</code>, and the output is read only inside the
+buffer the plugin was given, from the data the host handed it, up to its
+event count, each stamp a frame (<code>lv2_host_test</code> ll midi and
+ll midi run, <code>lv2_clap_test</code> ll midi). The host keeps a
+<code>double</code> of slack past the buffer's capacity holding +inf,
+because zynadd's reader (<code>lv2midi_step</code>) reads the stamp
+after the last event before it checks the size: on a block filled to the
+capacity that read lands in the slack and says no further event
+(<code>lv2_host_test</code> ll midi run, the full block). An
+<code>llext:MidiPort</code> is the only MIDI port in its direction: a
+second one, or an atom or <code>ev:EventPort</code> MIDI port beside it
+in either index order, refuses the plugin with
+<code>hosting.features.midi-in-fed-empty</code>
+(<code>lv2_host_test</code> ll midi, six twins). Only the port class is
+read; the older <code>lv2:datatype &lt;…/miditype&gt;</code> form is
+not</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>time:Position</code> on the MIDI input (a MIDI input that also
+supports <code>time:Position</code>)</td>
+<td>supported: the same object as on a <code>time:Position</code> input,
+by the same rule, at frame 0 of the MIDI input's sequence, before the
+block's MIDI messages (<code>lv2_clap_test</code> atom midi-time)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>CLAP note events into the MIDI input</td>
+<td>lossy: the MIDI input's <code>clap.note-ports</code> port offers the
+CLAP dialect beside MIDI (MIDI preferred).
+<code>CLAP_EVENT_NOTE_ON</code> is a note on and
+<code>CLAP_EVENT_NOTE_OFF</code> a note off of the same channel and key,
+the velocity scaled to 0..127 and rounded (a note on never at 0, which
+MIDI reads as a note off). <code>CLAP_EVENT_NOTE_CHOKE</code> is a note
+off of velocity 0, since MIDI has no choke; an event with a wildcard key
+or channel, a note expression, and a note on another port are not
+carried, since a MIDI message names one key on one channel
+(<code>lv2_clap_test</code> atom midi-time)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>time:Position</code> input (the first sequence input that
+supports <code>time:Position</code> and not <code>patch:Message</code>,
+whatever else it lists, such as <code>atom:Sequence</code>)</td>
+<td>supported: forged at frame 0 of every block while the transport
+plays, so the plugin reads each block's frame and beat; while stopped
+only when the transport changes, an unchanged one forging nothing; no
+transport, an empty sequence. <code>time:frame</code> is the frame count
+the host's blocks have run (CLAP's steady time), not a song position in
+frames, which CLAP's transport does not carry. Named by
+<code>lv2_clap_test</code> time: every key and value, the rule, a
+withdrawal and a tempo-only transport</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>patch:</code> numeric parameters</td>
+<td>supported: a <code>patch:Set</code> forged before each block's run,
+<code>patch:Set</code> and <code>patch:Put</code> read back after it,
+the ids above the port indices, given in the order of the properties'
+URIs so that a plugin's ids are the same in every instance
+(<code>lv2_patch_test</code>, <code>lv2_host_test</code> atom ports).
+Earlier versions gave them in lilv's order: for a plugin with two or
+more such properties the ids may differ, so a session saved with an
+earlier version may map those parameters differently; the CLAP face
+lists them as parameters, a write lands before the block and the
+plugin's own value comes back as an output parameter event
+(<code>lv2_clap_test</code> patch face). The adapter sends a value only
+once the host has written it or the plugin has reported it: a new
+instance keeps the state the plugin made, whatever
+<code>lv2:default</code> says, as under jalv, and a later instance (an
+activate at another rate) is sent those values again, unless a state or
+a preset has replaced them since. Until the plugin reports a value,
+reading it gives <code>lv2:default</code> (<code>lv2_patch_test</code>
+ttl default, <code>lv2_clap_test</code> instrument)</td>
+<td>supported:
+<code>patch_set &lt;N&gt; &lt;property_uri&gt; &lt;value&gt;</code>
+writes the property by its URI as that parameter and
+<code>patch_get &lt;N&gt; &lt;property_uri&gt;</code> answers
+<code>resp 0 &lt;value&gt;</code> (four decimals):
+<code>patch_set 6 …#gain 1.5</code> reads back 1.5000, through
+omx-clap-host and through plugin-hostd, which forwards both to its
+worker (<code>jack_lv2_e2e</code> patch verbs;
+<code>patch_verbs_sabotage.sh</code> no-param-path goes red when the URI
+no longer reaches the parameter)</td>
+</tr>
+<tr class="odd">
+<td><code>patch:</code> messages written as <code>atom:Blank</code>, and
+<code>patch:Put</code> with a <code>patch:body</code></td>
+<td>supported: an output <code>patch:Set</code> or
+<code>patch:Put</code> is read whether its object is an
+<code>atom:Object</code> or an <code>atom:Blank</code> (the older name
+of the same atom, which older plugins forge), and every numeric or text
+property of a <code>patch:Put</code>'s <code>patch:body</code> is read
+as a <code>patch:Set</code> of it is (<code>lv2_clap_test</code> atom
+text)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>patch:</code> file paths and strings (<code>rdfs:range</code>
+<code>atom:Path</code> or <code>atom:String</code>)</td>
+<td>supported through the plugin's own patch port: CLAP has no text
+parameter, so the adapter's <code>omx_clap_lv2_patch_text_*</code>
+functions list them, write one (a <code>patch:Set</code> at frame 0 of
+the next block) and read back the value the plugin last reported in a
+<code>patch:Set</code> or <code>patch:Put</code>. A value is at most
+4095 bytes, and with its NUL at most the patch port's buffer less 80
+bytes (the buffer is the configured <code>atom_buffer_bytes</code>, or
+the port's larger <code>rsz:minimumSize</code>): a longer one is refused
+with <code>hosting.patch.too-large</code>; a property the plugin does
+not list with <code>hosting.patch.not-writable</code>; a write while the
+previous one waits for its block with <code>hosting.patch.busy</code>. A
+value the plugin reports longer than 4095 bytes before its NUL, or with
+no NUL within 4096 bytes, is dropped and counted in
+<code>patch_dropped</code>; one of exactly 4095 bytes is read whole. A
+new LV2 instance (an activate at another rate) is sent the host's last
+value of each again (<code>lv2_clap_test</code> atom text)</td>
+<td>supported:
+<code>patch_set &lt;N&gt; &lt;property_uri&gt; &lt;value&gt;</code>
+writes a path or a string through
+<code>omx_clap_lv2_patch_text_set</code>, and
+<code>patch_get &lt;N&gt; &lt;property_uri&gt;</code> answers
+<code>resp 0 &lt;value&gt;</code>, the value the plugin last reported
+(else the host's last write), a path whole. A path with spaces is sent
+double-quoted, as mod-host takes it; unquoted, the protocol answers
+<code>many arguments</code>. A write while the previous one waits for
+its block waits for it, up to 200 ms. A URI the plugin does not list is
+<code>resp -103 hosting.patch.not-writable</code>, a value past the
+limit <code>resp -902 hosting.patch.too-large</code>, a CLAP plugin
+<code>resp -902</code> (<code>jack_lv2_e2e</code> patch verbs: the atom
+fixture's file read back, with spaces too, and its name read back as the
+plugin's own <code>got:hello</code>;
+<code>patch_verbs_sabotage.sh</code> no-route goes red at
+<code>resp -902</code> with the verbs unregistered). samplv1 1.3.1's
+<code>P101_SAMPLE_FILE</code> through plugin-hostd 0.19.1 on a Raspberry
+Pi 5: <code>patch_set</code> of a 48 kHz WAV <code>resp 0</code>,
+<code>patch_get</code> gives the path back, a note on goes from silence
+to -9.6 dBFS at 48000/128 and at 96000/128, measured digitally, as
+through mod-host</td>
+</tr>
+<tr class="odd">
+<td>Other messages on the patch output (an object that is not a
+<code>patch:Set</code> or <code>patch:Put</code>, a property of another
+type)</td>
+<td>lossy: ignored, since CLAP has no counterpart for them
+(<code>lv2_clap_test</code> atom text)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>An atom output that is neither MIDI nor the patch output (a notify
+port for the plugin's own GUI)</td>
+<td>supported, discarded: up to 16 such outputs, the MIDI outputs after
+the first counted with them, each offered a buffer of its own every
+block; what the plugin writes there has no CLAP counterpart and the
+adapter hosts no LV2 GUI, so it is not passed on
+(<code>lv2_clap_test</code> atom text, <code>lv2_host_test</code> atom
+ports; a fifth is admitted, <code>lv2_host_test</code> atom
+notify-many). One more than 16 is refused with
+<code>hosting.features.midi-in-fed-empty</code>, which no test
+reaches</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>The patch input when it lists more than <code>patch:Message</code>
+(LSP's <code>in_ui</code>: <code>atom:Sequence</code>,
+<code>patch:Message</code>, <code>time:Position</code>; dragonfly's
+<code>atom:String</code>, <code>patch:Message</code>)</td>
+<td>supported: the first sequence input that supports
+<code>patch:Message</code> is the patch input, whatever else it lists;
+when it also supports <code>time:Position</code>, the block's transport
+object (the same object, by the same change rule, as on a
+<code>time:Position</code> input) is at frame 0 ahead of the block's
+<code>patch:Set</code> messages, and the buffer has room for it
+(<code>lv2_host_test</code> atom ui, <code>lv2_clap_test</code> atom
+ui)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>An atom input that is no MIDI input, no patch input and no time port
+(a GUI's control port: <code>atom:supports</code> naming nothing, or the
+plugin's own message types)</td>
+<td>supported, fed empty: up to 16 such inputs, the MIDI inputs after
+the first counted with them, each a sequence buffer of its own (the
+larger of the atom buffer and its <code>rsz:minimumSize</code>), an
+empty sequence at every block (a fifth is admitted,
+<code>lv2_host_test</code> atom ui-many). The LV2 atom rules let a host
+send nothing to a port; the adapter hosts no LV2 GUI, so nothing is
+sent. It is never presented as a MIDI port: no
+<code>clap.note-ports</code> port. An atom input that is no sequence (an
+<code>atom:bufferType</code> other than <code>atom:Sequence</code>) is
+refused with <code>hosting.features.atom-in-unfed</code>, not with the
+MIDI code (<code>lv2_host_test</code> atom ui and refusals,
+<code>lv2_clap_test</code> atom ui and refusals); one more than 16 is
+refused the same way, which no test reaches</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>The sequence unit of the inputs the adapter forges</td>
+<td>supported: <code>atom:frameTime</code>, as the LV2 atom
+specification names it. Earlier versions wrote <code>time:frame</code>
+(a <code>time:Position</code> key) in the patch ports' sequence header;
+a plugin that checks the unit read those as not in frames
+(<code>lv2_host_test</code> atom ui)</td>
+<td>not tested</td>
+</tr>
+</tbody>
+</table>
+<h3 id="why-a-cv-port-is-an-audio-port">Why a CV port is an audio
+port</h3>
+<p>An LV2 CV port carries one float per frame, as an audio port does.
+The adapter presents it as a CLAP audio port, not as a
+parameter-modulation input or output, because only an audio port keeps
+it exact: CLAP's parameter modulation
+(<code>CLAP_EVENT_PARAM_MOD</code>) is an event that holds one value
+from its time on, so a signal that changes on every frame would be
+quantised to the events a block carries, and CLAP has no modulation
+output at all, so a CV output would have nowhere to go. CLAP has no CV
+port type either (its draft <code>clap.cv</code> extension is not in
+CLAP 1.2), so the port's type is <code>CLAP_PORT_MONO</code> and its
+name says what it is. A host that runs the plugin through libomx-clap
+sees a CV input as an auxiliary input it may bind
+(<code>omx_clap_host_bind_aux_input</code>) and a CV output as an
+auxiliary output, left unconnected.</p>
+<h2 id="port-properties">Port properties</h2>
+<table>
+<thead>
+<tr class="header">
+<th>LV2</th>
+<th>in-process (<code>libomx-clap-lv2</code>)</th>
+<th>plugin-hostd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lv2:integer</code></td>
+<td>supported: <code>CLAP_PARAM_IS_STEPPED</code>
+(<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>lv2:toggled</code></td>
+<td>supported: stepped over 0..1 (<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>lv2:enumeration</code> with a label on every value</td>
+<td>supported: <code>CLAP_PARAM_IS_ENUM</code>, the labels as the value
+text both ways (<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>lv2:enumeration</code> with labels on some values</td>
+<td>lossy: stepped without <code>IS_ENUM</code>, since CLAP wants a
+label on every value; the labelled values still read their label
+(<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>pprops:notOnGUI</code></td>
+<td>supported: <code>CLAP_PARAM_IS_HIDDEN</code>
+(<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>pprops:trigger</code></td>
+<td>supported: stepped; set for one block, then back at its default
+before the next, the host told by a <code>CLAP_EVENT_PARAM_VALUE</code>
+(<code>lv2_clap_test</code> props)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>pprops:logarithmic</code></td>
+<td>supported: CLAP has no flag for it, so the face states it in its
+<code>org.openmixer.param-contract/1</code>: a log scale over a positive
+travel (<code>lv2_clap_test</code> props, through the core's
+<code>omx_clap_host_param_meaning</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>pprops:rangeSteps</code></td>
+<td>supported: the contract's step,
+<code>(max - min) / (steps - 1)</code> (<code>lv2_clap_test</code>
+props)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>pprops:expensive</code>,
+<code>pprops:causesArtifacts</code></td>
+<td>refused on purpose, not passed: CLAP has no counterpart, and they
+only tell a host what to avoid automating, which the console leaves to
+its user</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>No <code>lv2:default</code></td>
+<td>supported: the minimum is the default (<code>lv2_clap_test</code>
+props)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Units (<code>units:unit</code>)</td>
+<td>lossy: LV2's 24 units are the contract's unit, the console's code of
+the same name (<code>units:hz</code> is <code>hz</code>)
+(<code>lv2_clap_test</code> props); a unit the plugin defines in its own
+TTL reads as none</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>The resource hints (omx-contract's <code>RESOURCE_HINTS</code> as
+<code>omxres:</code> properties of the plugin, namespace
+<code>https://www.openmixer.org/ns/resource-hints#</code>, 3.1.0)</td>
+<td>lossy: each hint the TTL states is read from the bundle's data, the
+binary never opened, and the bundle's entry offers them by plugin URI
+through <code>org.openmixer.resource-hints-factory.draft/0</code> (no
+instance made), the face through
+<code>org.openmixer.resource-hints.draft/0</code>, a hint it does not
+state unknown. Whole or refused: a flag that is not an
+<code>xsd:boolean</code>, or a size, a count or a time that is not an
+integer literal, refuses them all with
+<code>hosting.resource-hints.wrong-unit</code>; a figure below zero or
+past its member with <code>hosting.resource-hints.out-of-range</code>;
+the face then offers none and
+<code>omx_clap_lv2_resource_hints_why</code> names the code
+(<code>lv2_clap_test</code> hints, through the core too;
+<code>make test-resource-hints-sabotage</code>). Lossy because lilv
+answers one value of a property, so a hint stated twice reads as the one
+lilv answers</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>No audio output: a MIDI tool (a MIDI output, no audio port) or an
+analyser (audio inputs, no output)</td>
+<td>supported, the host's placement: the strip's audio passes through
+the stage bit for bit with no latency, named
+<code>passthrough: host</code> on the main ports and on clap.log; the
+tool's MIDI goes through the note path and the analyser's control
+outputs read as before (<code>lv2_clap_test</code> passthrough,
+<code>jack_lv2_e2e</code> the tool). Control ports alone and a MIDI sink
+are hosted as the Ports table says; a plugin with no port at all is
+refused <code>hosting.topology.no-audio-output</code></td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>More than one MIDI input or output port</td>
+<td>supported: the first of each, in port index order, is the note
+path's; a later MIDI input is fed an empty sequence every block and a
+later MIDI output is offered a buffer and drained, up to 16 a side
+counted with the other atom inputs or notify outputs (carla midijoin,
+midisplit; <code>lv2_clap_test</code> two-in and two-out); no test
+reaches the 16</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>lv2:inPlaceBroken</code></td>
+<td>supported: every port is the adapter's own memory, so a host that
+processes in place is safe (<code>lv2_run_test</code> and
+<code>lv2_clap_test</code> pad). A plugin that lists it as a required
+feature is admitted, whatever the feature options
+(<code>lv2_run_test</code> in-place broken: the in-place fake requires
+it; <code>lv2_clap_test</code> inplace;
+<code>lv2_features_test</code>)</td>
+<td>not tested</td>
+</tr>
+</tbody>
+</table>
+<h2 id="features-and-extensions">Features and extensions</h2>
+<table>
+<thead>
+<tr class="header">
+<th>LV2</th>
+<th>in-process (<code>libomx-clap-lv2</code>)</th>
+<th>plugin-hostd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>urid:map</code></td>
+<td>supported: one table per process, answered from any thread
+(<code>lv2_host_test</code> worker, fixture)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>urid:unmap</code></td>
+<td>supported (<code>lv2_host_test</code> worker)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>options:options</code></td>
+<td>supported: <code>param:sampleRate</code>,
+<code>bufsz:minBlockLength</code>, <code>bufsz:maxBlockLength</code> and
+<code>bufsz:nominalBlockLength</code> as the activation says
+(<code>lv2_host_test</code> worker)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>options:interface</code></td>
+<td>supported: a shorter block that fits the buffers is told through the
+plugin's <code>set()</code>, the plugin kept; a longer block, a new
+rate, or a plugin with no interface is instantiated again
+(<code>lv2_clap_test</code> live)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>bufsz:boundedBlockLength</code></td>
+<td>supported (<code>lv2_host_test</code> worker)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>bufsz:fixedBlockLength</code></td>
+<td>supported where the host declares <code>OMX_LV2_BLOCK_FIXED</code>:
+omx-clap-host does, since under JACK every cycle is the buffer size and
+any change of it re-activates; the plugin is then told one length, and a
+cycle of another length is refused and counted apart from the plugin's
+faults (<code>lv2_clap_test</code> fixed, <code>jack_lv2_e2e</code> the
+shrink and the growth). The console's engine does not declare it: a
+plugin requiring it is refused <code>hosting.features.missing</code>
+there (<code>lv2_host_test</code> refusals)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>bufsz:powerOf2BlockLength</code></td>
+<td>unsupported by default, since neither omx-clap-host nor the console
+promises every block a power-of-two length, so neither declares it: not
+offered, so a plugin requiring it is refused with
+<code>hosting.features.missing</code> by the rule of the last row, which
+no fixture requiring it tests. A host that pins its block to a power of
+two declares it through the feature options' block declarations, and it
+is then offered (<code>lv2_features_test</code> block)</td>
+<td>unsupported</td>
+</tr>
+<tr class="even">
+<td><code>worker:schedule</code> and <code>worker:interface</code></td>
+<td>supported: one worker thread per instance, woken by
+<code>schedule_work</code> (a semaphore post, which neither allocates
+nor waits), so a request is worked at once and its response lands in the
+next block, drained before the next run; <code>worker_poll_us</code> is
+only the longest it waits unwoken. A request past the full ring answers
+no space; a <code>respond</code> outside <code>work()</code> is refused
+and counted as <code>respond_strikes</code>, which clap.log carries
+(<code>lv2_run_test</code> worker woken, worker and worker full ring,
+<code>lv2_host_test</code> worker, <code>lv2_clap_test</code>
+worker)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>log:log</code></td>
+<td>lossy: answered and discarded by default, so a log call never blocks
+the audio thread (<code>lv2_host_test</code> worker). The feature
+options route a line to a host sink or capture it into a buffer, off the
+audio role only (<code>lv2_host_test</code> options,
+<code>lv2_features_test</code> log)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>rtmempool#Pool:
+<code>http://kxstudio.sf.net/ns/lv2ext/rtmempoolPool</code> (the
+header's <code>LV2_RTSAFE_MEMORY_POOL__Pool</code>, no <code>#</code>:
+what compiled code asks for),
+<code>http://kxstudio.sf.net/ns/lv2ext/rtmempool#Pool</code> (the
+specification's spelling) and lv2dynparam's
+<code>http://home.gna.org/lv2dynparam/rtmempool/v1</code></td>
+<td>supported: one pool of fixed-size chunks
+(<code>lv2/core/lv2_rtmempool.c</code>) served under all three URIs,
+each its own array entry; the atomic path never allocates and answers
+NULL when its free list is empty, the sleepy path allocates, tops the
+free list up to the minimum and trims it down to the maximum (chunks
+given back above it are freed there, never on the audio thread); both
+take the pool's mutex, so the atomic path does not allocate but can
+wait; the deprecated URI carries the deprecated struct, whose
+<code>create</code> takes the handle last, so zynadd's required feature
+is met; a configured list naming any of the three offers all three, one
+kind (<code>lv2_host_test</code> options: the twins requiring the
+deprecated and the <code>#</code> spellings;
+<code>lv2_features_test</code> rtmempool, rtmempool threads)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>state:loadDefaultState</code></td>
+<td>supported: the plugin's <code>state:state</code> restored at each
+instantiation; a plugin whose description has none is restored nothing
+(<code>lv2_host_test</code> fixture: -26 dB only with the default state
+restored; <code>lv2_clap_test</code> live)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>State save and restore (<code>state:interface</code> through
+<code>clap.state</code>)</td>
+<td>lossy: the state as LV2 Turtle, read after an activate and restored
+before the first one or by the restart a load while active asks for; a
+text that does not parse is refused (<code>lv2_clap_test</code> state).
+A load while active is applied by a restart, unless the plugin declares
+<code>state:threadSafeRestore</code>: then its <code>restore()</code> is
+called at once beside <code>process()</code>, handed the worker's
+schedule, and no restart is asked for (<code>lv2_clap_test</code> live).
+Lossy because the bypass is not in the state. A state longer than 1 MiB
+is refused</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>state:mapPath</code></td>
+<td>supported: offered at instantiate; a path under the state root is
+abstracted relative to it, any other kept whole, and made absolute again
+the same way (<code>lv2_clap_test</code> map-path: a file inside the
+root and one outside, each read back by a second instance).
+<code>save()</code> and <code>restore()</code> get lilv's own, which
+copies a saved file and names it by the copy (<code>lv2_clap_test</code>
+make-path)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>state:threadSafeRestore</code></td>
+<td>supported: read from the plugin's features; see State save and
+restore</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>state:makePath</code></td>
+<td>supported when the configured list names it and the configuration
+names a state root (<code>state_root</code>, an absolute directory the
+configure creates): each instance makes its paths in a directory of its
+own, <code>&lt;state_root&gt;/lv2-&lt;pid&gt;-&lt;n&gt;/</code> with an
+<code>n</code> no directory of the root holds yet, created on the first
+request with the directories the path names. Every directory of a path
+is made and opened without following a symbolic link. A request is
+answered NULL, counted in <code>make_path_refused</code>, and its code
+written to clap.log: <code>hosting.state.path-outside</code> for an
+empty or absolute path or one with a <code>..</code> component, even one
+such as <code>a/../b</code> that would come back inside;
+<code>hosting.state.path-symlink</code> when a component, the last one
+included, is a symbolic link; <code>hosting.state.path-too-long</code>
+for a path of <code>PATH_MAX</code> bytes or more, or a component longer
+than <code>NAME_MAX</code>; <code>hosting.state.path-on-audio</code> for
+a request on the audio thread (the host's <code>clap.thread-check</code>
+says which); <code>hosting.state.path-unmakeable</code> when a directory
+cannot be made. A state save (<code>clap.state</code>) copies each file
+of that directory the plugin's state names to
+<code>&lt;state_root&gt;/lv2-&lt;pid&gt;-&lt;n&gt;.saved/</code>, and
+the state names the copy by its absolute path, as lilv writes a path; a
+load hands the plugin that path. The instance's directory is removed
+with the instance, and an instance never saved leaves nothing under the
+root. The copies a save made stay, since the saved state names them:
+nothing in the adapter removes them, so the root grows with every save
+that names a changed file. The host removes them when it deletes the
+state. <code>omx_clap_lv2_saved_dir</code> names a plugin's copy
+directory, and <code>omx_clap_lv2_saved_drop</code> removes one,
+refusing with <code>hosting.state.not-a-copy</code> any path that is not
+a <code>lv2-*.saved</code> directory directly under the state root. A
+saved state is valid only in the same directory tree: it names its
+copies by their absolute path under this state root, so it cannot be
+loaded on another machine, or under another root, without them at the
+same path (<code>lv2_clap_test</code> make-path). Without a state root
+it is not offered, and a plugin that requires it is refused with
+<code>hosting.features.missing</code> (<code>lv2_clap_test</code>
+make-path). The feature options do not withhold it</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td><code>state:freePath</code></td>
+<td>supported: offered at instantiate, frees a path the host's path
+features handed out (<code>lv2_clap_test</code> map-path)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>uri-map</code> and <code>event</code> (the event extension's
+features, deprecated upstream)</td>
+<td>supported: offered at instantiate from the configured list, last in
+the array; <code>uri-map</code> answers <code>urid:map</code>'s id under
+the event map and under another (<code>lv2_host_test</code> options),
+except that under the event map an id past 16 bits, which no event type
+holds, is 0, uri-map's "no mapping" (<code>lv2_host_test</code> event
+wide table); <code>event</code>'s <code>lv2_event_ref</code> and
+<code>lv2_event_unref</code> answer 0, since no event the adapter writes
+is reference-counted (<code>lv2_host_test</code> options); a list
+without <code>uri-map</code> refuses a plugin requiring it with
+<code>hosting.features.missing</code> (<code>lv2_host_test</code>
+without uri-map)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Presets (<code>pset:Preset</code>)</td>
+<td>supported: <code>clap.preset-load</code> with the preset's URI as
+the load key, held and applied as a state load is
+(<code>lv2_clap_test</code> preset); a preset that applies to another
+plugin is refused. Listed through the preset-discovery factory the entry
+offers: one provider, the bundle a <code>PLUGIN</code> location, each
+<code>pset:Preset</code> by its <code>rdfs:label</code> with its URI as
+the load key, for the plugin it applies to (<code>lv2_clap_test</code>
+preset list)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Denormals</td>
+<td>supported: flush-to-zero and denormals-are-zero set again after
+every run of the plugin, so a plugin that clears them does not slow the
+host's next stage (<code>lv2_run_test</code> mxcsr, on x86)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>The host's <code>clap.log</code> and
+<code>clap.thread-check</code></td>
+<td>supported: the adapter writes its counters
+(<code>midi_in_dropped</code>, <code>respond_strikes</code>,
+<code>patch_dropped</code>, <code>make_path_refused</code>, the refused
+block lengths) and its refusals to the host's log, and asks the host's
+thread check which role a call is on (<code>lv2_clap_test</code> worker
+and make-path, <code>lv2_host_test</code> worker)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>instance-access</code>, <code>data-access</code></td>
+<td>refused on purpose: only a plugin's own UI needs them, and the
+console never shows one (the GUI decision). Neither is in the configured
+list, so a plugin that requires one is refused
+<code>hosting.features.missing</code> by the rule of the last row; no
+fixture requires these two</td>
+<td>unsupported: the same worker, the same refusal; not tested through
+the daemon</td>
+</tr>
+<tr class="even">
+<td>Required features outside the configured list</td>
+<td>refused with <code>hosting.features.missing</code> before the binary
+is opened (<code>lv2_host_test</code> without worker:schedule, with no
+list and without loadDefaultState; <code>lv2_clap_test</code>
+refusals)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>lilv loaded only when the first bundle is opened</td>
+<td>supported: a missing lilv refuses the bundle and is retried next
+time (<code>lv2_host_test</code> lazy)</td>
+<td>not tested</td>
+</tr>
+</tbody>
+</table>
+<h2 id="through-omx-clap-host">Through omx-clap-host</h2>
+<p>The plugin-hostd column here is the plugin added through the daemon,
+by the same verbs.</p>
+<table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>omx-clap-host</th>
+<th>plugin-hostd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add lv2:&lt;uri&gt; &lt;N&gt;</code>, and the URI alone as
+mod-host takes it</td>
+<td>supported: the bundle on <code>LV2_PATH</code> whose manifest names
+the URI, whole or as a prefixed name, and whose plugin list holds it;
+the client <code>effect_&lt;N&gt;</code> with
+<code>in_&lt;k&gt;</code>/<code>out_&lt;k&gt;</code> for the main ports,
+<code>aux_in_&lt;p&gt;_&lt;k&gt;</code>/<code>aux_out_&lt;p&gt;_&lt;k&gt;</code>
+for each auxiliary group or port, and <code>midi_in</code> for a plugin
+with an LV2 MIDI input, as for a CLAP plugin (<code>jack_lv2_e2e</code>:
+the layout fixture's two stereo auxiliary input groups and three stereo
+band outputs, the second auxiliary input and the second and third bands
+heard; <code>lv2_locate_test</code>)</td>
+<td>supported: <code>add lv2:urn:openmixer:comp 0</code> answers
+<code>resp 0</code> and <code>worker_list</code> names the
+<code>lv2-clap</code> worker (the own-host page job); through mod-host
+the stereo fixture is added (<code>jack_e2e.py</code> own worker)</td>
+</tr>
+<tr class="even">
+<td>A URI no bundle holds</td>
+<td><code>resp -101</code> (<code>jack_lv2_e2e</code>)</td>
+<td>not tested: plugin-hostd's <code>tests/lv2_adapter_e2e.py</code>
+checks it and CI does not run it</td>
+</tr>
+<tr class="odd">
+<td>A plugin the adapter refuses</td>
+<td><code>resp -102 &lt;code&gt;</code>, the code also on stderr;
+<code>jack_lv2_e2e</code> proves
+<code>hosting.features.atom-in-unfed</code>,
+<code>hosting.no-realisation</code> (a binary that cannot be loaded),
+<code>hosting.topology.no-audio-output</code> (a plugin with no port at
+all: nothing to host) and <code>hosting.features.missing</code>
+(makePath with no state root). The adapter's other codes reach the same
+reply and are proven in process only (the Ports rows):
+<code>hosting.features.midi-in-fed-empty</code>,
+<code>hosting.topology.too-many-ports</code>,
+<code>hosting.topology.port-too-wide</code>, and
+<code>hosting.no-realisation</code> for an <code>ev:EventPort</code>
+plugin whose <code>midi:MidiEvent</code> id is 0 or past 16 bits. The
+adapter keeps the code for the host,
+<code>omx_clap_lv2_last_refusal</code> (<code>lv2_clap_test</code>
+refusals). A main pair of different widths, or wider than two, is no
+refusal: a JACK port per channel carries it</td>
+<td>not tested with a real worker: the daemon answers <code>-512</code>
+with an <code>lv2_adapter_refused</code> event, or under
+<code>auto</code> runs the plugin in mod-host; plugin-hostd's
+<code>tests/daemon_test.py</code> proves that routing with a stand-in
+worker, and <code>tests/lv2_adapter_e2e.py</code>, which runs the real
+omx-clap-host, is not run in CI</td>
+</tr>
+<tr class="even">
+<td>The default state (<code>state:loadDefaultState</code>)</td>
+<td>supported (<code>jack_lv2_e2e</code>: -26 dB with the -6 dB of the
+default state)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Control input ports</td>
+<td>supported: <code>param_set</code> and <code>param_get</code> by the
+port's <code>lv2:symbol</code> or by its CLAP id, the port index;
+<code>param_info</code> by symbol (<code>jack_lv2_e2e</code>,
+<code>lv2_clap_test</code> fixture:
+<code>omx_clap_lv2_param_symbol</code>)</td>
+<td>supported: by symbol (the Ports table's control input row)</td>
+</tr>
+<tr class="even">
+<td>Control output ports</td>
+<td>supported: <code>param_get</code> by symbol;
+<code>monitor_output &lt;N&gt; &lt;symbol&gt;</code> sends
+<code>output_set</code> when the value moves
+(<code>jack_lv2_e2e</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>lv2:enabled</code></td>
+<td>supported: the host's bypass, its one-block crossfade;
+<code>param_set &lt;N&gt; enabled 0</code> bypasses, <code>1</code> does
+not, <code>param_get &lt;N&gt; enabled</code> reads the host's bypass
+whichever verb set it (<code>jack_lv2_e2e</code>, <code>identity</code>
+bypass)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>State save and restore</td>
+<td>supported: <code>state_save</code> writes the LV2 state as Turtle to
+<code>effect_&lt;N&gt;.clapstate</code>, <code>state_load</code>
+restores it (<code>jack_lv2_e2e</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>state:makePath</code></td>
+<td>supported: the host's state root is <code>-s &lt;dir&gt;</code>,
+else <code>$XDG_STATE_HOME/omx-clap-host</code>, else
+<code>~/.local/state/omx-clap-host</code>, made at start; each instance
+makes its paths in <code>&lt;root&gt;/lv2-&lt;pid&gt;-&lt;n&gt;/</code>,
+removed with the instance, and a save copies the files its state names
+to <code>&lt;root&gt;/lv2-&lt;pid&gt;-&lt;n&gt;.saved/</code>, which
+stays (<code>jack_lv2_e2e</code>: the path fixture saves its level to
+<code>takes/level.txt</code>, a load reads it back as its gain,
+<code>remove</code> takes the instance's directory and leaves the copy).
+A root that is not a directory the host can write, or cannot be made, is
+said on stderr and makePath is not offered: a plugin that requires it
+answers <code>resp -102 hosting.features.missing</code>, and every other
+LV2 plugin still adds (<code>jack_lv2_e2e</code>, <code>-s</code> under
+a file). Nothing in omx-clap-host removes the copies</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Presets by URI</td>
+<td>supported: <code>preset_load &lt;N&gt; &lt;preset uri&gt;</code>; a
+preset of another plugin or one the bundle does not hold answers
+<code>resp -104</code> (<code>jack_lv2_e2e</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td><code>remove</code></td>
+<td>supported: no port of <code>effect_&lt;N&gt;</code> stays in the
+graph (<code>jack_lv2_e2e</code>, <code>identity</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>Output bit-identical to mod-host and to the adapter in process</td>
+<td>supported for the fixture in CI and for omx-delay on a workstation
+(<code>identity</code>). Bypassed, the output is the input delayed by
+the latency the plugin has published: identical to mod-host for a plugin
+that publishes none, that many frames later for one that does (the
+fixture's 7); omx-delay's LV2 build is bit-identical with its CLAP twin
+through omx-clap-host as well</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>lilv</td>
+<td>supported, not linked: the adapter loads it on the first LV2 add
+(<code>make test-jack-lv2</code> reads the binary's <code>NEEDED</code>
+entries; CI's clean-root install checks <code>ldd</code>)</td>
+<td>not tested</td>
+</tr>
+<tr class="even">
+<td>A latency the plugin reports after its first activate</td>
+<td>lossy, as in process: held for 250 ms
+(<code>OMX_HOSTED_STAGE_LATENCY_HOLD_MS</code>), then the plugin is
+restarted, its LV2 instance kept active and not reset, and the stage
+crossfades through the restart (<code>identity</code> waits for it
+before it plays)</td>
+<td>not tested</td>
+</tr>
+<tr class="odd">
+<td>Scanning: <code>omx-clap-scan --fields lv2:&lt;uri&gt;</code></td>
+<td>supported: every field one LV2 plugin states, read through the
+adapter's lilv world in a child of its own with its binary never opened,
+one record per line (<code>clap_scan_test</code> fields,
+<code>make test-fields</code> over the LV2 fixture bundles)</td>
+<td>supported: <code>plugin-hostd-probe describe</code> builds the
+plugin's descriptor from that dump (plugin-hostd's
+<code>tests/describe_test.py</code>, over a recorded LV2 dump)</td>
+</tr>
+<tr class="even">
+<td>Which bundle a URI opens (<code>lv2_locate</code>)</td>
+<td>supported: the bundle on <code>LV2_PATH</code> the host opens for a
+URI, found in work linear in the manifest
+(<code>lv2_locate_test</code>)</td>
+<td>not tested</td>
+</tr>
+</tbody>
+</table>
+<h2 id="plugin-guis">Plugin GUIs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>LV2</th>
+<th>in-process (<code>libomx-clap-lv2</code>)</th>
+<th>plugin-hostd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>modgui</td>
+<td>unsupported, planned: the console draws an imported modgui once its
+importer and panel renderer land; until then the console shows its
+generated panel. Our own plugins' modgui is generated and checked
+(Open-Mixer/omx-plugins <code>tools/modgui-test.sh</code> with
+<code>tools/modgui-gen.mjs --check</code>) for hosts that draw it</td>
+<td>unsupported: plugin-hostd has no window verb, and
+<code>panel_get</code> answers no panel for an LV2 plugin</td>
+</tr>
+<tr class="even">
+<td>Native LV2 desktop UIs (<code>ui:X11UI</code>,
+<code>ui:GtkUI</code>, <code>ui:Qt5UI</code>)</td>
+<td>unsupported: the console draws every panel from the plugin's
+parameters (the GUI decision), and omx-clap-host's
+<code>show_external_ui</code> shows a CLAP plugin's own window only
+(<code>clap.gui</code>, <a
+href="clap-compatibility.html">clap-compatibility.md</a>)</td>
+<td>unsupported: plugin-hostd relays <code>show_external_ui</code> to
+the instance's worker, and no worker shows an LV2 plugin's own UI
+(mod-host's answers -902; omx-clap-host shows a CLAP plugin's own window
+only)</td>
+</tr>
+<tr class="odd">
+<td>No GUI</td>
+<td>the console's panel generated from the plugin's parameters</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

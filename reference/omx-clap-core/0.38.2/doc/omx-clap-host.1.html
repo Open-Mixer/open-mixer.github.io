@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>omx-clap-host.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OMX-CLAP-HOST</h1>
+<p class="date">October 2026</p>
+</header>
+<h1>NAME</h1>
+<p>omx-clap-host - CLAP and LV2 plugin host for JACK, driven over
+mod-host's socket protocol</p>
+<h1>SYNOPSIS</h1>
+<p><strong>omx-clap-host</strong> [<strong>-n</strong>]
+[<strong>-v</strong>] [<strong>-p</strong> <em>port</em>]
+[<strong>-f</strong> <em>port</em>] [<strong>-s</strong> <em>dir</em>]
+[<strong>-c</strong> <em>channels</em>] [<strong>-S</strong>]
+[<strong>--thread-pool</strong>=<em>mode</em>]<br />
+<strong>omx-clap-host</strong>
+{<strong>-V</strong>|<strong>-h</strong>}</p>
+<h1>DESCRIPTION</h1>
+<p><strong>omx-clap-host</strong> loads CLAP and LV2 plugins and runs
+each instance as a JACK client named <strong>effect_</strong><em>N</em>
+with one port per channel of the plugin's main audio pair,
+<strong>in_</strong><em>k</em> and <strong>out_</strong><em>k</em> from
+1, exactly as <strong>mod-host</strong>(1) lays out an LV2 plugin, and
+one per channel of each auxiliary port,
+<strong>aux_in_</strong><em>p</em><strong>_</strong><em>k</em> and
+<strong>aux_out_</strong><em>p</em><strong>_</strong><em>k,</em>
+<em>p</em> the port's place among the side's auxiliary ports and
+<em>k</em> its channel, both from 1. It is controlled over the same
+socket, with the same line protocol and the same replies as mod-host,
+from mod-host's protocol library, so a controller that speaks to
+mod-host can speak to this host unchanged.</p>
+<p>A plugin is admitted with exactly one main audio output and at most
+one main audio input, each of up to 64 channels and of any widths, every
+channel a JACK port. A plugin with a note input, an instrument, may have
+no audio input at all. A plugin with one note input gets a JACK MIDI
+input port, <strong>midi_in</strong>, on its client: note on and note
+off arrive as CLAP note events with a note id, or as MIDI events when
+the input prefers the MIDI or the MIDI MPE dialect, on the frame they
+arrived on. An id is free again when the plugin ends its voice. In an
+MPE zone a member channel's bend, pressure and controller 74 become
+per-note expressions of the note on that channel. Controllers, program
+change and system messages reach only an input that reads MIDI events. A
+plugin with a note output gets a JACK MIDI output port,
+<strong>midi_out</strong>: the notes and MIDI the plugin sends out on
+its first note output are written there in the same cycle, at their
+frame. A port of no channels or of more than 64, more than 64 auxiliary
+ports on a side, a second main port on a side, a second note input or a
+note input read in none of those dialects is refused at
+<strong>add</strong> with <strong>resp -102</strong> followed by its
+hosting code, which standard error carries too. An auxiliary audio input
+(a sidechain) reads its JACK ports, silence while nothing is linked to
+them; an auxiliary audio output writes its JACK ports.</p>
+<p>An LV2 plugin is added by its URI, <strong>lv2:</strong><em>uri</em>
+or the URI alone as mod-host takes it, from the bundle on
+<strong>LV2_PATH</strong> that holds it. It runs natively, a real LV2
+instance loaded through lilv, with no wrapper process; the LV2 adapter
+linked into the host maps the host interface, presenting its ports and
+controls as CLAP ports and parameters, so it runs on the same ports and
+under the same rules as a CLAP plugin. A plugin the adapter cannot map
+is refused with <strong>resp -102</strong> and the adapter's hosting
+code, and a URI no bundle holds with <strong>resp -101</strong>. Its
+control ports are addressed by their LV2 symbols, its output control
+ports are output symbols, its <strong>lv2:enabled</strong> port is the
+host's bypass, and <strong>preset_load</strong> takes a preset's URI.
+lilv is loaded on the first LV2 add.</p>
+<p>The plugin's latency is published on its JACK ports and republished
+when the plugin changes it. Bypass is the host's own one-block crossfade
+to the dry input, or to silence for an instrument; the plugin's own
+bypass parameter is never written.</p>
+<h1>OPTIONS</h1>
+<dl>
+<dt><strong>-n</strong>, <strong>--nofork</strong></dt>
+<dd>
+<p>Run in the foreground instead of forking.</p>
+</dd>
+<dt><strong>-v</strong>, <strong>--verbose</strong></dt>
+<dd>
+<p>Print every command and reply; implies <strong>-n</strong>.</p>
+</dd>
+<dt><strong>-p</strong><em> port</em><strong>,
+<strong>--socket-port=</strong></strong><em>port</em></dt>
+<dd>
+<p>Listen for commands on this TCP port (default 5555).</p>
+</dd>
+<dt><strong>-f</strong><em> port</em><strong>,
+<strong>--feedback-port=</strong></strong><em>port</em></dt>
+<dd>
+<p>Send feedback on this TCP port (default none).</p>
+</dd>
+<dt><strong>-s</strong><em> dir</em><strong>,
+<strong>--state-root=</strong></strong><em>dir</em></dt>
+<dd>
+<p>The state root: the directory an LV2 plugin's
+<strong>state:makePath</strong> makes its files in, one directory
+<strong>lv2-</strong><em>pid</em><strong>-</strong><em>n</em> per
+instance, removed with it, and the copies a <strong>state_save</strong>
+makes of them,
+<strong>lv2-</strong><em>pid</em><strong>-</strong><em>n</em><strong>.saved</strong><em>,</em>
+which stay. Default <em>$XDG_STATE_HOME/omx-clap-host</em>, else
+<em>~/.local/state/omx-clap-host</em>. A root the host cannot make or
+write is said on stderr, and a plugin that requires
+<strong>state:makePath</strong> is then refused with <strong>resp -102
+hosting.features.missing</strong>.</p>
+</dd>
+<dt><strong>-t</strong>, <strong>--follow-jack-transport</strong></dt>
+<dd>
+<p>Hand every plugin the JACK transport: playing while it rolls, its
+frame as the song position, its bars and beats when a timebase master
+gives them. Without it the host's own transport, which
+<strong>set_bpm</strong>, <strong>set_bpb</strong> and
+<strong>transport</strong> drive, is handed instead; the host never
+moves the JACK transport.</p>
+</dd>
+<dt><strong>-c</strong>,
+<strong>--channels</strong>=<em>channels</em></dt>
+<dd>
+<p>The lane's width, 1 or 2 (default 2). A plugin whose main ports
+differ is asked for that many channels on each, mono or stereo, before
+it is activated (clap.configurable-audio-ports, then
+clap.audio-ports-config); one that cannot offer it keeps its declared
+layout, a JACK port per main channel as always. A ports rescan the
+plugin reports asks again.</p>
+</dd>
+<dt><strong>-i</strong>,
+<strong>--idle-hold</strong>=<em>off</em>|<em>microseconds</em></dt>
+<dd>
+<p>What <em>/dev/cpu_dma_latency</em> is held at while a plugin is
+active (default 10: the cores wait in C1 between cycles, a halt with a
+microsecond exit; 0 refuses every idle state, the cores poll;
+<strong>off</strong> holds nothing). The library holds one descriptor
+for the process, opened at the first active plugin and closed at the
+last, so a crash restores the machine's default. A device that cannot be
+opened (its default mode is root's; the package's udev rule gives the
+<strong>audio</strong> group write access) refuses nothing: the plugins
+run with no hold and the refusal is said once on stderr and in every
+<strong>idle_hold</strong> answer, by code.</p>
+</dd>
+<dt><strong>-S</strong>, <strong>--show-ui</strong></dt>
+<dd>
+<p>Show every plugin's own window at its add, as
+<strong>show_external_ui</strong> does; the add answers as before
+whatever the window does.</p>
+</dd>
+<dt><strong>--thread-pool</strong>=<em>qualified</em>|<em>off</em>|<em>on</em></dt>
+<dd>
+<p>Which plugins run their clap.thread-pool tasks on the process's
+helper threads, one per core of the host's CPU affinity mask but the
+first, each pinned to its core at the JACK thread's real-time priority,
+the JACK thread taking tasks too (docs/thread-pool.md).
+<strong>qualified</strong> (the default) gives the pool to a plugin
+whose qualification measured it real-time safe and faster with it; the
+host is told of no such verdict on its command line yet, so every plugin
+runs its tasks serial on the JACK thread. <strong>on</strong> gives it
+to every plugin that asks: plugin-hostd passes it to the worker of a
+plugin whose pin grants the pool. <strong>off</strong> gives it to none.
+A pool that cannot run at the JACK thread's priority is not made, and
+the plugin runs serial with one log line saying why; a wait for a helper
+past the block is counted with the xruns.</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>Print the version and exit.</p>
+</dd>
+<dt><strong>--capabilities</strong></dt>
+<dd>
+<p>Print what a planner may ask of this host, one word a line, and exit:
+<strong>chain_expect</strong> (a member joins a chain with no JACK
+client of its own) and <strong>mono_in_stereo</strong> (a member of one
+channel in and out runs inside a stereo chain, its input the sum of both
+channels and its output given to both) and <strong>mixed_width</strong>
+(members of any widths share a chain: a mono output feeds both channels
+of a stereo input, a stereo output is summed L+R into a mono input, and
+the chain's output is as wide as its last member's). A planner reads
+this list, not the version.</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print the usage and exit.</p>
+</dd>
+</dl>
+<h1>PROTOCOL</h1>
+<p>Commands are mod-host's, one per message, terminated by a NUL byte,
+and answered with <strong>resp</strong> <em>code</em> using mod-host's
+codes: <strong>add</strong>, <strong>remove</strong>,
+<strong>bypass</strong>, <strong>param_set</strong>,
+<strong>param_get</strong>, <strong>monitor_output</strong>,
+<strong>pin_expect</strong>, <strong>chain_expect</strong>,
+<strong>track_info</strong>, <strong>remote_pages</strong>,
+<strong>remote_page_get</strong>, <strong>param_info</strong>,
+<strong>chain</strong>, <strong>audio_ports</strong>,
+<strong>show_external_ui</strong>, <strong>hide_external_ui</strong>,
+<strong>preset_load</strong>, <strong>state_save</strong>,
+<strong>state_load</strong>, <strong>connect</strong>,
+<strong>disconnect</strong>, <strong>cpu_load</strong>,
+<strong>idle_hold</strong>, <strong>note_drops</strong>,
+<strong>note_out_drops</strong>, <strong>note_input</strong>,
+<strong>note_on</strong>, <strong>note_off</strong>,
+<strong>all_notes_off</strong>, <strong>set_bpm</strong>,
+<strong>set_bpb</strong>, <strong>transport</strong>,
+<strong>transport_sync</strong>, <strong>help</strong>,
+<strong>quit</strong>. A plugin is named
+<strong>clap:</strong><em>path</em><strong>#</strong><em>plugin-id</em>
+or <strong>lv2:</strong><em>uri</em><strong>,</strong> and a parameter
+by its decimal CLAP id, or an LV2 plugin's by its port symbol;
+<strong>:bypass</strong> reads and writes the bypass. A meter the plugin
+reports through <strong>clap.meters/1</strong> or
+<strong>clap.gain-adjustment-metering/0</strong> is an output symbol:
+<strong>monitor_output</strong> answers <strong>resp 1</strong> for one
+and <strong>resp 0</strong> otherwise, and the feedback port carries
+<strong>output_set </strong><em>N symbol value</em> whenever the value
+moves. A value the plugin moves itself goes out on the feedback port as
+<strong>param_set </strong><em>N param value</em><strong>,</strong>
+between <strong>param_gesture </strong><em>N param
+</em><strong>begin</strong> and <strong>param_gesture </strong><em>N
+param </em><strong>end</strong> when its user holds the control, in the
+plugin's order, the last value of each parameter per idle tick.
+<strong>show_external_ui </strong><em>N</em> puts the plugin's own
+window on the display, over clap.gui, trying in order: Wayland floating,
+on the compositor <strong>WAYLAND_DISPLAY</strong> names, the plugin's
+own toplevel (CLAP has no Wayland parent); X11 embedded, on the X
+display <strong>DISPLAY</strong> names, set into a window of the host's
+titled with the plugin's name; X11 floating. The first the plugin offers
+whose display answers is taken. Its timers and descriptors run on the
+host's idle tick. <strong>hide_external_ui </strong><em>N</em> takes it
+off the display and keeps it; <strong>remove</strong> destroys it. When
+no window can be shown, <strong>show_external_ui</strong> answers
+<strong>resp -404</strong> and a code, and the audio runs on:
+<strong>hosting.window.no-display</strong> (neither
+<strong>WAYLAND_DISPLAY</strong> nor <strong>DISPLAY</strong> names a
+display that answers), <strong>hosting.window.unsupported</strong> (the
+plugin offers neither a Wayland nor an X11 window; a host built without
+xcb shows Wayland alone) or <strong>hosting.window.refused</strong> (the
+plugin's own call failed). <strong>idle_hold</strong> answers
+<strong>resp 0 </strong><em>target held aggregate active
+code</em><strong>:</strong> the CPU idle hold's target
+(<strong>off</strong> or microseconds), what the host holds now
+(<strong>off</strong> while no plugin is active or the device could not
+be opened), the device's own answer (the kernel's limit across every
+holder, or <strong>-</strong> when it cannot be read), the plugins
+active, and <strong>hosting.idle.hold-refused</strong> or
+<strong>-</strong> <strong>idle_hold
+</strong><em>off</em><strong>|</strong><em>microseconds</em> changes the
+target at once, written to the open descriptor while held; <strong>resp
+-902</strong> for a word that is neither. <strong>note_drops
+</strong><em>N</em> answers <strong>resp 0 </strong><em>dropped releases
+sysex unmappable</em><strong>:</strong> the note events instance
+<em>N</em> had no room for since it was added, of them the releases (a
+note off, all notes off, all sound off, a pedal let go), the sysex
+messages past a cycle's eight, and the messages no dialect of the plugin
+carries. A cycle keeps the last 128 of its 256 note slots for releases,
+so a flood of note ons never crowds out the note off that ends one.
+<strong>note_input </strong><em>N</em> answers <strong>resp 0
+midi_in</strong> for an instance that takes notes and <strong>resp 0
+-</strong> for one that takes none. <strong>note_on </strong><em>N
+channel key velocity</em><strong>,</strong> <strong>note_off
+</strong><em>N channel key velocity</em> and <strong>all_notes_off
+</strong><em>N</em> play the instance as a MIDI note on, a note off, or
+all notes off on every channel, at the start of its next cycle and ahead
+of what <strong>midi_in</strong> carries in it: channel 0 to 15, key 0
+to 127, a note on's velocity 1 to 127 and a note off's 0 to 127, else
+<strong>resp -902</strong>; <strong>resp -513</strong> for an instance
+that takes no notes. <strong>note_out_drops </strong><em>N</em> answers
+<strong>resp 0 </strong><em>dropped unmapped
+port_full</em><strong>:</strong> the events instance <em>N</em> sent out
+that its ring of 256 had no room for, those with no MIDI form (a note
+expression, a sysex, another note output's), and the messages
+<strong>midi_out</strong> had no room for, since it was added.
+<strong>pin_expect </strong><em>N
+scheme</em><strong>:</strong><em>sha256</em> is plugin-hostd's: the next
+<strong>add</strong> of instance <em>N</em> compares the plugin's
+parameter layout in plugin-hostd's <strong>omx-layout/1</strong>
+serialisation with it after <strong>init</strong> and before
+<strong>activate</strong>, and when it differs destroys the instance and
+answers <strong>resp -510</strong>; a scheme the host does not know
+answers <strong>resp -508</strong>. <strong>chain_expect </strong><em>N
+chain</em> is plugin-hostd's: the next <strong>add</strong> of instance
+<em>N</em> joins chain <em>chain</em> at its end, in the head's client,
+with no client of its own; that <strong>add</strong> answers
+<strong>resp -902</strong> and leaves nothing when this host runs no
+such chain or the plugin is not as wide as the head's output.
+<strong>audio_ports </strong><em>N</em> answers on one line <strong>resp
+0</strong>, <strong>dry</strong> while the instance passes dry, and a
+record per port registered at <strong>add</strong>, inputs first and
+each side's main port first, separated by spaces:
+<em>side</em><strong>:</strong><em>role</em><strong>:</strong><em>index</em><strong>:</strong><em>channels</em><strong>:</strong><em>kind[<strong>:</strong><em>layout</em>][<strong>:assumed</strong>]<strong>:"</strong><em>name</em><strong>":</strong><em>jack</em><strong>,</strong><em>jack</em></em><strong>,</strong>
+the layout a surround port's CLAP surround ids or an ambisonic port's
+ordering and normalisation joined by <strong>+</strong>, the name's
+<strong>"</strong> and <strong>\</strong> escaped with a backslash, as
+in <strong>in:aux:1:1:mono:"in 1":aux_in_1_1</strong>.
+<strong>track_info </strong><em>N name color</em><strong>
+[</strong><em>kind</em><strong>]</strong> passes the strip's name,
+colour and kind to the plugin through <strong>clap.track-info</strong>;
+<strong>remote_pages </strong><em>N</em> and <strong>remote_page_get
+</strong><em>N page</em> read <strong>clap.remote-controls</strong>, or,
+for a plugin without it, pages made of its <strong>clap.params</strong>
+(one per module path, eight parameters to a page), and the feedback port
+carries <strong>remote_pages_changed </strong><em>N</em> when the plugin
+changes its pages, and the host's own JACK xrun count as <strong>xruns
+</strong><em>count</em> (since its start, when it changes, at most once
+a second, none before the first xrun); <strong>param_info </strong><em>N
+id</em> answers <strong>resp 0 </strong><em>unit scale min max default
+step symbol</em> from the plugin's
+<strong>org.openmixer.param-contract/1</strong> and its
+<strong>clap.params</strong>, and <strong>resp -511</strong> for a
+plugin whose contract breaks a rule, which the log names. A plugin that
+offers no contract at all is described by its
+<strong>clap.params</strong> alone (unit <strong>none</strong>, scale
+<strong>stepped</strong> for a stepped or enum parameter and
+<strong>linear</strong> otherwise, symbol
+<strong>param_</strong>id<strong>),</strong> never by a mixture of the
+two. <strong>chain </strong><em>chain N</em><strong>
+[</strong><em>N</em><strong>...]</strong> is plugin-hostd's: the
+instances, in this order, run in one JACK client, the first one's, whose
+main input ports are the chain's input and main output ports its output;
+every other member closes its client, so the chain is one node of the
+graph. Each member is called in order inside that client's process
+callback and runs as it does in a client of its own; bypass, parameters
+and every other command still name one member by its number, and the
+first member's ports report the members' latencies summed. A line for a
+chain already running changes its members in place: a member it leaves
+out leaves the walk and gets a client of its own back, the members it
+keeps take its order in one step, so a move never runs a cycle without
+the moved member, and a member it names anew joins at its place, one
+step each. A line that adds members therefore passes, for a cycle or
+more each, through the new order without the members still to join.
+Every member must be an instance this host holds, named once, in no
+other chain, its main input and output as wide as the first member's
+main output, and no member but the first may have a note port or an
+auxiliary port (a side chain would read silence); else <strong>resp
+-902</strong> (<strong>resp -3</strong> for an instance this host does
+not hold) and nothing changes. The clients the members leaving go back
+to are made before anything changes, so a client JACK cannot make
+refuses the line with nothing changed; a member that JACK will not stop
+refuses it the same; a member whose client JACK will not activate stays
+in the chain, at its end, and the line answers the error. Every other
+mod-host command answers <strong>resp -902</strong>. The README of the
+source distribution lists each command with its arguments.</p>
+<h1>FILES</h1>
+<dl>
+<dt><em>dir</em><strong>/effect_</strong><em>N</em><strong>.clapstate</strong></dt>
+<dd>
+<p>The state of instance <em>N</em> written by <strong>state_save
+</strong><em>dir</em> and read back by <strong>state_load</strong>, one
+blob per instance, beside mod-host's <strong>effect-</strong><em>N</em>
+directories when both hosts share <em>dir</em>.</p>
+</dd>
+<dt><em>root</em><strong>/lv2-</strong><em>pid</em><strong>-</strong><em>n</em><strong>/</strong></dt>
+<dd>
+<p>The files an LV2 plugin made through <strong>state:makePath</strong>,
+under the state root (<strong>-s</strong>); removed with the
+instance.</p>
+</dd>
+<dt><em>root</em><strong>/lv2-</strong><em>pid</em><strong>-</strong><em>n</em><strong>.saved/</strong></dt>
+<dd>
+<p>The copies of them a <strong>state_save</strong> made, named by the
+saved state; they stay.</p>
+</dd>
+<dt><em>/tmp/omx-clap-host.pid</em></dt>
+<dd>
+<p>The pid of the forked host.</p>
+</dd>
+</dl>
+<h1>ENVIRONMENT</h1>
+<dl>
+<dt><strong>XDG_STATE_HOME</strong></dt>
+<dd>
+<p>The state root is <em>$XDG_STATE_HOME/omx-clap-host</em> without
+<strong>-s</strong>; an unset or relative value is
+<em>~/.local/state</em>.</p>
+</dd>
+<dt><strong>LV2_PATH</strong></dt>
+<dd>
+<p>The directories searched for the bundle of an LV2 plugin, separated
+by <strong>:</strong>; unset, ~/.lv2, /usr/local/lib64/lv2,
+/usr/local/lib/lv2, /usr/lib64/lv2 and /usr/lib/lv2.</p>
+</dd>
+<dt><strong>WAYLAND_DISPLAY</strong></dt>
+<dd>
+<p>The compositor a plugin's own window goes on first, when the plugin
+offers a Wayland window: a socket name in
+<strong>XDG_RUNTIME_DIR</strong> or an absolute path.</p>
+</dd>
+<dt><strong>DISPLAY</strong></dt>
+<dd>
+<p>The X display a plugin's own window goes on when no Wayland window is
+taken.</p>
+</dd>
+<dt><strong>OMX_CLAP_HOST_CORE_DUMPS</strong></dt>
+<dd>
+<p>A plugin that aborts or faults takes the host down with it. By
+default the host then dies at once, of the same signal, without a core
+dump: writing the core keeps every plugin of the host silent for 100 ms
+or more before its supervisor can start it again. Set this to
+<strong>1</strong> to keep the core dumps, for a crash to debug.</p>
+</dd>
+</dl>
+<h1>SEE ALSO</h1>
+<p><strong>mod-host</strong>(1), <strong>jackd</strong>(1),
+<strong>pw-link</strong>(1)</p>
+<h1>AUTHOR</h1>
+<p>Pau Aliagas &lt;linuxnow@gmail.com&gt;</p>
+</body>
+</html>

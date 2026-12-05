@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>reference</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-clap-host-reference">omx-clap-host reference</h1>
+<h2 id="running">Running</h2>
+<pre><code>omx-clap-host -n -p 5555</code></pre>
+<p>The options are mod-host's: <code>-n</code> no fork, <code>-v</code>
+verbose, <code>-p &lt;port&gt;</code> the command socket,
+<code>-f &lt;port&gt;</code> the feedback socket, <code>-V</code>,
+<code>-h</code>; and this host's own <code>-s &lt;dir&gt;</code>, the
+LV2 state root (<a href="#lv2-plugins">LV2 plugins</a>),
+<code>-t</code>, follow the JACK transport (<a
+href="#transport">Transport</a>), <code>-c &lt;1|2&gt;</code>, the
+lane's width (2 by default): a plugin whose main ports differ from it is
+asked for that many channels on each main port before it is activated,
+and keeps its declared layout when it cannot offer them; and
+<code>-S</code>, every plugin's own window shown at its add (<a
+href="#a-plugins-own-window">A plugin's own window</a>), as jalv's
+<code>-s</code> (taken here by the state root).</p>
+<h2 id="commands">Commands</h2>
+<pre><code>add clap:&lt;absolute path&gt;.clap#&lt;plugin id&gt; &lt;instance_number&gt; [client_name]
+add lv2:&lt;uri&gt; &lt;instance_number&gt; [client_name]
+remove &lt;instance_number&gt;
+bypass &lt;instance_number&gt; &lt;bypass_value&gt;
+param_set &lt;instance_number&gt; &lt;param_id&gt; &lt;param_value&gt;
+param_get &lt;instance_number&gt; &lt;param_id&gt;
+monitor_output &lt;instance_number&gt; &lt;output_symbol&gt;
+preset_load &lt;instance_number&gt; &lt;preset_file&gt;
+state_save &lt;dir&gt;
+state_load &lt;dir&gt;
+connect &lt;origin_port&gt; &lt;destination_port&gt;
+disconnect &lt;origin_port&gt; &lt;destination_port&gt;
+cpu_load
+note_drops &lt;instance_number&gt;
+note_out_drops &lt;instance_number&gt;
+audio_ports &lt;instance_number&gt;
+show_external_ui &lt;instance_number&gt;
+hide_external_ui &lt;instance_number&gt;
+note_input &lt;instance_number&gt;
+note_on &lt;instance_number&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;
+note_off &lt;instance_number&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;
+all_notes_off &lt;instance_number&gt;
+set_bpm &lt;beats_per_minute&gt;
+set_bpb &lt;beats_per_bar&gt;
+transport &lt;rolling&gt; &lt;beats_per_bar&gt; &lt;beats_per_minute&gt;
+transport_sync &lt;mode&gt;
+help
+quit</code></pre>
+<p><code>&lt;param_id&gt;</code> is the plugin's CLAP parameter id in
+decimal, or for an LV2 plugin the LV2 symbol of a control port (<a
+href="#lv2-plugins">LV2 plugins</a>); <code>:bypass</code> reads and
+writes the bypass like mod-host's pseudo port. <code>state_save</code>
+writes one <code>&lt;dir&gt;/effect_&lt;N&gt;.clapstate</code> per
+instance. Every other mod-host command answers
+<code>resp -902</code>.</p>
+<p>A parameter write is an event on the plugin's next process cycle.
+When no cycle comes (a client nothing is linked to gets none from
+PipeWire), the host delivers it itself through the plugin's
+<code>params.flush</code> on the control thread, so
+<code>param_get</code>, <code>state_save</code> and the plugin always
+see the last value written.</p>
+<h2 id="the-workers-xruns">The worker's xruns</h2>
+<p>The host is the JACK client, so it is the one that hears an xrun. It
+counts them in the callback it registers with
+<code>jack_set_xrun_callback</code> on its own client, before that
+client is active, and writes on the feedback socket, from the idle tick
+and never from JACK's thread:</p>
+<pre><code>xruns &lt;count&gt;</code></pre>
+<p>the count of xruns since the host started, when it changed and at
+most once a second: a change inside the second after a line waits for
+the next tick that is a second on, and the line then carries the count
+at that time. The line has no instance number, the count is the whole
+host's. A host that has had no xrun writes none. A controller attributes
+a window's xruns to every plugin the host holds (plugin-hostd's grouping
+planner reads it this way).</p>
+<p>The count is what JACK's callback reports. PipeWire's libjack calls
+it for an xrun the graph's driver reports (an audio device that ran
+dry), and not for a client that was late to finish a cycle, and not for
+the first xrun of a driver whose count was still 0. Under jackd the
+callback is called for both.</p>
+<h2 id="what-a-plugin-does-with-its-parameters-by-itself">What a plugin
+does with its parameters by itself</h2>
+<p>A plugin moves a parameter of its own when its user turns its own
+control, loads a preset of its own or follows a learned MIDI control: it
+says so with a <code>CLAP_EVENT_PARAM_VALUE</code> among its output
+events, and brackets its user's hold of a control with
+<code>CLAP_EVENT_PARAM_GESTURE_BEGIN</code> and <code>_END</code>. The
+feedback socket carries them, in the order the plugin pushed them, at
+the idle rate (every 20 ms), never from the audio thread:</p>
+<pre><code>param_gesture &lt;N&gt; &lt;param&gt; begin
+param_set &lt;N&gt; &lt;param&gt; &lt;value&gt;
+param_gesture &lt;N&gt; &lt;param&gt; end</code></pre>
+<p><code>param_set</code> is mod-host's feedback line, the value as
+<code>%f</code>; <code>param_gesture</code> is the shape plugin-hostd's
+vocabulary uses. <code>&lt;param&gt;</code> is what
+<code>param_set</code> takes: the CLAP id, or an LV2 control port's
+symbol. Only a parameter <code>param_set</code> takes is reported; a
+read-only one is an output, <code>monitor_output</code>'s. Of the values
+one idle tick finds for a parameter, the last goes out, before a gesture
+on it. The plugin pushes into a ring of
+<code>OMX_CLAP_PARAM_OUT_DEPTH</code> (256) events between two ticks, on
+the audio thread with no allocation, lock or call out; past it an event
+is dropped and counted, and the next tick sends every parameter's value
+as the plugin reads it then, so the controller still ends on what the
+plugin holds, and an <code>end</code> for every gesture still open, so
+it is never left holding one whose end was dropped. Begin and end go out
+in pairs: an end with no open begin is not sent. A value the controller
+sets is not echoed back.</p>
+<p>A program that hosts plugins through the library reads the same
+events with <code>omx_clap_host_param_events_take</code> (and
+<code>omx_clap_host_param_events_dropped</code>), and has the rest of
+what CLAP's parameters offer: <code>omx_clap_host_param_modulate</code>
+sends <code>CLAP_EVENT_PARAM_MOD</code> around the set value, which
+stays what it was (only for a <code>CLAP_PARAM_IS_MODULATABLE</code>
+parameter); <code>omx_clap_host_param_gesture</code> wraps the host's
+own writes in a gesture; <code>omx_clap_host_params_rescanned</code>
+says which <code>params.rescan</code> flags the plugin raised (a
+<code>CLAP_PARAM_RESCAN_INFO</code> changes what the rows answer at
+once, a <code>RESCAN_ALL</code> while active makes the tick ask for a
+restart); <code>params.clear</code> with
+<code>CLAP_PARAM_CLEAR_ALL</code> drops the host's read-back of the
+parameter; <code>omx_clap_host_param_text</code> and
+<code>omx_clap_host_param_parse</code> give the plugin's own text for a
+value and back.</p>
+<h2 id="a-plugins-own-window">A plugin's own window</h2>
+<p><code>show_external_ui &lt;N&gt;</code>, mod-host's command, puts the
+plugin's own window on the display, through CLAP's
+<code>clap.gui</code>; it answers <code>resp 0</code>.
+<code>hide_external_ui &lt;N&gt;</code> takes it off the display and
+keeps it for the next show, <code>resp 0</code> also when nothing is
+shown (mod-host has no command that hides). <code>-S</code> shows every
+plugin's window at its add; the add answers as before whatever the
+window does, and stderr says why it shows none.</p>
+<p>The show takes the first of these the plugin offers whose display
+answers:</p>
+<ol type="1">
+<li>Wayland, floating: when <code>WAYLAND_DISPLAY</code> names a
+compositor that accepts a connection and the plugin answers true to
+<code>is_api_supported("wayland", true)</code>.</li>
+<li>X11, embedded: when <code>DISPLAY</code> names an X server that
+accepts the connection, the plugin answers true to
+<code>is_api_supported("x11", false)</code> and its
+<code>clap.gui</code> has a <code>set_parent</code> to embed it
+with.</li>
+<li>X11, floating: the same display,
+<code>is_api_supported("x11", true)</code>.</li>
+</ol>
+<p>A plugin that offers X11 embedded but has no <code>set_parent</code>
+is therefore shown floating when it offers that too, and is
+<code>hosting.window.unsupported</code> only when it does not (before
+0.19.0 it was <code>unsupported</code> either way).</p>
+<p>So a Wayland session shows a Wayland window, and X11 (through
+Xwayland there) only for a plugin that has none; an X11 session,
+Zynthian's over VNC among them, shows X11 as before. CLAP gives Wayland
+no parent handle, so a Wayland window is always the plugin's own
+toplevel: the host calls <code>create("wayland", true)</code>,
+<code>suggest_title</code> and <code>show</code>, keeps no window and no
+Wayland connection of its own, and <code>hide_external_ui</code> and
+<code>remove</code> call the plugin's <code>hide</code> and
+<code>destroy</code> as for X11.</p>
+<p>A plugin that can embed over X11 is set into a window of the host's,
+titled with the plugin's name: <code>create</code>,
+<code>set_scale</code>, <code>can_resize</code> and
+<code>get_size</code>, then <code>set_parent</code> and
+<code>show</code>. The scale is the screen's <code>Xft.dpi</code>
+resource over 96 (1.0 when no resource names one); X11 gives every
+output of a screen that one scale, and when a new resource names
+another, the plugin is given it again by <code>set_scale</code> while
+its window exists. A floating window is never given one. Resizing that
+window asks the plugin to take the size (<code>adjust_size</code>, then
+<code>set_size</code>); a plugin that cannot resize keeps its size, and
+the window says so to the window manager. The plugin's
+<code>request_resize</code> resizes the host's window,
+<code>request_show</code> and <code>request_hide</code> show and hide it
+(before the plugin has a window, <code>request_show</code> answers false
+and makes none), and its close button hides the plugin. A plugin that
+only floats opens its own window, told its title by
+<code>suggest_title</code>. The window lives on the plugin's timers and
+descriptors (<code>clap.timer-support</code>,
+<code>clap.posix-fd-support</code>), which the host's tick serves every
+20 ms beside the X events, on the control thread, never the audio
+thread. <code>remove</code> destroys the plugin's window before the
+plugin, and the host's connection to the display closes with its last
+window.</p>
+<p>When no window can be shown the command answers
+<code>resp -404</code> (<code>ERR_EXTERNAL_UI_UNAVAILABLE</code>) and
+the code that says why, and the plugin's audio runs on:</p>
+<table>
+<thead>
+<tr class="header">
+<th>code</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>hosting.window.no-display</code></td>
+<td>no display the plugin's window can go on: neither
+<code>WAYLAND_DISPLAY</code> nor <code>DISPLAY</code> names one that
+accepts the connection, for any API the plugin offers</td>
+</tr>
+<tr class="even">
+<td><code>hosting.window.unsupported</code></td>
+<td>the plugin has no <code>clap.gui</code>, or offers neither a Wayland
+window nor an X11 one, embedded or floating (an LV2 plugin, for
+now)</td>
+</tr>
+<tr class="odd">
+<td><code>hosting.window.refused</code></td>
+<td>the plugin answered false to <code>create</code>,
+<code>set_parent</code> or <code>show</code></td>
+</tr>
+</tbody>
+</table>
+<p>Wayland needs no library of the host's, so every build shows a
+Wayland window. A host built without xcb (none found, or
+<code>make X11=0</code>) tries Wayland alone: a plugin with only an X11
+window is <code>hosting.window.unsupported</code> there, and one that
+offers Wayland on a session with no compositor is
+<code>hosting.window.no-display</code>.</p>
+<p>An instance that does not exist answers <code>resp -3</code>. Only
+the standalone host shows a window: the console draws every plugin's
+panel itself, and plugin-hostd has no window command.</p>
+<h2 id="meters">Meters</h2>
+<p>A plugin's meters are output symbols, as an LV2 plugin's output ports
+are to mod-host: <code>monitor_output &lt;N&gt; &lt;symbol&gt;</code>
+answers <code>resp 1</code> for a symbol the plugin has and
+<code>resp 0</code> for any other, and from then on the feedback socket
+(<code>-f</code>) carries
+<code>output_set &lt;N&gt; &lt;symbol&gt; &lt;value&gt;</code> with the
+value at once and again whenever it moves, at most every 20 ms, never
+from the audio thread.</p>
+<p>The host asks each plugin for <code>clap.meters/1</code>, CLAP's
+meters extension (<a href="../docs/meters.html">docs/meters.md</a>),
+first and, when it has none, for
+<code>clap.gain-adjustment-metering/0</code>; it reads no other meters
+extension. A meter's symbol is its name with every character outside
+<code>[A-Za-z0-9_]</code> turned into <code>_</code> and a
+<code>_</code> before a leading digit; a meter of more than one channel
+has one symbol per channel, <code>&lt;symbol&gt;_&lt;channel&gt;</code>
+from 0. The standard gain adjustment is
+<code>gain_adjustment_metering</code>, read on the audio thread right
+after the plugin's <code>process()</code>; a cycle that does not call
+it, bypassed, reads 0. A plugin whose meters derive a symbol twice, or
+one a parameter answers to, is refused, and the host names both.</p>
+<p>A program that hosts the plugin in its own process through the
+library reads the same <code>clap.meters/1</code> with
+<code>omx_clap_host_meter_count</code>,
+<code>omx_clap_host_meter_info</code> and
+<code>omx_clap_host_meter_values</code> (<a
+href="../docs/meters.html">docs/meters.md</a>, In process).</p>
+<h2 id="bypass">Bypass</h2>
+<p><code>bypass &lt;N&gt; 1</code> is the host's own: on the next cycle
+the output crossfades from the plugin's output to the dry input over
+that one block, with gains <code>1 - i/n</code> and <code>i/n</code>,
+and from then on the input passes through untouched while the plugin
+idles. <code>bypass &lt;N&gt; 0</code> crossfades back and the plugin
+runs again. The plugin's own bypass parameter, when it declares one, is
+never written and is refused to <code>param_set</code>;
+<code>param_get &lt;N&gt; :bypass</code> answers the commanded
+value.</p>
+<h2 id="transport">Transport</h2>
+<p>Every plugin the host runs reads one transport, the host's, from the
+block after a command changes it. The commands are mod-host's:</p>
+<table>
+<thead>
+<tr class="header">
+<th>command</th>
+<th>what it does</th>
+<th>reply</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>set_bpm &lt;bpm&gt;</code></td>
+<td>the tempo, 20 to 280</td>
+<td><code>resp 0</code>; <code>resp -207</code> out of the range</td>
+</tr>
+<tr class="even">
+<td><code>set_bpb &lt;bpb&gt;</code></td>
+<td>the beats per bar, 1 to 16</td>
+<td><code>resp 0</code>; <code>resp -207</code> out of the range</td>
+</tr>
+<tr class="odd">
+<td><code>transport &lt;rolling&gt; &lt;bpb&gt; &lt;bpm&gt;</code></td>
+<td>play (<code>1</code>) or stop (<code>0</code>), with the beats per
+bar and the tempo</td>
+<td><code>resp 0</code>; <code>resp -207</code> when the bpb or the bpm
+is out of the range</td>
+</tr>
+<tr class="even">
+<td><code>transport_sync &lt;mode&gt;</code></td>
+<td><code>none</code></td>
+<td><code>resp 0</code></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><code>link</code> (Ableton Link) and <code>midi</code> (MIDI clock):
+the host has neither</td>
+<td><code>resp -902</code></td>
+</tr>
+</tbody>
+</table>
+<p>Until a tempo is given (<code>set_bpm</code> or
+<code>transport</code>) a plugin is handed no transport at all, never an
+invented one. From then on it is handed, every block: the tempo, the
+time signature (the beats per bar over 4; 4 beats per bar until
+<code>set_bpb</code> or <code>transport</code> says otherwise, as
+mod-host starts), the song position of the block's first frame in beats
+and in seconds, the bar and its first beat, and, while rolling,
+<code>CLAP_TRANSPORT_IS_PLAYING</code>. The position starts at 0 and
+moves only while rolling; a stop holds it, the next play goes on from
+it. It is counted from the frames the graph has played since the command
+that last changed it, at that command's tempo, never by adding a block's
+increment to the last, so it carries no drift however long it plays. A
+tempo change while rolling takes effect at the frame the command arrives
+on: the beats played up to it stay as they were.</p>
+<p>With <code>-t</code> the host follows the JACK transport instead:
+each block reads <code>jack_transport_query</code>, so the plugin is
+playing while the JACK transport rolls and its song position in seconds
+is the transport's frame over the rate. When a JACK timebase master
+gives bars and beats, the plugin gets its tempo, time signature, bar and
+beat; when none does, the beats are the seconds at the tempo
+<code>set_bpm</code> or <code>transport</code> gave, and with no tempo
+given the plugin is handed the seconds and the play state alone.
+<code>transport</code> then sets the tempo and the beats per bar only:
+the host never starts, stops or moves the JACK transport.</p>
+<p>A program that hosts plugins through the library hands them a
+transport of its own with <code>omx_clap_host_set_transport</code> and
+<code>omx_clap_transport_publish</code>. The record has one writer, the
+control thread or an audio thread that publishes it once per cycle (a
+console counting its song position in frames), never both; any number of
+audio threads read it whole in the same cycle. Neither side allocates or
+locks.</p>
+<p>Replies are mod-host's: <code>resp &lt;code&gt;</code>, with
+mod-host's error codes. A refused <code>add</code> that has a
+<code>hosting.*</code> code says it after the error code,
+<code>resp -102 hosting.topology.too-many-ports</code>, and on stderr as
+<code>&lt;plugin id&gt;: &lt;code&gt;</code>.</p>
+<h2 id="port-layout">Port layout</h2>
+<p>A plugin is admitted with exactly one main audio output and at most
+one main audio input, each of up to 64 channels and the two free to
+differ in width (a mono input with a stereo output, a 5.1 pair); every
+channel of the main pair is one jack port, <code>in_1</code> to
+<code>in_&lt;n&gt;</code> and <code>out_1</code> to
+<code>out_&lt;n&gt;</code>. A plugin with a note input, an instrument,
+may have no audio input: it then has <code>out_&lt;k&gt;</code>
+only.</p>
+<p>An LV2 plugin's ports are read into this layout by the rules of
+<code>docs/lv2-compatibility.md</code> (the rows "Audio, any other
+layout" and "Port groups"): which port is the main one on each side,
+which are auxiliary, and the channel map of each LV2 group type. Why the
+host describes every port and lets the carrier judge the fit, with the
+survey behind the rules, is the technical note <a
+href="https://openmixer.org/notes/audio-layouts-and-how-the-host-judges-the-fit">Audio
+layouts</a>.</p>
+<p>A plugin with one CLAP note input port gets one jack MIDI input port
+on its client, <code>effect_&lt;N&gt;:midi_in</code>. The host reads its
+jack events on the audio thread and hands them to the plugin in the same
+cycle, on the frame they arrived on, in the dialect the note port
+prefers:</p>
+<ul>
+<li>CLAP: a note on (<code>0x9n</code>, velocity above 0) and a note off
+(<code>0x8n</code>, or a note on with velocity 0) become
+<code>CLAP_EVENT_NOTE_ON</code> and <code>CLAP_EVENT_NOTE_OFF</code>
+with the key, the channel, the velocity as <code>v / 127</code> and a
+note id (below). What else a CLAP-dialect input receives depends on
+whether the port also declares the MIDI dialect. Declaring only CLAP:
+all sound off (controller 120) becomes
+<code>CLAP_EVENT_NOTE_CHOKE</code> and all notes off (123, and 124 to
+127, which imply it) <code>CLAP_EVENT_NOTE_OFF</code>, both on every key
+of the channel (key -1); pitch bend becomes
+<code>CLAP_NOTE_EXPRESSION_TUNING</code> on the whole channel, full
+scale 2 semitones either way (<code>bend_semitones</code>); channel
+pressure becomes <code>CLAP_NOTE_EXPRESSION_PRESSURE</code> on the whole
+channel and poly pressure the same on its key, under the id of the note
+held there; any other controller, a program change and a sysex are
+counted as unmappable and not delivered (<code>t_channel_messages</code>
+in <code>tests/clap_stage_test.c</code>, "CLAP: ..." and "CLAP only:
+..." checks). Also declaring MIDI: every channel message but a note on
+and a note off, pitch bend and pressure included, arrives raw as
+<code>CLAP_EVENT_MIDI</code>, all sound off and all notes off too (they
+still end the notes the host holds ids for), and a sysex as
+<code>CLAP_EVENT_MIDI_SYSEX</code> (<code>t_channel_messages</code>,
+"CLAP+MIDI: ..." checks).</li>
+<li>MIDI: every channel message of one to three bytes, notes included,
+becomes a <code>CLAP_EVENT_MIDI</code> (<code>t_channel_messages</code>,
+"MIDI: ..." checks). A sysex of up to 256 bytes
+(<code>OMX_CLAP_SYSEX_MAX_BYTES</code>) becomes a
+<code>CLAP_EVENT_MIDI_SYSEX</code>, eight to a cycle
+(<code>OMX_CLAP_SYSEX_PER_BLOCK</code>); a longer one is counted as
+unmappable and the ninth in a cycle as a dropped sysex
+(<code>t_channel_messages</code>; <code>t_sysex_pool_resets</code> shows
+the eight slots free again every cycle). A channel message longer than
+three bytes is counted as unmappable in every dialect. Every other
+status byte from <code>0xf0</code> up, the system real-time and system
+common messages, is dropped and not counted.</li>
+<li>MIDI with MPE: a port that prefers
+<code>CLAP_NOTE_DIALECT_MIDI_MPE</code> gets every channel message raw,
+as the MIDI dialect does, and reads the MPE zone itself. The instance's
+<code>note_dialect</code> is <code>CLAP_NOTE_DIALECT_MIDI_MPE</code>. A
+sysex goes the way it does for a CLAP input: delivered when the port
+also declares MIDI, counted as unmappable when it does not.</li>
+<li>MIDI 2.0: a port that prefers <code>CLAP_NOTE_DIALECT_MIDI2</code>,
+or declares it and none of CLAP, MIDI and MIDI MPE, gets every channel
+message as the MIDI 2.0 channel voice message the UMP specification
+translates it to, a <code>CLAP_EVENT_MIDI2</code> (message type 4, group
+0): a note on or off with its velocity scaled from 7 to 16 bits, poly
+and channel pressure and a controller from 7 to 32 bits, pitch bend from
+14 to 32 bits, all by the specification's min-centre-max scaling (0
+stays 0, 64 becomes the top bit, 127 all ones), and a program change
+with no bank. A note on of velocity 0 is a note off of velocity
+<code>0x8000</code>, MIDI 1.0's release velocity of 64. No state is
+kept, so bank select, RPN and NRPN pass as the plain controllers they
+are. A sysex goes as it does for a CLAP input. A CLAP-dialect port that
+also declares MIDI 2.0 and not MIDI keeps its notes, bend and pressure
+as CLAP events and gets a controller and a program change as MIDI 2.0
+rather than counted (<code>t_midi2</code> in
+<code>tests/clap_stage_test.c</code>; <code>synth-midi2</code> in
+<code>tests/fake_synth.c</code> plays from them).</li>
+</ul>
+<p>The message types each dialect passes, as
+<code>src/clap_stage.h</code> documents them
+(<code>tests/dialect_doc_check.sh</code> fails when the two lists
+differ):</p>
+<p>Passes, CLAP only: note on, note off, all sound off, all notes off,
+pitch bend, channel pressure, poly pressure. Counts, CLAP only: other
+controller, program change, sysex. Passes, CLAP and MIDI: note on, note
+off, every other channel message, sysex. Passes, MIDI: every channel
+message, sysex. Passes, MIDI MPE: every channel message, sysex only when
+the port also declares MIDI. Passes, MIDI 2.0: every channel message as
+MIDI 2.0, sysex only when the port also declares MIDI. Passes, CLAP and
+MIDI 2.0: note on, note off, all sound off, all notes off, pitch bend,
+channel pressure, poly pressure, other controller and program change as
+MIDI 2.0. Counts, CLAP and MIDI 2.0: sysex.</p>
+<p>Note ids. Every CLAP note on takes a fresh id from a pool of 256 per
+instance (<code>OMX_CLAP_NOTE_IDS</code>), and its note off and every
+per-note expression of it carry the same id. A note on of a key that
+already sounds first ends the old note, a note off under its old id. The
+id is free again when the plugin pushes <code>CLAP_EVENT_NOTE_END</code>
+for it, or, for a plugin that never does, 2 seconds after its note off
+(<code>OMX_CLAP_NOTE_ID_HOLD_MS</code>, in frames at the rate the
+instance is activated at). A <code>CLAP_EVENT_NOTE_END</code> frees its
+id only while the id still names the event's channel and key (-1 in
+either matches any): an id taken back after its hold may already name a
+new note, which keeps it when the old voice's end comes late. A note on
+that finds no free id is skipped and counted, and its note off is
+dropped, since nothing sounds. A note off of a key the host holds no id
+for goes with note id -1. A reset of the plugin frees every id.</p>
+<p>MPE. A lower zone (master channel 1, members from channel 2 up) and
+an upper zone (master channel 16, members from channel 15 down) are held
+together. The MPE configuration message (RPN 6 on channel 1 or 16) sets
+the lower or the upper zone and its member channel count, and touches
+only that zone; a count of 0 ends it. The library's caller may set a
+zone itself (<code>omx_clap_host_set_mpe(in, zone, members)</code>:
+<code>OMX_CLAP_MPE_LOWER</code> or <code>OMX_CLAP_MPE_UPPER</code> with
+<code>members</code> 0 ends that zone only;
+<code>OMX_CLAP_MPE_OFF</code> ends both).</p>
+<p>With both zones live the members share channels 2 to 15, so the zone
+just configured wins: the other zone keeps the channels left (14 minus
+the new zone's members, none when the new zone has 15) and ends when
+none are left. A zone cut or ended this way keeps its bend ranges only
+while it exists. Notes held on a channel that leaves a zone keep their
+ids and sound until their note off; the channel's expressions are no
+longer per note.</p>
+<p>In a zone, a member channel's pitch bend, channel pressure and
+controller 74 become <code>CLAP_NOTE_EXPRESSION_TUNING</code>,
+<code>_PRESSURE</code> and <code>_BRIGHTNESS</code> for the newest note
+held on that channel, with its id, channel and key. A master channel's
+reach the notes held on the member channels of its own zone only, one
+expression per held note with that note's id, channel and key; the other
+zone's notes are not touched. The master's last bend, pressure and
+controller 74 are kept per zone, and a note that starts in the zone
+later begins with them (as expressions at its note on) until the zone's
+configuration message clears them. The bend range of each zone is 48
+semitones on the members and 2 on the master, MPE's defaults, until RPN
+0 on that zone's master or one of its members sets another; the zone's
+own configuration message returns them to the defaults, and the other
+zone's stay.</p>
+<p>A cycle takes 256 messages
+(<code>OMX_HOSTED_STAGE_NOTES_PER_BLOCK</code>), and keeps the last 128
+of them (<code>OMX_CLAP_NOTES_RESERVED</code>) for releases: a note off,
+a note on with velocity 0, all sound off, reset all controllers, all
+notes off and the mode changes that imply it, and a sustain, sostenuto
+or hold pedal let go. Every other message stops at 128 and the surplus
+is counted and dropped; a release is dropped only when all 256 are
+taken. So 300 note ons and then one note off in one cycle deliver the
+first 128 note ons and the note off, in the order they came, and count
+172 dropped. <code>note_drops &lt;N&gt;</code> answers
+<code>resp 0 &lt;dropped&gt; &lt;releases&gt; &lt;sysex&gt; &lt;unmappable&gt;</code>:
+every message the cycle had no room for, of them the releases, the sysex
+past a cycle's eight, and the messages no dialect of the plugin carries,
+since the instance was added. Nothing is allocated or locked on the
+audio thread.</p>
+<p>A controller that is not a jack client plays an instrument through
+the socket with the note verbs it shares with plugin-hostd
+(<code>contract.d/omx-clap/omx-clap.json</code>).
+<code>note_input &lt;N&gt;</code> answers <code>resp 0 midi_in</code>
+for an instance that takes notes and <code>resp 0 -</code> for one that
+takes none.
+<code>note_on &lt;N&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;</code>,
+<code>note_off &lt;N&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;</code>
+and <code>all_notes_off &lt;N&gt;</code> (controller 123 on each of the
+16 channels) answer <code>resp 0</code>, <code>-513</code> for an
+instance that takes no notes, and <code>-902</code> for a word out of
+MIDI's range (channel 0 to 15, key 0 to 127, a note on's velocity 1 to
+127, a note off's 0 to 127). The control thread writes each message into
+a lock-free ring the audio thread empties at the start of its next
+cycle, at its first frame and ahead of what <code>midi_in</code> carries
+in it, through the same path, so the dialect rules, the release reserve
+and <code>note_drops</code> hold for both. A verb the ring has no room
+for (512 messages, which only a stopped graph fills) is not queued at
+all and answers <code>-517</code>, plugin-hostd's code for a full note
+queue.</p>
+<p>A second note input, or a note input that reads none of the CLAP,
+MIDI, MIDI MPE and MIDI 2.0 dialects, is refused at <code>add</code>
+with <code>resp -102</code> followed by the <code>hosting.*</code> code,
+which stderr carries too: <code>hosting.clap.note-input</code>. A port
+of no channels (<code>hosting.topology.port-without-channels</code>), a
+port of more than 64 channels
+(<code>hosting.topology.port-too-wide</code>), a second main port on a
+side or more than 64 auxiliary ports on a side
+(<code>hosting.topology.too-many-ports</code>) are refused the same way,
+as are a surround port whose <code>clap.surround</code> map names a
+channel id past <code>CLAP_SURROUND_TSR</code> or holds other than the
+port's channel count, or that has no <code>clap.surround</code> and more
+than <code>CLAP_SURROUND_TSR</code> + 1 channels
+(<code>hosting.topology.channel-map-unknown</code>) and an ambisonic
+port whose channels are not (order+1)² for any order
+(<code>hosting.topology.port-too-wide</code>). A plugin with no main
+input is a source, its output its own: an instrument when it has a note
+input, a generator (an oscillator, a noise source) when it has none; the
+client has <code>out_&lt;k&gt;</code> and no <code>in_&lt;k&gt;</code>.
+A plugin with no audio port at all (a note tool, a controller) is a
+pass-through tool, the host's placement: a stereo pair named
+<code>in (passthrough: host)</code> and
+<code>out (passthrough: host)</code> on both sides, the strip's audio
+through the stage bit for bit, the plugin handed no audio buffer and run
+for its notes and parameters alone; its latency applies to those, so the
+host reads 0 and says so on the log, as the LV2 adapter hosts a
+control-only tool. A plugin with an audio input or an auxiliary port but
+no main output (an analyser, every output a side chain) has nothing the
+host can carry (<code>hosting.topology.no-audio-output</code>). An extra
+audio input (a sidechain, of up to 64 channels, up to 64 of them) is
+admitted and fed silence until its buffers are bound. The library's
+caller binds a buffer to it with
+<code>omx_clap_host_bind_aux_input</code>, one buffer per channel. An
+extra audio output (of up to 64 channels, up to 64 of them) is admitted
+and left unconnected: the plugin is handed a scratch buffer per channel,
+and the library's caller hands it buffers of its own with
+<code>omx_clap_host_bind_aux_output</code>. The descriptor's feature
+list decides nothing: a plugin is admitted by what its ports
+declare.</p>
+<p>omx-clap-host binds every auxiliary port to JACK: its client
+registers a port per channel of each,
+<code>aux_in_&lt;p&gt;_&lt;k&gt;</code> and
+<code>aux_out_&lt;p&gt;_&lt;k&gt;</code>, <code>p</code> the port's
+place among its side's auxiliary ports in the plugin's order and
+<code>k</code> the channel, both from 1 (the main pair keeps
+<code>in_&lt;k&gt;</code> and <code>out_&lt;k&gt;</code>). Each channel
+is bound to a block of the JACK buffer size, made again when that size
+changes. A change of the buffer size is applied on the control thread's
+next tick (the plugin's deactivate and activate are main-thread calls;
+JACK's buffer-size callback only records the size), and the cycles pass
+dry until then; each cycle copies an auxiliary input's JACK buffer into
+its block before the plugin runs and an auxiliary output's block onto
+its JACK buffer after. When the blocks cannot be made at a new size, the
+instance is left inactive, passing dry, and pending: the next change of
+the buffer size makes them and activates it; stderr says so in one line.
+A plugin that rescans its ports in the deactivate of a buffer-size
+change is not activated on its old description: it stays inactive,
+passing dry, stderr says so once, and the relayout in the same tick
+reads its description again and activates it at the new size. An
+instance its relayout left dry until it is added again gets no blocks
+made. A side chain nothing is linked to reads silence. The bound
+auxiliary outputs are guarded as the main ones are (the library's, for
+every carrier; an output still on its scratch block is read by no one
+and left alone): on every block the plugin does not run usable (not
+processing, bypassed, faulted, asleep, a block longer than the bounce,
+an unusable block) they are silent, never the last block again; a
+non-finite sample on one makes the block unusable and strikes as on a
+main output; a sample past +24 dBFS is clamped and counted. A ports
+rescan that leaves the auxiliary ports other than the ones registered at
+<code>add</code> passes the instance dry until it is added again, as one
+that changes the main ports does.</p>
+<p><code>audio_ports &lt;N&gt;</code> answers on one line:
+<code>resp 0</code>, then <code>dry</code> while the instance passes
+dry, then a record per port registered at <code>add</code>, inputs first
+and each side's main port first, separated by single spaces:</p>
+<pre><code>resp 0 in:main:1:2:stereo:&quot;in 0&quot;:in_1,in_2 in:aux:1:1:mono:&quot;in 1&quot;:aux_in_1_1 out:main:1:2:stereo:&quot;out 0&quot;:out_1,out_2</code></pre>
+<p>A record is
+<code>side:role:index:channels:kind[:layout][:assumed]:"name":jacks</code>:
+<code>side</code> <code>in</code> or <code>out</code>, <code>role</code>
+<code>main</code> or <code>aux</code>, <code>index</code> the port's
+place among its side's auxiliary ports from 1 (1 for the main port),
+<code>channels</code> its registered width, <code>kind</code>
+<code>mono</code>, <code>stereo</code>, <code>surround</code>,
+<code>ambisonic</code> or <code>unknown</code>, <code>layout</code> a
+surround port's CLAP surround ids or an ambisonic port's ordering and
+normalisation joined by <code>+</code> (<code>0+1+2+3+9+10</code>,
+<code>acn+sn3d</code>), <code>assumed</code> when that ambisonic
+configuration is the host's (the description's
+<code>ambisonic_assumed</code>: an LV2 group, a CLAP plugin without
+<code>clap.ambisonic</code>, or one whose <code>get_config</code>
+answers false), the name in double quotes with <code>"</code> and
+<code>\</code> escaped as <code>\"</code> and <code>\\</code>, and the
+JACK ports joined by <code>,</code>. A port whose description no longer
+has its registered width (a dry relayout) reads <code>unknown</code> and
+<code>""</code>. <code>resp -3</code> for an instance that is not there.
+plugin-hostd does not declare the verb yet (its Task 6.6, in that
+repository): behind it, it is not routed to the instance's worker.
+<code>omx-clap-scan</code> prints the same names, in the text form
+<code>in  aux 1 channels mono "in 1" aux_in_1_1</code>.</p>
+<p><code>bypass &lt;N&gt; 1</code> on an instrument fades its output to
+silence over one block and then leaves the plugin idle: notes that
+arrive meanwhile are dropped.</p>
+<p>Note and MIDI output. A plugin with a CLAP note output port (an
+arpeggiator, a chord generator, a synth that echoes what it plays, an
+LV2 plugin with a MIDI output) gets one jack MIDI output port on its
+client, <code>effect_&lt;N&gt;:midi_out</code>. What the plugin sends
+out on its first note output in a cycle is written to
+<code>midi_out</code> in the same cycle, at the frame the plugin gave
+it:</p>
+<ul>
+<li><code>CLAP_EVENT_NOTE_ON</code> and <code>CLAP_EVENT_NOTE_OFF</code>
+become a MIDI note on and note off of their channel and key, the
+velocity scaled to 0..127 and rounded; a note on is never sent at
+velocity 0. <code>CLAP_EVENT_NOTE_CHOKE</code> becomes a note off at
+velocity 0. A note event with no single key or channel (-1) names no
+MIDI message.</li>
+<li><code>CLAP_EVENT_MIDI</code> is sent as it is: three bytes, or two
+for a program change and a channel pressure.</li>
+<li><code>CLAP_EVENT_NOTE_END</code> is the plugin telling the host a
+voice ended (above): it is never sent out.</li>
+<li>A note expression, a sysex, a MIDI 2 event, an event of another note
+output port and a note event with no single key or channel are counted
+as unmapped and not sent.</li>
+</ul>
+<p>A time past the cycle is written on its last frame, and a time before
+the previous event's on the previous event's frame, since a jack MIDI
+buffer holds its events in order. The library keeps the plugin's output
+in a lock-free ring of 256 events (<code>OMX_CLAP_NOTE_OUT_DEPTH</code>,
+a block's <code>OMX_HOSTED_STAGE_NOTES_PER_BLOCK</code>), written inside
+<code>process()</code> and read on the audio thread right after it; past
+it an event is dropped and counted. Only a processing cycle fills it:
+the warm-up and a parameter flush send nothing out.
+<code>note_out_drops &lt;N&gt;</code> answers
+<code>resp 0 &lt;dropped&gt; &lt;unmapped&gt; &lt;port_full&gt;</code>:
+the events the ring had no room for, the events with no MIDI form, and
+the messages the jack port had no room for, since the instance was
+added. Nothing is allocated or locked on the audio thread.</p>
+<p>A program that hosts plugins through the library reads the same
+events with <code>omx_clap_host_notes_out</code>, on the audio role
+right after <code>omx_clap_host_run</code> in the same cycle, or on one
+other thread that is the ring's only reader: each event carries its
+frame in the block, the frame since activate and its MIDI bytes.
+<code>omx_clap_note_midi</code> and <code>omx_clap_midi_size</code>
+(<code>omx_clap_midi.h</code>) are the conversion above, the LV2
+adapter's too.</p>
+<h2 id="lv2-plugins">LV2 plugins</h2>
+<pre><code>add lv2:urn:openmixer:test:host-fixture 0
+add urn:openmixer:test:host-fixture 0</code></pre>
+<p>An LV2 plugin is added by its URI, after <code>lv2:</code> or alone
+as mod-host takes it (anything that is not <code>clap:</code> and reads
+as an absolute URI). The host finds its bundle on <code>LV2_PATH</code>
+(unset: <code>~/.lv2</code>, <code>/usr/local/lib64/lv2</code>,
+<code>/usr/local/lib/lv2</code>, <code>/usr/lib64/lv2</code>,
+<code>/usr/lib/lv2</code>), each directory in order and the bundles in
+each in name order: the first bundle whose <code>manifest.ttl</code>
+names the URI, whole (<code>&lt;uri&gt;</code>) or as a prefixed name of
+a prefix it declares, and whose plugin list holds it. A manifest that
+spells the URI any other way, relative to <code>@base</code> for
+instance, is not found. plugin-hostd narrows <code>LV2_PATH</code> to
+the plugin's own bundle.</p>
+<p>The plugin runs natively: a real LV2 instance, loaded through lilv in
+the host's process, with no emulation and no wrapper process.
+<code>libomx-clap-lv2</code>, the LV2 adapter linked into the host, maps
+the host interface: the plugin's ports and controls are presented as
+CLAP ports and parameters, so it gets the same client, ports, latency,
+meters and bypass as a CLAP plugin (<code>effect_&lt;N&gt;</code>,
+<code>in_&lt;k&gt;</code> and <code>out_&lt;k&gt;</code>,
+<code>midi_in</code> for a plugin with an LV2 MIDI input). lilv is not
+linked: the adapter loads it on the first LV2 add, so a host that never
+adds one never maps it. <a
+href="../docs/lv2-compatibility.html">docs/lv2-compatibility.md</a> says
+what is supported, what is not, and the test behind each row.</p>
+<p>A plugin that asks for <code>state:makePath</code> makes its files in
+the host's state root: <code>-s &lt;dir&gt;</code>, else
+<code>$XDG_STATE_HOME/omx-clap-host</code>, else
+<code>~/.local/state/omx-clap-host</code>, made at start. Each instance
+has a directory of its own there,
+<code>lv2-&lt;pid&gt;-&lt;n&gt;/</code>, removed with the instance;
+<code>state_save</code> copies the files the plugin's state names to
+<code>lv2-&lt;pid&gt;-&lt;n&gt;.saved/</code>, and the saved state names
+those copies by their absolute path, so they stay. A root that is not a
+directory the host can write, or that cannot be made, is said on stderr
+and <code>state:makePath</code> is not offered: a plugin that requires
+it answers <code>resp -102 hosting.features.missing</code>, and every
+other LV2 plugin still adds. plugin-hostd's workers inherit its
+environment, so the default root is the daemon's user's.</p>
+<p>What an LV2 <code>add</code> answers:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>reply</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the plugin runs</td>
+<td><code>resp &lt;N&gt;</code></td>
+</tr>
+<tr class="even">
+<td>no bundle on the path holds the URI, or the word is no URI</td>
+<td><code>resp -101</code></td>
+</tr>
+<tr class="odd">
+<td>the adapter or the host refuses the plugin</td>
+<td><code>resp -102 &lt;hosting code&gt;</code>, e.g.
+<code>resp -102 hosting.features.midi-in-fed-empty</code>; stderr says
+<code>&lt;uri&gt;: &lt;hosting code&gt;</code></td>
+</tr>
+<tr class="even">
+<td>lilv cannot be loaded, or the plugin's binary cannot</td>
+<td><code>resp -102 hosting.no-realisation</code></td>
+</tr>
+</tbody>
+</table>
+<p>The codes are the adapter's (<code>hosting.features.*</code>,
+<code>hosting.topology.*</code>, <code>hosting.no-realisation</code>)
+and the host's own (<code>hosting.topology.*</code>,
+<code>hosting.clap.*</code>). A refusal names only its own
+<code>add</code>: the next <code>add</code> starts with no code.</p>
+<p>Parameters. The adapter makes each LV2 control port one CLAP
+parameter whose id is the port's <code>lv2:index</code>; the host keeps
+the port's <code>lv2:symbol</code> beside it, so a control port answers
+to either:</p>
+<table>
+<thead>
+<tr class="header">
+<th>LV2</th>
+<th>CLAP parameter</th>
+<th><code>param_set</code> / <code>param_get</code></th>
+<th><code>monitor_output</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>an input control port</td>
+<td>id = <code>lv2:index</code>, automatable</td>
+<td>by its symbol or its id</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>an output control port</td>
+<td>id = <code>lv2:index</code>, read-only</td>
+<td><code>param_get</code> by its symbol or id; <code>param_set</code>
+answers <code>resp -103</code></td>
+<td>by its symbol:
+<code>output_set &lt;N&gt; &lt;symbol&gt; &lt;value&gt;</code> when it
+moves, as mod-host sends it</td>
+</tr>
+<tr class="odd">
+<td><code>lv2:enabled</code>, or a control input whose symbol is
+<code>bypass</code></td>
+<td>id = <code>lv2:index</code>, <code>IS_BYPASS</code>, held at its
+processing value</td>
+<td>by its symbol or id: the host's bypass (below)</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>the latency port</td>
+<td><code>clap.latency</code>, no parameter</td>
+<td><code>resp -103</code></td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td>a numeric <code>patch:writable</code> property</td>
+<td>id = the port count plus its index in <code>patch:writable</code>
+order</td>
+<td>by its id only</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>an audio, CV or atom port</td>
+<td>none</td>
+<td><code>resp -103</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p><code>param_info &lt;N&gt; &lt;symbol&gt;</code> takes the symbol
+too.</p>
+<p>Bypass. mod-host bypasses an LV2 plugin through its
+<code>lv2:enabled</code> port; here that port is the host's bypass:
+<code>param_set &lt;N&gt; enabled 0</code> is
+<code>bypass &lt;N&gt; 1</code> (the one-block crossfade to the dry
+input) and <code>param_set &lt;N&gt; enabled 1</code> is
+<code>bypass &lt;N&gt; 0</code>;
+<code>param_get &lt;N&gt; enabled</code> answers 0 while the host
+bypasses the plugin and 1 otherwise, whichever verb set it. A port whose
+symbol is <code>bypass</code> is the same, the other way round. The
+plugin itself is never written: it is held at its processing value.</p>
+<p>State and presets. <code>state_save</code> writes the plugin's LV2
+state, as Turtle, to <code>&lt;dir&gt;/effect_&lt;N&gt;.clapstate</code>
+and <code>state_load</code> reads it back, applied by a restart of the
+plugin. <code>preset_load &lt;N&gt; &lt;preset uri&gt;</code> loads an
+LV2 preset of the plugin's bundle by its URI, as mod-host does, also
+applied by a restart; a preset of another plugin, or one the bundle does
+not hold, answers <code>resp -104</code>.</p>
+<p><code>remove &lt;N&gt;</code> closes the client, so none of
+<code>effect_&lt;N&gt;</code>'s ports stays in the graph, then the
+plugin and the bundle's entry.</p>
+<h2 id="latency">Latency</h2>
+<p>The value of the plugin's <code>latency</code> extension is published
+on the instance's jack ports through a latency callback: a capture-mode
+query answers on every <code>out_&lt;k&gt;</code> with the latency
+reaching <code>in_&lt;k&gt;</code> plus the plugin's, a playback-mode
+query does the reverse on every <code>in_&lt;k&gt;</code>. It is read
+after every activate; when the plugin reports it changed, or asks for a
+restart that re-activates it, the new figure is republished with
+<code>jack_recompute_total_latencies</code>. A graph reads the latency
+from the ports, not from this socket.</p>
+<h2 id="voices">Voices</h2>
+<p>An instrument's <code>clap.voice-info</code> is read after every
+activate, which the extension requires: the voices its patch uses
+(<code>voice_count</code>), the voices it has allocated
+(<code>voice_capacity</code>, the ceiling a host prices it at), and its
+flags (<code>CLAP_VOICE_INFO_SUPPORTS_OVERLAPPING_NOTES</code>: two
+notes on one key at once, told apart by note id). A program that hosts
+the plugin through the library reads them with
+<code>omx_clap_host_voice_info</code>, which answers 1 with the three
+figures, or 0 when the plugin declares none: no extension, a
+<code>get</code> that fails, an answer outside
+<code>1 &lt;= voice_count &lt;= voice_capacity</code>, or an instance
+not yet activated. With no declaration every figure reads 0, which is
+never a voice count. The last activate's answer is kept across a
+deactivate. A plugin that says its voice info changed (the host's
+<code>clap.voice-info</code>) is asked again by the next
+<code>omx_clap_host_tick</code> while it is active.</p>
+<h2 id="resource-hints">Resource hints</h2>
+<p>A plugin may state its own footprint, omx-contract's
+<code>RESOURCE_HINTS</code> (3.1.0,
+<code>omxcontract/omx_resource_hints.h</code>): footprint-at-rest,
+footprint-per-voice and shared-load in bytes, threads-spawned a count,
+streams-from-disk and opens-sockets flags, activate-time in ms. Its
+entry states them by plugin id through the factory
+<code>org.openmixer.resource-hints-factory.draft/0</code>, so a host
+knows what a plugin will cost before it creates one:
+<code>omx_clap_host_file_resource_hints</code> (a file) and
+<code>omx_clap_host_entry_resource_hints</code> (a linked or an
+adapter's entry) load the entry and ask the factory, and never call
+<code>create_plugin</code>. A plugin built before the factory states
+them through the instance's extension
+<code>org.openmixer.resource-hints.draft/0</code>. When an instance is
+created the factory is asked once, or the extension when the entry
+offers no factory, and the answer kept for its life. A program that
+hosts the plugin through the library reads it with
+<code>omx_clap_host_resource_hints</code>. Every read answers 1 with the
+declaration, 0 when the plugin states none (no factory and no extension,
+a <code>get</code> that answers false, no bit set), or -1 when the
+declaration is refused, with the code: a bit of <code>declared</code>
+that names no hint is <code>hosting.resource-hints.unknown-hint</code>,
+a declared flag whose byte is neither 0 nor 1 is
+<code>hosting.resource-hints.wrong-unit</code>. A refused declaration is
+trusted for none of its hints. A hint whose bit is clear is unknown,
+never zero: its member reads 0 whatever the plugin left in it, and
+<code>omx_clap_resource_hint_figure</code> answers 0 for it. The hint's
+word and unit are omx-contract's, from
+<code>omx_clap_resource_hint_word</code> and
+<code>omx_clap_resource_hint_unit</code>. A hint is a claim; the library
+neither measures it nor admits a plugin by it.</p>
+<p>An LV2 plugin states the same hints as properties of the plugin in
+omx-contract's <code>omxres:</code> namespace
+(<code>https://www.openmixer.org/ns/resource-hints#</code>), each its
+word in lower camel case (<code>omxres:footprintAtRest</code>), typed as
+the contract's <code>omx-resource-hints.ttl</code> ranges them:
+<code>xsd:unsignedLong</code> for bytes, <code>xsd:unsignedInt</code>
+for a count or a time, <code>xsd:boolean</code> for a flag. The LV2
+adapter reads them from the bundle's data and offers them through the
+same factory and extension, so the library reads them as it reads a CLAP
+plugin's, before any instance too. A figure not in its unit (a flag that
+is not a boolean, a number that is not an integer) refuses them all with
+<code>hosting.resource-hints.wrong-unit</code>, one below zero or past
+its member with <code>hosting.resource-hints.out-of-range</code>; the
+plugin then offers none, and
+<code>omx_clap_lv2_resource_hints_why</code> names the code.</p>
+<h2 id="instrument-details">Instrument details</h2>
+<p>The host object offers a plugin <code>clap.note-ports</code>,
+<code>clap.note-name</code> and <code>clap.voice-info</code> besides the
+six extensions every plugin gets, and <code>clap.event-registry</code>
+(below), the four of a full host (A full host, below),
+<code>clap.surround</code>, <code>clap.ambisonic</code> and the host
+half of <code>clap.audio-ports-config</code>, seventeen in all
+(<code>src/clap_host_extensions.h</code>); the two layout extensions
+answer their draft ids too.</p>
+<ul>
+<li><code>note-ports.supported_dialects</code> answers what a note input
+can be fed in: CLAP, MIDI, MIDI MPE and MIDI 2.0
+(<code>OMX_CLAP_HOST_NOTE_DIALECTS</code>) when the configuration admits
+note inputs, none when it does not.</li>
+<li><code>note-ports.rescan</code>: the flags are taken by the tick and
+read once with <code>omx_clap_host_note_ports_rescanned</code>. A rescan
+of the names (<code>CLAP_NOTE_PORTS_RESCAN_NAMES</code>) changes nothing
+the host holds. A rescan of every port
+(<code>CLAP_NOTE_PORTS_RESCAN_ALL</code>) is the plugin's to make only
+while inactive; made while active, the tick asks for a restart. Either
+way the next activate reads the note input again and chooses its dialect
+anew; ports that <code>add</code> would have refused, or a note input
+that came or went (the audio topology rests on it), refuse the activate
+with <code>hosting.clap.note-input</code> and keep the old reading.</li>
+<li><code>note-name</code>: a drum machine names its keys ("Kick" on
+36). The library's caller reads them with
+<code>omx_clap_host_note_name_count</code> and
+<code>omx_clap_host_note_name</code>, each with the port, key and
+channel it names, -1 for every one; a name the plugin's <code>get</code>
+refuses is not answered. <code>note-name.changed</code> reads once
+through <code>omx_clap_host_note_names_changed</code>.</li>
+<li><code>voice-info.changed</code>: above, under Voices.</li>
+<li><code>audio-ports.rescan</code>, any flags, active or not, and
+<code>surround.changed</code> and <code>ambisonic.changed</code>: a
+ports rescan. It is parked and reported once through
+<code>omx_clap_host_ports_rescanned</code>; nothing is restarted for it,
+and an activate never reads the description again. The caller answers it
+by re-describing the plugin, inactive, through
+<code>omx_clap_host_request_layout</code> (<code>n</code> 0 asks nothing
+and only reads the ports again), then activates it. A restart, a rate
+change (<code>omx_clap_host_set_rate</code>) or an auxiliary bind that
+re-activates, whose deactivate raised a rescan (CLAP's request_restart,
+deactivate, ports changed), does not activate the plugin: it answers
+<code>OMX_CLAP_RESTART_RESCANNED</code> with the instance inactive and
+the rescan reported, never -1, which is a failure. The warm-up's own
+deactivate is not reported; a rescan made inside activate is.</li>
+</ul>
+<p>Tuning (<code>clap.tuning</code>, a draft) is not offered: the host
+has no tuning of its own to share yet.</p>
+<p><code>clap.event-registry</code>: the host reads no event space but
+CLAP's core one, so <code>query</code> answers false for every space a
+plugin names, and the plugin keeps to the core events.</p>
+<h2 id="a-full-host">A full host</h2>
+<p>What a plugin may ask of any host besides its audio and its
+parameters:</p>
+<ul>
+<li><code>clap.timer-support</code>: a plugin registers up to 16 timers
+(<code>OMX_CLAP_TIMERS</code>); <code>omx_clap_host_tick</code> calls
+<code>on_timer</code> for each that is due, once per tick, then sets it
+a period on (from the tick's time when the tick ran late). A period
+below 1 ms is served at 1 ms. The tick's own rate bounds the resolution:
+a caller ticking every 10 ms serves a 5 ms timer every 10 ms.</li>
+<li><code>clap.posix-fd-support</code>: up to 16 descriptors
+(<code>OMX_CLAP_FDS</code>), each for reading, writing or both; the tick
+polls them without waiting and calls <code>on_fd</code> with what each
+is ready for (<code>CLAP_POSIX_FD_ERROR</code> on an error or a
+hang-up).</li>
+<li><code>clap.thread-pool</code>: <code>request_exec</code> inside
+<code>process()</code> runs every task before it returns, one after
+another on the calling audio thread, which the extension allows and
+which neither allocates nor waits. Off the audio role it is
+refused.</li>
+<li><code>clap.tail</code>: the plugin's tail is read at every activate
+and again by the tick after the plugin says it changed;
+<code>omx_clap_host_tail</code> answers it (UINT32_MAX for an infinite
+tail).</li>
+<li><code>clap.render</code>:
+<code>omx_clap_host_set_render(in, CLAP_RENDER_OFFLINE)</code> before a
+render that is not bound to the clock (a bounce, a freeze), and
+<code>CLAP_RENDER_REALTIME</code> after; a plugin with a hard real-time
+requirement is not asked to go offline (-1).</li>
+<li><code>clap.state-context</code>:
+<code>omx_clap_host_state_save_context</code> and
+<code>omx_clap_host_state_load_context</code> with
+<code>CLAP_STATE_CONTEXT_FOR_PRESET</code>, <code>_DUPLICATE</code> or
+<code>_PROJECT</code>; a plugin without the extension saves and loads
+its plain state for each. A preset never carries bypass: after a load
+for <code>_FOR_PRESET</code> the plugin's own bypass (the parameter
+flagged <code>CLAP_PARAM_IS_BYPASS</code>) is set back to off before the
+plugin runs again, so a preset saved bypassed elsewhere does not silence
+the plugin it is recalled on. Bypass is the host's, per stage; a project
+or session reload keeps the plugin's own last state, bypassed included
+(omx-clap-core#20).</li>
+<li><code>org.openmixer.properties/1</code>, a plugin's file and text
+properties: the host answers <code>org.openmixer.properties</code> in
+<code>clap.event-registry</code>, reads the plugin's table once at load
+(P1 to P3: unique ids, no symbol a parameter's, the grammar, known kinds
+and flags; a table that breaks one is read as none) and offers
+<code>omx_clap_host_property_count</code>, <code>_info</code>,
+<code>_get</code> and <code>_set</code>. A set goes on the instance's
+ring and reaches the plugin as one
+<code>OMX_CLAP_EVENT_PROPERTY_SET</code> at time 0 of the next block,
+its value valid through that block's <code>process</code>, or through
+<code>params.flush</code> while no cycle runs; a full ring refuses the
+set. A path must be absolute.</li>
+<li><code>clap.audio-ports-activation</code>: before each activate the
+host sets every auxiliary port, input or output, active only while its
+buffers are bound, so the plugin may skip a port no one reads or writes;
+omx-clap-host binds every one to its JACK ports.</li>
+<li>Sleep. A plugin's process status is read: after
+<code>CLAP_PROCESS_SLEEP</code>, after
+<code>CLAP_PROCESS_CONTINUE_IF_NOT_QUIET</code> on a block whose input
+and output were silent, and after <code>CLAP_PROCESS_TAIL</code> once
+its input has been silent for its tail and its output is silent (never
+for an infinite tail), the plugin sleeps. Whatever it answers, it sleeps
+only once its output has been silent for 200 ms
+(<code>OMX_CLAP_SLEEP_QUIET_MS</code>,
+<code>in-&gt;sleep.quiet_min_frames</code>) and no note the host gave an
+id for is held or inside its hold after a note off. So an instrument
+that sounds on a silent lane, one whose voice starts silent, or a reverb
+still ringing, is never put to sleep. While it sleeps, a block whose
+input is exactly silent, that carries no note and no parameter event,
+and that finds the stage processing and wet, is not processed: the lane
+keeps its silence and the steady time moves on. Any other block wakes
+it, and so does its <code>request_process</code>. A stage with a side
+chain bound never sleeps. <code>in-&gt;sleep</code> counts the blocks
+skipped and the times it slept (<code>omx_clap_host_run</code>).</li>
+</ul>
+<p>The tests are <code>tests/clap_ext_test.c</code> against
+<code>tests/fake_ext.clap</code>.</p>
+<h2 id="presets">Presets</h2>
+<p>A plugin file that has a preset-discovery factory
+(<code>clap.preset-discovery-factory/2</code>, or its draft id) lists
+its presets through <code>omx_clap_host_presets(binary, fn, ctx)</code>,
+or, for a linked entry or the LV2 adapter's
+(<code>omx_clap_lv2_entry</code>),
+<code>omx_clap_host_entry_presets</code>. Each provider of the factory
+is created and initialised, and each location it declares is read: a
+<code>PLUGIN</code> location (presets the plugin holds itself) through
+<code>get_metadata</code>, a <code>FILE</code> location that is a file
+the same, and one that is a directory walked in name order, at most 16
+levels deep (<code>OMX_CLAP_PRESET_DEPTH</code>), for its files of a
+filetype the provider declared; a link to a directory is not followed.
+The callback gets each preset as a <code>struct omx_clap_preset</code>:
+the provider, the name (a file of one preset that gives none is named by
+the file), the location kind and location (the file's path, or none for
+<code>PLUGIN</code>), the load key (none for a file of one preset), the
+flags (<code>CLAP_PRESET_DISCOVERY_IS_*</code>, the location's when the
+preset sets none), the description, and the CLAP plugin ids it applies
+to (an id of another format is left out). At most 65536 presets
+(<code>OMX_CLAP_PRESETS_MAX</code>) and 65536 files are read; a callback
+that returns nonzero stops the listing. The call answers the presets
+listed, or -1 for a file with no such factory. A file that hands back
+its plugin factory for the preset-discovery id (SpectMorph 0.6.1 does)
+has none: the host never creates a plugin through it.</p>
+<p><code>omx_clap_host_preset_load_key(in, kind, location, load_key)</code>
+loads a listed preset through the plugin's
+<code>clap.preset-load</code>: a <code>FILE</code> preset by its path
+and key, a <code>PLUGIN</code> preset by its key alone. It answers -1
+when the plugin's <code>from_location</code> answers false and also when
+the plugin reported <code>on_error</code> through the host's
+<code>clap.preset-load</code> during the call.</p>
+<p>The LV2 adapter's entry offers the same factory for its bundle: one
+provider, <code>org.openmixer.lv2.pset</code>, whose one location is the
+bundle (a <code>PLUGIN</code> location of factory content), and each
+<code>pset:Preset</code> that <code>lv2:appliesTo</code> one of the
+bundle's plugins a preset named by its <code>rdfs:label</code>, its URI
+the load key, for the plugin whose id is its URI
+(<code>t_preset_list</code> in
+<code>lv2/tests/lv2_clap_test.c</code>).</p>
+<h2 id="scanning">Scanning</h2>
+<pre><code>omx-clap-scan [--json] [&lt;path&gt;...]</code></pre>
+<p>lists what CLAP plugin files hold. A <code>&lt;path&gt;</code> is a
+<code>.clap</code> file or a directory searched recursively for
+<code>.clap</code> files, in name order; a <code>.clap</code> directory
+with no <code>.clap</code> file directly inside it is a bundle listed by
+the one <code>.so</code> it holds, whatever that is named
+(<code>nebula-cluster.clap/libnebula_cluster.so</code>), and one holding
+several is a failure with the code <code>bundle</code>.
+<code>omx_clap_host_bundle_object</code> is the reader, and
+<code>omx_clap_host_open</code> given a directory opens through the same
+function: its one <code>.clap</code> file, else its one
+<code>.so</code>, and refuses a directory holding several of either.
+With no path given the search path is <code>CLAP_PATH</code>, then
+<code>~/.clap</code>, <code>/usr/lib64/clap</code> and
+<code>/usr/lib/clap</code>. For each plugin of each factory it prints
+the descriptor (id, name, vendor, version, description, url, features)
+and, from an instance that is initialised, read and destroyed without
+being activated:</p>
+<ul>
+<li>every parameter: id, name, module, min, max, default and the flags
+by name (<code>stepped</code>, <code>hidden</code>,
+<code>readonly</code>, <code>bypass</code>, <code>automatable</code>,
+...);</li>
+<li>the audio ports of each direction: id, name, <code>main</code> or
+<code>aux</code>, channels and kind (the CLAP port type:
+<code>mono</code>, <code>stereo</code>, <code>surround</code>,
+<code>ambisonic</code>, or <code>unknown</code> for none or another); a
+surround port adds its map, the CLAP surround ids
+<code>clap.surround</code> names (0 to n-1 in index order without the
+extension), and an ambisonic port its ordering (<code>acn</code>,
+<code>fuma</code>) and normalisation (<code>sn3d</code>,
+<code>n3d</code>, <code>maxn</code>, <code>sn2d</code>,
+<code>n2d</code>) from <code>clap.ambisonic</code> (<code>acn</code> and
+<code>sn3d</code> without it or when its <code>get_config</code> answers
+false, <code>"assumed":true</code> and <code>assumed</code> then, as the
+description's <code>ambisonic_assumed</code> says for an admitted
+plugin); then the JACK ports omx-clap-host registers for the port
+(<code>in_&lt;k&gt;</code>, <code>out_&lt;k&gt;</code>,
+<code>aux_in_&lt;p&gt;_&lt;k&gt;</code>,
+<code>aux_out_&lt;p&gt;_&lt;k&gt;</code>; <code>"jack"</code> in the
+JSON, after the name in the text form), and none for any port of a
+plugin the core refuses (the scan opens each plugin as omx-clap-host
+does, an instrument's note input and any main width admitted, and lists
+a refused one from an instance only created). The text form quotes the
+plugin's name and each port's, <code>"</code> and <code>\</code> escaped
+with a backslash and a control byte printed as a space, and is a line
+per port: <code>in  aux 1 channels mono "in 1" aux_in_1_1</code>;</li>
+<li>the note port counts;</li>
+<li>the note names (<code>clap.note-name</code>), each with its port,
+key and channel; absent when the plugin names none;</li>
+<li>the latency, when the plugin answers it before activation with more
+than 0 frames; otherwise the key is absent, never 0;</li>
+<li>the presets of the file (above, under Presets), after its plugins:
+name, location kind and location, load key, provider, plugins and flags;
+the key is absent when the file has no preset-discovery factory;</li>
+<li>the voice info (<code>clap.voice-info</code>): the voices the patch
+uses, the voices allocated, and whether two notes may sound on one key.
+The extension answers only while active, so a plugin that offers it is
+activated once, at 48 kHz with blocks of up to 1024 frames, read and
+deactivated; absent when it offers none or answers outside
+<code>1 &lt;= count &lt;= capacity</code>;</li>
+<li>the resource hints (Resource hints, above): <code>declared</code>,
+the mask, then every hint of omx-contract's <code>RESOURCE_HINTS</code>
+by its word, in its order, with its unit and its figure (a flag
+<code>true</code> or <code>false</code>), the figure <code>null</code>
+when the hint is unknown, never 0; <code>refused</code> with the code
+when the declaration is refused, every figure then <code>null</code>.
+The text form is one line of the declared hints. Absent when the plugin
+states none;</li>
+<li>the panel the plugin publishes
+(<code>org.openmixer.panel-description/1</code>, as
+<code>src/omx_clap_ext.h</code> declares it), in the extension's own
+shape: <code>family</code>, <code>fingerprint</code>, then its five
+tables in their published order, <code>sections</code>
+(<code>key</code>, <code>labelKey</code>, <code>label</code>),
+<code>controls</code> (<code>paramId</code>, <code>section</code>,
+<code>widget</code>, <code>labelKey</code>, <code>label</code>,
+<code>visibleParamId</code>, <code>visibleMask</code>),
+<code>roles</code> (<code>role</code>, <code>index</code>,
+<code>paramId</code>), <code>displays</code> (<code>kind</code>,
+<code>section</code>, <code>source</code>, <code>meterIds</code>,
+<code>curveIndex</code>, <code>floorParamId</code>,
+<code>floorDb</code>, <code>labelKey</code>, <code>label</code>) and
+<code>placementDefaults</code> (<code>placement</code>,
+<code>paramId</code>, <code>value</code>). A code is omx-plugins' word
+for it (<code>dynamics</code>, <code>fader</code>,
+<code>gain_reduction_bar</code>, <code>meters</code>,
+<code>return</code>), its number when the extension names none; an id
+that is no parameter or meter (<code>CLAP_INVALID_ID</code>) is
+<code>null</code>; a visibility mask is the hex string the canonical
+serialisation writes (<code>"6"</code>: shown while
+<code>visibleParamId</code>'s value is 1 or 2). Nothing is filled in: a
+table the plugin leaves empty or cannot count is <code>[]</code>, an
+entry its <code>get</code> refuses is left out, a family or fingerprint
+it has no function for is <code>null</code>. A table the plugin counts
+past <code>OMX_CLAP_PANEL_DESCRIPTION_MAX_ENTRIES</code> (4096,
+<code>src/omx_clap_ext.h</code>) is refused before anything is reserved
+for it and none of its entries is read: in place of its array it is
+<code>{"refused":"too-many","count":&lt;the plugin's count&gt;,"max":4096}</code>,
+and the other tables print as they are. <code>"panel":null</code> when
+the plugin serves no description. The text form is one line counting the
+tables, none without a description.</li>
+</ul>
+<p><code>--json</code> writes one document on stdout with the keys in a
+fixed order:</p>
+<pre><code>{&quot;scanner&quot;:&quot;omx-clap-scan&quot;,&quot;version&quot;:&quot;0.1.0&quot;,&quot;files&quot;:[
+{&quot;path&quot;:&quot;...&quot;,&quot;plugins&quot;:[
+{&quot;id&quot;:&quot;...&quot;,&quot;name&quot;:&quot;...&quot;,&quot;vendor&quot;:&quot;...&quot;,&quot;version&quot;:&quot;...&quot;,&quot;description&quot;:&quot;...&quot;,
+ &quot;url&quot;:&quot;...&quot;,&quot;features&quot;:[&quot;audio-effect&quot;],
+ &quot;params&quot;:[{&quot;id&quot;:0,&quot;name&quot;:&quot;...&quot;,&quot;module&quot;:&quot;&quot;,&quot;min&quot;:0,&quot;max&quot;:1,&quot;default&quot;:0,&quot;flags&quot;:[&quot;stepped&quot;]}],
+ &quot;audio_ports&quot;:{&quot;inputs&quot;:[{&quot;id&quot;:0,&quot;name&quot;:&quot;...&quot;,&quot;role&quot;:&quot;main&quot;,&quot;channels&quot;:2,&quot;kind&quot;:&quot;stereo&quot;,&quot;jack&quot;:[&quot;in_1&quot;,&quot;in_2&quot;]}],&quot;outputs&quot;:[...]},
+ &quot;note_ports&quot;:{&quot;inputs&quot;:0,&quot;outputs&quot;:0},
+ &quot;note_names&quot;:[{&quot;name&quot;:&quot;Kick&quot;,&quot;port&quot;:-1,&quot;key&quot;:36,&quot;channel&quot;:-1}],&quot;latency&quot;:64,
+ &quot;voice_info&quot;:{&quot;count&quot;:4,&quot;capacity&quot;:8,&quot;overlapping_notes&quot;:true},
+ &quot;resource_hints&quot;:{&quot;declared&quot;:9,&quot;footprint-at-rest&quot;:{&quot;unit&quot;:&quot;bytes&quot;,&quot;figure&quot;:3145728},
+  &quot;footprint-per-voice&quot;:{&quot;unit&quot;:&quot;bytes&quot;,&quot;figure&quot;:null},...,&quot;activate-time&quot;:{&quot;unit&quot;:&quot;ms&quot;,&quot;figure&quot;:null}},
+ &quot;panel&quot;:{&quot;family&quot;:&quot;dynamics&quot;,&quot;fingerprint&quot;:&quot;5f2c...3d2e&quot;,
+  &quot;sections&quot;:[{&quot;key&quot;:&quot;main&quot;,&quot;labelKey&quot;:&quot;panel.section.main&quot;,&quot;label&quot;:&quot;Main&quot;}],
+  &quot;controls&quot;:[{&quot;paramId&quot;:2,&quot;section&quot;:0,&quot;widget&quot;:&quot;knob&quot;,&quot;labelKey&quot;:&quot;panel.knee&quot;,&quot;label&quot;:&quot;Knee&quot;,&quot;visibleParamId&quot;:1,&quot;visibleMask&quot;:&quot;6&quot;}],
+  &quot;roles&quot;:[{&quot;role&quot;:&quot;threshold&quot;,&quot;index&quot;:0,&quot;paramId&quot;:0}],
+  &quot;displays&quot;:[{&quot;kind&quot;:&quot;gain_reduction_bar&quot;,&quot;section&quot;:0,&quot;source&quot;:&quot;meters&quot;,&quot;meterIds&quot;:[7,null],&quot;curveIndex&quot;:0,
+   &quot;floorParamId&quot;:null,&quot;floorDb&quot;:-24,&quot;labelKey&quot;:&quot;panel.display.gain_reduction&quot;,&quot;label&quot;:&quot;Gain reduction&quot;}],
+  &quot;placementDefaults&quot;:[]}}
+],&quot;presets&quot;:[
+{&quot;name&quot;:&quot;Init&quot;,&quot;location_kind&quot;:&quot;plugin&quot;,&quot;location&quot;:null,&quot;load_key&quot;:&quot;init&quot;,
+ &quot;provider&quot;:&quot;...&quot;,&quot;plugins&quot;:[&quot;...&quot;],&quot;flags&quot;:[&quot;factory&quot;]}
+]}
+]}</code></pre>
+<p>A bound a plugin leaves infinite is <code>null</code>. A file that
+can't be loaded is
+<code>{"path":"...","code":"&lt;code&gt;","error":"&lt;reason&gt;"}</code>,
+the code one of <code>dlopen</code> (the loader refused it),
+<code>entry</code> (no <code>clap_entry</code>, or its init or factory
+failed), <code>crash:&lt;signal&gt;</code>, <code>timeout</code>,
+<code>unreadable</code> (a path that can't be read), <code>bundle</code>
+(a <code>.clap</code> directory holding several shared objects),
+<code>pipe</code>, <code>fork</code> or <code>no-result</code>; a plugin
+that can't be created or initialised keeps its descriptor and gets an
+<code>"error"</code>, and a plugin that crashes or hangs (30 s) takes
+only its own file's entry: each file is scanned in a child process and
+the scan goes on. The exit status is 0 when at least one path could be
+read, 1 when none could.</p>
+<p><code>omx-clap-scan --fields clap:&lt;path&gt;#&lt;id&gt;</code> or
+<code>--fields lv2:&lt;uri&gt;</code> writes the field dump of one
+plugin, the records plugin-hostd's format tables map to a descriptor
+(its <code>docs/formats.md</code>, "The field dump"): the line
+<code># omx-clap-scan --fields 1</code>, the format's version, then one
+record per field the plugin states, <code>&lt;scope&gt;</code> TAB
+<code>&lt;field&gt;</code> TAB <code>&lt;value&gt;</code>. The scope is
+<code>plugin</code>, <code>param:&lt;index&gt;</code> (in
+<code>get_info</code> order), <code>audio_in:&lt;index&gt;</code>,
+<code>audio_out:&lt;index&gt;</code>,
+<code>note_in:&lt;index&gt;</code>, <code>note_out:&lt;index&gt;</code>,
+or for LV2 <code>port:&lt;index&gt;</code> by <code>lv2:index</code>;
+the field is the source field as the headers or the specifications spell
+it (<code>clap_param_info.min_value</code>,
+<code>clap_plugin.get_extension</code>, <code>lv2:symbol</code>,
+<code>units:unit</code>); the value is text: a number in
+<code>%.17g</code>, a CLAP constant by its macro name (one record per
+flag bit set, per feature, per extension the plugin answers of those the
+stable headers name and this host's own), an LV2 URI as a CURIE under
+the LV2 prefixes and in full under none, a scale point or a value text
+as <code>&lt;number&gt; &lt;label&gt;</code>, a TAB or newline in a text
+a space. A CLAP dump starts with
+<code>plugin    clap_entry  &lt;file name&gt;</code>, an LV2 one with
+<code>plugin    rdfs:seeAlso    &lt;bundle directory&gt;/&lt;data file&gt;</code>.
+A CLAP plugin is read from an instance created and initialised, not
+activated, but for the one activation <code>clap.voice-info</code>
+needs; an LV2 plugin from its bundle's data alone, the bundle found on
+<code>LV2_PATH</code> (<code>lv2_locate</code>) and read through the
+adapter's world (<code>lv2_bundle_fields</code>), nothing instantiated,
+so a bundle whose binary is missing still dumps. The dump is made in a
+child and handed to the scanner over a pipe, closed by an end line; the
+scanner writes it to stdout only when it arrived whole, so the dump on
+stdout is never partial. A plugin that crashes, hangs (30 s, or the
+seconds <code>OMX_CLAP_SCAN_FIELDS_TIMEOUT</code> gives, 1 to 3600) or
+ends its process early leaves stdout empty and the reason goes to
+stderr. Exit 0 dumped, 1 not read, 2 not a target
+(<code>tests/clap_scan_test.c</code>, <code>fields_checks</code>).</p>
+<p>A CLAP plugin that serves
+<code>org.openmixer.panel-description/1</code> adds its description,
+scoped <code>panel</code> (the family by its enumerator,
+<code>OMX_CLAP_FAMILY_DYNAMICS</code>, and the fingerprint),
+<code>section:&lt;i&gt;</code>, <code>control:&lt;i&gt;</code>,
+<code>role:&lt;i&gt;</code>, <code>display:&lt;i&gt;</code> and
+<code>placement_default:&lt;i&gt;</code>, <code>&lt;i&gt;</code> the
+entry's index in the plugin's table; each field is the member as
+<code>omx_panel_description.h</code> names it
+(<code>omx_clap_panel_control.widget</code>
+<code>OMX_CLAP_WIDGET_FADER</code>,
+<code>omx_clap_panel_display.meter_ids[0]</code>), a code its number
+when the header names none. An id that is no parameter or meter is not
+stated, and a control's <code>visible_mask</code>, in hex, only with the
+<code>visible_param_id</code> it applies to. A table refused for its
+count is one record, <code>panel</code>
+<code>omx_clap_plugin_panel_description.count</code>
+<code>&lt;table&gt; &lt;count&gt; refused, past 4096</code>, and none of
+its entries. A plugin that serves no description has no panel record
+(<code>tests/clap_scan_test.c</code>, <code>panel_checks</code>).</p>
+<h2 id="layout-pin">Layout pin</h2>
+<p><code>pin_expect &lt;N&gt; omx-layout/1:&lt;sha256&gt;</code> is
+declared in <code>contract.d/omx-clap/omx-clap.json</code>; plugin-hostd
+sends it just before the <code>add</code> of instance <code>N</code>
+with the layout pin of the plugin. That <code>add</code> computes the
+plugin's layout after <code>init()</code> and before
+<code>activate()</code>, every parameter <code>params.get_info()</code>
+gives in the <code>omx-layout/1</code> serialisation of plugin-db's
+<code>pin.h</code>, and when it differs destroys the instance and
+answers <code>resp -510</code>
+(<code>reply.host.pin-layout-mismatch</code>): the plugin is never
+activated and processes nothing. A pin is spent by the <code>add</code>
+it was sent for. A scheme the host does not know answers
+<code>resp -508</code> (<code>reply.host.pin-absent</code>) and pins
+nothing.</p>
+<p><code>chain_expect &lt;N&gt; &lt;chain&gt;</code>, declared beside
+it, names the chain the next <code>add</code> of instance <code>N</code>
+joins: that add borrows the head's client and enters the walk at its
+end, with no client of its own (docs/chain.md). It answers
+<code>resp -902</code> and leaves nothing when the host runs no such
+chain or the plugin is not as wide as the head's output.</p>
+<h2 id="strip-and-controls">Strip and controls</h2>
+<p><code>track_info</code>, <code>remote_pages</code>,
+<code>remote_page_get</code> and <code>param_info</code> are verbs
+omx-clap-host shares with plugin-hostd, declared by
+plugin-hostd-protocol's domain <code>plugin-hostd-protocol</code>
+(rendered as <code>plugin_hostd_protocol_host_verbs.h</code>), answered
+from the plugin:</p>
+<ul>
+<li><p><code>track_info &lt;N&gt; &lt;name&gt; &lt;color&gt; [kind]</code>
+stores the strip's name (<code>""</code> for none), colour
+(<code>#RRGGBB</code>, or <code>-</code> for none) and kind, then calls
+the plugin's <code>clap.track-info</code> <code>changed</code>; the
+host's <code>get</code> answers from that copy. A word outside that
+grammar, or a name longer than 255 bytes, answers <code>resp -902</code>
+and changes nothing.</p></li>
+<li><p><code>remote_pages &lt;N&gt;</code> answers the page count of
+<code>clap.remote-controls</code>. A plugin without it is described by
+its <code>clap.params</code> instead (never both): one page per module
+path in the order each first appears, eight rows to a page, the module's
+last component the page name (followed by <code> 2</code>,
+<code> 3</code> past the first page) and what is above it the section;
+the page id is the page's index. A LV2 plugin through the adapter has
+none. <code>remote_page_get &lt;N&gt; &lt;page&gt;</code> answers
+<code>resp 0 &lt;page_id&gt; "&lt;section&gt;" "&lt;page_name&gt;" &lt;s1&gt; ... &lt;s8&gt;</code>,
+each slot the id <code>param_set</code> takes, or <code>-</code> for an
+empty slot and for an id <code>param_set</code> would refuse. A plugin's
+call of the host's <code>changed</code> writes
+<code>remote_pages_changed &lt;N&gt;</code> on the feedback
+socket.</p></li>
+<li><p><code>param_info &lt;N&gt; &lt;param_id&gt;</code> answers what a
+parameter's value means:
+<code>resp 0 &lt;unit&gt; &lt;scale&gt; &lt;min&gt; &lt;max&gt; &lt;default&gt; &lt;step&gt; &lt;stable_symbol&gt;</code>.
+The unit, the scale, the step and the symbol come from the plugin's
+<code>org.openmixer.param-contract/1</code>
+(<code>omx_clap_ext.h</code>); the range and the default from
+<code>clap.params</code> when asked. A plugin that offers no contract at
+all is answered from <code>clap.params</code> alone, never a mixture of
+the two: unit <code>none</code>, scale <code>stepped</code> and step 1
+for <code>CLAP_PARAM_IS_STEPPED</code> or
+<code>CLAP_PARAM_IS_ENUM</code> (<code>linear</code> and 0 otherwise),
+its range and default, and the symbol <code>param_&lt;id&gt;</code>. The
+unit is the standard id the contract's code stands for, a const of
+omx-contract's <code>PARAM_UNITS</code>
+(<code>OMX_PARAM_UNIT_IDS</code>: <code>none</code>, <code>s</code>,
+<code>ms</code>, <code>dB</code>, <code>Hz</code>, <code>percent</code>,
+<code>st</code>, <code>frames</code> and the rest, then
+<code>dBFS</code>, <code>dBu</code>, <code>ratio</code>,
+<code>LUFS</code>), never the contract's own token (plugin-hostd#215
+D1), the scale <code>linear</code>, <code>log</code> or
+<code>stepped</code>, and each number the shortest decimal that reads
+back to the same double (<code>0.10000000149011612</code>,
+<code>1e-7</code>). The host reads and checks the contract once, at
+<code>add</code>: a plugin whose contract breaks one rule (an id with no
+entry, two entries with one symbol, a malformed symbol, unit, scale or
+step, a fingerprint that is not the one the host computes), answers
+<code>resp -511</code> (<code>reply.host.no-param-contract</code>) for
+every parameter, and the host's log names the broken rule once
+(<code>&lt;plugin id&gt;: the parameter contract is not trusted: R4 ...</code>).
+An id <code>param_set</code> would refuse (a read-only parameter, the
+plugin's own bypass, an unknown id, <code>:bypass</code>) answers
+<code>resp -103</code>. An LV2 plugin answers from the contract the
+adapter makes of its TTL: the port's symbol, LV2's
+<code>units:unit</code> by name, <code>log</code> for
+<code>pprops:logarithmic</code> over a positive travel,
+<code>stepped</code> for a stepped port, and the step of
+<code>pprops:rangeSteps</code> (<code>param_info 0 gain_db</code> of the
+host fixture reads <code>resp 0 none linear -60 0 -20 0 gain_db</code>);
+one whose symbol is longer than a contract holds answers
+<code>resp -511</code>.</p>
+<p>The same reading is libomx-clap's:
+<code>omx_clap_host_param_contract</code> says whether the contract
+holds (or which rule it broke) and
+<code>omx_clap_host_param_meaning</code> what one parameter means from
+the contract, <code>omx_clap_host_param_described</code> the same with
+the <code>clap.params</code> fallback above
+(<code>OMX_CLAP_PARAM_FROM_CONTRACT</code> or
+<code>OMX_CLAP_PARAM_FROM_STANDARD</code>), and
+<code>omx_clap_host_standard_pages</code> and
+<code>omx_clap_host_standard_page</code> the pages above;
+<code>omx_clap_param_unit_name</code>,
+<code>omx_clap_param_scale_name</code> and
+<code>omx_clap_param_number</code> write the words and numbers above,
+and <code>omx_clap_param_unit_id</code> the standard unit id a code
+stands for (<code>OMX_PARAM_UNIT_IDS</code>: <code>pc</code> is
+<code>percent</code>), the word <code>param_info</code> answers
+(plugin-hostd#215 D1).</p></li>
+</ul>
+<h2 id="clap-extensions">CLAP extensions</h2>
+<p>Every extension header the installed CLAP headers carry
+(<code>clap/ext/</code> and <code>clap/ext/draft/</code>), and what this
+host does with it. Supported: the host offers it, or reads the plugin's,
+as the sections above say. Not supported: not done yet, with the issue
+that tracks it. Not planned: decided against, with the reason.
+<code>tests/ext_table_check.sh</code> fails when the installed headers
+name one this table does not; a row for a header an older CLAP lacks is
+kept.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Status</th>
+<th>What, or why not</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ext/ambisonic.h</code></td>
+<td>supported</td>
+<td><code>clap.ambisonic/3</code> (and its draft id): read at open,
+<code>get_config</code> gives an ambisonic port's ordering and
+normalisation (ACN and SN3D without the extension); the host's
+<code>changed</code> (under either id) is a ports rescan, reported once
+by <code>omx_clap_host_ports_rescanned</code>, never a restart;
+<code>is_config_supported</code> is asked only by
+<code>omx_clap_host_request_layout</code>, with the carrier's
+configuration (<code>false</code>:
+<code>hosting.topology.ambisonic-config</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ext/audio-ports-activation.h</code></td>
+<td>supported</td>
+<td>A full host above: auxiliary ports set inactive while unused</td>
+</tr>
+<tr class="odd">
+<td><code>ext/audio-ports-config.h</code></td>
+<td>supported</td>
+<td><code>clap.audio-ports-config</code>: the host half offered, its
+<code>rescan</code> (the configuration list changed) reported as a ports
+rescan (<code>omx_clap_host_ports_rescanned</code>) while the plugin is
+inactive and dropped while it is active, the list read live by every
+<code>omx_clap_host_request_layout</code>; the plugin half read at open,
+asked only by <code>omx_clap_host_request_layout</code> with the plugin
+inactive: tried after <code>clap.configurable-audio-ports</code> when
+that is not offered, cannot apply the requests or refuses them: the
+first config whose main ports are the carrier's requested mains in
+channels and port types is selected, whatever auxiliary ports it also
+declares (described after), and the description read again;
+omx-clap-host asks for its lane's width (<code>-c</code>, 2 by default)
+at add and after a reported ports rescan</td>
+</tr>
+<tr class="even">
+<td><code>ext/audio-ports.h</code></td>
+<td>supported</td>
+<td>the port layout, Port layout above: every port described,
+<code>port_type</code> and <code>in_place_pair</code> read;
+omx-clap-host registers a JACK port per channel of every port,
+<code>aux_in_&lt;p&gt;_&lt;k&gt;</code>/<code>aux_out_&lt;p&gt;_&lt;k&gt;</code>
+for the auxiliary ones; the host's <code>rescan</code>, any flags, is
+reported once by <code>omx_clap_host_ports_rescanned</code>, never a
+restart (<code>is_rescan_flag_supported</code> answers false)</td>
+</tr>
+<tr class="odd">
+<td><code>ext/configurable-audio-ports.h</code></td>
+<td>supported</td>
+<td><code>clap.configurable-audio-ports/1</code> (and its draft id):
+read at open, asked only by <code>omx_clap_host_request_layout</code>
+with the plugin inactive, before <code>clap.audio-ports-config</code>:
+<code>can_apply_configuration</code>, then
+<code>apply_configuration</code>, and the description read again; a
+false from either falls back to <code>clap.audio-ports-config</code>,
+and a plugin neither offers the layout through keeps its declared one
+(<code>OMX_CLAP_LAYOUT_DECLARED</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ext/context-menu.h</code></td>
+<td>not planned</td>
+<td>the console draws its own menus</td>
+</tr>
+<tr class="odd">
+<td><code>ext/event-registry.h</code></td>
+<td>supported</td>
+<td>the host offers it; no event space beyond the core one</td>
+</tr>
+<tr class="even">
+<td><code>ext/gui.h</code></td>
+<td>supported</td>
+<td>in omx-clap-host, the plugin's own window over Wayland first, then
+X11, on request: <a href="#a-plugins-own-window">A plugin's own
+window</a>; never in the console (the GUI decision), and the library
+offers it only when its caller hands it one
+(<code>omx_clap_host_offer_gui</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>ext/latency.h</code></td>
+<td>supported</td>
+<td>Latency above</td>
+</tr>
+<tr class="even">
+<td><code>ext/log.h</code></td>
+<td>supported</td>
+<td>the host offers it; the tick drains it</td>
+</tr>
+<tr class="odd">
+<td><code>ext/note-name.h</code></td>
+<td>supported</td>
+<td>Instrument details above</td>
+</tr>
+<tr class="even">
+<td><code>ext/note-ports.h</code></td>
+<td>supported</td>
+<td>the plugin's ports and the host's dialects, Instrument details
+above</td>
+</tr>
+<tr class="odd">
+<td><code>ext/param-indication.h</code></td>
+<td>not supported</td>
+<td>to be supported: the console shows mapping and automation state</td>
+</tr>
+<tr class="even">
+<td><code>ext/params.h</code></td>
+<td>supported</td>
+<td>parameters, read back, modulation and gestures</td>
+</tr>
+<tr class="odd">
+<td><code>ext/posix-fd-support.h</code></td>
+<td>supported</td>
+<td>A full host above</td>
+</tr>
+<tr class="even">
+<td><code>ext/preset-load.h</code></td>
+<td>supported</td>
+<td>offered where the configuration asks; <code>preset_load</code>,
+<code>omx_clap_host_preset_load_key</code></td>
+</tr>
+<tr class="odd">
+<td><code>ext/remote-controls.h</code></td>
+<td>supported</td>
+<td>offered where the configuration asks</td>
+</tr>
+<tr class="even">
+<td><code>ext/render.h</code></td>
+<td>supported</td>
+<td>A full host above</td>
+</tr>
+<tr class="odd">
+<td><code>ext/state-context.h</code></td>
+<td>supported</td>
+<td>A full host above</td>
+</tr>
+<tr class="even">
+<td><code>ext/state.h</code></td>
+<td>supported</td>
+<td><code>state_save</code>, <code>state_load</code></td>
+</tr>
+<tr class="odd">
+<td><code>ext/surround.h</code></td>
+<td>supported</td>
+<td><code>clap.surround/4</code> (and its draft id): read at open,
+<code>get_channel_map</code> gives a surround port's map (index order
+without the extension), refused <code>channel-map-unknown</code> for an
+unknown id or a wrong count, and without the extension for more than
+<code>CLAP_SURROUND_TSR</code> + 1 channels, past the ids index order
+can name; the host's <code>changed</code> (under either id) is a ports
+rescan, reported once by <code>omx_clap_host_ports_rescanned</code>,
+never a restart; <code>is_channel_mask_supported</code> is asked only by
+<code>omx_clap_host_request_layout</code>, with the mask of the
+carrier's map (<code>false</code>:
+<code>hosting.topology.channel-map-unknown</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ext/tail.h</code></td>
+<td>supported</td>
+<td>A full host above, and the sleep after it</td>
+</tr>
+<tr class="odd">
+<td><code>ext/thread-check.h</code></td>
+<td>supported</td>
+<td>the host offers it</td>
+</tr>
+<tr class="even">
+<td><code>ext/thread-pool.h</code></td>
+<td>supported</td>
+<td>A full host above: tasks run in turn on the audio thread</td>
+</tr>
+<tr class="odd">
+<td><code>ext/timer-support.h</code></td>
+<td>supported</td>
+<td>A full host above</td>
+</tr>
+<tr class="even">
+<td><code>ext/track-info.h</code></td>
+<td>supported</td>
+<td>offered where the configuration asks</td>
+</tr>
+<tr class="odd">
+<td><code>ext/voice-info.h</code></td>
+<td>supported</td>
+<td>Voices above</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/background-activation.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/background-progress.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/background-state-context.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/extensible-audio-ports.h</code></td>
+<td>not supported</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/flush-events.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/gain-adjustment-metering.h</code></td>
+<td>supported</td>
+<td>read by omx-clap-host's meters (docs/meters.md)</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/mini-curve-display.h</code></td>
+<td>supported</td>
+<td>read by omx-clap-scan: the curve count and axis names, and a panel
+display naming a curve the plugin does not draw refused; rendering is to
+be supported: the console's panels draw EQ and dynamics curves</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/octave-number.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/param-hovered.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/params-origin.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/project-location.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/resource-directory.h</code></td>
+<td>not supported</td>
+<td>P3</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/scratch-memory.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/transport-control.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/triggers.h</code></td>
+<td>not supported</td>
+<td>a draft; not decided</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/tuning.h</code></td>
+<td>not supported</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>ext/draft/undo.h</code></td>
+<td>not planned</td>
+<td>the console keeps its own undo</td>
+</tr>
+<tr class="odd">
+<td><code>ext/draft/webview.h</code></td>
+<td>not planned in the console</td>
+<td>a plugin's own UI, as <code>gui</code> (the GUI decision)</td>
+</tr>
+</tbody>
+</table>
+<p>Besides the headers: <code>clap.meters/1</code>, the console's own
+meters extension (<code>src/clap_meters.h</code>, docs/meters.md), is
+supported, and so is the preset-discovery factory (Presets above).</p>
+</body>
+</html>

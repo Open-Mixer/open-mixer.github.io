@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>clap-compatibility</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="clap-compatibility">CLAP compatibility</h1>
+<p>What of CLAP 1.2 the host supports, extension by extension, and the
+test behind each claim. The LV2 counterpart is <a
+href="lv2-compatibility.html">lv2-compatibility.md</a>; the reference
+for the API is <code>doc/reference.md</code>, whose table of CLAP
+extensions says the same per header and this page per id.</p>
+<p>The hosting core, <code>libomx-clap</code>, holds every rule below:
+the host object it hands a plugin, the extensions it asks of the plugin,
+and what it does with each. omx-clap-host is a program on that core, and
+so is the console's in-process stage. Where the three differ, <a
+href="#surfaces">Surfaces</a> says so; everywhere else a row holds for
+all of them.</p>
+<h2 id="how-to-read-the-tables">How to read the tables</h2>
+<ul>
+<li>One row per id: every id the installed CLAP headers spell, stable
+and draft (a draft id the host answers or asks for is a row of its own),
+then the factories. <code>tests/clap_doc_check.sh</code> fails when the
+headers spell an id this page has no row for. The headers are the
+installed <code>clap-devel</code>: 1.2.10 on the measuring workstation,
+1.2.7 in CI, which spells <code>clap.transport-control/1</code> where
+1.2.10 spells <code>/2</code> (both have rows). There they are 63 ids,
+58 of extensions under <code>ext/</code> and <code>ext/draft/</code> and
+5 of factories; the 9 rows of <a href="#ids-outside-the-headers">Ids
+outside the headers</a> come beside them. A runner with another set is
+held to the ids it finds; the rows stay.</li>
+<li><strong>host-side</strong>: the extension of the host object, what a
+plugin gets when it calls the host's <code>get_extension</code> with the
+id. <strong>plugin-side</strong>: the plugin's extension, what the host
+asks the plugin for and does with it. "—" where CLAP defines no such
+half.</li>
+<li><strong>supported</strong>: a test in CI exercises it and passes;
+the cell names the test (<code>tests/&lt;file&gt;</code>,
+<code>tests/&lt;file&gt;:&lt;function&gt;</code>, or
+<code>make &lt;target&gt;</code>). The jack tests
+(<code>make test-jack-*</code>) run in CI where the runner grants a
+private user namespace, and say SKIPPED where it does not.</li>
+<li><strong>lossy</strong>: it works, but not as the CLAP header
+describes; the cell says how.</li>
+<li><strong>offered, untested</strong> (host-side) and <strong>read,
+untested</strong> (plugin-side): the code does it and no test exercises
+it yet. That is not supported.</li>
+<li><strong>refused</strong>: the plugin is not opened, with the hosting
+code named.</li>
+<li><strong>out of scope</strong>: decided against, with the reason. The
+console draws every panel itself, so a plugin's own window and every
+extension that only serves one is out of scope there; the standalone
+omx-clap-host alone shows a plugin's window, on request
+(<code>clap.gui</code>).</li>
+<li><strong>unsupported</strong>: not done; the issue that plans it,
+when one does.</li>
+<li><strong>undecided</strong>: a draft not decided yet.</li>
+<li><strong>asked</strong>: how many of the hosted plugins on the
+measuring workstation asked the host for the id and were not given it
+(<a href="#measured">Measured</a>). The probe counts only the asks the
+host does not answer, so an offered id reads "offered" there, and "—"
+means no plugin asked.</li>
+</ul>
+<p>An id the host does not offer answers NULL, and the host's log says
+<code>extension not offered: &lt;id&gt;</code> once per instance and id
+(<code>tests/clap_host_test.c:unoffered_checks</code>,
+<code>tests/clap_unoffered_test.c</code>): a plugin must cope with a
+host that lacks it, as CLAP requires.</p>
+<p>The tests named below:</p>
+<table>
+<thead>
+<tr class="header">
+<th>name</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tests/clap_host_test.c</code></td>
+<td>the core against <code>tests/fake.clap</code>,
+<code>tests/fake_synth.clap</code> and
+<code>tests/fake_mover.clap</code>, no jack
+(<code>make test-fake</code>); each function named is one group of its
+checks</td>
+</tr>
+<tr class="even">
+<td><code>tests/clap_ext_test.c</code></td>
+<td>the host extensions of a full host against
+<code>tests/fake_ext.clap</code>: timers, descriptors, the thread pool,
+render, the tail, sleep, state-context, audio-ports-activation
+(<code>make test-fake</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/clap_core_test.c</code></td>
+<td>the core over plugins built into the test: the audio role, the side
+chain, the meters, the transport (<code>make test-fake</code>)</td>
+</tr>
+<tr class="even">
+<td><code>tests/clap_unoffered_test.c</code></td>
+<td>the log of ids the host did not offer, from the audio role and the
+control thread (<code>make test-fake</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/clap_scan_test.c</code></td>
+<td>omx-clap-scan against the fakes,
+<code>tests/fake_panel.clap</code>'s published panel among them, and a
+plugin that crashes (<code>make test-fake</code>)</td>
+</tr>
+<tr class="even">
+<td><code>tests/param_contract_test.c</code></td>
+<td>the rules of <code>org.openmixer.param-contract/1</code>
+(<code>tests/param_contract_test.c</code>, in
+<code>make test-fake</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/panel_abi_test.c</code></td>
+<td><code>org.openmixer.panel-description/1</code> as
+<code>src/omx_clap_ext.h</code> declares it: the id, sizes and offsets
+pinned in the test (<code>make test-panel-abi</code>), LP64 a stated
+precondition; omx-plugins holds its copy to the installed header (its
+<code>make panel-abi</code>)</td>
+</tr>
+<tr class="even">
+<td><code>tests/jack_info_e2e.sh</code></td>
+<td>omx-clap-host over jack: <code>track_info</code>, the remote pages,
+<code>param_info</code> (<code>make test-jack-info</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/jack_meters_e2e.sh</code></td>
+<td>omx-clap-host over jack: the meters as <code>output_set</code> lines
+(<code>make test-jack-meters</code>)</td>
+</tr>
+<tr class="even">
+<td><code>tests/jack_window_e2e.sh</code></td>
+<td>omx-clap-host over jack and Xvfb: a plugin's own window over
+<code>clap.gui</code> and X11, embedded and floating, its timer and X
+descriptor on the tick, the refusals by code
+(<code>make test-jack-window</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/jack_window_wl_e2e.sh</code></td>
+<td>omx-clap-host over jack, a headless weston and Xvfb: a plugin's own
+window over <code>clap.gui</code> with Wayland first, mapped by weston,
+X11 for a plugin with no Wayland window, no-display with neither or for
+a Wayland-only plugin on an X11 session, and the host as
+<code>X11=0</code> builds it, no xcb linked, showing the Wayland window
+(<code>make test-jack-window-wl</code>)</td>
+</tr>
+<tr class="even">
+<td><code>tests/jack_params_e2e.sh</code></td>
+<td>omx-clap-host over jack: a plugin's own parameter changes, gestures
+and rescans (<code>make test-jack-params</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>lv2/tests/lv2_clap_test.c</code></td>
+<td>the LV2 adapter's CLAP face, which serves a subset of the
+plugin-side extensions for an LV2 plugin
+(<code>make test-lv2-clap</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="host-side-and-plugin-side-extensions">Host-side and plugin-side
+extensions</h2>
+<p>The host object offers seventeen extensions to every plugin
+(<code>CLAP_HOST_EXTENSIONS_INIT</code> in
+<code>src/clap_host_extensions.h</code>), the draft ids of
+<code>clap.surround</code> and <code>clap.ambisonic</code> with them,
+and <code>clap.preset-load</code>, <code>clap.track-info</code> and
+<code>clap.remote-controls</code> where the caller's configuration asks
+(<code>struct omx_clap_host_config</code>; omx-clap-host asks for all
+three). Of the plugin, it asks at open for the extensions
+<code>instance_create</code> in <code>src/clap_host.c</code> reads, and
+later for <code>clap.voice-info</code>, <code>clap.note-name</code>,
+<code>clap.audio-ports-activation</code>,
+<code>clap.state-context</code>, <code>clap.render</code>,
+<code>clap.meters/1</code> and
+<code>org.openmixer.param-contract/1</code> where it needs them.</p>
+<h3 id="stable">Stable</h3>
+<table>
+<thead>
+<tr class="header">
+<th>extension</th>
+<th>host-side</th>
+<th>plugin-side</th>
+<th>asked</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.audio-ports</code></td>
+<td>supported: <code>rescan</code>, any flags, active or not, is parked
+and reported once by <code>omx_clap_host_ports_rescanned</code>, never a
+restart; <code>is_rescan_flag_supported</code> answers false
+(<code>tests/clap_host_test.c:rescan_checks</code>,
+<code>tests/clap_core_test.c:t_rescan_across_warmup</code>)</td>
+<td>supported: every port described, its channels,
+<code>port_type</code> and <code>in_place_pair</code>; a main pair of
+any width up to 64 channels, auxiliary ports beside it on both sides
+(<code>tests/clap_host_test.c:t_layout_description</code>,
+<code>tests/clap_host_test.c:t_run_ports</code>,
+<code>tests/clap_core_test.c:t_side_chain</code>)</td>
+<td>offered</td>
+<td>refused: a port of no channel
+<code>hosting.topology.port-without-channels</code>, a port past 64
+channels <code>hosting.topology.port-too-wide</code>, two main ports or
+too many auxiliary ones <code>hosting.topology.too-many-ports</code>
+(<code>tests/clap_host_test.c:t_layout_description</code>), no main
+output with an audio input or an auxiliary port
+<code>hosting.topology.no-audio-output</code>
+(<code>tests/clap_host_test.c:t_request_layout</code>), while no audio
+port at all is a pass-through tool on the host's placement
+(<code>tests/clap_host_test.c:tool_checks</code>); a main port wider
+than the caller's lane is refused at activate,
+<code>hosting.topology.wider-than-strip</code>
+(<code>tests/clap_host_test.c:synth_checks</code>). The LV2 adapter
+serves it too (<code>lv2/tests/lv2_clap_test.c:t_layouts</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.audio-ports-activation/2</code></td>
+<td>—</td>
+<td>supported: before each activate every auxiliary port, input or
+output, is set active only while its buffers are bound (tested on an
+auxiliary output: <code>tests/clap_ext_test.c</code>)</td>
+<td>—</td>
+<td>omx-clap-host binds every auxiliary port to its JACK ports</td>
+</tr>
+<tr class="odd">
+<td><code>clap.audio-ports-activation/draft-2</code></td>
+<td>—</td>
+<td>read, untested: asked when the plugin lacks the final id, and used
+the same way</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.audio-ports-config</code></td>
+<td>supported: <code>rescan</code> (the plugin's configuration list
+changed) is reported as a ports rescan
+(<code>omx_clap_host_ports_rescanned</code>) while the plugin is
+inactive, when the list is what the next
+<code>omx_clap_host_request_layout</code> chooses from, and dropped
+while it is active, where the configuration in use stands and the list
+is read again at the next ask; never a restart
+(<code>tests/clap_host_test.c:t_request_layout</code>)</td>
+<td>supported: asked only by <code>omx_clap_host_request_layout</code>,
+the plugin inactive, after <code>clap.configurable-audio-ports</code>
+fails or is absent: the first config whose main ports match the caller's
+requests in channels and port type is selected
+(<code>tests/clap_host_test.c:t_request_layout</code>)</td>
+<td>65</td>
+<td>omx-clap-host asks for its lane's width (<code>-c</code>, 2 by
+default) at <code>add</code> and after a reported rescan</td>
+</tr>
+<tr class="odd">
+<td><code>clap.audio-ports-config-info/1</code></td>
+<td>—</td>
+<td>unsupported: not asked; the host reads the config's ports from the
+description after selecting it</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.audio-ports-config-info/draft-0</code></td>
+<td>—</td>
+<td>unsupported: not asked</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.configurable-audio-ports/1</code></td>
+<td>—</td>
+<td>supported: asked only by <code>omx_clap_host_request_layout</code>,
+the plugin inactive, before <code>clap.audio-ports-config</code>:
+<code>can_apply_configuration</code>, then
+<code>apply_configuration</code>, and the description read again
+(<code>tests/clap_host_test.c:t_request_layout</code>)</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.configurable-audio-ports.draft1</code></td>
+<td>—</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.surround/4</code></td>
+<td>supported: <code>changed</code> is a ports rescan, reported once,
+never a restart
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>)</td>
+<td>supported: <code>get_channel_map</code> gives a surround port's map;
+<code>is_channel_mask_supported</code> asked by
+<code>omx_clap_host_request_layout</code> with the mask of the caller's
+map (<code>tests/clap_host_test.c:t_surround_ambisonic</code>,
+<code>tests/clap_host_test.c:t_request_layout</code>)</td>
+<td>offered</td>
+<td>refused <code>hosting.topology.channel-map-unknown</code>: a map
+naming an id past <code>CLAP_SURROUND_TSR</code> or of the wrong count,
+a surround port of more than <code>CLAP_SURROUND_TSR</code> + 1 channels
+without the extension (index order is assumed below that), a mask the
+plugin refuses
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>,
+<code>tests/clap_host_test.c:t_request_layout</code>). The LV2 adapter
+serves it for a typed surround group
+(<code>lv2/tests/lv2_clap_test.c:t_layouts</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.surround.draft/4</code></td>
+<td>supported: answered as the final id, the same object
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>)</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>offered, not counted</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.ambisonic/3</code></td>
+<td>supported: <code>changed</code> is a ports rescan, reported once,
+never a restart
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>)</td>
+<td>supported: <code>get_config</code> gives an ambisonic port's
+ordering and normalisation, ACN and SN3D assumed without it or when it
+answers false; <code>is_config_supported</code> asked by
+<code>omx_clap_host_request_layout</code>
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>,
+<code>tests/clap_host_test.c:t_request_layout</code>)</td>
+<td>offered</td>
+<td>refused: a configuration the plugin does not support
+<code>hosting.topology.ambisonic-config</code>
+(<code>tests/clap_host_test.c:t_request_layout</code>); a channel count
+that is no (order+1)² <code>hosting.topology.port-too-wide</code>
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.ambisonic.draft/3</code></td>
+<td>supported: answered as the final id, the same object
+(<code>tests/clap_host_test.c:t_surround_ambisonic</code>)</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>offered, not counted</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.context-menu/1</code></td>
+<td>out of scope: the console draws its own menus</td>
+<td>out of scope: the same decision</td>
+<td>62</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.context-menu.draft/0</code></td>
+<td>out of scope: the same decision</td>
+<td>out of scope: the same decision</td>
+<td>63</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.event-registry</code></td>
+<td>offered, untested: <code>query</code> answers false for every space,
+the host reads no event space but CLAP's core one</td>
+<td>—</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.gui</code></td>
+<td>supported in omx-clap-host, offered in every build (Wayland needs no
+library of the host's, X11 needs xcb): <code>request_resize</code>
+resizes the host's window, <code>request_show</code> and
+<code>request_hide</code> show and hide it (<code>request_show</code>
+before a window exists answers false, <code>tests/window_test.c</code>),
+<code>closed</code> hides a floating window or forgets a destroyed one,
+<code>resize_hints_changed</code> reads <code>can_resize</code> again
+(<code>make test-jack-window</code>,
+<code>make test-jack-window-wl</code>); the library offers the caller's
+object, <code>omx_clap_host_offer_gui</code>, and none by default
+(<code>tests/clap_ext_test.c</code>,
+<code>tests/clap_host_test.c</code>). Out of scope in the console, which
+draws every panel from the plugin's parameters (the GUI decision)</td>
+<td>supported in omx-clap-host, on request
+(<code>show_external_ui</code>, <code>-S</code>), the first API the
+plugin offers whose display answers: Wayland floating, the plugin's own
+toplevel (<code>create("wayland", true)</code>,
+<code>suggest_title</code>, <code>show</code>, <code>hide</code>,
+<code>destroy</code>) (<code>make test-jack-window-wl</code>); then X11
+embedded, in a window of the host's titled with the plugin's name
+(<code>create</code>, <code>set_scale</code> with the screen's
+<code>Xft.dpi</code> over 96, again while the window exists when that
+resource changes, never for a floating window
+(<code>tests/window_test.c</code>), <code>can_resize</code>,
+<code>get_size</code>, <code>set_parent</code>, <code>show</code>,
+<code>hide</code>, <code>destroy</code>; a resize of the host's window
+is <code>adjust_size</code> then <code>set_size</code>); then X11
+floating (<code>suggest_title</code>), also for a plugin that offers X11
+embedded with no <code>set_parent</code>
+(<code>make test-jack-window</code>). A build without xcb tries Wayland
+alone. Out of scope in the console</td>
+<td>offered in omx-clap-host</td>
+<td>refused by code, <code>resp -404</code>: no display that answers for
+any API the plugin offers <code>hosting.window.no-display</code>,
+neither a Wayland window nor an X11 one the build shows
+<code>hosting.window.unsupported</code>, the plugin's call answered
+false <code>hosting.window.refused</code>
+(<code>make test-jack-window</code> and
+<code>make test-jack-window-wl</code> for the first two)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.latency</code></td>
+<td>supported: <code>changed</code>, then the restart the plugin asks
+for, runs on the control thread
+(<code>tests/clap_host_test.c:fake_plugin_checks</code>)</td>
+<td>supported: read at every activate
+(<code>tests/clap_host_test.c:fake_plugin_checks</code>)</td>
+<td>offered</td>
+<td>omx-clap-host publishes it on the plugin's JACK ports. The LV2
+adapter serves it
+(<code>lv2/tests/lv2_clap_test.c:t_latency_hold</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.log</code></td>
+<td>supported: the plugin's lines reach the host's log, one per tick
+through <code>omx_clap_host_log_take</code>, a plugin that logs every
+tick sharing it with the host's own lines
+(<code>tests/clap_host_test.c:unoffered_starve</code>)</td>
+<td>—</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.note-name</code></td>
+<td>supported: <code>changed</code> read once through
+<code>omx_clap_host_note_names_changed</code>
+(<code>tests/clap_host_test.c:synth_host_details_checks</code>)</td>
+<td>supported: each name with its port, key and channel
+(<code>tests/clap_host_test.c:synth_host_details_checks</code>)</td>
+<td>offered</td>
+<td>omx-clap-scan lists them (<code>doc/reference.md</code>,
+Scanning)</td>
+</tr>
+<tr class="even">
+<td><code>clap.note-ports</code></td>
+<td>supported: <code>supported_dialects</code> answers CLAP, MIDI, MIDI
+MPE and MIDI 2.0 where the configuration admits note inputs;
+<code>rescan</code> taken by the tick, a full rescan while active asks
+for a restart
+(<code>tests/clap_host_test.c:synth_host_details_checks</code>)</td>
+<td>supported: one note input admitted and its dialect chosen, note
+outputs read (<code>tests/clap_host_test.c:fake_plugin_checks</code>,
+<code>tests/clap_host_test.c:synth_checks</code>,
+<code>tests/clap_host_test.c:synth_out_all</code>)</td>
+<td>offered</td>
+<td>refused <code>hosting.clap.note-input</code>: note ports the
+configuration does not admit
+(<code>tests/clap_host_test.c:synth_checks</code>). The LV2 adapter
+serves it for an instrument
+(<code>lv2/tests/lv2_clap_test.c:t_instrument</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.param-indication/4</code></td>
+<td>—</td>
+<td>unsupported: to be supported, the console shows mapping and
+automation state</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.param-indication.draft/4</code></td>
+<td>—</td>
+<td>unsupported: the same</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.params</code></td>
+<td>supported: <code>rescan</code> read once through
+<code>omx_clap_host_params_rescanned</code>, <code>clear</code> with
+<code>CLAP_PARAM_CLEAR_ALL</code> drops the host's read-back of the
+parameter (<code>tests/clap_host_test.c:mover_checks</code>);
+<code>request_flush</code> is taken and nothing reads it yet</td>
+<td>supported: the parameters read, written, read back, the plugin's own
+changes and gestures, modulation
+(<code>tests/clap_host_test.c:mover_checks</code>,
+<code>tests/clap_core_test.c:t_roster_whole_or_refused</code>,
+<code>make test-jack-params</code>)</td>
+<td>offered</td>
+<td>the LV2 adapter serves it
+(<code>lv2/tests/lv2_clap_test.c:t_fixture</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.posix-fd-support</code></td>
+<td>supported: a descriptor registered, polled by the tick without
+waiting (<code>tests/clap_ext_test.c</code>); the limit of 16
+(<code>OMX_CLAP_FDS</code>) is untested</td>
+<td>supported: <code>on_fd</code> with what each is ready for
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>offered</td>
+<td>in the host</td>
+</tr>
+<tr class="odd">
+<td><code>clap.preset-load/2</code></td>
+<td>offered, untested: offered where the configuration asks
+(<code>tests/clap_host_test.c:configuration_checks</code> sees it
+offered); its <code>on_error</code> writes the host's log and
+<code>loaded</code> is taken, and no test calls either</td>
+<td>supported: <code>from_location</code> for a listed preset, a
+<code>FILE</code> one by path and key, a <code>PLUGIN</code> one by key
+(<code>tests/clap_host_test.c:synth_presets_checks</code>)</td>
+<td>offered</td>
+<td>omx-clap-host's <code>preset_load</code> verb. The LV2 adapter
+serves it (<code>lv2/tests/lv2_clap_test.c:t_preset</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.preset-load.draft/2</code></td>
+<td>offered, untested: answered as the final id where the configuration
+asks</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.remote-controls/2</code></td>
+<td>supported: <code>changed</code> reaches the caller, in omx-clap-host
+as <code>remote_pages_changed</code> on the feedback socket
+(<code>make test-jack-info</code>)</td>
+<td>supported: the page count and each page's slots
+(<code>tests/jack_info_e2e.sh</code>)</td>
+<td>offered</td>
+<td>offered and read only where the configuration asks</td>
+</tr>
+<tr class="even">
+<td><code>clap.remote-controls.draft/2</code></td>
+<td>offered, untested: answered as the final id where the configuration
+asks</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.render</code></td>
+<td>—</td>
+<td>supported: <code>omx_clap_host_set_render</code>, offline or
+realtime; a plugin with a hard real-time need is not sent offline
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>—</td>
+<td>in the host; omx-clap-host never asks for offline (no verb)</td>
+</tr>
+<tr class="even">
+<td><code>clap.state</code></td>
+<td>offered, untested: <code>mark_dirty</code> is taken and kept in the
+instance; nothing in this repository reads it yet</td>
+<td>supported: <code>omx_clap_host_state_save</code>
+(<code>tests/clap_ext_test.c</code>), and a save then a load through
+omx-clap-host's <code>state_save</code> and <code>state_load</code>, on
+the LV2 adapter's <code>clap.state</code>
+(<code>make test-jack-lv2</code>)</td>
+<td>offered</td>
+<td>omx-clap-host's <code>state_save</code> and <code>state_load</code>.
+The LV2 adapter serves it
+(<code>lv2/tests/lv2_clap_test.c:t_state</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.state-context/2</code></td>
+<td>—</td>
+<td>supported: save and load for preset, duplicate and project
+(<code>tests/clap_ext_test.c</code>); a plugin without it gets its plain
+state for each, which no test exercises</td>
+<td>—</td>
+<td>in the host</td>
+</tr>
+<tr class="even">
+<td><code>clap.tail</code></td>
+<td>supported: <code>changed</code>, read again by the next tick
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>supported: read at every activate, and the sleep after a tail
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>offered</td>
+<td>in the host</td>
+</tr>
+<tr class="odd">
+<td><code>clap.thread-check</code></td>
+<td>supported: <code>is_audio_thread</code> is true on the audio role
+alone, a split of a driver and workers included
+(<code>tests/clap_host_test.c:role_checks</code>,
+<code>tests/clap_core_test.c:t_audio_role_on_split</code>);
+<code>is_main_thread</code>, true on the thread that opened the instance
+off the audio role, is untested</td>
+<td>—</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.thread-pool</code></td>
+<td>supported: <code>request_exec</code> inside <code>process()</code>
+returns once every task has ended; an instance granted the process's
+pool by its qualification hands the tasks to helper threads pinned one
+per core and to the calling audio thread, any other runs them in turn on
+the calling audio thread (docs/thread-pool.md,
+<code>tests/thread_pool_test.c</code>); refused off the audio role and
+from inside a task, on a helper too
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>supported: <code>exec</code> called for each task
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>offered</td>
+<td>in the host</td>
+</tr>
+<tr class="odd">
+<td><code>clap.timer-support</code></td>
+<td>supported: a timer registered, called once per tick when due
+(<code>tests/clap_ext_test.c</code>); the limit of 16
+(<code>OMX_CLAP_TIMERS</code>) is untested</td>
+<td>supported: <code>on_timer</code>
+(<code>tests/clap_ext_test.c</code>)</td>
+<td>offered</td>
+<td>in the host</td>
+</tr>
+<tr class="even">
+<td><code>clap.track-info/1</code></td>
+<td>supported: <code>get</code> answers the strip's name, colour and
+kind as the caller set them (<code>make test-jack-info</code>)</td>
+<td>supported: <code>changed</code> called on each set
+(<code>tests/jack_info_e2e.sh</code>)</td>
+<td>offered</td>
+<td>offered and read only where the configuration asks</td>
+</tr>
+<tr class="odd">
+<td><code>clap.track-info.draft/1</code></td>
+<td>offered, untested: answered as the final id where the configuration
+asks</td>
+<td>read, untested: asked when the plugin lacks the final id</td>
+<td>offered</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.voice-info</code></td>
+<td>supported: <code>changed</code>, asked again by the next tick while
+active
+(<code>tests/clap_host_test.c:synth_host_details_checks</code>)</td>
+<td>supported: read after every activate,
+<code>omx_clap_host_voice_info</code>
+(<code>tests/clap_host_test.c:synth_voice_checks</code>)</td>
+<td>offered</td>
+<td>omx-clap-scan reads it from one activation
+(<code>doc/reference.md</code>, Scanning)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="draft">Draft</h3>
+<table>
+<thead>
+<tr class="header">
+<th>extension</th>
+<th>host-side</th>
+<th>plugin-side</th>
+<th>asked</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.background-activation/1</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.background-progress/1</code></td>
+<td>undecided</td>
+<td>—</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.background-state-context/1</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.extensible-audio-ports/1</code></td>
+<td>—</td>
+<td>unsupported</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.flush-events/1</code></td>
+<td>undecided</td>
+<td>undecided</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.gain-adjustment-metering/0</code></td>
+<td>—</td>
+<td>supported in omx-clap-host only: read on the audio thread after
+<code>process()</code> when the plugin has no <code>clap.meters/1</code>
+(<code>make test-jack-meters</code>)</td>
+<td>—</td>
+<td>not read in process (<a href="#surfaces">Surfaces</a>,
+<code>docs/meters.md</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.mini-curve-display/3</code></td>
+<td>unsupported: to be supported, the console's panels draw EQ and
+dynamics curves</td>
+<td>supported in omx-clap-scan only: the curve count and each curve's
+axis names, read on the main thread without a render, listed in
+<code>--json</code> (<code>curves</code>) and <code>--fields</code>; a
+count past 4096 refused whole, and a panel display of source curve whose
+<code>curve_index</code> names no curve the plugin draws refused
+<code>no-such-curve</code>
+(<code>tests/clap_scan_test.c:panel_checks</code>)</td>
+<td>33</td>
+<td>the host never renders a curve; the console's panels drawing them is
+still to come</td>
+</tr>
+<tr class="even">
+<td><code>clap.octave-number/1</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.param-hovered/1</code></td>
+<td>undecided</td>
+<td>—</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.params-origin/1</code></td>
+<td>undecided</td>
+<td>undecided</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.project-location/2</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.resource-directory/1</code></td>
+<td>unsupported: P3</td>
+<td>unsupported: the same</td>
+<td>62</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.scratch-memory/1</code></td>
+<td>undecided; plugin-qualify would use it as a resource-profile
+term</td>
+<td>—</td>
+<td>33</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.transport-control/1</code></td>
+<td>undecided</td>
+<td>—</td>
+<td>—</td>
+<td>the spelling of <code>clap-devel</code> 1.2.7 (CI's); 1.2.10 spells
+<code>/2</code></td>
+</tr>
+<tr class="odd">
+<td><code>clap.transport-control/2</code></td>
+<td>undecided</td>
+<td>—</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.triggers/1</code></td>
+<td>undecided</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.tuning/2</code></td>
+<td>unsupported: the host has no tuning of its own to share yet</td>
+<td>unsupported</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.undo/4</code></td>
+<td>out of scope: the console keeps its own undo</td>
+<td>—</td>
+<td>35</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.undo_context/4</code></td>
+<td>—</td>
+<td>out of scope: the same decision</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.undo_delta/4</code></td>
+<td>—</td>
+<td>out of scope: the same decision</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.webview/3</code></td>
+<td>out of scope: a plugin's own UI, as <code>clap.gui</code> (the GUI
+decision)</td>
+<td>out of scope: the same</td>
+<td>33</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="factories">Factories</h3>
+<p>A factory is what a plugin file's entry hands out by id; the host
+asks the entry, never the plugin.</p>
+<table>
+<thead>
+<tr class="header">
+<th>factory</th>
+<th>host-side</th>
+<th>plugin-side</th>
+<th>asked</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.plugin-factory</code></td>
+<td>—</td>
+<td>supported: every plugin is opened through it
+(<code>tests/clap_host_test.c</code>,
+<code>tests/clap_scan_test.c</code>)</td>
+<td>—</td>
+<td>the LV2 adapter's entry serves one per bundle
+(<code>lv2/tests/lv2_clap_test.c:t_entry</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.preset-discovery-factory/2</code></td>
+<td>—</td>
+<td>supported: every provider created, each location read,
+<code>PLUGIN</code> locations through <code>get_metadata</code>,
+<code>FILE</code> ones walked
+(<code>tests/clap_host_test.c:synth_presets_checks</code>)</td>
+<td>—</td>
+<td>the LV2 adapter's entry serves one for the bundle's presets
+(<code>lv2/tests/lv2_clap_test.c:t_preset_list</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.preset-discovery-factory/draft-2</code></td>
+<td>—</td>
+<td>read, untested: asked when the entry lacks the final id</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.plugin-invalidation-factory/1</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.plugin-state-converter-factory/1</code></td>
+<td>—</td>
+<td>undecided</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ids-outside-the-headers">Ids outside the headers</h3>
+<p>The console's own extensions, and the ids the measured plugins asked
+for that CLAP 1.2.10's headers no longer spell (older draft ids). The
+check does not require these rows; they are kept for what they say.</p>
+<table>
+<thead>
+<tr class="header">
+<th>id</th>
+<th>host-side</th>
+<th>plugin-side</th>
+<th>asked</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.meters/1</code></td>
+<td>—</td>
+<td>supported: every meter declared, read whole at open or not at all;
+values read off the audio thread
+(<code>tests/clap_core_test.c:t_meters</code>,
+<code>make test-jack-meters</code>)</td>
+<td>—</td>
+<td>the draft proposed to the CLAP SDK, declared in
+<code>src/clap_meters.h</code> until an SDK ships it
+(<code>docs/meters.md</code>)</td>
+</tr>
+<tr class="even">
+<td><code>org.openmixer.param-contract/1</code></td>
+<td>—</td>
+<td>supported: read and checked at open and after each
+<code>params.rescan</code>, trusted whole or not at all, the broken rule
+named (<code>tests/param_contract_test.c</code>,
+<code>tests/clap_host_test.c:contract_checks</code>,
+<code>tests/clap_host_test.c:mover_checks</code>,
+<code>make test-jack-info</code>)</td>
+<td>—</td>
+<td>the vendor extension of <code>src/omx_clap_ext.h</code>; the LV2
+adapter makes one from the TTL
+(<code>lv2/tests/lv2_clap_test.c:t_props</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>org.openmixer.resource-hints-factory.draft/0</code></td>
+<td>—</td>
+<td>supported: the entry's factory read by plugin id before any instance
+(<code>omx_clap_host_file_resource_hints</code>,
+<code>omx_clap_host_entry_resource_hints</code>;
+<code>create_plugin</code> never called) and first at create, judged as
+the extension below (<code>tests/resource_hints_test.c</code>,
+<code>make test-resource-hints-sabotage</code>)</td>
+<td>—</td>
+<td>omx-contract's RESOURCE_HINTS (<code>extension.clapFactory</code>);
+the LV2 adapter's entry offers one per bundle from the TTL's
+<code>omxres:</code> properties
+(<code>lv2/tests/lv2_clap_test.c:t_hints</code>)</td>
+</tr>
+<tr class="even">
+<td><code>org.openmixer.resource-hints.draft/0</code></td>
+<td>—</td>
+<td>supported where the entry offers no factory: read once at create,
+whole or refused by code
+(<code>hosting.resource-hints.unknown-hint</code>,
+<code>hosting.resource-hints.wrong-unit</code>); a hint whose bit is
+clear reads as unknown, never zero
+(<code>tests/resource_hints_test.c</code>,
+<code>make test-resource-hints-sabotage</code>)</td>
+<td>—</td>
+<td>omx-contract's RESOURCE_HINTS, rendered as
+<code>omxcontract/omx_resource_hints.h</code> (3.1.0); the LV2 adapter
+makes one from the TTL's <code>omxres:</code> properties
+(<code>lv2/tests/lv2_clap_test.c:t_hints</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>org.openmixer.control-layout.draft/1</code></td>
+<td>—</td>
+<td>supported by omx-clap-scan: the cut-down shape (sections, controls,
+displays; no family, roles, placements, label keys or fingerprint) read
+against what the plugin offers, an entry that breaks a rule of
+<code>src/omx_clap_ext.h</code> left out with its reason, in
+<code>--json</code> (<code>controlLayout</code>) and in the listing
+(<code>tests/clap_scan_test.c:layout_checks</code>); omx-clap-host and
+the core do not ask for it</td>
+<td>—</td>
+<td><code>src/omx_clap_ext.h</code> declares the layout, pinned by
+<code>make test-panel-abi</code></td>
+</tr>
+<tr class="even">
+<td><code>org.openmixer.panel-description/1</code></td>
+<td>—</td>
+<td>supported by omx-clap-scan, which reads it and prints the whole
+description, family, fingerprint and its five tables, in
+<code>--json</code> (<code>panel</code>, null when the plugin serves
+none) and in <code>--fields</code>
+(<code>tests/clap_scan_test.c:panel_checks</code>); omx-clap-host and
+the core do not ask for it</td>
+<td>—</td>
+<td><code>src/omx_clap_ext.h</code> declares the layout, pinned by
+<code>make test-panel-abi</code>; omx-plugins'
+<code>include/omx_panel_description.h</code> is held to it by
+omx-plugins' <code>make panel-abi</code>; how another host reads it:
+<code>docs/panel-description.md</code></td>
+</tr>
+<tr class="odd">
+<td><code>org.openmixer.declaration/1</code></td>
+<td>—</td>
+<td>unsupported: declared in <code>src/omx_clap_ext.h</code> for a
+plugin to serve; nothing in this repository asks for it</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.track-info.draft/0</code></td>
+<td>unsupported: an id older than the headers'</td>
+<td>—</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.voice-info.draft/0</code></td>
+<td>unsupported: an id older than the headers'</td>
+<td>—</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.resource-directory.draft/0</code></td>
+<td>unsupported: an id older than the headers'</td>
+<td>—</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>clap.file-reference.draft/0</code></td>
+<td>unsupported: a draft no header spells</td>
+<td>—</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>clap.quick-controls.draft/0</code></td>
+<td>unsupported: the old name of remote-controls</td>
+<td>—</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>com.idlefoundry.native-window-occlusion-unreliable/1</code></td>
+<td>out of scope: a vendor id about a plugin's own window</td>
+<td>—</td>
+<td>1</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="surfaces">Surfaces</h2>
+<p>Three programs host CLAP plugins on this core, and they differ only
+where the core leaves a choice to its caller, or where a program adds
+something of its own. A row is here when they differ.</p>
+<ul>
+<li><strong>omx-clap-host</strong>: this repository's program; what this
+column says is read from <code>src/effects.c</code> and
+<code>src/main.c</code> and the tests named.</li>
+<li><strong>plugin-hostd's CLAP worker</strong>: plugin-hostd runs
+omx-clap-host as its CLAP worker (<code>BUILDING.md</code>;
+plugin-hostd's <code>tests/clap-host/hostd_pin_e2e.sh</code>), so the
+omx-clap-host column holds for it; its protocol's own verbs
+(<code>track_info</code>, <code>remote_pages</code>,
+<code>remote_page_get</code>, <code>param_info</code>,
+<code>pin_expect</code>) are answered by this host
+(<code>doc/reference.md</code>, Strip and controls). Anything else is
+not stated here.</li>
+<li><strong>in process (the console's stage)</strong>: a program that
+links <code>libomx-clap</code> and runs its own audio thread through
+<code>clap_stage.h</code>, as the console does. This column says what
+the library does with its defaults
+(<code>omx_clap_host_config_default</code>); the console's own
+configuration is not stated in this repository. Such a caller allocates
+<code>struct omx_clap_host_config</code> itself and is built against the
+library's own header: <code>omx_clap_host_configure</code> accepts the
+current ABI at exactly the current size, and refuses any other.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>what</th>
+<th>omx-clap-host</th>
+<th>plugin-hostd's CLAP worker</th>
+<th>in process (the console's stage)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.preset-load</code>, <code>clap.track-info</code>,
+<code>clap.remote-controls</code> host-side</td>
+<td>offered, all three (<code>src/effects.c</code>); supported as the
+rows above say (<code>make test-jack-info</code>)</td>
+<td>as omx-clap-host; <code>track_info</code>, <code>remote_pages</code>
+and <code>remote_page_get</code> are its verbs</td>
+<td>off by default (<code>tests/core_link_test.c</code> holds the
+default of <code>preset_load</code>); the caller turns each on</td>
+</tr>
+<tr class="even">
+<td>note inputs (<code>clap.note-ports</code>)</td>
+<td>admitted: an instrument's note input is
+<code>effect_&lt;N&gt;:midi_in</code>
+(<code>make test-jack-synth</code>)</td>
+<td>as omx-clap-host</td>
+<td>refused by default with <code>hosting.clap.note-input</code>
+(<code>tests/core_link_test.c</code> holds the default); the caller
+admits them</td>
+</tr>
+<tr class="odd">
+<td>main port wider than two channels</td>
+<td>carried: a JACK port per channel, any width
+(<code>lane_channels</code> 0)</td>
+<td>as omx-clap-host</td>
+<td>refused at activate by default,
+<code>hosting.topology.wider-than-strip</code>
+(<code>lane_channels</code> 2, held by
+<code>tests/core_link_test.c</code>); the caller sets its lane's
+width</td>
+</tr>
+<tr class="even">
+<td>the plugin's meters</td>
+<td><code>clap.meters/1</code>, else
+<code>clap.gain-adjustment-metering/0</code>, as <code>output_set</code>
+lines (<code>make test-jack-meters</code>)</td>
+<td>as omx-clap-host</td>
+<td><code>clap.meters/1</code> only, read by the caller off the audio
+thread (<code>tests/clap_core_test.c:t_meters</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>clap.render</code></td>
+<td>never asked for offline: no verb sets it</td>
+<td>as omx-clap-host</td>
+<td><code>omx_clap_host_set_render</code> for the caller
+(<code>tests/clap_ext_test.c</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.state-context</code></td>
+<td>not used: <code>state_save</code> and <code>state_load</code> save
+and load the plain state</td>
+<td>as omx-clap-host</td>
+<td><code>omx_clap_host_state_save_context</code> and
+<code>_load_context</code> for the caller
+(<code>tests/clap_ext_test.c</code>)</td>
+</tr>
+<tr class="odd">
+<td>auxiliary ports (<code>clap.audio-ports-activation</code>)</td>
+<td>each bound to its JACK ports,
+<code>aux_in_&lt;p&gt;_&lt;k&gt;</code> and
+<code>aux_out_&lt;p&gt;_&lt;k&gt;</code>
+(<code>make test-jack-fake</code>)</td>
+<td>as omx-clap-host</td>
+<td>active while the caller binds buffers to it
+(<code>tests/clap_ext_test.c</code>)</td>
+</tr>
+<tr class="even">
+<td><code>org.openmixer.param-contract/1</code></td>
+<td>answers <code>param_info</code>
+(<code>make test-jack-info</code>)</td>
+<td>as omx-clap-host; <code>param_info</code> is its verb</td>
+<td><code>omx_clap_host_param_contract</code> and
+<code>omx_clap_host_param_meaning</code>
+(<code>tests/clap_host_test.c:contract_checks</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>org.openmixer.resource-hints.draft/0</code> and its
+factory</td>
+<td>read, nothing answers it on the socket</td>
+<td>as omx-clap-host</td>
+<td><code>omx_clap_host_file_resource_hints</code> and
+<code>omx_clap_host_entry_resource_hints</code> before any instance,
+<code>omx_clap_host_resource_hints</code>, each hint's word, unit and
+figure by <code>omx_clap_resource_hint_word</code>, <code>_unit</code>
+and <code>_figure</code> (<code>tests/resource_hints_test.c</code>)</td>
+</tr>
+<tr class="even">
+<td><code>clap.gui</code></td>
+<td>the plugin's own window on request, over Wayland first, then X11:
+<code>show_external_ui</code>, <code>hide_external_ui</code>,
+<code>-S</code> (<code>make test-jack-window-wl</code>,
+<code>make test-jack-window</code>)</td>
+<td>relayed: plugin-hostd sends <code>show_external_ui</code> and
+<code>hide_external_ui</code> to the omx-clap-host worker that holds the
+instance and returns its resp unchanged; a daemon with no display
+session refuses both, <code>resp -902 hosting.window.no-display</code>;
+a shown window is shown again after a respawn</td>
+<td>never offered: the console draws every panel; the library offers
+only what the caller hands <code>omx_clap_host_offer_gui</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="measured">Measured</h2>
+<p>A measurement on one Fedora 44 workstation, not a CI result:
+<code>make clap-coverage</code> added every CLAP plugin installed there,
+one at a time, to this tree's omx-clap-host in a private namespace with
+a PipeWire of its own, and read the answer and the host's log of ids it
+did not offer. Re-run it to measure again, from a fresh output directory
+(the probe resumes from the last one).</p>
+<p><strong>Hosted 433 of 433 plugins</strong> in 234 files: none
+refused, none crashed, and every file scanned. The extensions are
+counted for the hosted plugins only: a refused plugin ends before it
+asks.</p>
+<p>Nothing is refused. The two that an earlier run refused
+<code>hosting.topology.no-audio-output</code>,
+<code>com.madskjeldgaard.birdhouse</code> and
+<code>studio.kx.distrho.ildaeil#midi</code>, are note tools with no
+audio port at all: a note input, a note output. They are hosted as
+pass-through tools now, the host's placement: the strip's audio through
+the stage untouched, the plugin run for its notes alone. That code is
+written for a plugin with an audio input or an auxiliary port and no
+main output (an analyser, every output a side chain), of which that
+workstation has none. The four nebula bundles
+(<code>nebula-cluster.clap/libnebula_cluster.so</code> and the de-esser,
+delay and stereo delay beside it), which no earlier run could scan, are
+listed by their one object and hosted. Three plugins an earlier run
+crashed or could not scan (QPitch, NoiseRF and ChowKick) were no longer
+installed, so they are not measured here, not fixed.</p>
+<p>The ids the hosted plugins asked for most and were not given:</p>
+<table>
+<thead>
+<tr class="header">
+<th>asked for</th>
+<th>plugins</th>
+<th>where it stands</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clap.gui</code></td>
+<td>317</td>
+<td>supported in omx-clap-host, on request, Wayland first
+(<code>make test-jack-window</code>,
+<code>make test-jack-window-wl</code>); out of scope in the console</td>
+</tr>
+<tr class="even">
+<td><code>clap.audio-ports-config</code> (host-side)</td>
+<td>70</td>
+<td>supported (<code>tests/clap_host_test.c:t_request_layout</code>);
+the next run counts 0</td>
+</tr>
+<tr class="odd">
+<td><code>clap.context-menu.draft/0</code>,
+<code>clap.context-menu/1</code></td>
+<td>68, 67</td>
+<td>out of scope</td>
+</tr>
+<tr class="even">
+<td><code>clap.resource-directory/1</code></td>
+<td>67</td>
+<td>unsupported, P3</td>
+</tr>
+<tr class="odd">
+<td><code>clap.undo/4</code></td>
+<td>38</td>
+<td>out of scope</td>
+</tr>
+<tr class="even">
+<td><code>clap.mini-curve-display/3</code></td>
+<td>36</td>
+<td>unsupported</td>
+</tr>
+<tr class="odd">
+<td><code>clap.scratch-memory/1</code></td>
+<td>36</td>
+<td>undecided</td>
+</tr>
+<tr class="even">
+<td><code>clap.webview/3</code></td>
+<td>36</td>
+<td>out of scope</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gaps">Gaps</h2>
+<p>In order of how many hosted plugins asked, with where each
+stands:</p>
+<ol type="1">
+<li><strong><code>clap.thread-pool</code></strong>: in the host,
+host-side and plugin-side (<code>tests/clap_ext_test.c</code>); the pool
+of helper threads, gated per plugin by its qualification
+(docs/thread-pool.md, <code>tests/thread_pool_test.c</code>). The probe
+counts only ids the host does not offer, so no plugin is counted for
+it.</li>
+<li><strong><code>clap.tail</code></strong>: in the host: read at
+activate and on <code>changed</code>, and the sleep after it. Not
+counted, as above.</li>
+<li><strong><code>clap.render</code></strong>: in the library, offline
+and realtime; omx-clap-host has no verb that asks for offline. A
+plugin-side extension, which the probe does not count.</li>
+<li><strong><code>clap.timer-support</code></strong> and
+<strong><code>clap.posix-fd-support</code></strong>: in the host. Both
+are offered, and <code>instance_create</code> asks the plugin for both;
+the control thread's tick (<code>omx_clap_host_tick</code>, every idle
+pass of omx-clap-host) calls <code>on_timer</code> for each timer due
+and <code>on_fd</code> for each descriptor ready. No plugin is refused
+for lacking either.</li>
+<li><strong><code>clap.note-name</code></strong>: in the host, host-side
+and plugin-side
+(<code>tests/clap_host_test.c:synth_host_details_checks</code>).</li>
+<li><strong><code>clap.scratch-memory/1</code></strong>: not offered; 36
+hosted plugins asked. Undecided; plugin-qualify would use it as a
+resource-profile term.</li>
+<li><strong><code>clap.audio-ports-config</code>,
+<code>clap.surround</code>, <code>clap.ambisonic</code></strong>: in the
+host: the plugin-side of all three, the host-side of surround and
+ambisonic, and the host-side of <code>clap.audio-ports-config</code>
+(its <code>rescan</code>, reported as a ports rescan while the plugin is
+inactive), which 69 hosted plugins asked for, the largest ask after
+<code>clap.gui</code>.</li>
+</ol>
+<p>What the probe found beyond those: 23 plugins refused on their
+feature list alone (admitted by ports now), and a bundle directory whose
+shared object has another name listed no plugin (listed by that object
+now).</p>
+</body>
+</html>

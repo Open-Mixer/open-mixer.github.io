@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The chain object of libomx-clap</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-chain-object-of-libomx-clap">The chain object of
+libomx-clap</h1>
+<p><code>clap_chain.h</code> installs beside <code>clap_host.h</code>
+under <code>include/omx-clap-host/</code>: an ordered list of stages
+that one audio cycle runs in order, each stage's output the next one's
+input, in the caller's own thread. It is the mechanics measured in <a
+href="https://openmixer.org/notes/one-jack-client-for-a-chain">One JACK
+client for a chain</a> moved into the library, so omx-clap-host (below),
+an engine's in-process path and plugin-hostd run one implementation.</p>
+<p>The chain is generic. It names no trim, fader, strip or bus: a
+profile that puts stages in a fixed order is its caller's. Stage 0
+measured what a chain is for: one JACK client and 22 to 40 percent less
+memory per plugin. It is not a general latency win, and nothing here
+claims one.</p>
+<h2 id="members">Members</h2>
+<p>A member is one of two kinds, given in
+<code>struct omx_clap_chain_member</code>:</p>
+<ul>
+<li>an instance the library hosts
+(<code>struct omx_clap_instance</code>, opened, activated and published
+by the caller), run by <code>omx_clap_host_run_ports</code>, its latency
+<code>omx_clap_host_latency</code>;</li>
+<li>a stage of the caller's own: a
+<code>process(ctx, inputs, outputs, frames)</code> function, and the
+latency the caller states.</li>
+</ul>
+<p>Every member carries:</p>
+<ul>
+<li>its channel layout: its main input width from 0 to the chain's
+<code>channels</code> and its output width from 1 to it, fixed at create
+(an output of 0 or a width past <code>channels</code> is refused
+<code>OMX_CLAP_CHAIN_ERR_WIDTH</code>). A member of no input is a
+source, an instrument (#300): see Sources below. A member's widths need
+not be its neighbours': see Widths below.</li>
+<li>a bypass flag. A bypassed member is not in the cycle's walk at all:
+no call, no copy, and no latency. The member before it hands its output
+straight to the member after it. A bypassed member whose widths are not
+the walk's where it stands stays in the walk as its width change alone
+(Widths).</li>
+<li>its reported latency in frames.</li>
+</ul>
+<h3 id="widths">Widths</h3>
+<p>A chain joins members of different widths, and a width change between
+neighbours is never a refusal (#232, zynthian-sys#42: the guitar board's
+x42 tuner is mono and the effects after it stereo, and the chain refused
+them all, so the board ran in one worker per plugin). The rule is the
+one a host applies when it links ports of two widths, the one Zynthian's
+routing and JACK apply to these plugins as clients of their own:</p>
+<ul>
+<li>mono to stereo (or wider): the mono output feeds every channel of
+the next input;</li>
+<li>stereo (or wider) to mono: every channel is summed into the mono
+input, L+R at unity, as JACK sums two links into one port. No -6 dB is
+applied: the chain sounds as the same plugins linked one client each,
+bit for bit, and a summed signal can exceed full scale between members
+as it does there; the chain's one clamp is at its output;</li>
+<li>any other pair of widths: channel by channel, an output with no
+input of its number silent;</li>
+<li>the chain's own input is as wide as its first member's input and its
+output as wide as its last member's output.
+<code>omx_clap_chain_process_ports(chain, inputs, n_in, outputs, n_out, frames)</code>
+takes ports of any width from 1 to <code>channels</code> and matches
+them to those ends by the same rule; <code>omx_clap_chain_process</code>
+is that call with both widths <code>channels</code>.</li>
+</ul>
+<p>A bypassed member keeps its ports, as a bypassed plugin routed alone
+does: one of 1 in and 2 out gives its input to both channels, one of 2
+in and 1 out sums them. A bypassed member as wide as the walk on both
+sides is no step at all. So a bypass, a removal and an insertion never
+leave two neighbours that do not meet: every pair is matched in the
+cycle, with no allocation (the match block is allocated at create beside
+the two blocks between members).</p>
+<h3 id="sources">Sources</h3>
+<p>A member of no main input is a source: an instrument, a synth
+followed by its effects being the most common Zynthian chain (#300; 16
+of the 18 synths of zynthian.org/engines were refused before). Its
+output is summed with what reaches it, as JACK sums two links into one
+port, at the wider of the two widths: at a chain's head nothing reaches
+it and the walk starts at its output; after another source it is a
+layer, both heard (Sfizz and Pianoteq in one chain); a mono source after
+a stereo walk is given to both channels, never sums the walk into mono.
+The members after it are matched to that width as every width change is.
+A chain headed by a source has no input: its caller has no input port,
+<code>omx_clap_chain_process_ports(chain, NULL, 0, outputs, n_out, frames)</code>
+runs it, and a caller's input handed anyway is not heard. Bypassed, a
+source passes what reaches it, silence at the head.</p>
+<p>At most <code>OMX_CLAP_CHAIN_MEMBERS_MAX</code> (64) members, the
+prototype's <code>CHAIN_MAX</code>; one more is refused
+<code>OMX_CLAP_CHAIN_ERR_FULL</code>. omx-clap-host says this number as
+<code>chain_members=64</code> in its <code>--capabilities</code>, so a
+planner (plugin-hostd) reads it from the host it runs and opens another
+chain where one is full, never a copy of it. A member is named by the id
+<code>omx_clap_chain_add</code> returns, a number never reused by that
+chain.</p>
+<h2 id="latency">Latency</h2>
+<p>The chain's latency is the SUM of its non-bypassed members'
+latencies, as the prototype's head reported its members' sum between its
+ports. It is computed again at every change that can move it (an add, a
+removal, a bypass, a member's latency stated again by
+<code>omx_clap_chain_member_latency_set</code>, the instance members'
+read again by <code>omx_clap_chain_refresh</code>), and
+<code>latency_changed(ctx, frames)</code> from the configuration is
+called, on the control thread, each time the sum differs from the last
+one reported. <code>omx_clap_chain_report</code> reads it at any time,
+with a revision that counts the published changes.</p>
+<h2 id="the-cycle">The cycle</h2>
+<p><code>omx_clap_chain_process(chain, inputs, outputs, frames)</code>,
+in the audio thread, one thread at a time per chain:</p>
+<ul>
+<li>the first non-bypassed member reads <code>inputs</code>, the last
+writes <code>outputs</code>, and between them each member writes a block
+the chain allocated at create and reads the block before it. What
+reaches a member of another width is matched to it in a third block
+first (Widths), and a last member whose output is not as wide as
+<code>outputs</code> writes a block that is matched onto them. Two
+blocks alternate, so no member is handed its input as its output; each
+is <code>channels</code> channels of
+<code>OMX_CLAP_CHAIN_FRAMES_MAX</code> (8192) frames, every channel
+64-byte aligned as a JACK port buffer is
+(<code>OMX_CLAP_CHAIN_ALIGN</code>), the prototype's
+<code>CHAIN_FRAMES_MAX</code> and <code>CHAIN_ALIGN</code>.</li>
+<li>a chain of one non-bypassed member hands it <code>inputs</code> and
+<code>outputs</code> themselves: it runs exactly as it would alone.</li>
+<li>an instance member's plugin reads the buffer the member before it
+wrote and writes the member's own, with no copy between them
+(<code>omx_clap_host_run_direct</code>): its main input and output are
+pointed at those buffers for the block. A member run alone
+(<code>omx_clap_host_run_ports</code>) copies its input onto its output,
+into its bounce and back, three copies of every channel a block; a chain
+member makes one on a steady block, its output into its bounce, which a
+block the control thread holds or stops it for (a parameter flush, a
+state load, a restart, an unpublish) fades from. The guards are the
+member's own, as alone and value for value: a steady bypass, a block
+past its bounce or an unusable block (a process error, a non-finite
+sample) puts its input on its output, and a change of body (the first
+block, a recovery, a bypass) has the plugin read a copy of its input in
+its bounce and write its bounce for the block, and crossfades onto the
+output from there: a plugin that writes its input buffer leaves the dry
+that fade, and an unusable block on it, read as it was, and does not
+write the chain's input on such a block. A steady block hands the plugin
+its input itself, with no copy: a plugin that writes its input and then
+fails a steady block passes what it left there. A member run alone is
+held to the same: its two-leg body hands the plugin the bounce's input
+legs and, on a change of body, takes the dry it fades with from the lane
+again after process(), which the plugin never sees, and its wide body
+falls back on the caller's input, not on the wide input blocks the
+plugin was handed; a steady block reads no dry and copies nothing more.
+A plugin is never handed one buffer as both its input and its output,
+whatever its <code>in_place_pair</code> says (the adapter declares none
+for any LV2 plugin, so <code>lv2:inPlaceBroken</code> needs nothing
+more): the input is the dry block the guards fall back on, and the two
+blocks of the walk already make every member's output distinct from its
+input at no cost. A member whose main port is wider than two channels,
+or a call whose input and output are the same buffer (a chain of one
+member over one buffer), runs the member as alone.</li>
+<li>the chain clamps once, at its output, where every instance member
+alone clamps its own: a member run by the direct body whose guards both
+clamp and scan for non-finite output leaves its clamp at
+<code>OMX_HOSTED_STAGE_CLAMP_DBFS</code> to the chain, and when one of
+them delivered its plugin's output in the cycle the chain clamps
+<code>outputs</code> after the walk and counts what moved in the
+<code>clamped_samples</code> of the last such member. Such a member's
+output past the ceiling reaches the next member whole. Its scan for
+non-finite output stays its own, the one check a block between members
+keeps: a block with a NaN or an infinity in it is discarded where it was
+made and that member's input passed on, so no member after it, a
+reverb's or a delay's state least, is handed one. A member that clamps
+and does not scan (the guards <code>omx_clap_host_config</code> sets
+with <code>nonfinite</code> 0 and <code>clamp</code> 1) keeps its own
+clamp, as alone: it holds a NaN at the ceiling and an infinity at the
+ceiling of its sign before the next member is handed the block. A member
+that does neither, as a host that turns both guards off runs every
+member, passes its plugin's NaN or infinity to the next member as it
+came: with both guards off nothing between members makes a block
+finite.</li>
+<li>a chain with no non-bypassed member copies <code>inputs</code> to
+<code>outputs</code> (nothing when they are the same buffers).</li>
+<li>nothing in the cycle allocates, locks, waits or prints. It raises a
+flag of its own and reads the published plan of the walk (the members in
+order) with one load, and lowers the flag when it is done.</li>
+</ul>
+<p>A cycle longer than <code>OMX_CLAP_CHAIN_FRAMES_MAX</code> frames
+PASSES: <code>inputs</code> are copied to <code>outputs</code> dry, no
+member is run, and the call answers <code>OMX_CLAP_CHAIN_PASSED</code>
+instead of <code>OMX_CLAP_CHAIN_OK</code>, for the caller to count. The
+prototype passes the same cycle dry through its members; the library has
+no head that owns ports, so its whole chain passes.</p>
+<h2 id="changes-while-the-cycles-run">Changes while the cycles run</h2>
+<p>Every change is a control-thread call
+(<code>omx_clap_chain_add</code>, <code>_remove</code>,
+<code>_order</code>, <code>_bypass</code>,
+<code>_member_latency_set</code>, <code>_refresh</code>), serialised by
+a lock the cycle never takes. A change that moves the walk builds the
+next plan in the spare of two, publishes it with one store, and waits,
+polling, while the cycle's flag is up. The cycle's flag and load and the
+change's store and poll are sequentially consistent, so either the cycle
+loads the new plan or the change sees its flag and waits for it to
+leave: when the call returns, no cycle reads the old plan, and the next
+cycle runs the new one.</p>
+<p><code>omx_clap_chain_remove(chain, id)</code> takes a member OUT: a
+member the caller removes, or one that crashed (the quarantine itself is
+plugin-hostd's, S3). The chain closes around it: the member before it
+hands its output to the member after it, and the cycle after the call
+returns is bit-identical with a chain built without that member. Once it
+returns the chain never touches the member again, so the caller may
+close the instance or free the stage. An instance member is stopped or
+restarted by the caller only after it is bypassed or removed: the chain
+does not gate a member's deactivate.</p>
+<p><code>omx_clap_chain_order(chain, ids, n)</code> puts the members in
+a new order: <code>ids</code> names every member once, the first first.
+The new order is ONE published walk, so a move never passes through a
+walk without the member: a removal and an add at the new place publish
+two, and the cycles between them run without it (<code>t_move_gap</code>
+counts them: with cycles of 16 frames spinning on a thread of their own,
+a third of the cycles of 2000 such moves ran without the moved member,
+and none of 2000 moves by one order). A list that is not every member
+once is refused, <code>OMX_CLAP_CHAIN_ERR_ARG</code> or
+<code>OMX_CLAP_CHAIN_ERR_NO_MEMBER</code>, and publishes nothing. The
+function is in the version node <code>OMX_CLAP_CORE_0.21</code>.</p>
+<h2 id="abi">ABI</h2>
+<p>Every structure a consumer allocates
+(<code>struct omx_clap_chain_config</code>,
+<code>struct omx_clap_chain_member</code>,
+<code>struct omx_clap_chain_report</code>,
+<code>struct omx_clap_chain_member_info</code>) carries <code>abi</code>
+(<code>OMX_CLAP_CHAIN_ABI</code> of the header the caller compiled
+against) and <code>size</code> (its <code>sizeof</code> as the caller
+compiled it) as its first two fields. The library reads and writes such
+a structure only when its <code>abi</code> is the library's own and its
+<code>size</code> is exactly the size this header gives the structure;
+anything else is refused <code>OMX_CLAP_CHAIN_ERR_ABI</code>, nothing
+read and nothing written (never a silent read of a grown structure,
+never a write past the caller's own). The chain itself is opaque,
+allocated and freed by the library. The functions are in the version
+node <code>OMX_CLAP_CORE_0.16</code>.</p>
+<h2 id="proof">Proof</h2>
+<p><code>tests/clap_chain_test.c</code> (<code>make test-chain</code>,
+in <code>make test-fake</code>), over the fake plugins of this tree
+(<code>tests/fake.clap</code>, <code>tests/fake_compressor.clap</code>)
+and stages of its own, asserting values:</p>
+<ul>
+<li>a chain's output equals the same members run one after another in
+series, each into a buffer of its own, bit for bit, over blocks of
+several sizes, and a chain of one member equals that member alone;</li>
+<li>each instance's plugin reads the buffer the member before it wrote
+and writes its own, never its input (<code>t_no_copy</code>, the
+plugin's process wrapped to record the buffers it is handed);
+<code>lv2/tests/lv2_clap_test.c</code> holds the same for the LV2
+adapter's instances in mono and stereo chains mixed with a stage of its
+own, and a NaN block, its recovery and a member's bypass inside a chain
+equal the members in series bit for bit, and <code>t_held_fades</code>
+holds a member for a cycle and then stops it mid-signal: each block that
+leaves the plugin fades, the chain equal to the members in series bit
+for bit; and <code>t_input_written</code> has the first member's plugin
+write its own input and fail its first block: the fallback and the fade
+in after it read the input as it was, the chain's input is not written
+on either, and the chain equals the members in series whose plugin
+leaves its input alone, bit for bit, as do the same members in series
+whose plugin writes its input (the two-leg body);
+<code>tests/clap_stage_test.c</code> (<code>t_input_written</code>)
+holds the two-leg body's fade in and a bypass's fade out, and the wide
+body's fallback on a process error, to the input as it was;</li>
+<li>one clamp per chain: +40 dB then -20 dB of 0.5 reaches the output as
+5, not as the ceiling's 1.58, nothing counted; +40 dB twice is held at
+the ceiling at the output, its 64 samples a block counted on the last
+member and none on the first; two NaN blocks from a member mid-chain
+never reach the stateful low-pass after it; and with the clamp on and
+the scan off, a NaN block and an infinite one from that member reach the
+low-pass held at the ceiling, its state finite
+(<code>t_chain_lv2_clamp</code>);</li>
+<li>the latency is the members' sum, and is re-reported when a member's
+latency changes;</li>
+<li>a bypassed member adds nothing: the output and the latency equal a
+chain built without it;</li>
+<li>a removed member: the next cycle equals a chain built without it,
+bit for bit;</li>
+<li>a new order: one walk, the next cycle equals the members in series
+in that order, bit for bit; a list that is not every member once is
+refused and publishes nothing; a move by one order leaves no cycle
+without the member, where a removal and an add leave a counted gap;</li>
+<li>a cycle longer than the blocks passes dry and says so;</li>
+<li>members of different widths (<code>t_mixed_widths</code>), on a 1
+kHz tone of 0.5 left and 0.25 right, each level exact: a mono member (x
+0.5) then a stereo one gives 0.375 on both outputs; a stereo member then
+a mono one gives the sum, 0.75; the fake stereo-mono plugin then the
+mono-stereo one gives +0.75 and -0.75; through
+<code>omx_clap_chain_process_ports</code>, one input to two outputs
+gives the tone at 1.0 on both, and two inputs to one output 0.75; a
+bypassed 1 in 2 out gives its input to both, a bypassed 2 in 1 out the
+sum, neither running its gain;</li>
+<li>a source heads a chain (<code>t_source_head</code>), on the same
+tone: a mono source at 0.5 then a stereo member (x 0.5) gives 0.25 on
+both outputs through
+<code>omx_clap_chain_process_ports(chain, NULL, 0, ...)</code>, and the
+same with a chain input of 0.125 handed anyway, which is not heard;
+bypassed, silence, the source not called; two sources (0.5, 0.25)
+layered before the x 0.5 member give 0.375, and each alone, the other
+bypassed, 0.25 and 0.125; a mono source after a stereo one keeps the
+walk stereo (0.375 on both, not 0.5 of an L+R); a source after an effect
+over one buffer list gives 0.5 of the tone + 0.0625; a stereo source
+into a mono member gives the sum, 0.5; an empty chain of no input gives
+silence. <code>make test-chain-sabotage</code> puts back the refusal of
+a source and of a cycle of no input, drops the sum, sums at the source's
+own width, and lets the caller's input into a source head, each red on
+its check;</li>
+<li>every structure of the wrong <code>abi</code> or <code>size</code>
+is refused with <code>OMX_CLAP_CHAIN_ERR_ABI</code>, and nothing is
+written to it;</li>
+<li>the cycles on a thread of their own while the control thread
+bypasses, adds and removes members hundreds of times: every block is one
+whole walk, never part of the old one and part of the new.</li>
+</ul>
+<p>The cycle's code (<code>pass_dry</code>,
+<code>omx_clap_chain_process</code>) is omx-rt-gate's to judge
+(<code>make test-rt-gate</code>). <code>make test-chain-sabotage</code>
+(<code>tests/chain_sabotage.sh</code>, in CI) breaks each guard in a
+copy of the tree and sees the test red on the check that names it: a
+bypassed member left in the walk, a bypassed member's latency counted,
+the sum replaced by the last member's, a change never told, a removal
+that does not publish the walk again, the long cycle's bound one frame
+short, its dry copy dropped, one block for every member instead of two
+in turn, the ABI refusal waved through, a new order never published, a
+new order published after a walk without a member, and a change that
+does not wait for the cycle reading the old plan, which
+<code>make test-chain-tsan</code> (the test under ThreadSanitizer, in
+CI) reports as a race in <code>publish</code>.</p>
+<h2 id="omx-clap-host-runs-the-chain-line">omx-clap-host runs the chain
+line</h2>
+<p>plugin-hostd declares a chain with its <code>chain</code> verb (since
+plugin-hostd 0.7.0) and gives the chain one worker. A worker that runs
+chains in one client, omx-clap-host for the <code>clap</code> and
+<code>lv2-clap</code> rows, is sent the same line with the members it
+holds, in order: after the adds of its replay and before the state, the
+verb ledger and the connections, and again without a member after that
+member's <code>remove</code>. omx-clap-host answers it:</p>
+<pre><code>chain &lt;chain&gt; &lt;instance&gt; [&lt;instance&gt; ...]       resp 0</code></pre>
+<p><code>&lt;chain&gt;</code> is plugin-hostd's number of the chain; the
+members are instances an <code>add</code> made in this host, in
+order.</p>
+<h3 id="one-client-one-node">One client, one node</h3>
+<p>The members run in ONE JACK client: the client of the first member
+the line names, the chain's head. The head's main input ports are the
+chain's input and its main output ports the chain's output; its note
+ports and auxiliary ports stay its own. When the last member's main
+output is wider than the head's (a mono head, a stereo member last), the
+head's client registers the outputs past its own under the names a head
+that wide would have (<code>out_2</code>), before any cycle writes them,
+and unregisters them when the last member is narrower again or the chain
+ends: the chain's node has the last member's width. A last member
+narrower than the head's output is given to every one of the head's
+outputs. <code>--capabilities</code> names this
+<code>mixed_width</code>. Every other member closes its own client, so
+it has no port and is no node of the graph: a chain of N plugins is one
+node, beside the host's own client (<code>omx-clap-host</code>, the
+frame clock, no port). A member's note ports go with its client too, and
+a line does not refuse for them (a third-party LV2 effect such as Calf's
+declares an atom port that supports MIDI, so it has a note input): the
+note verbs still reach the member through its ring, its note output is
+dropped, and it gets its note ports again in a client of its own when it
+leaves. A member's auxiliary ports, a side chain among them, move to the
+head's client as
+<code>&lt;head client&gt;:&lt;member client&gt;_aux_in_&lt;p&gt;_&lt;k&gt;</code>
+and <code>_aux_out_&lt;p&gt;_&lt;k&gt;</code>, and the
+<code>connect</code> and <code>disconnect</code> verbs also take the
+name it has alone
+(<code>&lt;member client&gt;:aux_in_&lt;p&gt;_&lt;k&gt;</code>), which
+is what a replay repeats: an unconnected side chain reads silence as it
+does alone, and a connected one is the member's own, bit for bit. They
+go back to a client of its own when it leaves, and a link does not move
+with them: <code>plugin-hostd</code> replays its connections, another
+controller connects again. The head keeps its own. A controller connects
+a chain by its head's ports.</p>
+<p>The head's process callback runs the library's chain
+(<code>omx_clap_chain_process</code>). Each member, the head too, is a
+stage of the host's own (<code>omx_clap_chain_member.process</code>),
+not an instance member: the stage runs the instance inside its own cycle
+gate exactly as a client of its own runs it (its note ring, its
+transport block, its gain adjustment, a restart or a relayout shutting
+the cycles out), so a member's output in the chain is, bit for bit, its
+output in a client of its own. Every member's audio thread is the
+head's; its block size follows the head's buffer-size callback.</p>
+<h3 id="per-plugin">Per plugin</h3>
+<p>Bypass, parameters and every instance verb still name one member by
+its own number, and reach the instance as they do in a client of its
+own. Bypass is the plugin's own (<code>bypass</code>,
+<code>:bypass</code>), not the chain's bypass flag: a bypassed member
+keeps the latency it reports, as it does alone. Each member states its
+own latency to the chain
+(<code>omx_clap_chain_member_latency_set</code>) whenever the instance
+publishes a new one, and the head's ports report the chain's sum between
+them.</p>
+<h3 id="what-a-line-may-name">What a line may name</h3>
+<p>Every member is an instance this host holds, named once and in no
+other chain of this host, with a main output of one channel or more and,
+unless it is the head, a main input of one channel or more, none wider
+than the head's walk: the library's chain at least stereo and as wide as
+the head's main ports. The members' widths need not meet: a mono head
+takes stereo members, a stereo head a mono one, and every width change
+between them is matched (Widths). A member of no main input is an
+instrument (#300, Sources), and so is a plugin that declares the CLAP
+feature <code>instrument</code> and has a note input, whatever audio
+input it also declares: Pianoteq's LV2 has one and plays nothing from
+it, and an LV2 plugin's <code>lv2:InstrumentPlugin</code> class is that
+feature. The library is handed such a member as a source (no input), and
+the host hands its declared input silence, as Zynthian links no audio
+into a synth. At the head the chain's node is its client, with its note
+input and its outputs (and an input port that is not heard); after the
+head it is a layer, its output summed with what reaches it. Every
+instrument of the chain hears the chain's notes, its head's
+<code>midi_in</code>, as Zynthian feeds a chain's MIDI to each of its
+synths; an instrument also hears its own note verbs. A refusal names its
+reason on stderr:
+<code>chain &lt;n&gt;: effect_&lt;m&gt; (&lt;i&gt; in, &lt;o&gt; out) has no main output</code>,
+or <code>is wider than effect_&lt;h&gt;'s walk (&lt;w&gt;)</code>, the
+same for an add <code>chain_expect</code> names. Anything else answers
+<code>resp -902</code> with the reason on stderr, or
+<code>resp -3</code> for an instance this host does not hold, and
+changes nothing: the members run one client each. plugin-hostd then ends
+the chain and runs each member in a worker of its own, and answers its
+own <code>chain</code> with <code>resp -501</code>. The protocol has no
+code of its own for these refusals; the reason is the stderr line. A
+line of one member is a chain of one: the head in its own client, run
+through the chain.</p>
+<h3 id="the-declaration-and-the-refusal-behind-plugin-hostd">The
+declaration, and the refusal behind plugin-hostd</h3>
+<p>the domain plugin-hostd-protocol declares <code>chain</code> of
+omx-clap-host as <code>required</code>, and this host implements it: a
+line of two or more members answers <code>resp 0</code>.
+<code>make test-host-verbs</code> installs that domain
+(<code>PROTOCOL_DIR</code>) beside this one and drives that line, so a
+host that refuses it, or a build without that package, goes red. A
+<code>resp -902</code> the daemon logs
+(<code>refused chain &lt;n&gt; ...</code>) is one of the refusals above,
+whose reason this host writes to its own stderr just before; the
+daemon's stderr alone does not name it. <code>state_load</code> answers
+one code for the whole directory; the host's stderr names the instance
+and file that refused
+(<code>state_load: effect_&lt;n&gt; refused &lt;file&gt; (&lt;code&gt;)</code>).
+A plugin may answer false to a state load while it processes, as most of
+omx-plugins do, so the core takes a running instance out of processing
+for the load: its cycles pass the lane through for those blocks, with
+the plugin active and its tails kept, and the next cycle runs it
+again.</p>
+<h3 id="changes-while-it-runs">Changes while it runs</h3>
+<p>Every change is the library's acknowledged step
+(<code>omx_clap_chain_add</code>, <code>omx_clap_chain_remove</code>,
+<code>omx_clap_chain_order</code>): when the call returns, no cycle runs
+the walk before it. No surviving member is restarted, activated again or
+built again.</p>
+<ul>
+<li>A line for a chain already running whose head is the same: a member
+it leaves out leaves the walk first, one walk each, then runs in a
+client of its own (its ports registered again, its client activated);
+each of those walks runs the old order without the members gone so far,
+an order the line never named. Then the members it keeps take its order
+in ONE walk (<code>omx_clap_chain_order</code>); a member it names anew
+closes its client and is added at its place, one walk each, in the
+line's order. A pure move is that one walk, so it never runs a cycle
+without the moved member nor in an order between the old and the new; a
+line that also leaves members out runs the old order without them for a
+cycle or more before the move, and a line that adds k members publishes
+k walks after the order, each the line's order without the members still
+to join, so for a cycle or more each the chain runs without them: the
+order-bank flip (every change of a line in one acknowledged walk) is not
+what a line that removes or adds members does. A refusal of the order by
+the library (none of the host's lines is one, its checks come first)
+leaves the walk in the order it had and the line answers
+<code>resp -902</code>.</li>
+<li>A line with another head: the members it leaves out, and the new
+head when it is a member now, get clients of their own; the members it
+names again move straight from the old walk to the new one; the old head
+runs alone in its client again, or, when the line names it as a member,
+joins; the chain forms again in the new head's client.</li>
+<li>An <code>add</code> that
+<code>chain_expect &lt;instance&gt; &lt;chain&gt;</code> named just
+before it joins that chain at its end, in the head's client, one walk:
+no client of its own is opened, registered or activated, so the graph
+never sees a node for it. plugin-hostd sends it for each member after a
+chain's first, and the line that follows, the chain's order with the new
+member, changes no walk. An add into a chain this host does not run, or
+of a plugin with no main input or output or one wider than the head's
+walk, answers <code>resp -902</code> and leaves nothing of the plugin;
+an expectation is spent by the add it was sent for. On a 24-thread build
+machine, 24 plugins added into one chain took 887 ms with an add and a
+line each (the client each add opened and the line closed), against 470
+ms for mod-host's 24 clients.</li>
+<li><code>remove</code> of a member that is not the head takes it out of
+the walk, the chain closing around it, then frees it.
+<code>remove</code> of the head gives every other member a client of its
+own and frees the head with its client; plugin-hostd's next line forms
+the chain again.</li>
+</ul>
+<p>A refusal changes nothing: every check, every client of its own that
+a member leaving the walk goes back to, and a new chain's library chain
+are made before the first change. A JACK failure part way frees no
+instance plugin-hostd still counts: a client JACK cannot make for a
+member leaving refuses the line with nothing changed; a member named
+anew whose own client JACK will not stop refuses it the same, the ones
+stopped before it started again; a member whose client JACK will not
+activate stays in the walk, at its end, and the line answers the error.
+A line with another head is all or none: every client of its own is
+made, every member named anew stopped and every member leaving moved
+into its client (the last first) before anything else changes, and the
+old head, when the line names it as a member, is stopped last, since a
+client JACK stops loses its connections. When JACK will not stop one or
+activate one, every member moved goes back to its place in the old walk,
+the clients stopped run again, and the line answers the error
+(<code>resp -203</code>, <code>resp -202</code>) with the chain, its
+order and every instance as they were. A <code>remove</code> of the head
+is the same: when JACK will not make or activate a member's client of
+its own, the members are back in the walk and the remove answers the
+error.</p>
+<p>After every change stderr says the chain as it stands:
+<code>chain &lt;chain&gt;: effect_&lt;a&gt; effect_&lt;b&gt; ... in effect_&lt;a&gt;'s client, latency &lt;n&gt; frames, walk &lt;w&gt;</code>,
+<code>&lt;w&gt;</code> the walks the library has published for it
+(<code>omx_clap_chain_report</code>'s revision), so a change's walks are
+the difference of two read-backs. The protocol has no read-back verb;
+plugin-hostd's <code>chain_formed</code> event and
+<code>worker_list</code> are the read-back of a chain.</p>
+<h3 id="a-crash">A crash</h3>
+<p>A member that crashes takes the host process down, as any plugin of a
+shared worker does. The rest is plugin-hostd's: the culprit is
+quarantined into a worker of its own
+(<code>instance_quarantined</code>), the chain's worker is respawned
+with the others in their order, and the replay's <code>chain</code> line
+forms them again in one client (<code>chain_formed</code>). plugin-hostd
+records a connection against the instance whose client the port names,
+so a chain's connections are its head's: a quarantined member that is
+not the head takes none of them, and the chain rejoins connected.</p>
+<h3 id="proof-1">Proof</h3>
+<ul>
+<li><code>make test-chain-host</code>
+(<code>tests/chain_host_e2e.sh</code>, in a PipeWire of its own, the
+fake plugins of this tree): three instances are three nodes, the line
+makes them one (<code>pw-dump</code>), its output equals the same
+instances one client each linked in series bit for bit and differs from
+them in another order; the latency is the sum; a bypass and a parameter
+still reach one member, the head's and a member's bypass both; a
+member's removal, a member left out, added and moved (in one walk, the
+read-back's walk one more), and a new head each give the output of the
+chain built that way, bit for bit; every refusal changes nothing; a
+member's auxiliary ports are on the head's client, a connect by the name
+it has alone reaches them, and they leave with it
+(<code>make test-jack-fake</code>: the side chain and the auxiliary
+output carry their levels in a chain). Members of different widths
+(phase 10): the mono-in stereo-out plugin joins a chain by
+<code>chain_expect</code>; the LV2 fixture's mono gain (1 in, 1 out, -26
+dB) at the head of the stereo pass is one node with <code>out</code>
+(its lv2:symbol) and <code>out_2</code>, both outputs bit for bit the
+two instances in series with the mono output linked to both inputs, and
+to each other; the pass at the head of the mono gain is bit for bit the
+series with both outputs linked into the one input; the levels against
+the source are the gain, 0.050119, on both outputs, and twice it,
+0.100237 (+6.02 dB), for the sum.
+<code>make test-chain-host-sabotage</code> puts the old rule back (one
+width end to end), narrows a mono head's walk to one channel, and drops
+the outputs past the head's own, each red on its check;
+<code>make test-chain-sabotage</code> drops the copy of a mono output to
+the second channel and the second channel from a mono sum, each red on
+the level it breaks.</li>
+<li><code>make test-chain-instrument</code>
+(<code>tests/chain_instrument_e2e.sh</code>, in a PipeWire of its own,
+in CI beside <code>test-chain-host</code>):
+<code>tests/fake_synth.clap</code>'s stereo synth heads
+<code>tests/fault-14.clap</code> (x 0.1) by <code>chain 7 10 11</code>,
+one node with <code>midi_in</code>, <code>out_1</code>,
+<code>out_2</code> and no input; a note at velocity 100 from
+<code>tests/jack_synth_probe</code> reads 0.5567 RMS (-5.09 dBFS) from
+the synth alone and 0.05567 (-25.09 dBFS) on both outputs of the chain,
+silence before and after; the mono synth heading the stereo gain
+registers <code>out_2</code> and reads 0.05567 on both; the stereo
+synth, the mono synth and the gain in one chain (a layer) read 0.11133
+(-19.07 dBFS), each synth alone, the other bypassed, 0.05567, the second
+fed only by the head's <code>midi_in</code>; an instrument
+<code>chain_expect</code> adds after the gain reads 0.61237. Before #300
+the line answered <code>resp -902</code> and the note read 0.5567, the
+gain never run. <code>synth-in</code>, an instrument that declares a
+main input and adds it to its output: layered after the synth 0.11133
+(handed the walk it would read 0.16700), at the head of the gain
+0.05567. <code>make test-chain-host-sabotage</code> refuses an
+instrument again, keeps the head's notes from the members, and hands
+<code>synth-in</code> the walk, each red on its step.</li>
+<li><code>bench/chain-instruments-pi.sh</code>, on a Zynthian Pi 5
+(aarch64, a private jackd, dummy, 48 kHz / 256): sfizz (the Salamander
+grand) and Pianoteq 9's LV2 (which declares <code>audio_in_1</code>) in
+one chain, <code>chain 9 1 2</code>, one note at velocity 100 into
+sfizz's <code>midi_in</code>: sfizz alone -28.71 dBFS RMS in a client of
+its own and -28.71 in the chain (Pianoteq bypassed); Pianoteq alone
+-27.49 and -27.50 (sfizz bypassed, fed sfizz's <code>midi_in</code>);
+both -24.30. Before Pianoteq was a source by its class, the pair read
+-inf: it was fed neither notes nor silence.</li>
+<li><code>make test-chain-host-tsan</code>
+(<code>tests/chain_host_tsan.sh</code>): the host and the core under
+ThreadSanitizer, 40 rounds of joins, a move, a member freed and added
+again, another head and the first one back, while the quantum changes
+all along (each change the head's buffer-size callback walking the
+members, each new client's thread-init callback naming its thread): no
+data race anywhere, nothing suppressed (every other report is PipeWire's
+<code>double lock</code> in <code>loop_locked</code>). No JACK thread
+writes an audio role. The thread-init callback names its thread with one
+atomic store into its instance's slot, <code>thread_named</code>, which
+the core's thread check reads with no lock (ABI 18,
+<code>omx_clap_host_name_slot</code>: the thread a slot holds is on the
+audio role from that store, whatever the role's
+<code>audio_thread</code> and <code>audio_role_held</code> say). The
+client's own instance reads its own slot; a member reads its head's
+(<code>chain_insert</code>), so a thread the head names later is the
+members' too. The callback takes no lock and never waits: under PipeWire
+it runs inside the client's first cycle, and that cycle runs the plugin
+on the audio role, whatever the control thread holds meanwhile. The
+role's own fields are the control thread's alone (the restart, resize
+and relayout give back what they saved, the core's bypass and parameter
+delivery take it and release it), and the slot is none of them, so
+nothing they give back covers a named thread. Round three's lock (the
+thread-init callback trying <code>g_chain_members</code> and, when the
+control thread held it, its client passing dry until the control thread
+applied the name) let a client lose its first cycles: two clients whose
+first cycles start together collide on the lock, and
+<code>make test-parity-lv2</code> read the host fixture's two instances
+0.33 apart at 96 kHz on 7 runs of 20, every one of them with dry cycles
+logged (1 to 188), none on the 13 identical runs; 0 of 20 since. A
+head's buffer-size callback still tries <code>g_chain_members</code> to
+walk its members (a size it cannot record then waits for
+<code>chain_members_reconcile</code>). The process callback takes no
+lock.</li>
+<li>plugin-hostd's <code>tests/clap-host/hostd_chain_e2e.sh</code>
+(plugin-hostd as the daemon and the installed host its CLAP worker, run
+in plugin-hostd's CI, the layer above this one): the daemon's chain of
+three is one node; the middle member, <code>tests/fault-14.clap</code>,
+crashes the worker on a parameter write; it is quarantined into a worker
+of its own and the other two rejoin in order, one node, their output bit
+for bit the two run one client each in that order; every recorder heard
+the source, so no identity is one of silence.</li>
+<li><code>make test-chain-identity</code>
+(<code>tests/chain_identity.sh</code>): the chain declared by the line
+against the same plugins one client each.</li>
+<li><code>make test-chain-host-sabotage</code>
+(<code>tests/chain_host_sabotage.sh</code>) breaks each guard of the
+host's chain in a copy of the tree and sees the test red on the check
+that names it: among them an allocation in a function the cycle calls
+and one in the core's <code>omx_clap_chain_process</code>, a member's
+auxiliary ports not made on the head's client, the verbs not finding
+them by the name they have alone, or their leaving not done, a move's
+order never published, a member's bypass that reaches the head alone,
+<code>g_chain_members</code> gone from every site and from the members'
+walk alone (each ThreadSanitizer's red), the thread-init callback's
+store into the slot gone and a joining member left on its own slot (each
+red on pass, <code>tests/fake.clap</code>, saying it ran off the audio
+role). Four sites no stress turns red: <code>chain_order</code>,
+<code>chain_extract</code> and <code>chain_insert</code> write only
+atomics, so a missing lock there is no data race ThreadSanitizer sees
+(the lock keeps a walk from seeing the members half shifted;
+<code>chain_insert</code> was red while it also wrote the joining
+member's role, green twice, 0 races, since that role reads its head's
+slot); and <code>chain_end</code>, red while JACK's walk read
+<code>chain_run</code> before a lock it waited on, green twice (0 races,
+40 rounds each) since the walk reads it under the lock it only tries
+(the lock keeps a walk that loaded <code>chain_run</code> just before
+<code>chain_end</code> cleared it from reading the slot
+<code>chain_end</code> then clears, a window of a few loads). Its drills
+make one JACK call (or the library's order) fail for one instance (a
+leaving member's client not made, a member named anew not stopped, a
+leaving member's client not activated, the order refused; with another
+head a member named anew not stopped, a member left out not activated,
+the old head not stopped) and stay green: the line answers its code, no
+instance is freed, and the output is the chain the read-back names, bit
+for bit. Two of them stop a member named anew that is linked in a client
+of its own before the failure (a second member named anew not stopped;
+with another head a member left out not activated): the member runs
+again with its links, which <code>jack_deactivate</code> drops and the
+rollback makes again. One hold keeps the test green: every add holds
+<code>g_chain_members</code> across its client's
+<code>jack_activate</code> until that client's thread-init callback has
+returned, so a callback that waits on the lock fails the add.</li>
+<li><code>make test-parity-lv2</code>
+(<code>tests/lv2_parity_fixture.sh</code>) runs the host fixture at 96
+kHz <code>LV2_PARITY_REPEATS</code> times (10 by default), a fresh pair
+of hosts each time, and wants it IDENTICAL to mod-host every time: a
+client cycle that passes dry where it should have run the plugin shows
+only on the runs where JACK's threads collide.</li>
+</ul>
+<h3 id="what-a-member-costs">What a member costs</h3>
+<p><code>bench/chain-cost.sh</code>: N instances of
+<code>tests/fault-0.clap</code> (a -20 dB pad) in one omx-clap-host, one
+client each against one chain, a PipeWire of its own at 48000 Hz,
+quantum 128, forced; three repetitions. An Intel Core Ultra 9 285K,
+Linux 7.2.11, PipeWire 1.6.10, a rootless container: SCHED_OTHER, no CPU
+idle hold. The medians of the three:</p>
+<table>
+<thead>
+<tr class="header">
+<th>N</th>
+<th>nodes own / chain</th>
+<th>BUSY own, us (sum)</th>
+<th>BUSY chain, us</th>
+<th>host CPU own, %</th>
+<th>host CPU chain, %</th>
+<th>RSS own, KiB</th>
+<th>RSS chain, KiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1 / 1</td>
+<td>2.5</td>
+<td>3.6</td>
+<td>2.33</td>
+<td>2.00</td>
+<td>7000</td>
+<td>7216</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2 / 1</td>
+<td>6.5</td>
+<td>3.3</td>
+<td>3.55</td>
+<td>1.78</td>
+<td>7904</td>
+<td>7776</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>4 / 1</td>
+<td>9.8</td>
+<td>4.5</td>
+<td>5.33</td>
+<td>2.22</td>
+<td>9420</td>
+<td>9084</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>8 / 1</td>
+<td>12.4</td>
+<td>8.0</td>
+<td>8.11</td>
+<td>1.89</td>
+<td>13400</td>
+<td>11688</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td>16 / 1</td>
+<td>20.6</td>
+<td>7.9</td>
+<td>8.77</td>
+<td>2.00</td>
+<td>23052</td>
+<td>18960</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A member of a chain adds about 0.3 us to its node's BUSY at quantum
+128 ((7.9 - 3.6) / 15), against about 1.2 us of callback time per client
+of its own ((20.6 - 2.5) / 15). BUSY is pw-top's, noisy here: one
+repetition of the chain at N=16 read 35.7 us.</li>
+<li>The host's CPU stays near 2 % of a core whatever the chain's length;
+one client each it rises with the clients, to a median of 8.1 % at N=8
+and 8.8 % at N=16 (single repetitions 3.3 to 13.1 %).</li>
+<li>A member costs about 780 KiB of RSS ((18960 - 7216) / 15), a client
+of its own about 1070 KiB.</li>
+<li>Not measured here: the wake-up of each node and the cycle's end,
+which need RT scheduling and a held idle state.</li>
+</ul>
+</body>
+</html>

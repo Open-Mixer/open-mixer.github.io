@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['callback_5frequested_0',['callback_requested',['../structomx__clap__instance.html#a6297bb1f51c5b8378a57cc6b61b40bf9',1,'omx_clap_instance']]],
+  ['cap_1',['cap',['../structomx__msgring.html#a292f8d5cc06cffdd5899b4ec87b4eef4',1,'omx_msgring::cap'],['../structomx__hosted__param__queue.html#adef591a70d5feb1bcecf046cd080f710',1,'omx_hosted_param_queue::cap'],['../structomx__clap__aux__in.html#ad8a3d4b62665cfe9009cb9015736a543',1,'omx_clap_aux_in::cap'],['../structomx__clap__bypass__delay.html#a5dbda3fb77644879d3d2f4a66d3e4fab',1,'omx_clap_bypass_delay::cap']]],
+  ['cap_5fchannels_2',['cap_channels',['../structomx__clap__aux__in.html#ae57ecf578a856370aeadfd1ad0964c6a',1,'omx_clap_aux_in']]],
+  ['chan_5fid_3',['chan_id',['../structomx__clap__note__ids.html#ae371c2f14cc8a5c6f1869ab2c8b6d257',1,'omx_clap_note_ids']]],
+  ['channel_4',['channel',['../structomx__clap__note__id.html#a444a323ce84022c4eabbe35fbbcf3e6f',1,'omx_clap_note_id']]],
+  ['channel_5fcount_5',['channel_count',['../structomx__clap__meter.html#a81f4a20c591e945a303db43bec0c54b2',1,'omx_clap_meter']]],
+  ['channels_6',['channels',['../structomx__clap__instance.html#a6d0cf0686060277465c09b35a486aff0',1,'omx_clap_instance::channels'],['../structomx__clap__port.html#ad24e68ec4d5686fd260754041dbc0767',1,'omx_clap_port::channels'],['../structomx__clap__bypass__delay.html#a2ce1d114f8edb42606fb1adb018ebcf3',1,'omx_clap_bypass_delay::channels'],['../structomx__clap__chain__config.html#a55f399e1ef080e8252f03aca2d820538',1,'omx_clap_chain_config::channels'],['../structomx__clap__chain__report.html#adb9287ce52c440388db4837e838e1fa9',1,'omx_clap_chain_report::channels']]],
+  ['clamp_7',['clamp',['../structomx__clap__host__config.html#a2ab599a5f40768d402cf185c0b37f324',1,'omx_clap_host_config']]],
+  ['clamped_5fsamples_8',['clamped_samples',['../structomx__hosted__stage.html#abe16269a693d81373c0e8c0f51cea50b',1,'omx_hosted_stage']]],
+  ['code_9',['code',['../structomx__clap__idle__hold.html#ae9b5bd06c6be19a24def9bb3411cfa82',1,'omx_clap_idle_hold']]],
+  ['configurable_5faudio_5fports_10',['configurable_audio_ports',['../structomx__clap__instance.html#a954585d9a4a673b1194b71edb6b550c6',1,'omx_clap_instance']]],
+  ['constant_5fchannels_11',['constant_channels',['../structomx__clap__stage.html#a0fcc55705aaa83e0fc40877d705fb591',1,'omx_clap_stage']]],
+  ['contract_12',['contract',['../structomx__clap__instance.html#af98067ad226e46287825a0527dc3f782',1,'omx_clap_instance']]],
+  ['contract_5fcount_13',['contract_count',['../structomx__clap__instance.html#ae483694c966f43df5daddbb45a4b83e0',1,'omx_clap_instance']]],
+  ['contract_5fversion_14',['contract_version',['../structomx__clap__instance.html#ae7accf0d81598162774eafe80250ed6f',1,'omx_clap_instance']]],
+  ['contract_5fwhy_15',['contract_why',['../structomx__clap__instance.html#a7c613989874e814e05147a2576ef8a04',1,'omx_clap_instance']]],
+  ['control_5fcount_16',['control_count',['../structomx__clap__plugin__control__layout.html#a9cc3040b3fa156f5730432b3daa7fe43',1,'omx_clap_plugin_control_layout']]],
+  ['cookie_17',['cookie',['../structomx__clap__param__row.html#a8c12c95a59c0b1bfebcafd152a8dd7e5',1,'omx_clap_param_row::cookie'],['../structomx__hosted__param__record.html#a76ebea8de2f562734d6e89adb27835da',1,'omx_hosted_param_record::cookie']]],
+  ['cores_18',['cores',['../structomx__clap__thread__pool__info.html#ac14564387b5d47c5c3ca0369f8c4bfa5',1,'omx_clap_thread_pool_info']]],
+  ['count_19',['count',['../structomx__clap__plugin__panel__description__ext.html#ad38f4b6ee8e36e122487a95489b0967f',1,'omx_clap_plugin_panel_description_ext::count'],['../structomx__clap__plugin__properties.html#a65ce3c950b6351fab96acc0faecc4045',1,'omx_clap_plugin_properties::count']]],
+  ['ctx_20',['ctx',['../structomx__clap__chain__config.html#a37042eeddc0bda08e1d4112be9ce87ef',1,'omx_clap_chain_config::ctx'],['../structomx__clap__chain__member.html#a1dfb3545a3043c02d17111d17b71681a',1,'omx_clap_chain_member::ctx'],['../structomx__clap__chain__member__info.html#a715d11c843ba0aaba52f03b544c3e9be',1,'omx_clap_chain_member_info::ctx']]],
+  ['curve_5findex_21',['curve_index',['../structomx__clap__panel__description__display.html#ab5e60d8e8c2b020652f60e6b43b8d246',1,'omx_clap_panel_description_display']]],
+  ['cycle_22',['cycle',['../structomx__clap__shadow.html#a5073c0d33982218258e5200dcb45dea9',1,'omx_clap_shadow']]]
+];

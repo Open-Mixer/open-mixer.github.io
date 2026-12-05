@@ -1,0 +1,21 @@
+var searchData=
+[
+  ['clap_5fhost_5fcode_5fambisonic_5fconfig_0',['CLAP_HOST_CODE_AMBISONIC_CONFIG',['../clap__host_8h.html#a99d67b7f63fae2cd57f8b4ee71a4e8fd',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fchannel_5fmap_5funknown_1',['CLAP_HOST_CODE_CHANNEL_MAP_UNKNOWN',['../clap__host_8h.html#af1395ab6976d0be3b4e672caaab8b2cb',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fcrashed_5flive_2',['CLAP_HOST_CODE_CRASHED_LIVE',['../clap__host_8h.html#a7ac0debf051c82a7954e9eee735fef68',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fheadless_5ffailed_3',['CLAP_HOST_CODE_HEADLESS_FAILED',['../clap__host_8h.html#a4c3b9958b2022a348ad3e23295e0987c',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fidle_5fhold_5frefused_4',['CLAP_HOST_CODE_IDLE_HOLD_REFUSED',['../clap__host__limits_8h.html#a766c7708a9ec51ea13425a2ead0e9b2c',1,'clap_host_limits.h']]],
+  ['clap_5fhost_5fcode_5fno_5faudio_5foutput_5',['CLAP_HOST_CODE_NO_AUDIO_OUTPUT',['../clap__host_8h.html#a073e80894cf995a6af1d424ad4ae4e28',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fnote_5finput_6',['CLAP_HOST_CODE_NOTE_INPUT',['../clap__host_8h.html#a438feab8eb42fe79a36031220e97086d',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5foutput_5fnon_5ffinite_7',['CLAP_HOST_CODE_OUTPUT_NON_FINITE',['../clap__host_8h.html#a4668ad6b6a9ec9935c5e0c1e0c1a61b4',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fport_5ftoo_5fwide_8',['CLAP_HOST_CODE_PORT_TOO_WIDE',['../clap__host_8h.html#a4b5d7c48663437e28f2abdcdb70aa648',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fport_5fwithout_5fchannels_9',['CLAP_HOST_CODE_PORT_WITHOUT_CHANNELS',['../clap__host_8h.html#a6e66a028bb4654c522bc155cc5fad680',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5ftoo_5fmany_5fports_10',['CLAP_HOST_CODE_TOO_MANY_PORTS',['../clap__host_8h.html#aff78a0ca4c7247677c3e1177159729ed',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fwider_5fthan_5fstrip_11',['CLAP_HOST_CODE_WIDER_THAN_STRIP',['../clap__host_8h.html#a45cc492b7dbc8eb81ea999d942c86f4e',1,'clap_host.h']]],
+  ['clap_5fhost_5fcode_5fwindow_5fno_5fdisplay_12',['CLAP_HOST_CODE_WINDOW_NO_DISPLAY',['../clap__host__limits_8h.html#a665eaf81c82c48d9a28d7198e91bced4',1,'clap_host_limits.h']]],
+  ['clap_5fhost_5fcode_5fwindow_5frefused_13',['CLAP_HOST_CODE_WINDOW_REFUSED',['../clap__host__limits_8h.html#ada0a3e762974e5fc813cd4fae07c4843',1,'clap_host_limits.h']]],
+  ['clap_5fhost_5fcode_5fwindow_5funsupported_14',['CLAP_HOST_CODE_WINDOW_UNSUPPORTED',['../clap__host__limits_8h.html#a7c43727458616c5d24da9d0650945540',1,'clap_host_limits.h']]],
+  ['clap_5fhost_5fextension_5fcount_15',['CLAP_HOST_EXTENSION_COUNT',['../clap__host__extensions_8h.html#aad60b672551dea67972549c5079c87ac',1,'clap_host_extensions.h']]],
+  ['clap_5fhost_5fextensions_5finit_16',['CLAP_HOST_EXTENSIONS_INIT',['../clap__host__extensions_8h.html#a5c39acd00c24dd1bb58e777fe319b842',1,'clap_host_extensions.h']]],
+  ['clap_5fhost_5fpost_17',['CLAP_HOST_POST',['../hosted__stage_8h.html#a6d41fbbed6729c5091195bf82f517590',1,'hosted_stage.h']]]
+];

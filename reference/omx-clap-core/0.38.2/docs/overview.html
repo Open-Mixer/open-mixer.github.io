@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>overview</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-clap-host-overview">omx-clap-host: overview</h1>
+<ul>
+<li>Same protocol as mod-host: <code>add</code>, <code>param_set</code>,
+<code>bypass</code>, <code>connect</code>, with mod-host's replies and
+error codes.</li>
+<li>Every plugin is a JACK client <code>effect_&lt;N&gt;</code> with
+ports <code>in_&lt;k&gt;</code> and <code>out_&lt;k&gt;</code>, laid out
+as mod-host lays out an LV2 plugin.</li>
+<li>Instruments work too: a note input becomes a MIDI port,
+<code>effect_&lt;N&gt;:midi_in</code>, and a note output another,
+<code>effect_&lt;N&gt;:midi_out</code>.</li>
+<li>LV2 plugins too: <code>add lv2:&lt;uri&gt; &lt;N&gt;</code> (or the
+URI alone, as mod-host takes it) runs an LV2 plugin from
+<code>LV2_PATH</code> on the same ports, its controls addressed by their
+LV2 symbols.</li>
+<li>Tempo-synced plugins get a transport: <code>set_bpm</code>,
+<code>set_bpb</code> and <code>transport</code> drive the host's own, or
+<code>-t</code> follows the JACK transport.</li>
+<li>Meters and latency reach your graph: gain-reduction meters come back
+as <code>output_set</code> lines, and the plugin's latency is published
+on its ports.</li>
+<li>A plugin's own window, on request:
+<code>show_external_ui &lt;N&gt;</code> puts it on your display, as jalv
+and mod-host show one, and <code>hide_external_ui &lt;N&gt;</code> takes
+it off. On a Wayland session it is a Wayland window when the plugin has
+one; X11 otherwise.</li>
+<li><code>-S</code> shows every plugin's window as it is added; with no
+display the command says so by code and the audio runs on.</li>
+<li><code>omx-clap-scan</code> lists what a CLAP file holds (parameters,
+ports, latency), as text or JSON; <code>--fields</code> dumps every
+field one CLAP or LV2 plugin states, the records plugin-hostd builds its
+descriptors from.</li>
+</ul>
+<p>An LV2 plugin runs natively: it is a real LV2 instance, loaded
+through lilv into the host's own process, with no emulation and no
+wrapper process. What sits between it and the host is the LV2 adapter,
+the library <code>libomx-clap-lv2</code> linked into omx-clap-host, and
+it maps the host interface only: the plugin's ports and controls are
+presented as CLAP ports and parameters, so one hosting core drives both
+formats. Any program can link the adapter too, from the package
+<code>omx-clap-lv2-devel</code> (<code>libomx-clap-lv2-dev</code> on
+Debian). lilv is loaded on the first LV2 add. A plugin the adapter
+cannot map is refused with its reason:
+<code>resp -102 hosting.features.missing</code>. What is supported, what
+is not and the test behind each row is in <a
+href="lv2-compatibility.html">docs/lv2-compatibility.md</a>.
+plugin-hostd, which runs each plugin in a process of its own, hosts CLAP
+and LV2 with omx-clap-host as the worker of both, and mod-host for an
+LV2 plugin the adapter refuses.</p>
+<p>The CLAP hosting core is a library of its own,
+<code>libomx-clap</code>, for programs that host CLAP plugins
+themselves: it checks a plugin before using it, runs its audio on your
+thread and keeps its parameters and state. The host, the core and the
+LV2 adapter share one version.</p>
+<p>The latest release ships these packages, all from the same
+version:</p>
+<table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>Fedora</th>
+<th>Debian</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The host and the scanner: <code>omx-clap-host</code>,
+<code>omx-clap-scan</code>, their manual pages</td>
+<td><code>omx-clap-host</code></td>
+<td><code>omx-clap-host</code></td>
+</tr>
+<tr class="even">
+<td>The hosting core, a shared library</td>
+<td><code>omx-clap</code></td>
+<td><code>libomx-clap1</code></td>
+</tr>
+<tr class="odd">
+<td>Headers, pkg-config file and ABI baseline to build a program on the
+core</td>
+<td><code>omx-clap-devel</code></td>
+<td><code>libomx-clap-dev</code></td>
+</tr>
+<tr class="even">
+<td>The core's definitions in omx-contract's contract directory: hosting
+limits and codes, the host verbs</td>
+<td><code>omx-clap-contract</code> (noarch)</td>
+<td><code>omx-clap-contract</code> (all)</td>
+</tr>
+<tr class="odd">
+<td>Headers, pkg-config file and static library of the LV2 adapter, to
+link at build time (LV2 at run time is <code>omx-clap-host</code> with
+lilv)</td>
+<td><code>omx-clap-lv2-devel</code></td>
+<td><code>libomx-clap-lv2-dev</code></td>
+</tr>
+</tbody>
+</table>
+<p>For your own program, install the <code>-devel</code> /
+<code>-dev</code> package and build with
+<code>pkg-config --cflags --libs omx-clap</code> (and
+<code>omx-clap-lv2</code> for the adapter).</p>
+<h2 id="status">Status</h2>
+<p>The latest release is packaged for Fedora 45 (x86_64, aarch64) and
+Debian trixie (amd64, arm64). What the continuous integration runs on
+every push, and the packages it builds:</p>
+<ul>
+<li>The plugin lifecycle and the scanner against fake plugins, including
+a plugin that crashes.</li>
+<li>The hosting core with untrusted plugins, under AddressSanitizer and
+UndefinedBehaviorSanitizer.</li>
+<li>The LV2 adapter against fixture bundles, validated with
+<code>lv2_validate</code>.</li>
+<li>An LV2 plugin through the host in a JACK graph:
+<code>add lv2:&lt;uri&gt;</code>, refusals with their codes, parameters
+by symbol, <code>lv2:enabled</code> as the bypass, state, presets and
+remove; and its output bit for bit against mod-host and against the
+adapter in process.</li>
+<li>The host in a JACK graph, over PipeWire's JACK and over JACK2's
+<code>jackd</code> (x86_64): port layout, latency, MIDI input for
+instruments, meters.</li>
+<li>The exported symbols of <code>libomx-clap</code> against a versioned
+baseline.</li>
+<li>RPMs (Fedora 45, x86_64 and aarch64) and DEBs (Debian trixie, amd64
+and arm64), each installed in a clean root or container.</li>
+</ul>
+<p>Almost all of LV2 is supported: <a
+href="lv2-compatibility.html">docs/lv2-compatibility.md</a> lists each
+feature with the test behind it, and the few that are not supported,
+each with its reason. Every CLAP extension, what the host does with it
+and the test behind each claim, is in <a
+href="clap-compatibility.html">clap-compatibility.md</a>.</p>
+<h2 id="try-it">Try it</h2>
+<p>List what a CLAP file holds (any <code>.clap</code> will do; this one
+is LSP's):</p>
+<pre><code>omx-clap-scan /usr/lib64/clap/lsp-plugins.clap</code></pre>
+<p>Start the host. It prints <code>omx-clap-host ready!</code>:</p>
+<pre><code>omx-clap-host -n -p 5555</code></pre>
+<p>In another terminal, load a limiter, set its output gain to -6 dB and
+read it back (messages end in a NUL byte, which <code>printf</code>
+adds; a parameter is the plugin's CLAP id, which the scan prints, or,
+for a plugin that states <code>org.openmixer.param-contract/1</code>,
+the symbol its contract keeps, the one a panel description and a
+<code>curve_bind</code> term name it by, as
+<code>param_set 1 thresholdDb -24</code> for omx-comp's threshold):</p>
+<pre><code>send() { printf &#39;%s\0&#39; &quot;$1&quot; | nc -w3 127.0.0.1 5555 | tr &#39;\0&#39; &#39;\n&#39;; }
+send &quot;add clap:/usr/lib64/clap/lsp-plugins.clap#in.lsp-plug.limiter_stereo 0&quot;   # resp 0
+send &quot;param_set 0 3630838676 -6&quot;                                               # resp 0
+send &quot;param_get 0 3630838676&quot;                                                  # resp 0 -6.0000
+send &quot;bypass 0 1&quot;                                                              # resp 0</code></pre>
+<p>The plugin is now the JACK client <code>effect_0</code>: link your
+audio to its <code>in_&lt;k&gt;</code> ports and take it from its
+<code>out_&lt;k&gt;</code> ports. On a desktop, or over the VNC display
+a Zynthian serves, a plugin that has its own window shows it (CLAP
+plugins with Wayland or X11 windows; LV2 desktop UIs are not shown
+yet):</p>
+<pre><code>send &quot;show_external_ui 0&quot;                                                      # resp 0
+send &quot;hide_external_ui 0&quot;                                                      # resp 0</code></pre>
+<p>The show tries, in order: a Wayland floating window, when
+<code>WAYLAND_DISPLAY</code> names a compositor and the plugin offers
+one; an X11 window embedded in one of the host's, on
+<code>DISPLAY</code>; an X11 floating window. The first the plugin
+offers whose display answers is taken.</p>
+<p>An LV2 plugin is added by its URI, from the bundles on
+<code>LV2_PATH</code>, and its controls are its port symbols, as with
+mod-host. Its audio ports are read by the LV2 port groups, so a mono-in
+stereo-out reverb has <code>in_1</code> and <code>out_1</code>,
+<code>out_2</code>; a plugin the LV2 adapter cannot map answers
+<code>resp -102</code> and the code that says why:</p>
+<pre><code>send &quot;add lv2:urn:zamaudio:ZamComp 1&quot;                                          # resp 1
+send &quot;param_set 1 thr -20&quot;                                                     # resp 0
+send &quot;param_get 1 thr&quot;                                                         # resp 0 -20.0000
+send &quot;add lv2:http://moddevices.com/plugins/caps/Plate 2&quot;                       # resp 2</code></pre>
+<p>More: <a href="../doc/reference.html">every command, meters, bypass,
+port layout, latency and scanning</a>, the manual pages
+(<code>man omx-clap-host</code>, <code>man omx-clap-scan</code>) and <a
+href="https://www.openmixer.org">https://www.openmixer.org</a>. Building
+from source: see <a href="../BUILDING.html">BUILDING.md</a>.</p>
+<p>How the host was measured and why it is built this way, in the
+technical notes at <a
+href="https://openmixer.org/notes">https://openmixer.org/notes</a>: <a
+href="https://openmixer.org/notes/hosting-paths-compared">hosting paths
+compared</a>, <a
+href="https://openmixer.org/notes/cpu-idle-states-and-plugin-hosting">CPU
+idle states and plugin hosting</a>, <a
+href="https://openmixer.org/notes/one-jack-client-for-a-chain">one JACK
+client for a chain</a>, <a
+href="https://openmixer.org/notes/audio-layouts-and-how-the-host-judges-the-fit">audio
+layouts</a>, <a
+href="https://openmixer.org/notes/the-lv2-adapter-against-mod-host-and-jalv">the
+LV2 adapter against mod-host and jalv</a> and <a
+href="https://openmixer.org/notes/could-the-host-take-vst3">could the
+host take VST3</a>.</p>
+</body>
+</html>
