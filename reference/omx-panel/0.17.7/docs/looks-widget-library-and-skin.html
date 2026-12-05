@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Looks: control styles, widget libraries and the skin</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="looks-control-styles-widget-libraries-and-the-skin">Looks:
+control styles, widget libraries and the skin</h1>
+<p>Status: Accepted (owner, 2026-11-24). Design spec, not built. It
+designs within the owner's rulings of 2026-11-19 and 2026-11-24 (section
+1) and re-opens neither. A fact checked against a file names the file
+(this repository at <code>origin/devel</code>; zynthian-ui PR #114 and
+zynthian-sys PR #40 at their heads); a fact about the console is stated,
+not pointed at. Anything else is marked as an assumption. The ten
+decisions the first rulings left open are ruled in section 10. Amended
+2026-11-28 (the owner, section 11): the <code>tk</code> library's skin
+file is GENERATED from a skin file this repository keeps,
+<code>skins/&lt;skin id&gt;/tk.json</code>, its words declared in
+<code>schema/tk-skin.json</code>; zynthian-sys commits the rendering and
+holds it equal. Section 11 is built; the rest is still design. Amended
+again 2026-11-28 (the owner, section 12: one skin for the console and
+Zynthian): the <code>nuxt</code> library's skin file,
+<code>skins/&lt;skin id&gt;/nuxt.json</code>, lives here beside the
+<code>tk</code> one, and the console's token sheet is generated from it.
+Built 2026-11-30 (omx-panel#288, step 1 of section 8): the
+<code>look</code> domain (<code>contract.d/look/look.json</code>: kinds,
+styles per kind, the <code>LOOK_CODES</code> refusals),
+<code>omx-panel look check</code> (section 6) and the
+<code>library.json</code> manifests of this repository's two libraries,
+<code>native</code> and <code>modgui</code>
+(<code>libraries/&lt;library&gt;/</code>).</p>
+<p>A look today is four unrelated things: the console's
+<code>style</code> axis (<code>vintage | modern</code>, the console's
+<code>SURFACE_STYLES</code>), the MOD GUI's <code>modgui-look</code>
+setting (<code>vintage | console | 3d</code>,
+<code>schema/modgui-looks.json</code>), Zynthian's
+<code>ZYNTHIAN_UI_LOOK</code> (<code>stock | vintage</code>, zynthian-ui
+PR #114) and the <code>look</code> field of a plugin's skin package
+(<code>docs/skin-package.md</code>). Each client decides in code what
+"vintage" means. This spec makes a look DATA: one shared vocabulary of
+control kinds and their styles, one skin notion (the skin package this
+repository already has, widened), and one gate that refuses a skin a
+library cannot draw.</p>
+<h2 id="1-the-rulings">1. The rulings</h2>
+<p><strong>2026-11-24, the owner:</strong></p>
+<blockquote>
+<p>"Vintage look is just a skin."</p>
+<p>"Vintage look means we can have controls that are drawn using vintage
+widgets, i.e. a VU meter instead of a digital meter, or a different
+on/off switch or an LED."</p>
+<p>"We can choose which widget library we use, apart from skins."</p>
+</blockquote>
+<p><strong>2026-11-19, the owner</strong> (recorded in the thin-clients
+decisions; the line on tokens is the record's, not a verbatim quote):
+drawing belongs to each toolkit; the toolkits "share NO drawing and NO
+look tokens". Below the drawing everything is shared: the panel
+description, mappings, scale laws, units, gestures, value text, meters.
+And, in one line: "every client READS omx-panel's panel descriptions
+(layout data) and draws them with its own toolkit's libraries."</p>
+<p><strong>2026-11-28, the owner:</strong> Zynthian's look configurable
+like a skin, delivered as pull requests: one skin definition, and
+everything generated from it (section 11).</p>
+<p><strong>Versioning</strong> (omx-clap-core#123 and the house rule): a
+contract file is versioned WITH the package that ships it, and packages
+follow <code>0.MAJOR.MINOR-X</code>. No word in a contract file names a
+<code>since</code> past its package's version.</p>
+<p>Read together, and this is what the rest of the spec builds on:</p>
+<ul>
+<li>A <strong>skin</strong> chooses, per control kind, which
+<strong>style</strong> draws it, and carries the colours, fonts, images
+and metrics a library paints that style with. Vintage is one skin.
+Nothing else about vintage exists.</li>
+<li>A <strong>widget library</strong> is the drawing code of one
+toolkit. The client fixes the library; the user picks the skin.</li>
+<li>Because toolkits share no drawing and no look tokens (11-19), the
+ONLY things shared across libraries are the <strong>style
+vocabulary</strong> (kinds × style names) and <strong>each skin's kind →
+style choice</strong>. Colours, fonts, images and metrics live in
+<strong>per-library skin files</strong>, one per (skin, library), in the
+library's own form. The owner ruled this split on 2026-11-24 (section
+10, decision 1).</li>
+</ul>
+<h2 id="2-what-is-and-is-not-a-widget-library">2. What is and is not a
+widget library</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th>Toolkit</th>
+<th>Draws</th>
+<th>Owner of the drawing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nuxt</code></td>
+<td>Nuxt UI / Vue</td>
+<td>the console web UI</td>
+<td>the console's web UI</td>
+</tr>
+<tr class="even">
+<td><code>tk</code></td>
+<td>Tk + PIL</td>
+<td>Zynthian's UI (its own Tk widgets since 2026-11-19)</td>
+<td>zynthian-ui</td>
+</tr>
+<tr class="odd">
+<td><code>native</code></td>
+<td>pugl + NanoVG</td>
+<td>the omx-panel native window: every plugin's LV2 X11 UI and
+<code>clap.gui</code></td>
+<td>this repository, <code>renderer/</code></td>
+</tr>
+<tr class="even">
+<td><code>modgui</code></td>
+<td>HTML + CSS, generated</td>
+<td>MOD GUI bundles (<code>omx-panel modgui</code>,
+<code>omx-modgui-sync</code>)</td>
+<td>this repository, <code>tools/modgui-gen.mjs</code></td>
+</tr>
+<tr class="odd">
+<td>later <code>gtk</code>, <code>qt</code></td>
+<td></td>
+<td></td>
+<td>their adapters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The omx-panel C core and its wasm build are not a widget
+library.</strong> The behaviour core
+(<code>docs/behaviour-core.md</code>) holds gestures, scale laws, value
+text and mappings, and draws nothing. Every library calls it:
+<code>native</code> and the control surfaces natively, <code>tk</code>
+through ctypes, <code>nuxt</code> and the MOD GUI pages through wasm. A
+style never restates what the core answers (a position, a step, a
+value's text); it draws it.</p>
+<h2 id="3-control-kinds--styles-the-look-domain">3. Control kinds ×
+styles: the <code>look</code> domain</h2>
+<p>The <code>look</code> domain is the follow-up
+<code>docs/contract-domains.md</code> already reserves. It is a contract
+domain of its own, <code>contract.d/look/look.json</code>, owned and
+shipped by omx-panel (<code>omx-panel-contract</code>), versioned with
+omx-panel. It holds the shared words, nothing a library paints with.</p>
+<h3 id="31-kinds">3.1 Kinds</h3>
+<p>A kind is what a control IS to the person, read from the served
+description. It is never chosen by a skin.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Taken by (from <code>docs/panel-layout.md</code>, "The widget")</th>
+<th>Its state, the same in every style</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>knob</code></td>
+<td>a travel</td>
+<td>the position the core gives (0..1), the value text, the default's
+position</td>
+</tr>
+<tr class="even">
+<td><code>fader</code></td>
+<td>a travel the declared panel draws as a fader</td>
+<td>the same as <code>knob</code></td>
+</tr>
+<tr class="odd">
+<td><code>on-off</code></td>
+<td>a toggle (today <code>switch</code>)</td>
+<td>on or off</td>
+</tr>
+<tr class="even">
+<td><code>momentary</code></td>
+<td>a trigger (today <code>switch</code>)</td>
+<td>pressed or released</td>
+</tr>
+<tr class="odd">
+<td><code>selector</code></td>
+<td>a choice</td>
+<td>the index, the labels</td>
+</tr>
+<tr class="even">
+<td><code>meter</code></td>
+<td>a read-only travel in a level unit</td>
+<td>the reading and peak marker in the meter mode its style asks for
+(<code>peak</code>, or <code>vu</code>: VU ballistics, 300 ms), computed
+by the shared C core over omx-dsp's view law; its range and unit, its
+<code>held</code></td>
+</tr>
+<tr class="odd">
+<td><code>lamp</code></td>
+<td>a meter's clip word (<code>clip: true</code>); a processor's engaged
+state</td>
+<td>lit or dark</td>
+</tr>
+<tr class="even">
+<td><code>display</code></td>
+<td>any other read-only control</td>
+<td>the value text</td>
+</tr>
+<tr class="odd">
+<td><code>curve</code></td>
+<td>a section's graph</td>
+<td>the points the host computes, the axis</td>
+</tr>
+</tbody>
+</table>
+<p><code>xy</code> stays reserved, as in the panel domain. The kinds are
+the panel domain's words: <code>on-off</code> and <code>momentary</code>
+(the split of <code>switch</code>) and <code>lamp</code> join
+<code>PANEL_STANDARD_WIDGETS</code>, a change to the served description
+(decision 3). How a kind looks (<code>dot</code>, <code>jewel</code>,
+<code>led</code>, ...) is a style, a word of the <code>look</code>
+domain; the <code>look</code> domain names the kinds it styles by
+reference to the panel domain and restates none.</p>
+<p><strong>One state per kind.</strong> A style draws the kind's state
+and nothing else. It never integrates, smooths or holds a value the
+state does not carry (a meter's VU ballistics are the core's meter mode,
+not the style's), and it reads no control, parameter or meter the kind
+does not name. Two styles of one kind fed the same state stream show the
+same thing.</p>
+<h3 id="32-styles">3.2 Styles</h3>
+<p>A style is a name for a way of drawing one kind. The domain lists
+them per kind; each is an <code>oneOf</code> word
+<code>{ const, title, description, since }</code> with
+<code>since</code> an omx-panel <code>0.MAJOR.MINOR</code>. The first
+list is what some library draws today, so no word is invented.
+<code>needle-vu</code> asks the core for the <code>vu</code> meter mode
+and <code>bar</code> for <code>peak</code>, so every library drawing a
+style draws the same reading:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Styles</th>
+<th>Drawn today by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>meter</code></td>
+<td><code>bar</code>, <code>needle-vu</code></td>
+<td><code>bar</code>: native, modgui, nuxt; <code>needle-vu</code>:
+modgui's vintage dials (<code>.omx-vu</code>)</td>
+</tr>
+<tr class="even">
+<td><code>on-off</code></td>
+<td><code>flat</code>, <code>toggle-switch</code>, <code>keycap</code>,
+<code>led</code></td>
+<td><code>flat</code>: native, nuxt; <code>toggle-switch</code>: tk PR
+#114's pill and thumb (decision 6); <code>keycap</code>: modgui 3d's
+raised keycap with its pressed state (decision 6); <code>led</code>:
+modgui's bypass LED</td>
+</tr>
+<tr class="odd">
+<td><code>momentary</code></td>
+<td><code>key</code></td>
+<td>modgui's look keys</td>
+</tr>
+<tr class="even">
+<td><code>knob</code></td>
+<td><code>flat</code>, <code>metal</code></td>
+<td><code>flat</code>: native, modgui console; <code>metal</code>:
+modgui vintage film strip, tk PR #114</td>
+</tr>
+<tr class="odd">
+<td><code>fader</code></td>
+<td><code>flat</code>, <code>metal</code></td>
+<td><code>metal</code>: modgui's <code>fader-vintage.svg</code></td>
+</tr>
+<tr class="even">
+<td><code>selector</code></td>
+<td><code>segments</code></td>
+<td>tk PR #114, native</td>
+</tr>
+<tr class="odd">
+<td><code>lamp</code></td>
+<td><code>dot</code>, <code>jewel</code></td>
+<td><code>dot</code>: omx-panel PR #217's frame lamp;
+<code>jewel</code>: PR #219's period peak lamp</td>
+</tr>
+<tr class="even">
+<td><code>display</code></td>
+<td><code>glass</code></td>
+<td>every library</td>
+</tr>
+<tr class="odd">
+<td><code>curve</code></td>
+<td><code>glass-trace</code></td>
+<td>every library</td>
+</tr>
+</tbody>
+</table>
+<p>A style is a word, never a drawing: the domain says what the style
+SHOWS (a needle on an arc over the meter's range; a lever with two rest
+positions), and each library draws it its own way.</p>
+<h2 id="4-the-skin">4. The skin</h2>
+<p>There is one skin notion: the skin package of
+<code>docs/skin-package.md</code>. Today it is scoped to one plugin (the
+directory is the plugin id). This spec adds a second scope to the same
+format, the <strong>house skin</strong>, and moves the look out of code
+into it.</p>
+<h3 id="41-the-house-skin-package">4.1 The house skin package</h3>
+<pre><code>&lt;skin id&gt;/                 a house skin: default, vintage, 3d, stock
+  skin.json                scope &quot;house&quot;, the shared part
+  i18n/&lt;lang&gt;.json         the skin&#39;s name</code></pre>
+<p>The package holds the shared part only. A skin's colours, fonts,
+images and metrics are in per-library skin files, each in its library's
+own repository (section 4.1, below the table).</p>
+<p><code>skin.json</code> (house scope) holds:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>scope</code></td>
+<td><code>house</code>; absent means a plugin skin, as today</td>
+</tr>
+<tr class="even">
+<td><code>id</code></td>
+<td>the skin id, the directory's name</td>
+</tr>
+<tr class="odd">
+<td><code>contract</code></td>
+<td>the omx-panel <code>0.MAJOR.MINOR</code> whose <code>look</code>
+domain the file was written against</td>
+</tr>
+<tr class="even">
+<td><code>licence</code></td>
+<td>the SPDX expression of everything in the package</td>
+</tr>
+<tr class="odd">
+<td><code>labelKey</code></td>
+<td>the skin's name, translated in <code>i18n/</code></td>
+</tr>
+<tr class="even">
+<td><code>styles</code></td>
+<td>kind → style, <strong>every kind</strong>: a skin missing a kind is
+refused by the kind's name; no default fills it</td>
+</tr>
+<tr class="odd">
+<td><code>defaults</code></td>
+<td>the skin's default <code>theme</code>, <code>accent</code> and
+<code>finish</code>; the user's choice beats them (decision 7)</td>
+</tr>
+</tbody>
+</table>
+<p>The per-library files hold the colours, fonts, images and metrics.
+Each lives in its library's own repository, keyed by skin id (decision
+4): the console's web UI for <code>nuxt</code>, zynthian-sys for
+<code>tk</code> (<code>config/ui-looks/&lt;skin id&gt;.sh</code>), this
+repository for <code>native</code> and <code>modgui</code>. Their form
+is the library's: <code>nuxt</code> a token block
+<code>tokens.css</code> reads, <code>tk</code> the
+<code>ZYNTHIAN_UI_*</code> file zynthian-sys installs,
+<code>native</code> the role values <code>read_look</code> takes
+(<code>schema/look-roles.json</code> is that library's schema, no longer
+a cross-toolkit one), <code>modgui</code> a look of
+<code>schema/modgui-looks.json</code>. Each file names the skin id and
+the <code>contract</code> it was written for, and the library's own
+check validates it (every role it reads present, for every theme, accent
+and finish the user may pick; contrast floors; files under its own
+tree). omx-panel validates the shared part only.</p>
+<p><strong>Amended 2026-11-28 for <code>tk</code> (section 11):</strong>
+the <code>tk</code> file's source is
+<code>skins/&lt;skin id&gt;/tk.json</code> in this repository, and
+<code>omx-panel skin --library tk &lt;skin id&gt;</code> renders the
+<code>ZYNTHIAN_UI_*</code> file zynthian-sys installs. zynthian-sys
+commits that rendering, never a hand edit of it. Only <code>tk</code>
+reads the file: no other library's tokens are in it and it is read by no
+other library, so the 11-19 split stands.</p>
+<h3 id="42-the-plugin-skin">4.2 The plugin skin</h3>
+<p>A plugin skin keeps every field it has. Its <code>look</code> field
+names a house skin id, and that is all a plugin skin says about looks:
+it carries no kind → style map of its own (decision 5).</p>
+<h3 id="43-versioning">4.3 Versioning</h3>
+<p><strong>Amended 2026-11-30 (the owner's ruling of 2026-11-25, "a
+domain's info.version is its vocabulary's own version"):</strong> the
+<code>look</code> domain's <code>info.version</code> is its own line,
+<code>0.1.0</code> at its first version and raised only when its own
+words change, never a release of omx-panel, as the <code>panel</code>
+and <code>gestures</code> domains already are; every word's
+<code>x-since</code> is the domain version that first carried it. A
+skin's and a library manifest's <code>contract</code> is that domain's
+<code>0.MAJOR.MINOR</code> (<code>"0.1"</code> today). A reader accepts
+a <code>contract</code> with the domain's own <code>0.MAJOR</code> and a
+MINOR at or below its own; any other is
+<code>look.skin.contract-mismatch</code> for a skin and
+<code>look.library.contract-mismatch</code> for a library. A new style
+is a MINOR; a removed or renamed one a MAJOR. The house skins are
+versioned with the package that ships them, a per-library skin file with
+its library's package.</p>
+<p>Decision 10 is read through the same 2026-11-25 ruling: the panel
+domain is on its own <code>0.1.0</code> line
+(<code>test/panel-domain-x-since.test.mjs</code>), not on omx-panel's
+release.</p>
+<h2 id="5-the-widget-library-contract">5. The widget-library
+contract</h2>
+<p>A library claims styles by a manifest, <code>library.json</code>, in
+its own repository, shipped with it:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;library&quot;</span><span class="fu">:</span> <span class="st">&quot;tk&quot;</span><span class="fu">,</span> <span class="dt">&quot;contract&quot;</span><span class="fu">:</span> <span class="st">&quot;0.17&quot;</span><span class="fu">,</span> <span class="dt">&quot;styles&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;meter&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;bar&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;knob&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;metal&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;...&quot;</span><span class="fu">:</span> <span class="ot">[]</span> <span class="fu">}</span> <span class="fu">}</span></span></code></pre></div>
+<p>To claim a style a library:</p>
+<ol type="1">
+<li><strong>draws every state of the kind</strong> (section 3.1),
+including the lamp's lit and dark and a meter's unheld caption;</li>
+<li><strong>reads only the kind's state and its own skin file</strong>:
+no other library's tokens, no pinned copy of another toolkit's
+values;</li>
+<li><strong>asks the behaviour core</strong> for every position, step
+and value text, and draws it;</li>
+<li><strong>passes the style's fixtures</strong>: a state stream per
+kind (the shape of today's <code>meter-surfaces</code> streams) whose
+every tick it draws, measured by its own harness: what is lit, where the
+needle or fill stands, in the tolerance the style's fixture names. The
+fixtures are omx-panel's, in the <code>look</code> domain's test data;
+the pictures are each library's;</li>
+<li><strong>refuses a skin naming a style it does not claim</strong>, by
+name (<code>look.skin.style-unclaimed</code>, args <code>skin</code>,
+<code>library</code>, <code>kind</code>, <code>style</code>), and draws
+the <code>default</code> skin whole. It never substitutes one style for
+another, control by control.</li>
+</ol>
+<h2 id="6-the-conformance-gate">6. The conformance gate</h2>
+<p>Two rules, checked by one tool,
+<code>omx-panel look check --skins &lt;dir&gt; --library &lt;library.json&gt;</code>:</p>
+<ul>
+<li><strong>A shipped skin naming a style a shipping library lacks is
+refused by name.</strong> For every house skin a package ships and every
+library that package ships it to, every style in its <code>styles</code>
+must be in the library's claim.</li>
+<li><strong>Every library implements every style its shipped skins
+name</strong>, and claims no style the domain does not list
+(<code>look.library.style-unknown</code>).</li>
+</ul>
+<p>Where it runs: in each library's CI against the skins that library
+ships with (zynthian-ui against zynthian-sys's skins, the console's web
+UI against the console's, omx-panel against its own for
+<code>native</code> and <code>modgui</code>), and in the CI of any
+package that ships a skin. The refusal codes are the <code>look</code>
+domain's (<code>LOOK_SKIN_CODES</code>), each with its sentence in
+<code>schema/codes.json</code> and the catalogs, never reworded. Like
+every guard, the gate lands with a sabotage arm: a skin with one style
+its library lacks must turn it red.</p>
+<p>The default skin is held to a stricter rule: every library claims
+every style it names, since it is what a refused skin falls back to.</p>
+<p><strong>Amended 2026-11-30 (omx-panel#288, the code space):</strong>
+the look gate's codes live in the one panel sheet
+(<code>schema/codes.json</code>), whose code words are all
+<code>panel.*</code> (<code>PanelCode</code>), as the gestures' refusals
+are <code>panel.gesture.*</code>. So every <code>look.*</code> code this
+spec names is spelled <code>panel.look.*</code> on the wire:
+<code>panel.look.skin.style-unclaimed</code>,
+<code>panel.look.skin.style-unknown</code>,
+<code>panel.look.skin.kind-missing</code>,
+<code>panel.look.skin.contract-mismatch</code>,
+<code>panel.look.library.style-unknown</code>,
+<code>panel.look.library.contract-mismatch</code>.</p>
+<h2 id="7-selection">7. Selection</h2>
+<ul>
+<li><strong>The library is fixed by the client.</strong> The console
+draws with <code>nuxt</code>, Zynthian with <code>tk</code>, a plugin
+window with <code>native</code>, mod-ui with <code>modgui</code>. No
+client offers a choice of library at run time; "choose which widget
+library we use" is a build and packaging choice per client.</li>
+<li><strong>The skin is chosen by the user or the config</strong>, by
+id, through the client's existing setting, which now carries a skin id:
+the console's <code>/surface/preferences</code> <code>style</code> row
+(<code>vintage | modern</code> becomes the skin id), Zynthian's
+<code>ZYNTHIAN_UI_LOOK</code>, the MOD GUI's <code>modgui-look</code>
+(<code>--look</code>, <code>OMX_MODGUI_LOOK</code>), a plugin window's
+instance config. A plugin skin's <code>look</code> is a default the
+client's own choice beats, as today.</li>
+<li><strong>The skins shipped:</strong> <code>default</code> (the flat
+styles: today's console <code>modern</code> and MOD GUI
+<code>console</code> look), <code>vintage</code>
+(<code>meter: needle-vu</code>, <code>on-off: toggle-switch</code>,
+<code>knob: metal</code>, <code>fader: metal</code>,
+<code>lamp: jewel</code>, ...), <code>3d</code> (the MOD GUI's
+<code>3d</code> look, <code>on-off: keycap</code>; nothing developed is
+dropped) and <code>stock</code> (Zynthian's upstream drawing, a skin
+like any other, decision 2; the words for its styles are added to
+section 3.2 from the <code>tk</code> library's inventory, each naming
+the upstream file that draws it, and only <code>tk</code> ships
+it).</li>
+<li><strong>A fresh install selects <code>vintage</code> on every
+client</strong>, as today (decision 2). <code>default</code> is what a
+refused skin falls back to (section 5).</li>
+<li>Theme, accent and finish (the console's look axes: theme
+<code>dark | light | hc</code>, eight accents, three finishes) are the
+user's axes in every skin; a skin only sets their defaults
+(<code>defaults</code>, decision 7).</li>
+</ul>
+<h2 id="8-migration-of-what-exists">8. Migration of what exists</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-panel #13 / PR #217, the clip lamp</td>
+<td>the <code>lamp</code> kind's <code>dot</code> style in
+<code>native</code> and <code>modgui</code>; its state is the meter's
+clip word, unchanged. Lands as it is.</td>
+</tr>
+<tr class="even">
+<td>omx-panel PR #219, the vintage VU peak lamp</td>
+<td><code>meter: needle-vu</code> and <code>lamp: jewel</code> in
+<code>modgui</code>, worn because the vintage skin names them, not
+because the look is <code>vintage</code>. Its ruling "the renderer and
+Tk draw the description's frames in every look" is replaced by the gate:
+once <code>native</code> and <code>tk</code> ship the vintage skin they
+must claim <code>needle-vu</code> and <code>jewel</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>schema/modgui-looks.json</code> (<code>vintage</code>,
+<code>console</code>, <code>3d</code>)</td>
+<td>three house skins (<code>console</code> becomes
+<code>default</code>); each look's tokens become the <code>modgui</code>
+library's file for that skin id, in this repository, its knob and fader
+drawings that library's <code>metal</code> styles, the 3d keys its
+<code>keycap</code></td>
+</tr>
+<tr class="even">
+<td><code>schema/look-roles.json</code>,
+<code>tools/look.json</code></td>
+<td>the <code>native</code> library's skin-file schema and its
+<code>default</code>/<code>vintage</code> files. The claim that the
+Zynthian UI and the console are held to them ends (11-19: no shared look
+tokens)</td>
+</tr>
+<tr class="odd">
+<td><code>tools/look/console-vintage.json</code>,
+<code>tools/look-pin.mjs</code>,
+<code>tools/look/console-map.json</code> (<code>docs/modgui.md</code>
+"The map")</td>
+<td>retired (decision 8): the MOD GUI's pin of the console's vintage
+tokens is shared look tokens under 11-19. The MOD GUI gets its own
+vintage file, holding the values the pin carries today as its own, and
+the console's <code>tokens.css</code> is no longer read by this
+repository</td>
+</tr>
+<tr class="even">
+<td>zynthian-ui PR #114, the Tk vintage controller</td>
+<td>re-scoped to <code>tk</code> style implementations:
+<code>knob: metal</code>, <code>on-off: toggle-switch</code> (its pill
+and thumb), <code>selector: segments</code>,
+<code>display: glass</code>, plus a <code>library.json</code>. The
+<code>ui_look == "vintage"</code> rebinding of the controller class
+goes: the controller picks each drawing from the skin's
+<code>styles</code>. The seven-token refusal stays, as the
+<code>tk</code> skin file's check.</td>
+</tr>
+<tr class="odd">
+<td>zynthian-sys PR #40,
+<code>config/ui-looks/openmixer-vintage.sh</code></td>
+<td>the vintage skin's <code>tk</code> file,
+<code>config/ui-looks/vintage.sh</code> (keyed by skin id), GENERATED
+from <code>skins/vintage/tk.json</code> (amended 2026-11-28, section
+11): its "hand-kept" header and pin go, the generator writes both.
+<code>stock.sh</code> is the <code>tk</code> file of the
+<code>stock</code> skin (decision 2), generated from
+<code>skins/stock/tk.json</code>.</td>
+</tr>
+<tr class="even">
+<td>the console's <code>SURFACE_STYLES</code>, the
+<code>data-style</code> stamp</td>
+<td>the skin id; each <code>nuxt</code> atom draws the style its kind is
+mapped to</td>
+</tr>
+<tr class="odd">
+<td><code>PANEL_LABELS</code> (PR #217)</td>
+<td>unchanged: a style's words (<code>unheld</code>, a VU's scale
+legend) are keys there; a skin repaints, it never speaks</td>
+</tr>
+</tbody>
+</table>
+<p>The order of work: (1) the <code>look</code> domain with kinds,
+styles and codes, and <code>omx-panel look check</code>; (2) the
+house-scope skin schema, the <code>on-off</code>, <code>momentary</code>
+and <code>lamp</code> kinds in the panel domain, the <code>vu</code>
+meter mode in the core, the panel domain on omx-panel's version, and the
+<code>default</code>/<code>vintage</code>/<code>3d</code>/<code>stock</code>
+packages with this repository's <code>native</code> and
+<code>modgui</code> files; (3) each library's <code>library.json</code>
+and its gate, red where it lacks a style its skins name; (4) the
+libraries close their reds; (5) the clients' settings carry skin
+ids.</p>
+<h2 id="9-ruled-out">9. Ruled out</h2>
+<ul>
+<li><strong>A look-specific screen, page, layout or control
+set.</strong> A skin changes how a control is drawn, never which
+controls exist, their order, their pages or their words.</li>
+<li><strong>A code branch on a skin or look id</strong>
+(<code>isVintage</code>, <code>ui_look == "vintage"</code>,
+<code>if (look == VINTAGE)</code>). Drawing code branches on the style
+its kind is mapped to, never on the skin's name; each library's test
+refuses a skin id literal in its drawing code, as
+<code>test/modgui-no-retyped-look.test.mjs</code> refuses a colour
+today.</li>
+<li><strong>A style with state of its own</strong>: ballistics, hold or
+smoothing a style adds. VU ballistics (300 ms) are a meter mode,
+<code>vu</code>, computed in the shared C core so every library draws
+the same reading; <code>needle-vu</code> asks for that mode and only
+draws it (decision 9).</li>
+<li><strong>A stand-in</strong>: a library drawing another style, or a
+skin missing a kind filled by a default.</li>
+<li><strong>Shared drawing or shared look tokens between
+libraries</strong> (11-19). Only the vocabulary and the kind → style map
+are shared.</li>
+<li><strong>Code in a house skin.</strong> A plugin skin may carry a
+<code>view</code>; a house skin carries data only.</li>
+</ul>
+<h2 id="10-decisions-ruled">10. Decisions, ruled</h2>
+<p>The owner accepted this spec on 2026-11-24 with the answer beside
+each question. The body above is written to them.</p>
+<ol type="1">
+<li><strong>Confirm the split:</strong> libraries share only the style
+vocabulary and each skin's kind → style map; colours, fonts, images and
+metrics live in per-library skin files (11-19 "no shared look tokens"
+read with 11-24 "vintage is just a skin"). <strong>RULED (owner,
+2026-11-24):</strong> yes, the split as written.</li>
+<li><strong>The default selection:</strong> two skins
+<code>default</code> (flat) and <code>vintage</code> ship; which one a
+fresh install selects, per client (today vintage everywhere), and
+whether Zynthian's <code>stock</code> is a skin of its own.
+<strong>RULED (owner, 2026-11-24):</strong> a fresh install selects
+<code>vintage</code> on every client, as today; Zynthian's
+<code>stock</code> IS a skin.</li>
+<li><strong>Where the new kinds live:</strong> <code>on-off</code> /
+<code>momentary</code> (splitting <code>switch</code>) and
+<code>lamp</code> as panel-domain widgets
+(<code>PANEL_STANDARD_WIDGETS</code>, a served-description change) or as
+look-domain words over the panel's. <strong>RULED (owner,
+2026-11-24):</strong> <code>on-off</code>, <code>momentary</code> and
+<code>lamp</code> are kinds and go into the panel domain's
+<code>PANEL_STANDARD_WIDGETS</code>; their looks (<code>dot</code>,
+<code>jewel</code>, <code>led</code>) are look-domain styles.</li>
+<li><strong>Where per-library skin files live:</strong> inside the house
+skin package (one directory per library), or in each library's
+repository keyed by skin id (closer to the 11-19 ownership, wider to
+gate). <strong>RULED (owner, 2026-11-24):</strong> each library's
+per-library skin files live in that library's repository, keyed by skin
+id.</li>
+<li><strong>Per-plugin styles:</strong> may a plugin skin carry its own
+<code>styles</code> (a plugin whose panel is a VU meter under any skin),
+or only name a house skin. <strong>RULED (owner, 2026-11-24):</strong>
+no: a plugin skin names a house skin and carries no kind -&gt; style map
+of its own.</li>
+<li><strong>Style names beyond the owner's examples:</strong> Zynthian's
+pill-and-thumb switch is <code>flat</code> or
+<code>toggle-switch</code>; the MOD GUI 3d keycap is
+<code>toggle-switch</code> or a style of its own. <strong>RULED (owner,
+2026-11-24):</strong> the pill-and-thumb is <code>toggle-switch</code>;
+the MOD GUI 3d keycap is a style of its own, <code>keycap</code>.</li>
+<li><strong>Theme, accent, finish:</strong> remain user axes inside
+every skin (each per-library file carries every axis value), or a skin
+may fix them (vintage = dark, aluminium). <strong>RULED (owner,
+2026-11-24):</strong> theme, accent and finish are user axes in every
+skin; a skin only sets their defaults.</li>
+<li><strong>The MOD GUI's pin of the console's vintage tokens</strong>
+(<code>tools/look/console-vintage.json</code>,
+<code>docs/modgui.md</code> "The map"): kept as a deliberate likeness,
+or retired as shared look tokens under 11-19. <strong>RULED (owner,
+2026-11-24):</strong> retire the pin; the MOD GUI gets its own vintage
+file.</li>
+<li><strong><code>needle-vu</code> and ballistics:</strong> the needle
+draws the same reading as the bar (the 11-24 "same control state"), or a
+VU's 300 ms integration (<code>tools/look/geometry.json</code>
+<code>vu.tauMs</code>, today in the MOD GUI's dials) is allowed as part
+of the style. <strong>RULED (owner, 2026-11-24):</strong>
+<code>needle-vu</code> applies VU ballistics (300 ms), computed in the
+shared C core as a meter mode, so every library gets the same reading;
+the style only draws it.</li>
+<li><strong>The panel domain's own version line</strong>
+(<code>contract.d/panel/panel.json</code> <code>info.version</code>
+1.3.0): moves to omx-panel's <code>0.MAJOR.MINOR</code> with the
+<code>look</code> domain, under the versioned-with-its-package rule, or
+keeps its line. <strong>RULED (owner, 2026-11-24):</strong> yes: the
+panel domain moves to omx-panel's <code>0.MAJOR.MINOR</code>
+(omx-clap-core#123).</li>
+</ol>
+<h2 id="11-the-tk-skin-file-generated-owner-2026-11-28">11. The
+<code>tk</code> skin file, generated (owner, 2026-11-28)</h2>
+<p>The owner asked for Zynthian's look to be configurable like a skin:
+one skin definition, and the Zynthian preset generated from it. Until
+2026-11-28 the preset was a hand-kept file of zynthian-sys
+(<code>config/ui-looks/*.sh</code>, its header "hand-kept from the
+console tokens until their generator lands", a hand-kept sha-256 pin),
+and the Tk controller's geometry was constants in zynthian-ui's
+<code>zyngui/zynthian_gui_controller_tk.py</code> (the tick ring, the
+knurl, the cap, the marker's 12 degrees, the switch's pill). This
+section amends decision 4 for <code>tk</code> and only for
+<code>tk</code>.</p>
+<p><strong>Where it lives.</strong>
+<code>skins/&lt;skin id&gt;/tk.json</code>, one per house skin
+<code>tk</code> ships (<code>stock</code>, <code>vintage</code>). The
+file holds:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>skin</code></td>
+<td>the skin id, the directory's name</td>
+</tr>
+<tr class="even">
+<td><code>library</code></td>
+<td><code>tk</code></td>
+</tr>
+<tr class="odd">
+<td><code>contract</code></td>
+<td>the omx-panel <code>0.MAJOR.MINOR</code> of
+<code>schema/tk-skin.json</code> it was written against (section 4.3's
+rule)</td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td>the preset's first line, the name the web configurator lists it
+by</td>
+</tr>
+<tr class="odd">
+<td><code>values</code></td>
+<td>token name to value, every token the declaration requires of the
+skin and no other</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The words.</strong> <code>schema/tk-skin.json</code> declares
+every token the <code>tk</code> library reads, once: its name (the
+<code>ZYNTHIAN_UI_*</code> variable zynthian-ui reads), its type
+(<code>colour</code>, <code>font</code>, <code>word</code> with its
+values, <code>number</code>, <code>integer</code>), its unit and range
+for a number, what it paints, the omx-panel release it arrived in
+(<code>since</code>), and who reads it: <code>ui</code> (every skin: the
+sixteen colours, the font, the six grid colours,
+<code>ZYNTHIAN_UI_LOOK</code>) or <code>tk-drawing</code> (the Tk
+controller drawing that <code>ZYNTHIAN_UI_LOOK=vintage</code> selects:
+its seven colours and its geometry). A skin that selects that drawing
+carries every <code>tk-drawing</code> token; a skin that draws
+<code>stock</code> carries none (stock reads none). The order of the
+declaration is the order of the preset's lines. Neither the generator
+nor its tests list a token: both read the declaration.</p>
+<p>The geometry tokens, each the constant it replaces (the vintage skin
+carries those values, so its drawing is unchanged):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>Vintage</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_TRAVEL</code></td>
+<td>270</td>
+<td>degrees, the pointer's travel centred on 12 o'clock</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_TICKS</code></td>
+<td>11</td>
+<td>ticks on the ring, evenly over the travel</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_TICK_OUT</code>, <code>_TICK_IN</code></td>
+<td>0.97, 0.86</td>
+<td>of the knob's radius</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_TICK_WIDTH</code></td>
+<td>0.018</td>
+<td>of the knob's diameter</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_RIM</code></td>
+<td>0.81</td>
+<td>of the radius</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_SHADE_DROP</code></td>
+<td>1/48 (0.020833333333333332)</td>
+<td>of the diameter, the drop shadow's offset</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_SHADE_ALPHA</code></td>
+<td>128</td>
+<td>of 255</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_KNURL</code>, <code>_KNURL_LINES</code></td>
+<td>0.73, 24</td>
+<td>of the radius; lines round the knurl</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_CAP</code>, <code>_CAP_STEPS</code>,
+<code>_CAP_SHRINK</code></td>
+<td>0.70, 24, 0.95</td>
+<td>of the radius; the gradient's discs; how far the last disc
+shrinks</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_CAP_FOCUS_X</code>,
+<code>_CAP_FOCUS_Y</code></td>
+<td>0.35, 0.3</td>
+<td>of the cap's box, where its highlight sits</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_POINTER_FROM</code>,
+<code>_POINTER_TO</code></td>
+<td>0.21, 0.63</td>
+<td>of the radius</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_POINTER_WIDTH</code>,
+<code>_POINTER_WALL</code></td>
+<td>0.05, 0.025</td>
+<td>of the radius</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_KNOB_POINTER_SHADE</code>,
+<code>_POINTER_LIGHT</code></td>
+<td>0.5, 0.25</td>
+<td>the walls' mix toward black and white</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_KNOB_MARKER_GAP</code>, <code>_MARKER_ARC</code>,
+<code>_MARKER_LINE</code></td>
+<td>2, 12, 0.03</td>
+<td>px outside the tick ring; degrees; of the radius</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_SWITCH_HEIGHT</code>, <code>_LENGTH</code>,
+<code>_RAISE</code>, <code>_THUMB_PAD</code>,
+<code>_TEXT_DROP</code></td>
+<td>0.5, 2, 0.25, 2, 0.5</td>
+<td>of the radius; of the height; of the radius; px; of the radius</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_SELECTOR_HEIGHT</code>, <code>_WIDTH</code>,
+<code>_RAISE</code>, <code>_CORNER</code>, <code>_INSET</code>,
+<code>_TEXT_DROP</code></td>
+<td>0.5, 1.6, 0.25, 0.5, 2, 0.5</td>
+<td>of the radius; of the radius; of the radius; of the height; px; of
+the radius</td>
+</tr>
+<tr class="odd">
+<td><code>ZYNTHIAN_UI_DISPLAY_WIDTH</code>, <code>_HEIGHT</code>,
+<code>_GRID</code>, <code>_GRID_INK</code>, <code>_INSET_OUTER</code>,
+<code>_INSET_INNER</code></td>
+<td>1.8, 0.9, 12, 0.1, 0.5, 0.25</td>
+<td>of the radius; of the radius; px; the grid's mix toward the legend;
+the insets' mix toward black</td>
+</tr>
+<tr class="even">
+<td><code>ZYNTHIAN_UI_FRAME_WIDTH</code></td>
+<td>2</td>
+<td>px, the selection frame</td>
+</tr>
+</tbody>
+</table>
+<p>What stays code: the supersampling factor (how the face is
+anti-aliased, not how it looks) and the legibility floors (a pill or a
+strip is never under 8 px, a line never under 1 or 2 px).</p>
+<p><strong>The generator.</strong>
+<code>omx-panel skin --library tk &lt;skin id | skin directory&gt;</code>
+prints the preset; <code>--list</code> prints the ids of the skins that
+carry a <code>tk</code> file. The preset is the format
+<code>sbin/omx-ui-look.sh</code> applies, byte for byte the same every
+time: the title line, two lines saying it is generated and from what,
+the pin
+(<code># pin sha256:&lt;hex&gt; (sha256 of KEY=value lines below, in order)</code>,
+the generator's own sum), then <code>export KEY="value"</code> in the
+declaration's order. A skin is refused by name, nothing printed, exit 1:
+a token missing, a token the declaration does not know, a value off its
+type, values or range, a <code>tk-drawing</code> token in a skin that
+draws stock, a <code>skin</code> that is not its directory's name, a
+<code>contract</code> of another <code>0.MAJOR</code> or a later
+MINOR.</p>
+<p><strong>The consumers.</strong> zynthian-sys commits each rendering
+as <code>config/ui-looks/&lt;skin id&gt;.sh</code> and holds it equal to
+the generator's output (red on a hand edit, red on a skin with no preset
+or a preset with no skin). zynthian-ui reads every
+<code>tk-drawing</code> token by its name and refuses, by name, a
+<code>vintage</code> preset short of one, as it refuses a short colour
+set: no default is filled in.</p>
+<p><strong>The console was not changed by this section.</strong> Section
+12 rules the question it left open: the <code>nuxt</code> file of a skin
+lives in <code>skins/&lt;skin id&gt;/</code> too.</p>
+<h2
+id="12-the-nuxt-skin-file-one-skin-for-the-console-and-zynthian-owner-2026-11-28">12.
+The <code>nuxt</code> skin file: one skin for the console and Zynthian
+(owner, 2026-11-28)</h2>
+<p>The owner ruled one skin for both hosts: the console's colours, its
+font and its controllers' finish (the knob's metal, the switch, the
+display) come from the same skin that renders Zynthian's look preset.
+Until then the console's <code>tokens.css</code> took the roles'
+defaults of <code>schema/look-roles.json</code> (through
+<code>emitLook</code>) and kept the finish metal as literals of its own
+source sheet, so a new skin changed Zynthian and left the console as it
+was. This section amends decision 4 for <code>nuxt</code>, as section 11
+did for <code>tk</code>: the <code>nuxt</code> library's per-library
+file lives in this repository, keyed by the same skin id. Decision 1
+stands: the two files of one skin share no token. Each states its values
+in its library's own words (a CSS custom property here, a
+<code>ZYNTHIAN_UI_*</code> variable there); the skin is one directory,
+<code>skins/&lt;skin id&gt;/</code>, and one id, not one file.</p>
+<p><strong>Where it lives.</strong>
+<code>skins/&lt;skin id&gt;/nuxt.json</code>, beside
+<code>tk.json</code>, for every house skin the console draws
+(<code>vintage</code> today; <code>stock</code> is Zynthian's own and
+has no <code>nuxt</code> file).
+<code>examples/house-skins/brass/nuxt.json</code> is the demonstration
+skin's, so one example changes both hosts. The file holds:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>skin</code></td>
+<td>the skin id, the directory's name</td>
+</tr>
+<tr class="even">
+<td><code>library</code></td>
+<td><code>nuxt</code></td>
+</tr>
+<tr class="odd">
+<td><code>contract</code></td>
+<td>the omx-panel <code>0.MAJOR.MINOR</code> of
+<code>schema/nuxt-skin.json</code> it was written against (section 4.3's
+rule)</td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td>one line, what the skin is</td>
+</tr>
+<tr class="odd">
+<td><code>look</code></td>
+<td>the four axes the skin's values paint, <code>theme</code>,
+<code>accent</code>, <code>finish</code>, <code>style</code>, each a
+word the console has (decision 7: the axes stay the user's, a skin sets
+their defaults)</td>
+</tr>
+<tr class="even">
+<td><code>values</code></td>
+<td>token name to value, every token the declaration requires and no
+other</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The words.</strong> <code>schema/nuxt-skin.json</code>
+declares the library's tokens once, in two parts. The first is by
+reference: every colour role of <code>schema/look-roles.json</code> and
+its font pair (<code>--font-ui</code>, <code>--font-file</code>); the
+declaration names the file and lists none of them, so a role added there
+is a token of every <code>nuxt</code> skin the same day. The second is
+the console's chrome, which the role file says is not a role ("finish
+and selection colours ... are a host's chrome"): the ground
+(<code>--bg</code>), the meter's unlit track
+(<code>--meter-track</code>), the display's grid and the fader's slot
+(<code>--glass-grid</code>, <code>--fader-slot</code>), the controllers'
+painted lines (<code>--fader-cap-line</code>, <code>--cap-legend</code>)
+and the ten finish tokens of the metal (<code>--knob-face</code>,
+<code>--knob-edge</code>, <code>--knob-cap-hi</code>,
+<code>--knob-knurl</code>, <code>--fader-cap</code>,
+<code>--fader-cap-ridge</code>, <code>--fader-cap-groove</code>,
+<code>--btn-face</code>, <code>--toggle-face</code>,
+<code>--screw</code>). Each carries its type (<code>colour</code>:
+<code>#rgb</code>, <code>#rrggbb</code>, <code>rgb()</code> or
+<code>rgba()</code>; <code>font</code>; <code>file</code>), what it
+paints and the release it arrived in.</p>
+<p><strong>The generator.</strong>
+<code>omx-panel skin --library nuxt &lt;skin id | skin directory&gt;</code>
+prints the console's token set as JSON, the same bytes every time: a
+generated <code>$comment</code>, <code>skin</code>, the four axes, and
+<code>tokens</code>, the roles in the role file's order, then the font
+pair, then the chrome in the declaration's order. It is the shape
+<code>emitLook</code> printed (the four axes and a flat
+<code>tokens</code> map), so the console's generator reads one in place
+of the other. The package exports the same as a function,
+<code>@openmixer/omx-panel/skin</code>'s
+<code>emitSkin('nuxt', &lt;skin id | directory&gt;)</code>, returning
+that text or throwing with every refusal. <code>--list</code> prints the
+ids of the skins that carry a <code>nuxt</code> file. A skin is refused
+by name, nothing printed, exit 1: a token missing, a token the
+declaration does not know, a value off its type (a brace or a semicolon
+is off every type: the value is written into a sheet), an axis missing,
+a <code>skin</code> that is not its directory's name, a
+<code>contract</code> of another <code>0.MAJOR</code> or a later
+MINOR.</p>
+<p><strong>The vintage skin is the roles' defaults.</strong>
+<code>skins/vintage/nuxt.json</code> values every role and the font at
+the default <code>schema/look-roles.json</code> gives it and names the
+role file's <code>look</code>; <code>test/skin-nuxt.test.mjs</code>
+holds them equal, so the two cannot drift while the role file keeps its
+defaults (the renderer and the MOD GUI read them). The chrome is the
+console's aluminium finish and dark theme as its sheet declared them on
+2026-11-28, so the console's sheet generated from the vintage skin is
+the sheet it had.</p>
+<p><strong>The consumer.</strong> The console's token generator reads
+the skin through the installed package
+(<code>emitSkin('nuxt', 'vintage')</code>, the skin a fresh install
+selects, decision 2) and fills the <code>@look</code> slots of its own
+source sheet with it. The slot law is unchanged: every name the skin
+publishes is a slot where the skin's axes win, so a console literal for
+one is refused by name, and a hand edit of the generated sheet is red
+against the generator's output.</p>
+<h2
+id="13-the-house-skins-shared-part-and-the-styles-every-client-reads-omx-panel288-2026-11-30">13.
+The house skin's shared part, and the styles every client reads
+(omx-panel#288, 2026-11-30)</h2>
+<p>Step 2 of section 8, the part every client needs to draw one skin:
+the shared <code>skin.json</code> of section 4.1 lives beside the
+per-library files, <code>skins/&lt;skin id&gt;/skin.json</code>, for
+<code>default</code>, <code>vintage</code> and <code>3d</code>; its
+shape is <code>schema/house-skin.schema.json</code> and its
+<code>styles</code> are held to the <code>look</code> domain by
+<code>omx-panel look check --skins skins</code> (every kind named, every
+style listed; <code>make look-gate</code>). <code>stock</code> gets its
+<code>skin.json</code> when its words are added from the <code>tk</code>
+library's inventory (section 7); until then it has none, and its
+renderings carry no styles.</p>
+<p>Each per-library rendering carries the skin's kind -&gt; style map,
+the one thing libraries share (decision 1), so a client reads its skin's
+styles from the file it already reads and never from a second
+source:</p>
+<ul>
+<li>the <code>tk</code> preset adds, after the token lines and inside
+the pin, one
+<code>export ZYNTHIAN_UI_STYLE_&lt;KIND&gt;="&lt;style&gt;"</code> per
+kind in <code>LOOK_KINDS</code> order (<code>&lt;KIND&gt;</code> the
+kind upper-cased, <code>-</code> as <code>_</code>:
+<code>ZYNTHIAN_UI_STYLE_ON_OFF</code>); zynthian-ui's controller picks
+each drawing from them (section 8, PR #114's row) and claims its styles
+in its own <code>library.json</code>;</li>
+<li>the <code>nuxt</code> token set adds <code>styles</code>, the same
+map, after <code>tokens</code>; the console's atoms draw the style their
+kind is mapped to (section 8, the <code>SURFACE_STYLES</code> row).</li>
+</ul>
+<p>A skin whose <code>skin.json</code> fails the gate renders nothing
+(exit 1, the gate's codes). A skin with no <code>skin.json</code>
+renders as before.</p>
+</body>
+</html>

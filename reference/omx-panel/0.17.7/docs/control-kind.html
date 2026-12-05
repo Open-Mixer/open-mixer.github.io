@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The kind of a scanned control</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-kind-of-a-scanned-control">The kind of a scanned
+control</h1>
+<p>A <code>built</code> or <code>scanned</code> descriptor writes the
+kind from what the plugin states, and the plugin's formats state it in
+different words: LV2 has <code>lv2:toggled</code>,
+<code>lv2:enumeration</code> and <code>lv2:integer</code>; CLAP has
+<code>CLAP_PARAM_IS_ENUM</code> and <code>CLAP_PARAM_IS_STEPPED</code>
+and no boolean, so a CLAP plugin states a switch as a stepped parameter
+from 0 to 1 and in no other way (omx-plugins' CLAP face,
+<code>lib/omx_clap_face.c</code>, flags its toggles so and nothing
+more). One rule, read in this order, decides the kind for every format
+and every reader. Control kinds are panel vocabulary, so the rule is
+omx-panel's (it moved here from omx-contract's draft, #153): omx-panel's
+own readers (the LV2 group inference,
+<code>tools/group-infer.mjs</code>, and the group model over a
+descriptor, <code>tools/group-model.mjs</code>) apply it, and the other
+readers (plugin-hostd's <code>describe</code>, openmixer's catalog) hold
+themselves to the vectors below.</p>
+<p>The inputs are what the plugin states for the control: whether it is
+an <strong>enumeration</strong> (<code>CLAP_PARAM_IS_ENUM</code>,
+<code>lv2:enumeration</code>), whether it is <strong>toggled</strong>
+(<code>lv2:toggled</code>; CLAP has no such flag), whether it is
+<strong>stepped</strong> (<code>CLAP_PARAM_IS_STEPPED</code>,
+<code>lv2:integer</code>), the <strong>scale word</strong> of its
+parameter-contract entry when it has one
+(<code>org.openmixer.param-contract/1</code>, an id of
+<code>PARAM_SCALES</code>), its <strong><code>min</code></strong>,
+<strong><code>max</code></strong>, its
+<strong><code>step</code></strong> when the contract entry states one
+(none, or 0, is one step per unit, CLAP's integer step), and its
+<strong><code>default</code></strong>.</p>
+<ol type="1">
+<li>An enumeration is a <code>choice</code>, whatever its range. The
+enumeration flag is what tells a choice from a switch: a two-option
+choice over 0..1 is a choice, and a face that leaves the flag off has
+stated a switch.</li>
+<li>Else a toggled control is a <code>toggle</code>.</li>
+<li>Else the control's scale is its contract scale word when it states
+one, else <code>stepped</code> when it is flagged stepped, else what the
+format states (<code>log</code> for LV2 <code>pprops:logarithmic</code>;
+<code>unknown</code> for the rest). The contract entry is the plugin's
+fuller statement, so its word wins over the flag: a parameter flagged
+stepped whose contract entry says <code>linear</code> is a linear
+travel, and a contract entry saying <code>stepped</code> with no flag is
+stepped.</li>
+<li>A stepped control with exactly two positions, <code>min</code>
+exactly 0 and <code>max</code> exactly 1, is a <code>toggle</code>: that
+is a boolean in CLAP's words. Two positions means no <code>step</code>,
+or a <code>step</code> of exactly 1; a step of 0.25 over 0..1 is five
+positions, a stepped travel. 0..2, 1..2 and -1..0 are stepped travels: a
+boolean's positions are 0 and 1, not any two integers.</li>
+<li>Else the control is a <code>travel</code> with that scale.</li>
+</ol>
+<p>A <code>toggle</code>'s <code>default</code> is <code>true</code>
+when the stated default is not 0, <code>false</code> when it is 0. The
+off position is exactly 0 and every other value is on: LV2's law for a
+toggled port (zero is off, anything else is on), and the one law a
+reader needs for both formats. No midpoint is invented: a default of 0.5
+is no position of a two-position control, and it is on as any non-zero
+value is. Readers that compared the default with 0.5 and readers that
+compared it with 0 disagreed on a default such as 0.3; this rule ends
+that.</p>
+<p><code>schema/control-kind-vectors.json</code> holds one row per case:
+the inputs, the kind the rule gives and, for a toggle, its
+<code>default</code>; for a travel, its scale when the rule fixes it. It
+is hand-written, validated against
+<code>schema/control-kind-vectors.schema.json</code>, held to the rule
+by <code>tools/control-kind.mjs</code>
+(<code>@openmixer/omx-panel/control-kind</code>,
+<code>controlKind(stated)</code>), and shipped as
+<code>@openmixer/omx-panel/control-kind-vectors.json</code> and
+<code>@openmixer/omx-panel/control-kind-vectors.schema.json</code>
+(installed under <code>&lt;datadir&gt;/omx-panel/schema/</code>), the
+files every reader's own test is held to. It is no declaration: no
+domain carries it. <em>Test:
+<code>test/control-kind.test.mjs</code>.</em></p>
+</body>
+</html>

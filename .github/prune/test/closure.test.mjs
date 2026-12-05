@@ -118,7 +118,7 @@ test('deb: the install check names the older dependency build beside the package
   const pkgs = parsePackages(DEB, 'debian/bookworm');
   const r = selectRepo(pkgs, KEEP_HOSTD, { newest: 1 });
   const plan = path.join(dir, 'plan.json');
-  fs.writeFileSync(plan, JSON.stringify({ keep: r.keep.map((k) => ({ ...k, path: `deb/debian/bookworm/${k.file}` })) }));
+  fs.writeFileSync(plan, JSON.stringify({ keep: r.keep.map((k) => ({ ...k, path: `deb/debian/bookworm/${k.file}` })), delete: r.delete }));
   const out = spawnSync('node', [expect, '--plan', plan, '--format', 'deb', '--repo', 'debian/bookworm', '--arch', 'amd64'], { encoding: 'utf8' });
   assert.equal(out.status, 0, out.stderr);
   assert.ok(out.stdout.split('\n').includes('install plugin-hostd-contract=0.18.0,omx-clap-core-contract=0.29.0'), out.stdout);

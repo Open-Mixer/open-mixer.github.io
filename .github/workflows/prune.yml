@@ -4,7 +4,7 @@ name: Prune the package repository
 # ruling of 2026-11-08, newest 2 since 2026-11-18) plus the pinned versions, and removes everything else. Run by hand, from main. The pinned
 # versions are keep.yml's, the generated channel/keep-list.txt of Open-Mixer/.github (the pins of the worker
 # image, the Zynthian omx-track install sets, plugin-qualify and .github/pins.txt, one line each naming its pin;
-# a line the channel does not serve fails the plan) and the ones openmixer's main and integration/* branches pin (.github/pins.txt, the @openmixer
+# a line the channel does not serve is a note: it protects nothing) and the ones openmixer's main and integration/* branches pin (.github/pins.txt, the @openmixer
 # specifiers of packages/*/package.json and pnpm-lock.yaml), read by .github/prune/pins.mjs; a plan that would
 # delete a pinned version fails, and so does one that leaves a kept package uninstallable (a dependency, a rich
 # range like (a >= 1 with a < 2) included, whose only satisfier it deletes).
@@ -17,7 +17,7 @@ name: Prune the package repository
 # An entry name@version:<cell> drops only that cell's builds of the version, nothing in any other suite, release
 # or architecture, and not the source:
 #   deb  name@version:<suite>/<arch>        suite trixie|bookworm, arch amd64|arm64|all
-#   rpm  name@version:fedora/<rel>/<arch>   arch x86_64|aarch64|noarch
+#   rpm  name@version:fedora/<rel>/<arch>   arch x86_64|aarch64|noarch|src (src: the release's SRPMS of it)
 # e.g. plugin-hostd@0.20.6:trixie/arm64,plugin-hostd-contract@0.20.6:trixie/all. A malformed cell (an unknown
 # suite or architecture, a missing part) stops the plan. The invariant holds per cell: a kept package of that
 # suite or release and architecture whose only satisfier the drop deletes fails the plan, named.
@@ -31,17 +31,31 @@ name: Prune the package repository
 #
 # apply=false (the default) is a dry run: it prints, per package and format, what would be kept and what
 # deleted, writes that plan to the job summary and as an artifact, and changes nothing.
-# apply=true deletes the plan's files from rpm/ and deb/, regenerates and re-signs the dnf metadata and the
-# apt index with the release workflows' own scripts (Open-Mixer/.github publish-rpms and publish-debs), pushes ONE
-# signed commit (the rpm job hands its result to the deb job, which pushes both: one Pages deployment),
-# and then checks that every kept version installs and that the newest of each is what resolves, in every cell of
+# Every plan, dry run or not, is checked BEFORE anything is pushed (#40): every kept version installs and the newest
+# of each is what resolves, from the channel as Pages serves the planned commit with the plan's deletions masked
+# (expect.mjs mask lines: a dnf exclude, an apt pin at -1), so the package manager sees the pruned channel. A kept
+# version that does not install unmasked either is named 'already uninstallable' (not the plan's doing, ruled
+# 2026-11-16); one the masks break fails the check, and the apply never starts. On 2026-12-04 these checks ran
+# after the push (run 47380947702): production served the prune they failed, and it had to be reverted (fbbd744a).
+# apply=true then deletes the plan's files from rpm/ and deb/, regenerates and re-signs the dnf metadata and the
+# apt index with the release workflows' own scripts (Open-Mixer/.github publish-rpms and publish-debs), and pushes ONE
+# signed commit (the rpm job hands its result to the deb job, which pushes both: one Pages deployment). The checks
+# run in every cell of
 # the shared matrix: the check-matrix action of Open-Mixer/.github renders the cells (quick.txt there, the one list:
 # the quick set while OMX_RELEASE_MATRIX is quick, the whole matrix declared in the plan job otherwise), dnf and apt
 # run in each cell's own image, an arm cell on an arm runner. The workflow writes no cell of its own
 # (.github/prune/test/apply-cells.test.mjs).
-# The apply works on the commit the plan was made from or not at all: a publish that lands on main between the
-# plan and the push stops it with nothing pushed (.github/prune/unmoved.sh, checked after each pull, before the
+# The apply works on the tree the plan was made from or not at all: a publish into the pruned tree (<prefix>rpm and
+# <prefix>deb, PRUNED) that lands on main between the plan and the push stops it with nothing pushed; one elsewhere
+# (devel/<wave>, docs) does not (.github/prune/unmoved.sh, checked after each pull, before the
 # metadata is regenerated and before the push), and the prune is run again.
+# tree names the channel tree: . (the channel root, rpm/ and deb/) or staging (staging/rpm and staging/deb, the staging
+# channel: its own dnf repository file and its own apt Label, OpenMixer-Staging, regenerated as promote-wave makes them).
+# batch keeps every deletion outside the N packages (package names) whose deletions are the oldest builds: the
+# backlog goes a few packages per run (owner, 2026-12-03: every channel keeps the newest 2, the rest removed slowly, #35).
+# Apart from the selection, a plan that deletes one of the newest builds of a package is refused, naming it.
+# The schedule: every night, the root at 02:17 UTC and staging at 05:17 UTC, newest 2, batch 10, plan then apply, in the
+# publish concurrency group every channel write shares; a scheduled run's inputs are those, set in the plan job.
 # npm is not pruned: old @openmixer versions stay published (ruled 2026-11-02, #2).
 # Git tags and GitHub releases are not touched.
 #
@@ -51,8 +65,22 @@ name: Prune the package repository
 #   OPENMIXER_READ_TOKEN             reads the console repository, whose pins this prune keeps, while that repository is not public
 
 on:
+  schedule:
+    # the root, then staging: three hours apart, so one run is done before the next queues (a second pending run of
+    # the publish group would cancel the first, ops trap 2026-12-01)
+    - cron: '17 2 * * *'
+    - cron: '17 5 * * *'
   workflow_dispatch:
     inputs:
+      tree:
+        description: 'The channel tree: . (the root, rpm/ and deb/) or staging (staging/rpm and staging/deb).'
+        type: choice
+        options: ['.', 'staging']
+        default: '.'
+      batch:
+        description: 'Prune only the N packages whose deletable builds are oldest (empty: every package). The schedule uses 10.'
+        type: string
+        default: ''
       apply:
         description: 'Delete for real. false only prints what would be deleted.'
         type: boolean
@@ -80,6 +108,12 @@ jobs:
     timeout-minutes: 15
     outputs:
       sha: ${{ steps.plan.outputs.sha }}
+      tree: ${{ steps.run.outputs.tree }}
+      prefix: ${{ steps.run.outputs.prefix }}
+      apply: ${{ steps.run.outputs.apply }}
+      newest: ${{ steps.run.outputs.newest }}
+      batch: ${{ steps.run.outputs.batch }}
+      drop: ${{ steps.run.outputs.drop }}
       rpm: ${{ steps.cells.outputs.rpm }}
       rpm-count: ${{ steps.cells.outputs.rpm-count }}
       deb: ${{ steps.cells.outputs.deb }}
@@ -87,6 +121,17 @@ jobs:
       cells: ${{ steps.published.outputs.list }}
     steps:
       - uses: actions/checkout@v4
+      # what this run prunes: a dispatch's inputs, or the schedule's (#35): one cron per tree, newest 2, batch 10, applied
+      - id: run
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          IN_TREE: ${{ inputs.tree }}
+          IN_APPLY: ${{ inputs.apply }}
+          IN_NEWEST: ${{ inputs.newest }}
+          IN_BATCH: ${{ inputs.batch }}
+          IN_DROP: ${{ inputs.drop }}
+        run: .github/prune/run-inputs.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -142,12 +187,19 @@ jobs:
       - name: What would be kept and deleted
         id: plan
         env:
-          NEWEST: ${{ inputs.newest }}
-          DROP: ${{ inputs.drop }}
+          NEWEST: ${{ steps.run.outputs.newest }}
+          DROP: ${{ steps.run.outputs.drop }}
+          BATCH: ${{ steps.run.outputs.batch }}
+          TREE: ${{ steps.run.outputs.tree }}
+          APPLY: ${{ steps.run.outputs.apply }}
           CELLS: ${{ steps.published.outputs.list }}
         run: |
           set -o pipefail
-          node .github/prune/select.mjs --keep keep.yml --require-files --pins pins.json --keeplist keep-list.txt --newest "$NEWEST" --drop "$DROP" --tree . --cells "$CELLS" --json plan.json --delete-list | tee plan.txt
+          node .github/prune/select.mjs --keep keep.yml --require-files --pins pins.json --keeplist keep-list.txt --newest "$NEWEST" --drop "$DROP" --batch "$BATCH" --tree "$TREE" --cells "$CELLS" --json plan.json --delete-list | tee plan.txt
+          # the run's one line (#35): what it prunes, where, and the batch
+          node -e 'const p = require("./plan.json"); const n = (f) => p.delete.filter((r) => r.format === f).length;
+            console.log(`prune ${process.env.TREE} apply=${process.env.APPLY} newest=${process.env.NEWEST}: delete rpm ${n("rpm")} deb ${n("deb")}` +
+              (p.batch ? `, batch of ${p.batch.size}: ${p.batch.names.join(" ") || "none"}` : ""))' | tee -a "$GITHUB_STEP_SUMMARY"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git rev-parse HEAD > plan.sha
           { echo '### What openmixer pins'; echo '```'; cat pins.txt; echo '```';
@@ -166,16 +218,20 @@ jobs:
 
   rpm:
     name: Prune rpm/
-    needs: plan
-    if: inputs.apply && github.ref == 'refs/heads/main'
+    # the kept-install checks of the plan, green before anything is deleted (#40); a check is skipped only for a
+    # format the plan has no cell of
+    needs: [plan, verify-dnf, verify-apt]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
       image: fedora:45
     env:
-      NEWEST: ${{ inputs.newest }}
-      DROP: ${{ inputs.drop }}
+      NEWEST: ${{ needs.plan.outputs.newest }}
+      DROP: ${{ needs.plan.outputs.drop }}
       CELLS: ${{ needs.plan.outputs.cells }}
+      # the tree pruned, in the pulled channel: build/channel/. or build/channel/staging
+      CH: build/channel/${{ needs.plan.outputs.tree }}
       OMX_RELEASE_MATRIX: ${{ vars.OMX_RELEASE_MATRIX }}
     steps:
       - name: Install the packaging tools
@@ -213,11 +269,13 @@ jobs:
         with:
           publish-token: ${{ secrets.PAGES_TOKEN }}
           channel: ${{ github.repository }}
+          strip: ${{ needs.plan.outputs.prefix }}rpm
 
       # the plan holds for the planned tree only: a publish that landed since stops the prune (.github/prune/unmoved.sh)
       - name: The tree is the one the plan was made from
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -231,24 +289,28 @@ jobs:
             const p = require("./plan/plan.json");
             for (const f of [...p.delete.map((r) => r.path), ...p.orphans]) if (f.startsWith("rpm/")) console.log(f);
           ' > rpm-delete.txt
-          while IFS= read -r f; do rm -v "build/channel/$f"; done < rpm-delete.txt
+          while IFS= read -r f; do rm -v "$CH/$f"; done < rpm-delete.txt
           # what is left in the per-release trees is exactly what the plan keeps (the release package beside them stays)
           diff <(node -e 'for (const r of require("./plan/plan.json").keep) if (r.path.startsWith("rpm/")) console.log(r.path)' | sort) \
-               <(cd build/channel && find rpm/fedora -name '*.rpm' | sort)
+               <(cd "$CH" && find rpm/fedora -name '*.rpm' | sort)
 
       - name: Main has not moved since the plan, before the metadata is regenerated
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
       # only a plan that deletes an rpm regenerates and re-signs; a deb-only plan hands the tree over as served
       # (.github/prune/rpm-metadata.sh, ruled 2026-11-16)
       - name: Regenerate and sign the metadata
-        run: .self/.github/prune/rpm-metadata.sh build/channel rpm-delete.txt "$OPENMIXER_GPG_KEY_ID" .fmx/.github/actions/publish-rpms/publish-tree.sh
+        run: |
+          # staging serves its own repository file, as promote-wave regenerates it (publish-rpms REPO_FILE)
+          if [ "$CH" = build/channel/staging ]; then export REPO_FILE=$PWD/.fmx/packaging/staging/openmixer-staging.repo; fi
+          .self/.github/prune/rpm-metadata.sh "$CH" rpm-delete.txt "$OPENMIXER_GPG_KEY_ID" .fmx/.github/actions/publish-rpms/publish-tree.sh
 
       - name: The pruned tree has nothing left to delete
-        run: node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --tree build/channel --only rpm --cells "$CELLS" --expect-clean
+        run: node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --batch-from plan/plan.json --tree "$CH" --only rpm --cells "$CELLS" --expect-clean
 
       # nothing is pushed here: the deb job pushes rpm and deb in ONE signed commit, so Pages deploys once (three
       # deploys timed out at the 10-minute limit on 2026-11-07). What this job changed is the deletions and the
@@ -257,9 +319,9 @@ jobs:
       - name: Hand the pruned rpm tree to the deb job
         run: |
           set -euo pipefail
-          cp rpm-delete.txt build/channel/.rpm-delete.txt
+          cp rpm-delete.txt "$CH/.rpm-delete.txt"
           # shellcheck disable=SC2046 # one word per repodata directory: the tree's paths hold no space
-          tar -C build/channel -czf rpm-handover.tgz .rpm-delete.txt $(cd build/channel && find rpm -type d -name repodata)
+          tar -C "$CH" -czf rpm-handover.tgz .rpm-delete.txt $(cd "$CH" && find rpm -type d -name repodata)
           ls -l rpm-handover.tgz
       - uses: actions/upload-artifact@v4
         with:
@@ -269,8 +331,9 @@ jobs:
 
   deb:
     name: Prune deb/
-    needs: [plan, rpm]
-    if: inputs.apply && github.ref == 'refs/heads/main'
+    # the push: after the rpm half, and only on the checks the rpm half needed too (#40)
+    needs: [plan, rpm, verify-dnf, verify-apt]
+    if: ${{ needs.rpm.result == 'success' && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -281,9 +344,11 @@ jobs:
       run:
         shell: bash
     env:
-      NEWEST: ${{ inputs.newest }}
-      DROP: ${{ inputs.drop }}
+      NEWEST: ${{ needs.plan.outputs.newest }}
+      DROP: ${{ needs.plan.outputs.drop }}
       CELLS: ${{ needs.plan.outputs.cells }}
+      # the tree pruned, in the pulled channel: build/channel/. or build/channel/staging
+      CH: build/channel/${{ needs.plan.outputs.tree }}
     steps:
       - name: Install the packaging tools
         run: apt-get update -qq && apt-get install -y --no-install-recommends apt-utils gnupg git curl ca-certificates findutils dpkg-dev
@@ -319,6 +384,7 @@ jobs:
         with:
           publish-token: ${{ secrets.PAGES_TOKEN }}
           channel: ${{ github.repository }}
+          strip: ${{ needs.plan.outputs.prefix }}rpm
 
       # 2026-11-09: this pull came an hour after the plan and held a release's rpms; the rpm half laid the
       # metadata of the planned tree over them and the push dropped them from dnf. The rpm half describes the
@@ -326,6 +392,7 @@ jobs:
       - name: The pull is the tree the plan was made from
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -338,18 +405,18 @@ jobs:
       - name: Apply the rpm half
         run: |
           set -euo pipefail
-          tar -C build/channel -xzf handover/rpm-handover.tgz
-          while IFS= read -r f; do rm -v "build/channel/$f"; done < build/channel/.rpm-delete.txt
-          rm build/channel/.rpm-delete.txt
+          tar -C "$CH" -xzf handover/rpm-handover.tgz
+          while IFS= read -r f; do rm -v "$CH/$f"; done < "$CH/.rpm-delete.txt"
+          rm "$CH/.rpm-delete.txt"
           # staged now; channel-push commits the staged rpm tree together with the deb tree
-          git -C build/channel add -A rpm
-          test -n "$(find build/channel/rpm -name repomd.xml | head -1)" || { echo "::error::the handover carried no repodata"; exit 1; }
+          git -C build/channel add -A "${{ needs.plan.outputs.prefix }}rpm"
+          test -n "$(find "$CH/rpm" -name repomd.xml | head -1)" || { echo "::error::the handover carried no repodata"; exit 1; }
 
       # the apt half is planned again on the pulled tree and must match
       - name: The tree is the one the plan was made from
         run: |
           set -euo pipefail
-          node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --tree build/channel --only deb --cells "$CELLS" --json now.json > /dev/null
+          node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --batch-from plan/plan.json --tree "$CH" --only deb --cells "$CELLS" --json now.json > /dev/null
           node -e '
             const a = require("./plan/plan.json"), b = require("./now.json");
             const pick = (p) => JSON.stringify({ keep: p.keep.filter((r) => r.format === "deb").map((r) => r.path).sort(),
@@ -369,40 +436,44 @@ jobs:
             const p = require("./plan/plan.json");
             for (const f of [...p.delete.map((r) => r.path), ...p.orphans]) if (f.startsWith("deb/")) console.log(f);
           ' > deb-delete.txt
-          while IFS= read -r f; do rm -v "build/channel/$f"; done < deb-delete.txt
+          while IFS= read -r f; do rm -v "$CH/$f"; done < deb-delete.txt
           diff <(node -e 'for (const r of require("./plan/plan.json").keep) if (r.path.startsWith("deb/")) console.log(r.path)' | sort) \
-               <(cd build/channel && find deb/debian -name '*.deb' | sort)
+               <(cd "$CH" && find deb/debian -name '*.deb' | sort)
 
       - name: Main has not moved since the plan, before the index is regenerated
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
       - name: Regenerate and sign the index
         env:
-          CHANGELOGS_URL: https://www.openmixer.org/deb/changelogs
+          CHANGELOGS_URL: https://www.openmixer.org/${{ needs.plan.outputs.prefix }}deb/changelogs
         run: |
           set -euo pipefail
+          # staging's Release files carry its own Label, the one its apt pin names (promote-wave's publish)
+          if [ "$CH" = build/channel/staging ]; then export LABEL=OpenMixer-Staging; fi
           # publish-tree.sh takes <suite>/<package>.deb; given the kept packages it adds nothing and rewrites
           # Packages, Release, InRelease and Release.gpg of every suite
-          for suite in build/channel/deb/debian/*/; do
-            s=$(basename "$suite"); mkdir -p "staging/$s"
-            find "$suite" -name '*.deb' -exec cp -t "staging/$s" {} +
+          for suite in "$CH"/deb/debian/*/; do
+            s=$(basename "$suite"); mkdir -p "kept-debs/$s"
+            find "$suite" -name '*.deb' -exec cp -t "kept-debs/$s" {} +
           done
-          .fmx/.github/actions/publish-debs/publish-tree.sh build/channel/deb staging "$OPENMIXER_GPG_KEY_ID"
-          for d in build/channel/deb/debian/*/; do
+          .fmx/.github/actions/publish-debs/publish-tree.sh "$CH/deb" kept-debs "$OPENMIXER_GPG_KEY_ID"
+          for d in "$CH"/deb/debian/*/; do
             test -s "$d/InRelease" || { echo "::error::$d has no signed index"; exit 1; }
           done
 
       - name: The pruned tree has nothing left to delete
-        run: node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --tree build/channel --only deb --cells "$CELLS" --expect-clean
+        run: node .self/.github/prune/select.mjs --keep .self/keep.yml --pins plan/pins.json --keeplist plan/keep-list.txt --newest "$NEWEST" --drop "$DROP" --batch-from plan/plan.json --tree "$CH" --only deb --cells "$CELLS" --expect-clean
 
       # the last check before the push; after it, a moved main refuses the push as not a fast-forward (its parent
       # is the planned commit), and channel-push has no rebuild here and never forces: a lost race fails the job
       - name: Main has not moved since the plan, before the push
         env:
           PLANNED: ${{ needs.plan.outputs.sha }}
+          PRUNED: ${{ needs.plan.outputs.prefix }}rpm ${{ needs.plan.outputs.prefix }}deb
           PUBLISH_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: .self/.github/prune/unmoved.sh build/channel "$PLANNED"
 
@@ -412,12 +483,13 @@ jobs:
           site-gpg-key: ${{ secrets.SITE_GPG_KEY }}
           channel: ${{ github.repository }}
           tag: prune-${{ github.run_id }}
-          what: deb
+          what: ${{ needs.plan.outputs.prefix }}deb
 
   verify-dnf:
     name: Kept RPMs install (fc${{ matrix.cell.fedora }} ${{ matrix.cell.arch }})
-    needs: [plan, deb]
-    if: inputs.apply && github.ref == 'refs/heads/main' && needs.plan.outputs.rpm-count != '0'
+    # the plan's check, before any push (#40): it changes nothing, so a dry run is checked too
+    needs: [plan]
+    if: needs.plan.outputs.rpm-count != '0'
     runs-on: ${{ matrix.cell.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
@@ -427,9 +499,11 @@ jobs:
       matrix:
         cell: ${{ fromJSON(needs.plan.outputs.rpm) }}
     env:
-      DROP: ${{ inputs.drop }}
+      DROP: ${{ needs.plan.outputs.drop }}
       FEDORA: ${{ matrix.cell.fedora }}
       ARCH: ${{ matrix.cell.arch }}
+      # the tree's path in the channel and its URL: empty for the root, staging/ for staging
+      PREFIX: ${{ needs.plan.outputs.prefix }}
     steps:
       - run: dnf install -y --setopt=install_weak_deps=False git curl findutils diffutils
       - uses: actions/setup-node@v4
@@ -437,51 +511,76 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # the commit the plan was made from: its metadata is what Pages must serve for the masks to mean the plan
+          ref: ${{ needs.plan.outputs.sha }}
           sparse-checkout: |
             keep.yml
             .github/prune
-            rpm/fedora/${{ matrix.cell.fedora }}/${{ matrix.cell.arch }}/repodata/repomd.xml
-            rpm/fedora/${{ matrix.cell.fedora }}/noarch/repodata/repomd.xml
+            ${{ needs.plan.outputs.prefix }}rpm/fedora/${{ matrix.cell.fedora }}/${{ matrix.cell.arch }}/repodata/repomd.xml
+            ${{ needs.plan.outputs.prefix }}rpm/fedora/${{ matrix.cell.fedora }}/noarch/repodata/repomd.xml
           sparse-checkout-cone-mode: false
+      # a cell the tree does not serve (staging has no index for every cell of the matrix) has nothing to check
+      - id: served
+        run: |
+          if [ -s "${PREFIX}rpm/fedora/$FEDORA/$ARCH/repodata/repomd.xml" ]; then echo served=true >> "$GITHUB_OUTPUT"
+          else echo "the ${PREFIX:-root }tree serves no fedora/$FEDORA/$ARCH: nothing to check"; fi
       - uses: actions/download-artifact@v4
         with:
           name: prune-plan
           path: plan
-      - name: Wait for Pages to serve the pruned metadata
+      - name: Wait for Pages to serve the planned tree's metadata
+        if: steps.served.outputs.served == 'true'
         run: |
-          # ends on the repomd revision the prune published; a slow publish is waited for, to the deadline
+          # ends on the repomd revision of the planned commit; a slow publish is waited for, to the deadline
           for d in "$ARCH" noarch; do
-            node .github/prune/await.mjs "https://www.openmixer.org/rpm/fedora/$FEDORA/$d/repodata/repomd.xml" "rpm/fedora/$FEDORA/$d/repodata/repomd.xml" 3000 10 || exit 1
+            test -s "${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" || continue
+            node .github/prune/await.mjs "https://www.openmixer.org/${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" "${PREFIX}rpm/fedora/$FEDORA/$d/repodata/repomd.xml" 3000 10 || exit 1
           done
       - name: Every kept version installs, and the newest resolves
+        if: steps.served.outputs.served == 'true'
         run: |
           set -uo pipefail
           # the channel is set up the way a user does it: the release package from its fixed URL. It stays
           # installed: removing it in the loop below would take the repository away from every later package.
           dnf -y install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm >/dev/null
+          repos=(--repo openmixer --repo openmixer-noarch)
+          if [ -n "$PREFIX" ]; then
+            # staging beside the real channel, as a tester adds it: its served repository file (priority 10)
+            curl -fsSL -o /etc/yum.repos.d/openmixer-staging.repo https://www.openmixer.org/staging/rpm/openmixer-staging.repo
+            repos=(--repo openmixer-staging --repo openmixer-staging-noarch)
+          fi
           dnf -y makecache
           node .github/prune/expect.mjs --plan plan/plan.json --format rpm --repo "fedora/${{ matrix.cell.fedora }}" --arch "${{ matrix.cell.arch }}" > expect.txt
           # drop mode removed named versions only: the other builds were not touched, so the check is the newest
-          if [ -n "$DROP" ]; then grep '^newest' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          if [ -n "$DROP" ]; then grep -E '^(newest|mask) ' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          # the plan's deletions in this cell, excluded: dnf sees the channel as the plan leaves it
+          mask=()
+          masked=$(awk '$1 == "mask" {print $2}' expect.txt | paste -sd, -)
+          if [ -n "$masked" ]; then mask=(--exclude="$masked"); fi
+          echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in fedora/$FEDORA $ARCH"
           fail=0
           while read -r what a b; do
-            if [ "$what" = install ]; then
-              case $a in openmixer-release-*) echo "installs   $a (the channel's own setup)"; continue ;; esac
-              if dnf -y install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; then echo "installs   $a"
-              else echo "::error::$a does not install"; fail=1; fi
-            else
-              # repoquery prints the latest build of each arch: the newest is taken across them, by rpm's comparison
-              got=$(dnf repoquery -q --repo openmixer --repo openmixer-noarch --latest-limit=1 "$a" | node .github/prune/newest-evr.mjs "$a")
-              if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi
-            fi
+            case $what in
+              install)
+                case $a in openmixer-release-*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                if dnf -y "${mask[@]}" install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; then echo "installs   $a"
+                # it does not install from the channel as served either: not the plan's doing, named (ruled 2026-11-16)
+                elif ! { dnf -y install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; }; then echo "::warning::already uninstallable, unchanged: $a does not install from the channel as served either"
+                else echo "::error::$a does not install once the plan's deletions are gone"; fail=1; fi ;;
+              newest)
+                # repoquery prints the latest build of each arch: the newest is taken across them, by rpm's comparison
+                got=$(dnf repoquery -q "${repos[@]}" "${mask[@]}" --latest-limit=1 "$a" | node .github/prune/newest-evr.mjs "$a")
+                if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi ;;
+              mask) ;;
+              *) echo "::error::expect.mjs line not understood: $what $a $b"; fail=1 ;;
+            esac
           done < expect.txt
           exit $fail
 
   verify-apt:
     name: Kept DEBs install (${{ matrix.cell.suite }} ${{ matrix.cell.arch }})
-    needs: [plan, deb]
-    if: inputs.apply && github.ref == 'refs/heads/main' && needs.plan.outputs.deb-count != '0'
+    needs: [plan]
+    if: needs.plan.outputs.deb-count != '0'
     runs-on: ${{ matrix.cell.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
@@ -494,8 +593,9 @@ jobs:
       run:
         shell: bash
     env:
-      DROP: ${{ inputs.drop }}
+      DROP: ${{ needs.plan.outputs.drop }}
       SUITE: ${{ matrix.cell.suite }}
+      PREFIX: ${{ needs.plan.outputs.prefix }}
     steps:
       - run: apt-get update -qq && apt-get install -y --no-install-recommends git curl ca-certificates
       - uses: actions/setup-node@v4
@@ -503,24 +603,32 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # the commit the plan was made from: its metadata is what Pages must serve for the masks to mean the plan
+          ref: ${{ needs.plan.outputs.sha }}
           sparse-checkout: |
             keep.yml
             .github/prune
-            deb/debian/${{ matrix.cell.suite }}/InRelease
+            ${{ needs.plan.outputs.prefix }}deb/debian/${{ matrix.cell.suite }}/InRelease
           sparse-checkout-cone-mode: false
+      # a suite the tree does not serve (staging is trixie only) has nothing to check
+      - id: served
+        run: |
+          if [ -s "${PREFIX}deb/debian/$SUITE/InRelease" ]; then echo served=true >> "$GITHUB_OUTPUT"
+          else echo "the ${PREFIX:-root }tree serves no $SUITE: nothing to check"; fi
       - uses: actions/download-artifact@v4
         with:
           name: prune-plan
           path: plan
-      - name: Wait for Pages to serve the pruned index
+      - name: Wait for Pages to serve the planned tree's index
+        if: steps.served.outputs.served == 'true'
         run: |
           for _ in $(seq 60); do
-            curl -fsSL "https://www.openmixer.org/deb/debian/$SUITE/InRelease" | cmp -s - "deb/debian/$SUITE/InRelease" && exit 0
+            curl -fsSL "https://www.openmixer.org/${PREFIX}deb/debian/$SUITE/InRelease" | cmp -s - "${PREFIX}deb/debian/$SUITE/InRelease" && exit 0
             sleep 10
           done
-          echo "::error::Pages still serves the old $SUITE index"; exit 1
+          echo "::error::Pages does not serve the planned commit's $SUITE index"; exit 1
       - name: Every kept version installs, and the newest resolves
+        if: steps.served.outputs.served == 'true'
         run: |
           set -uo pipefail
           # the channel is set up the way a user does it: the release package from its fixed URL. A source
@@ -528,21 +636,43 @@ jobs:
           # installed: purging it in the loop below would take the source away from every later package.
           curl -fsSL -o /tmp/openmixer-release.deb https://www.openmixer.org/deb/openmixer-release.deb
           apt-get install -y -qq /tmp/openmixer-release.deb >/dev/null
+          if [ -n "$PREFIX" ]; then
+            # staging beside the real channel, as a tester adds it (docs/release-operations.md of Open-Mixer/.github):
+            # its source under the release package's keyring, and its pin over the real channel's
+            printf 'Types: deb\nURIs: https://www.openmixer.org/staging/deb/debian/%s/\nSuites: ./\nSigned-By: /usr/share/keyrings/openmixer-archive-keyring.asc\n' "$SUITE" \
+              > /etc/apt/sources.list.d/openmixer-staging.sources
+            printf 'Package: *\nPin: release l=OpenMixer-Staging\nPin-Priority: 600\n' > /etc/apt/preferences.d/openmixer-staging.pref
+          fi
           apt-get update -qq
           node .github/prune/expect.mjs --plan plan/plan.json --format deb --repo "debian/${{ matrix.cell.suite }}" --arch "${{ matrix.cell.arch }}" > expect.txt
           # drop mode removed named versions only: the other builds were not touched, so the check is the newest
-          if [ -n "$DROP" ]; then grep '^newest' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          if [ -n "$DROP" ]; then grep -E '^(newest|mask) ' expect.txt > expect.newest && mv expect.newest expect.txt; fi
+          # the plan's deletions in this suite, pinned at -1: apt sees the channel as the plan leaves it
+          pref=/etc/apt/preferences.d/prune-plan.pref
+          awk '$1 == "mask" {printf "Package: %s\nPin: version %s\nPin-Priority: -1\n\n", $2, $3}' expect.txt > "$pref"
+          echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in debian/$SUITE"
           fail=0
           while read -r what a b; do
-            if [ "$what" = install ]; then
-              case $a in openmixer-release=*) echo "installs   $a (the channel's own setup)"; continue ;; esac
-              specs=${a//,/ }
-              # shellcheck disable=SC2086,SC2046 # one word per package
-              if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then echo "installs   $a"
-              else echo "::error::$a does not install"; fail=1; fi
-            else
-              got=$(apt-cache policy "$a" | awk '/Candidate:/ {print $2}')
-              if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi
-            fi
+            case $what in
+              install)
+                case $a in openmixer-release=*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                specs=${a//,/ }
+                # shellcheck disable=SC2086,SC2046 # one word per package
+                if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then echo "installs   $a"
+                else
+                  # unmasked: does it install from the channel as served? if not, it is not the plan's doing (ruled 2026-11-16)
+                  mv "$pref" "$pref.off"
+                  # shellcheck disable=SC2086,SC2046 # one word per package
+                  if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then
+                    echo "::error::$a does not install once the plan's deletions are gone"; fail=1
+                  else echo "::warning::already uninstallable, unchanged: $a does not install from the channel as served either"; fi
+                  mv "$pref.off" "$pref"
+                fi ;;
+              newest)
+                got=$(apt-cache policy "$a" | awk '/Candidate:/ {print $2}')
+                if [ "$got" = "$b" ]; then echo "newest     $a $b"; else echo "::error::$a resolves to '$got', not $b"; fail=1; fi ;;
+              mask) ;;
+              *) echo "::error::expect.mjs line not understood: $what $a $b"; fail=1 ;;
+            esac
           done < expect.txt
           exit $fail

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-clap-host">omx-clap-host</h1>
+<p>omx-clap-host hosts CLAP and LV2 audio plugins without a screen. You
+drive it over a socket with the same text commands as mod-host, and each
+plugin appears in your JACK or PipeWire graph as a client of its own. It
+is for controllers, mixers and stage rigs on Linux that already talk to
+mod-host and want CLAP plugins beside their LV2 ones.</p>
+<p>An LV2 plugin runs natively, through lilv in the host's own process,
+mapped by the LV2 adapter (<code>libomx-clap-lv2</code>). The CLAP
+hosting core is a library of its own, <code>libomx-clap</code>, for
+programs that host CLAP plugins themselves. The host, the core and the
+adapter share one version.</p>
+<h2 id="install">Install</h2>
+<p>Fedora 45 (x86_64, aarch64):</p>
+<pre><code>sudo dnf install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm
+sudo dnf install omx-clap-host</code></pre>
+<p>Debian trixie (amd64, arm64), also Raspberry Pi OS and Zynthian:</p>
+<pre><code>cd /tmp &amp;&amp; curl -fsSLO https://www.openmixer.org/deb/openmixer-release.deb &amp;&amp; sudo apt install ./openmixer-release.deb
+sudo apt update &amp;&amp; sudo apt install omx-clap-host</code></pre>
+<p>To build on the core: <code>omx-clap-devel</code>
+(<code>libomx-clap-dev</code>) and
+<code>pkg-config --cflags --libs omx-clap</code>.</p>
+<h2 id="start">Start</h2>
+<pre><code>omx-clap-scan /usr/lib64/clap/lsp-plugins.clap      # what a CLAP file holds
+omx-clap-host -n -p 5555                            # prints: omx-clap-host ready!</code></pre>
+<p>In another terminal (messages end in a NUL byte):</p>
+<pre><code>send() { printf &#39;%s\0&#39; &quot;$1&quot; | nc -w3 127.0.0.1 5555 | tr &#39;\0&#39; &#39;\n&#39;; }
+send &quot;add clap:/usr/lib64/clap/lsp-plugins.clap#in.lsp-plug.limiter_stereo 0&quot;   # resp 0
+send &quot;add lv2:urn:zamaudio:ZamComp 1&quot;                                          # resp 1</code></pre>
+<p>Each plugin is now the JACK client <code>effect_&lt;N&gt;</code>,
+with ports <code>in_&lt;k&gt;</code> and <code>out_&lt;k&gt;</code>.</p>
+<h2 id="documentation">Documentation</h2>
+<p><a
+href="https://www.openmixer.org/projects/omx-clap-core">https://www.openmixer.org/projects/omx-clap-core</a>,
+the manual pages (<code>man omx-clap-host</code>,
+<code>man omx-clap-scan</code>), and in this repository: the features,
+the packages, what CI tests and a longer walk-through (<a
+href="docs/overview.html">docs/overview.md</a>); every command (<a
+href="doc/reference.html">doc/reference.md</a>); LV2 and CLAP support,
+row by row (<a
+href="docs/lv2-compatibility.html">docs/lv2-compatibility.md</a>, <a
+href="docs/clap-compatibility.html">docs/clap-compatibility.md</a>); how
+any host reads a plugin's <code>org.openmixer.panel-description/1</code>
+(<a href="docs/panel-description.html">docs/panel-description.md</a>);
+building from source (<a href="BUILDING.html">BUILDING.md</a>).</p>
+<h2 id="release-steps">Release steps</h2>
+<p>The domain document <code>contract.d/hosting/hosting.json</code> is
+the one home of the hosting codes (<code>HOSTING_*_CODES</code>, read by
+the omx-contract loader; data/ declares none of them, and the reader
+refuses a second copy). A code is added, changed or documented there, by
+hand, in omx-contract's one formatting (<code>omx-contract fmt</code>).
+Its <code>info.version</code> is <code>VERSION</code>, and an item added
+carries that version as its <code>x-since</code>. After the
+<code>VERSION</code> bump and before the release commit, raise
+<code>info.version</code> and commit the file;
+<code>make check-domain</code>, which CI runs, holds it to the newest
+release tag that carries it with omx-contract's
+<code>domain check</code>: a code added or removed under an unchanged
+version is refused by name, and so are two codes reordered (a new code
+is appended after the existing ones). Every code carries its doc.
+<code>make test-contract</code> renders <code>clap_host_limits.h</code>,
+the vocabulary and the TypeScript modules from it
+(<code>--with-domain</code>) and holds them to the committed files, byte
+for byte.</p>
+<h2 id="licence">Licence</h2>
+<p>GPL-3.0-or-later. See <a href="COPYING">COPYING</a>.</p>
+</body>
+</html>

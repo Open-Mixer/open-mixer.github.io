@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>scan</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-scanners-json">The scanner's JSON</h1>
+<p><code>omx-clap-scan --json [&lt;path&gt;...]</code> is the program
+interface to what is in a CLAP file: a consumer that needs a plugin's
+id, its parameters, its ports or its presets reads this document and
+does not load the plugin itself, so a plugin that crashes takes down the
+scanner's child process for that one file and nothing else. The text
+listing (no <code>--json</code>) is the same data for a person; this
+page is about the JSON.</p>
+<ul>
+<li>Run it as <code>omx-clap-scan --json file.clap</code> or
+<code>omx-clap-scan --json /usr/lib64/clap</code>; with no path it reads
+<code>CLAP_PATH</code>, then <code>~/.clap</code>,
+<code>/usr/lib64/clap</code> and <code>/usr/lib/clap</code>.</li>
+<li>Stdout is one JSON document. A diagnostic goes to stderr, never into
+the document.</li>
+<li>The exit status is 0 when at least one path could be read, 1 when
+none could, 2 for a bad command line. A file that gave no listing is not
+an exit status: it is an entry in the document with a <code>code</code>
+(below).</li>
+<li><code>--json</code> takes paths only: <code>--fields</code> has no
+JSON form.</li>
+</ul>
+<h2 id="the-schema">The schema</h2>
+<p>The document is described by <code>omx-clap-scan.schema.json</code>
+(JSON Schema, 2020-12), installed by the omx-clap-host package as
+<code>/usr/share/omx-clap-host/omx-clap-scan.schema.json</code> and kept
+in this tree as <code>schema/omx-clap-scan.schema.json</code>. The
+schema declares every field the scanner writes and no other: a field
+added to the scanner without the schema is a failure of
+<code>make test-scan-json</code>, and a consumer may validate with it.
+The version of the document is the scanner's: <code>version</code> holds
+the omx-clap-host version, and a field is added in a release and never
+changes meaning inside it.</p>
+<h2 id="the-document">The document</h2>
+<pre><code>{&quot;scanner&quot;:&quot;omx-clap-scan&quot;,&quot;version&quot;:&quot;0.28.1&quot;,&quot;files&quot;:[ &lt;file&gt;, ... ]}</code></pre>
+<p>A <code>file</code> is one of two shapes. Files are in the order of
+the paths given, a directory's in the order it was walked, a file
+reached twice listed once, and the files that gave no listing last.</p>
+<ul>
+<li>listed:
+<code>{"path", "plugins":[&lt;plugin&gt;...], "presets":[&lt;preset&gt;...]}</code>.
+<code>presets</code> is absent when the file has no preset-discovery
+factory.</li>
+<li>failed: <code>{"path", "code", "error"}</code>. <code>code</code> is
+one of <code>timeout</code> (the scan of the file took too long),
+<code>crash:&lt;signal&gt;</code> (the child died of that signal
+number), <code>dlopen</code> (the loader refused the file),
+<code>entry</code> (the file loaded and its clap_entry refused),
+<code>unreadable</code> (a path that cannot be stat'ed),
+<code>pipe</code>, <code>fork</code> and <code>no-result</code>.
+<code>error</code> is the reason in words.</li>
+</ul>
+<p>A <code>plugin</code> is its descriptor, <code>id</code>,
+<code>name</code>, <code>vendor</code>, <code>version</code>,
+<code>description</code>, <code>url</code> and <code>features</code>,
+and either an <code>error</code> (the plugin failed to create or
+initialise: nothing else is listed) or what the core read from it:</p>
+<table>
+<thead>
+<tr class="header">
+<th>field</th>
+<th>what it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>params</code></td>
+<td>each <code>{id, name, module, min, max, default, flags}</code>; a
+bound the plugin leaves open is <code>null</code>; <code>flags</code>
+are the CLAP parameter flags by name; an enum parameter has
+<code>labels</code>, <code>[{value, label}]</code>, the plugin's own
+text at every whole value of its range (none when the range is open or
+wider than 1024); a parameter of a trusted contract has
+<code>contract</code>, <code>{symbol, unit, scale, step}</code>, unit
+and scale by omx-contract's names</td>
+</tr>
+<tr class="even">
+<td><code>param_contract</code></td>
+<td>the plugin's <code>org.openmixer.param-contract/1</code> as the core
+judged it at open: <code>null</code> when it offers none,
+<code>{error}</code> naming the rule it broke (then no parameter has
+<code>contract</code>: a contract is trusted whole or not at all), else
+<code>{version, fingerprint}</code>; absent for a plugin the host
+refuses, which is never opened</td>
+</tr>
+<tr class="odd">
+<td><code>meters</code></td>
+<td>the meters the plugin declares through <code>clap.meters/1</code>
+(docs/meters.md), as the core read them at open: each
+<code>{id, name, kind, flags, channels, min, max}</code>,
+<code>kind</code> <code>other</code>, <code>gain-reduction</code> or
+<code>level</code> (its number for a kind the core does not name),
+<code>flags</code> <code>coherent</code>, <code>held</code>,
+<code>clip</code>, <code>min</code> and <code>max</code> the display
+range the plugin suggests; <code>[]</code> with none read whole; absent
+for a plugin the host refuses</td>
+</tr>
+<tr class="even">
+<td><code>remote_controls</code></td>
+<td>the plugin's remote-control pages, each
+<code>{id, section, name, params:[8 ids, null for an empty slot], forPreset}</code></td>
+</tr>
+<tr class="odd">
+<td><code>audio_ports</code></td>
+<td><code>{inputs, outputs}</code>, each port
+<code>{id, name, role: main or aux, channels, kind, jack}</code>;
+<code>kind</code> is mono, stereo, surround, ambisonic or unknown; a
+surround port has <code>map</code>, the channel ids; an ambisonic one
+<code>ordering</code> and <code>normalization</code>, and
+<code>assumed</code> when the plugin did not say; <code>jack</code>
+holds the port names omx-clap-host registers for it, and is absent for a
+plugin the host refuses. <code>passthrough: "host"</code> is present for
+a tool with no audio port, which the host places as a pass-through</td>
+</tr>
+<tr class="even">
+<td><code>note_ports</code></td>
+<td><code>{inputs, outputs}</code>, counts</td>
+</tr>
+<tr class="odd">
+<td><code>note_names</code></td>
+<td>what a drum machine calls its keys,
+<code>[{name, port, key, channel}]</code>, -1 for every one; absent when
+the plugin names none</td>
+</tr>
+<tr class="even">
+<td><code>latency</code></td>
+<td>the frames the plugin reports; absent when it reports none or 0</td>
+</tr>
+<tr class="odd">
+<td><code>voice_info</code></td>
+<td><code>{count, capacity, overlapping_notes}</code> from
+<code>clap.voice-info</code>; absent when the plugin offers none</td>
+</tr>
+<tr class="even">
+<td><code>resource_hints</code></td>
+<td>what the plugin declares
+(<code>org.openmixer.resource-hints.draft/0</code>):
+<code>declared</code> and one <code>{unit, figure}</code> for each hint
+by omx-contract's word, <code>figure</code> <code>null</code> when
+unknown and never 0, or <code>refused</code> and the reason; absent when
+the plugin states none</td>
+</tr>
+<tr class="odd">
+<td><code>panel</code></td>
+<td><code>null</code> for a plugin that serves no panel description,
+else
+<code>{family, fingerprint, sections, controls, roles, displays, placementDefaults}</code>,
+each table its entries or <code>{refused:"too-many", count, max}</code>;
+a display of source <code>curve</code> carries <code>curve</code>,
+<code>{index}</code> when the plugin draws that curve or
+<code>{refused:"no-such-curve", count}</code> when it does not</td>
+</tr>
+<tr class="even">
+<td><code>curves</code></td>
+<td>the curves the plugin draws through
+<code>clap.mini-curve-display/3</code>, each
+<code>{index, xName, yName}</code>, a name <code>null</code> when the
+plugin gives none, or <code>{refused:"too-many", count, max}</code>;
+absent when the plugin serves the extension not at all</td>
+</tr>
+<tr class="odd">
+<td><code>controlLayout</code></td>
+<td><code>null</code> for a plugin that serves no
+<code>org.openmixer.control-layout.draft/1</code>, else
+<code>{sections, controls, displays, leftOut}</code> as a host may draw
+it: each table its kept entries in the plugin's order or
+<code>{refused:"too-many", count, max}</code>, and <code>leftOut</code>
+every entry the scan left out as <code>{table, index, reason}</code>,
+the reason one of <code>get</code>, <code>duplicate-id</code>,
+<code>param</code>, <code>section</code>, <code>visibility</code>,
+<code>source</code>, <code>meter</code>, <code>curve</code>,
+<code>gain-adjustment</code> (the rules of
+<code>src/omx_clap_ext.h</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>preset</code> is
+<code>{name, location_kind: plugin or file, location, load_key, provider, plugins, flags}</code>.</p>
+<p>Strings are UTF-8; a byte that is not UTF-8 is written
+<code>?</code>, and a control character as <code>\u00xx</code>.</p>
+<h2 id="the-same-data-as-the-text">The same data as the text</h2>
+<p>Every line of the text listing has its field in the JSON, with the
+same value, and the check holds it: <code>make test-scan-json</code>
+runs the scanner as text and as JSON over a set of fixture plugins
+(<code>tests/fake.clap</code>, <code>fake_synth.clap</code>,
+<code>fake_ext.clap</code>, <code>fake_panel.clap</code>,
+<code>fake_tool.clap</code>, <code>fake_compressor.clap</code> and a
+plugin that crashes; <code>fake.clap</code> with its contract offered),
+parses the text back to data, and fails when a parameter, a parameter's
+contract entry, the contract, a meter, a port, a note name, a latency, a
+voice figure, a resource hint, a panel count, a control layout count, a
+preset, a failure or a plugin differs, or when the JSON does not
+validate. <code>--self-test</code> breaks each of twenty-two things in
+the JSON after the scan and requires the check to name each. What only
+the JSON carries (<code>description</code>, <code>url</code>,
+<code>remote_controls</code>, enum <code>labels</code>, the panel's
+tables, a port's <code>id</code>) is held by the schema alone.</p>
+</body>
+</html>

@@ -215,11 +215,8 @@ test('keep.yml is read in its one shape', () => {
 test('the repository keep.yml reads and names what the operator ruled', () => {
   const real = parseKeep(fs.readFileSync(path.join(here, '..', '..', '..', 'keep.yml'), 'utf8'));
   const flat = real.flatMap((e) => ['rpm', 'deb', 'npm'].flatMap((f) => (e[f] || []).map((n) => `${f} ${n} ${e.version}`))).sort();
-  assert.deepEqual(flat, [
-    'deb libomx-contract-dev 2.6.0',
-    'npm @openmixer/omx-contract 2.6.0',
-    'rpm omx-contract-devel 2.3.0', 'rpm omx-contract-devel 2.6.0', 'rpm omx-dsp-devel 0.6.1',
-  ]);
+  // omx-contract 2.6.0 and 2.3.0 left on 2026-12-03: the channel serves neither (pre-rename versions, purged), #35
+  assert.deepEqual(flat, ['rpm omx-dsp-devel 0.6.1']);
   for (const e of real) assert.ok(e.reason.length > 10);
 });
 
@@ -267,7 +264,7 @@ test('rpm: what a kept package requires is kept, even an old version', () => {
   assert.ok(kept(r).includes('x86_64/tool-1.0-1.x86_64.rpm'));
   const lib = r.keep.find((k) => k.file === 'x86_64/libtool-runtime-1.0-1.x86_64.rpm');
   assert.ok(lib, 'tool 1.0 requires libtool-runtime = 1.0-1');
-  assert.match(lib.reason, /needed by tool 1\.0-1/);
+  assert.match(lib.reason, /^kept for tool-1\.0-1 \(x86_64\)$/);
   // without the pin, nothing needs it
   const bare = selectRepo(rpmPkgs(), keep.filter((e) => !(e.rpm || []).includes('tool')));
   assert.ok(deleted(bare).includes('x86_64/libtool-runtime-1.0-1.x86_64.rpm'));
@@ -436,7 +433,7 @@ test('cli: a tree is planned, unindexed files go, and the pruned tree checks cle
 test('expect: a deb installs with the kept packages of its source at its version', () => {
   const tmp = scratch('prune-');
   const planFile = path.join(tmp, 'plan.json');
-  fs.writeFileSync(planFile, JSON.stringify({ keep: selectRepo(debPkgs(), keep).keep }));
+  fs.writeFileSync(planFile, JSON.stringify(selectRepo(debPkgs(), keep)));
   const run = (...a) => spawnSync(process.execPath, [path.join(here, '..', 'expect.mjs'), '--plan', planFile, ...a], { encoding: 'utf8' });
   const out = run('--format', 'deb', '--repo', 'debian/bookworm', '--arch', 'amd64').stdout.split('\n');
   assert.ok(out.includes('install plugins=0.5.1,plugins-dev=0.5.1'), out.join('\n'));
@@ -721,6 +718,18 @@ test('drop scoped: an all/noarch scope removes the arch-independent files of tha
   const f44 = Object.entries(hostdRpms(44)).flatMap(([dir, xml]) => parsePrimary(xml, 'fedora/44', dir));
   const r = selectRepo(f44, [], { drop: parseDrop('plugin-hostd@0.20.6:fedora/44/noarch') });
   assert.deepEqual(r.delete.map((d) => `${cellOf(d)} ${d.name}`), ['fedora/44/noarch plugin-hostd-devel']);
+});
+
+test('drop scoped: fedora/<rel>/src deletes only that release\'s source rpm of the version', () => {
+  const f44 = Object.entries(hostdRpms(44)).flatMap(([dir, xml]) => parsePrimary(xml, 'fedora/44', dir));
+  const f45 = Object.entries(hostdRpms(45)).flatMap(([dir, xml]) => parsePrimary(xml, 'fedora/45', dir));
+  const drop = parseDrop('plugin-hostd@0.20.6:fedora/44/src');
+  assert.deepEqual(selectRepo(f44, [], { drop }).delete.map((d) => `${cellOf(d)} ${d.name} ${d.version}`),
+    ['fedora/44/src plugin-hostd 0.20.6-1.fc44'], 'the source alone, no binary');
+  assert.deepEqual(selectRepo(f45, [], { drop }).delete, [], 'another release is not touched');
+  const all = parseDrop(['x86_64', 'aarch64', 'noarch', 'src'].map((a) => `plugin-hostd@0.20.6:fedora/44/${a}`).join(','));
+  assert.deepEqual(selectRepo(f44, [], { drop: all }).keep.map((k) => `${cellOf(k)} ${k.name} ${k.version}`),
+    ['fedora/44/x86_64 plugin-hostd 0.20.4-1.fc44'], 'every cell of the version, its source too, and nothing else');
 });
 
 test('drop scoped: a malformed scope is refused with a line naming the entry', () => {

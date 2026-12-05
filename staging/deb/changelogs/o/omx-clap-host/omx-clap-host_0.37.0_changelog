@@ -1,0 +1,36 @@
+omx-clap-host (0.37.0) unstable; urgency=medium
+
+  * libomx-clap stays libomx-clap.so.1: no soname bump before 1.0 (#277)
+  * ci, tests: nothing of plugin-hostd is fetched, built or run here; its
+    daemon tests move to it (#277)
+  * tests: speak the line protocol through the protocol's own client, never
+    plugin-hostd's tests lib (#277)
+  * release 0.37.0: the entries name the soname, libomx-clap.so.2 in
+    libomx-clap2 (#277)
+  * libomx-clap.so.2: ABI 23 moved public fields, so the soname major rises
+    (#277)
+  * One documented member per declaration, and the footprint test's licence
+    lines on top (#277)
+  * bench/chain-cost.sh: report the host process's PSS beside its RSS (#277)
+  * release: omx-clap-core 0.37.0 (0.36.1 to 0.37.0): an instance holds what
+    its plugin declares (#277, ABI 23)
+  * One block per side for the auxiliary ports a plugin declares (#277)
+  * Size each instance to the ports and note ports its plugin declares, not
+    64x64 (#277, ABI 23)
+  * tests: an instance's heap is bounded by the ports and note ports its
+    plugin declares (#277)
+  * ci: the RPM file-list check reads the protocol requirement by the cell's
+    own arch
+  * packaging/ci-only.txt: python3-plugin-hostd-client, which only CI jobs
+    install
+  * ci: the workflows read the wave a devel merge and a dry run build in
+    (dry-run-level, release-input)
+  * ci, release: the dry run passes the wave's channel-level to release.yml
+  * release: omx-clap-core 0.36.1 (0.36.0 to 0.36.1), a patch: param_of takes
+    the parameter's contract symbol
+  * docs: Debian is trixie only
+  * param_of: a CLAP parameter is named by the symbol its parameter contract
+    keeps, as well as by its id
+  * ci: a job reading the wave's devel channel reads its base wave too
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 30 Nov 2026 13:16:36 +0000

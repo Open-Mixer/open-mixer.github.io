@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The behaviour core</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-behaviour-core">The behaviour core</h1>
+<p>Status: design spec, not built. It designs within the owner's
+decisions of 2026-11-19 and re-opens none of them. A fact checked
+against a file names the file. Anything else is marked as an
+assumption.</p>
+<p>Every client moves a control the same way, maps a value to a position
+by the same law, steps it by the same step and writes the same value
+text. Today four pieces of code do this, each in its own language. This
+spec makes it ONE C library, built for C and for WebAssembly, and turns
+every client into a thin adapter that reads the panel description and
+calls it.</p>
+<h2 id="1-scope">1. Scope</h2>
+<h3 id="what-the-core-is">What the core is</h3>
+<p>One C library, <code>libomx-panel-behaviour</code>, in this
+repository. It holds four areas and nothing else:</p>
+<ul>
+<li>gestures: the words, the rules and the timings of
+<code>docs/panel-gestures.md</code>;</li>
+<li>mappings: value to position and back by the scale laws of
+omx-contract <code>docs/scale-position.md</code>, steps and coarse
+steps;</li>
+<li>value text: a value written as text in its unit, and text read back
+as a value;</li>
+<li>meter readings: a reading to its position on the meter's range, and
+its text.</li>
+</ul>
+<h3 id="what-it-is-not">What it is not</h3>
+<ul>
+<li>Drawing. Each toolkit draws: the web UI in Nuxt UI, Zynthian in Tk
+and PIL (its plugin panels still come through this repository's
+renderer, until it draws them itself), this repository's renderer for
+the MOD GUI face and a plugin window. The core draws nothing and returns
+no pixel, no colour and no geometry beyond what a gesture needs (a
+target's box and its travel in px, given by the caller).</li>
+<li>Look tokens. <code>schema/look-roles.json</code> and
+<code>tools/look.json</code> stay with the drawing. The core reads
+none.</li>
+<li>The protocol client. Sending a change to the host and reading it
+back stays where it is (the console's TypeScript client, held to other
+implementations by shared vectors). The core answers a value; the
+adapter sends it.</li>
+<li>The layout and the pages. <code>describe</code> and
+<code>pagesOf</code> (<code>docs/panel-layout.md</code>, "Pages") stay
+in <code>tools/</code> and are served as JSON. The core reads a served
+description; it never lays one out.</li>
+<li>The meter's ballistics. The fall of a peak marker is omx-dsp's view
+law (<code>omx_meter_view_step</code>,
+<code>&lt;omxdsp/mix/omx_meter_view.h&gt;</code>,
+<code>docs/renderer.md</code> "Meters"). The core does not restate
+it.</li>
+</ul>
+<h3 id="what-it-retires">What it retires</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Copy</th>
+<th>Language</th>
+<th>Where</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the gesture unit</td>
+<td>C</td>
+<td><code>renderer/src/gesture.c</code> (1354 lines),
+<code>gesture.h</code>,
+<code>renderer/include/omx_panel_gesture.h</code></td>
+<td>gestures; linear, log and integer travels (<code>ge_norm_of</code>,
+<code>ge_value_of_norm</code>, <code>step_norm</code>)</td>
+</tr>
+<tr class="even">
+<td>the JavaScript reference</td>
+<td>JS</td>
+<td><code>tools/gestures.mjs</code>, the package export
+<code>./gestures</code> (<code>package.json</code>)</td>
+<td>the same, held equal to the C unit
+(<code>renderer/test/gesture-c.test.mjs</code>)</td>
+</tr>
+<tr class="odd">
+<td>the Zynthian copy</td>
+<td>Python</td>
+<td>zynthian-ui <code>zyngine/zynthian_panel_gestures.py</code> (716
+lines, branch <code>openmixer</code>)</td>
+<td>gestures and steps on Tk events</td>
+</tr>
+<tr class="even">
+<td>the scale law</td>
+<td>JS, Python</td>
+<td>omx-contract <code>lib/scale.mjs</code> (source
+<code>src/lib/scale.mts</code>),
+<code>share/omx-contract/omx_contract_scale.py</code>; read by
+zynthian-ui <code>zyngine/zynthian_position_law.py</code> and by the
+console</td>
+<td>value to position for <code>linear</code>, <code>log</code>,
+<code>stepped</code>, <code>map</code>; its code stays omx-contract's,
+in C, with wasm and ctypes doors (decision 1)</td>
+</tr>
+<tr class="odd">
+<td>value text</td>
+<td>JS, C, Python</td>
+<td><code>tools/modgui-gen.mjs</code> <code>valueText</code>;
+<code>renderer/src/view.c</code> (<code>%g</code>); Zynthian
+<code>get_value2label</code>; the console's own</td>
+<td>four rules, none shared</td>
+</tr>
+</tbody>
+</table>
+<p>The console also keeps its own gesture table, the law
+<code>docs/panel-gestures.md</code> conforms to. It is a client like any
+other here: it moves onto the core in its own step (section 7).</p>
+<h2 id="2-the-api">2. The API</h2>
+<p>All names below are an outline: the header is written by step 1's PR.
+The prefix is <code>omx_behaviour_</code>; the header is
+<code>omx_panel_behaviour.h</code>.</p>
+<h3 id="the-context">The context</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> omx_behaviour omx_behaviour_t<span class="op">;</span>              <span class="co">/* opaque, immutable once open */</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>panel_json<span class="op">;</span>      <span class="co">/* the text of &lt;contractdir&gt;/panel/panel.json */</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>lang<span class="op">;</span>            <span class="co">/* the catalog language of the value text; NULL is English (x-text) */</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>catalog_json<span class="op">;</span>    <span class="co">/* &lt;contractdir&gt;/panel/catalogs/&lt;lang&gt;.json, or NULL */</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> omx_behaviour_docs_t<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_behaviour_open<span class="op">(</span><span class="dt">const</span> omx_behaviour_docs_t <span class="op">*</span>docs<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>settings_json<span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                        omx_behaviour_t <span class="op">**</span>out<span class="op">,</span> omx_behaviour_error_t <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_behaviour_close<span class="op">(</span>omx_behaviour_t <span class="op">*</span>b<span class="op">);</span></span></code></pre></div>
+<p>The context is opened once from the <code>panel</code> domain
+document as text and checks it against the floor the core was built for
+(<code>info.version</code>), refusing by name as
+<code>omx_domain_open</code> does. It holds every timing, threshold,
+table cell and text rule after <code>open</code>; no other call reads a
+file, an environment variable or a clock. The settings are a surface's
+own timings and paint switches, checked as <code>omx_gesture_open</code>
+checks them today (<code>renderer/include/omx_panel_gesture.h</code>).
+Taking the documents as text is what lets one source serve C, ctypes and
+wasm alike; a browser has no contract directory and is handed the
+documents by the page (omx-contract <code>docs/consumer-move.md</code>,
+step 4). A native client opens <code>panel</code> through
+<code>omx_domain_open</code> first and hands the core the same file's
+text (decision 2).</p>
+<p>The core reads no omx-contract document. <code>PARAM_SCALES</code> is
+classic data (<code>data/primitives.json</code>) and the unit list is a
+schema enum (<code>$defs.unit</code> of
+<code>schema/omx-contract.schema.json</code>): neither is an installed
+domain document. The laws switch on the build-time constants
+<code>OMX_PARAM_SCALES_*</code> of omx-contract's C header, and a unit
+is a plain string the core writes as given until omx-contract's
+<code>PARAM_UNITS</code> item lands (decision 3).</p>
+<h3 id="mappings">Mappings</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> law<span class="op">;</span>                       <span class="co">/* OMX_PARAM_SCALES_* of omx-contract&#39;s C header (build time); ignored for a map travel */</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> min<span class="op">,</span> max<span class="op">,</span> step<span class="op">,</span> def<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> has_def<span class="op">,</span> integer<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">const</span> <span class="dt">double</span> <span class="op">*</span>points<span class="op">;</span> <span class="dt">size_t</span> npoints<span class="op">;</span>   <span class="co">/* a `map` travel: [plain, quantity] pairs; else NULL, 0 */</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>unit<span class="op">;</span>              <span class="co">/* the unit as the description gives it, a plain string; &quot;&quot; none */</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> omx_behaviour_travel_t<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> omx_behaviour_position<span class="op">(</span><span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>t<span class="op">,</span> <span class="dt">double</span> value<span class="op">);</span>  <span class="co">/* 0..1 */</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> omx_behaviour_value<span class="op">(</span><span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>t<span class="op">,</span> <span class="dt">double</span> p<span class="op">);</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> omx_behaviour_step<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>t<span class="op">,</span> <span class="dt">double</span> value<span class="op">,</span> <span class="dt">double</span> n<span class="op">,</span> <span class="dt">int</span> coarse<span class="op">);</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>    omx_behaviour_within_step<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>t<span class="op">,</span> <span class="dt">double</span> a<span class="op">,</span> <span class="dt">double</span> v<span class="op">);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>    omx_behaviour_travel_check<span class="op">(</span><span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>t<span class="op">,</span> omx_behaviour_error_t <span class="op">*</span>err<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><code>position</code> and <code>value</code> are the laws of
+omx-contract <code>docs/scale-position.md</code>, all four, each within
+one ulp of <code>data/scale-vectors.json</code>. Today's C unit has
+<code>linear</code>, <code>log</code> and integer only
+(<code>renderer/src/gesture.c</code>, <code>ge_norm_of</code>);
+<code>stepped</code> by its declared step and <code>map</code> are new
+to C.</li>
+<li>The laws' code is omx-contract's, in C (decision 1): the core links
+it, and these calls wrap it with the travel's step and detent
+rules.</li>
+<li>A <code>map</code> travel is told by its points: <code>points</code>
+not NULL and <code>npoints</code> at least 2. It has no
+<code>PARAM_SCALES</code> word (<code>map</code> is the override
+module's table, not a word, <code>docs/scale-position.md</code>), and
+<code>law</code> is not read.</li>
+<li><code>step</code> is n declared steps away, coarse n times
+<code>coarseSteps</code>, else <code>stepFraction</code> of the travel
+(<code>schema/gestures.json</code> <code>thresholds</code>); a fraction
+of n counts, as today.</li>
+<li>A log travel whose floor is not positive is served linear, as the
+scale page says. A travel with no ends, a min not below its max or a
+negative step is refused by <code>travel_check</code> with
+<code>GESTURE_BAD_INPUT</code>'s words, as today.</li>
+<li>Pure functions: no state, no allocation, safe on any thread.</li>
+<li>Detents: none is declared today (<code>schema/gestures.json</code>
+has no such threshold). An encoder detent is the input
+<code>detent</code> of the word <code>step</code>. A value a drag sticks
+at (a centre, 0 dB) is not in this spec.</li>
+</ul>
+<h3 id="value-text">Value text</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> omx_behaviour_text<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> omx_behaviour_control_t <span class="op">*</span>c<span class="op">,</span> <span class="dt">double</span> value<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>out<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">);</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>    omx_behaviour_parse<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> omx_behaviour_control_t <span class="op">*</span>c<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">double</span> <span class="op">*</span>value<span class="op">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                           omx_behaviour_error_t <span class="op">*</span>err<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><code>omx_behaviour_control_t</code> is a control of the served
+description: its kind (section 4), its travel, and a selector's choice
+labels (<code>[{value, label}]</code>, the description's, in the
+plugin's own words).</li>
+<li>A number is written by one rule, today's <code>valueText</code>
+(<code>tools/modgui-gen.mjs</code>): at most <code>maxPlaces</code>
+decimals, fewer as the value or the span grows, trailing zeros dropped,
+then a space and the unit as the unit list spells it. A
+<code>ratio</code> is <code>n:1</code> (assumption: no surface writes
+one today, and the unit list says a ratio is <code>n:1</code>,
+omx-contract <code>docs/descriptors.md</code>, "Units"). A selector
+writes its label. A switch writes <code>On</code> or <code>Off</code>
+from the panel catalogs.</li>
+<li><code>parse</code> reads what <code>text</code> writes, the unit
+optional; a word or a label it cannot read is refused with a code
+(section 4). <code>parse(text(v))</code> lands within one step of
+<code>v</code>.</li>
+<li>Writes into the caller's buffer, as <code>omx_gesture_run</code>
+does: the whole length is returned, a cut is said by a length of
+<code>cap</code> or more. No allocation.</li>
+</ul>
+<h3 id="meter-readings">Meter readings</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> omx_behaviour_meter_position<span class="op">(</span><span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>range<span class="op">,</span> <span class="dt">double</span> reading<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> omx_behaviour_meter_text<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> omx_behaviour_travel_t <span class="op">*</span>range<span class="op">,</span> <span class="dt">double</span> reading<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>out<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">);</span></span></code></pre></div>
+<p>A readout's range, unit and scale are omx-contract's readout
+declaration (<code>docs/readouts.md</code>). Position and text are the
+mappings above; a meter is a travel nobody moves. The marker's fall is
+the client's call to omx-dsp.</p>
+<h3 id="gestures">Gestures</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> omx_behaviour_surface omx_behaviour_surface_t<span class="op">;</span>   <span class="co">/* one per drawn panel */</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>omx_behaviour_surface_t <span class="op">*</span>omx_behaviour_surface_new<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">size_t</span> max_targets<span class="op">,</span> <span class="dt">size_t</span> max_pointers<span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>    omx_behaviour_target<span class="op">(</span>omx_behaviour_surface_t <span class="op">*</span>s<span class="op">,</span> <span class="dt">int</span> at<span class="op">,</span> <span class="dt">const</span> omx_behaviour_target_desc_t <span class="op">*</span>d<span class="op">);</span>  <span class="co">/* add or update */</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> omx_behaviour_event<span class="op">(</span>omx_behaviour_surface_t <span class="op">*</span>s<span class="op">,</span> <span class="dt">const</span> omx_behaviour_event_t <span class="op">*</span>e<span class="op">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                           omx_behaviour_change_t <span class="op">*</span>out<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">,</span> omx_behaviour_answer_t <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> omx_behaviour_tick<span class="op">(</span>omx_behaviour_surface_t <span class="op">*</span>s<span class="op">,</span> <span class="dt">double</span> t_ms<span class="op">,</span> omx_behaviour_change_t <span class="op">*</span>out<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                          omx_behaviour_answer_t <span class="op">*</span>a<span class="op">);</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span>   omx_behaviour_surface_free<span class="op">(</span>omx_behaviour_surface_t <span class="op">*</span>s<span class="op">);</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> omx_behaviour_run<span class="op">(</span><span class="dt">const</span> omx_behaviour_t <span class="op">*</span>b<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>control_json<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>events_json<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>answer<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">);</span></span></code></pre></div>
+<ul>
+<li>The target, event, change and answer structs are today's internal
+ones made public: <code>ge_target_t</code>,
+<code>omx_panel_event_t</code>, <code>omx_panel_change_t</code> and
+<code>omx_panel_answer_t</code> (<code>renderer/src/gesture.h</code>,
+<code>renderer/src/input.c</code>). A target is a single control, a bar
+group or a curve handle, with its box and travel in the surface's
+logical px.</li>
+<li>State is the surface's: the targets, the pointers, the claims, the
+gesture ids. Ownership, painting across a bar group and a pinch span
+targets and pointers, so the state is per surface, not per control.</li>
+<li>The surface is sized once, at <code>surface_new</code>.
+<code>event</code> and <code>tick</code> never allocate: today's engine
+grows its targets and its gesture log with <code>realloc</code>
+(<code>renderer/src/gesture.c</code>); the core keeps the last gesture
+only and leaves the log to the caller. Time is the caller's
+(<code>t_ms</code>); the core reads no clock.</li>
+<li><code>omx_behaviour_run</code> is today's JSON door,
+<code>omx_gesture_run</code>, under the core's name: one control and a
+script in, the answer out. The conformance suite and the wasm loader's
+tests drive it.</li>
+</ul>
+<h3 id="threads">Threads</h3>
+<p>A context is immutable after <code>open</code> and can be read from
+any thread. A surface belongs to one thread at a time; two surfaces
+share nothing. No call runs on an audio thread: the core is a UI and
+surface library, and a plugin's audio code never links it.</p>
+<h2 id="3-build-and-packaging">3. Build and packaging</h2>
+<p>Modelled on omx-dsp's curve function, which is one C source built
+natively and as WebAssembly (omx-dsp <code>tools/wasm-build.sh</code>,
+<code>wasm/omx_curve_wasm.c</code>, <code>ts/src/wasm.ts</code>,
+<code>docs/wasm-vs-native.md</code>).</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>omx-dsp (verified)</th>
+<th>the core (proposed)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C source</td>
+<td><code>include/omxdsp/...</code>, <code>omx_curve_json.h</code></td>
+<td><code>core/src/*.c</code>,
+<code>core/include/omx_panel_behaviour.h</code> (NEW directory)</td>
+</tr>
+<tr class="even">
+<td>native library</td>
+<td><code>libomxdsp</code>, <code>omxdsp.pc</code></td>
+<td><code>libomx-panel-behaviour.so.0</code> and <code>.a</code>,
+<code>omx-panel-behaviour.pc</code>; export map and ABI file as the
+renderer's (<code>renderer/src/exports.map</code>,
+<code>renderer/abi/</code>)</td>
+</tr>
+<tr class="odd">
+<td>wasm recipe</td>
+<td><code>tools/wasm-build.sh</code>: distribution clang, lld,
+wasi-libc, no Emscripten, <code>-ffp-contract=off</code></td>
+<td>the same script, called with the core's sources (its header already
+names omx-panel's gesture module as a user)</td>
+</tr>
+<tr class="even">
+<td>wasm door</td>
+<td><code>wasm/omx_curve_wasm.c</code>: a request buffer, an answer
+buffer, a capacity, one call</td>
+<td><code>core/wasm/omx_behaviour_wasm.c</code>: the same four exports
+per call family, plus handles for an opened context and a surface</td>
+</tr>
+<tr class="odd">
+<td>loader</td>
+<td><code>loadCurve(source)</code>, async, <code>ts/src/wasm.ts</code>;
+WASI imports stood in by functions that throw</td>
+<td><code>loadBehaviour(source, docs)</code>, async, returns a module
+synchronous to use; the same stand-ins</td>
+</tr>
+<tr class="even">
+<td>npm</td>
+<td><code>@openmixer/omx-dsp</code>, <code>wasm/omx-dsp.wasm</code></td>
+<td><code>@openmixer/omx-panel</code>, export <code>./behaviour</code>,
+<code>wasm/omx-panel-behaviour.wasm</code>; the export imports nothing
+of Node</td>
+</tr>
+<tr class="odd">
+<td>distro</td>
+<td><code>omx-dsp-wasm</code> (noarch,
+<code>/usr/share/omx-dsp/wasm/</code>)</td>
+<td><code>omx-panel-behaviour</code>,
+<code>omx-panel-behaviour-devel</code>
+(<code>libomx-panel-behaviour-dev</code>), as
+<code>omx-panel-render</code> is packaged
+(<code>packaging/omx-panel.spec</code>); the module in the existing
+<code>/usr/share/omx-panel/</code> tree</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>none</td>
+<td><code>python3-omx-panel-behaviour</code>: one ctypes module,
+<code>omx_panel_behaviour.py</code>, the only Python door; it holds no
+rule</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The renderer links the core: <code>libomx-panel-render</code> loses
+<code>gesture.c</code> and calls <code>omx_behaviour_*</code> from
+<code>input.c</code>.</li>
+<li>The version is omx-panel's. The soname stays <code>.so.0</code>
+through development; an API change needs no bump.</li>
+<li>The domain floor the core needs is a constant of the build, checked
+at <code>open</code>.</li>
+</ul>
+<p>How each client loads it:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Client</th>
+<th>Door</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>this repository's renderer, a CLAP plugin GUI, a C surface
+daemon</td>
+<td>link <code>omx-panel-behaviour</code> (<code>pkg-config</code>)</td>
+</tr>
+<tr class="even">
+<td>Zynthian</td>
+<td><code>omx_panel_behaviour.py</code> (ctypes on
+<code>libomx-panel-behaviour.so.0</code>)</td>
+</tr>
+<tr class="odd">
+<td>the web UI, the MOD GUI script, a surface adapter in Node</td>
+<td><code>loadBehaviour</code> from
+<code>@openmixer/omx-panel/behaviour</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-data-ownership">4. Data ownership</h2>
+<p>Every word and table the core reads, and what it writes. NEW marks an
+item this spec proposes. The producer writes the value, the changer is
+the repository whose PR changes it, and the readers read it.</p>
+<table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>Owner domain</th>
+<th>Item</th>
+<th>Producer</th>
+<th>Changer</th>
+<th>Readers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the scale words</td>
+<td>omx-contract (classic data, not a domain)</td>
+<td><code>PARAM_SCALES</code> (<code>data/primitives.json</code>)</td>
+<td>omx-contract's authors</td>
+<td>omx-contract</td>
+<td>the core at build time (<code>OMX_PARAM_SCALES_*</code>); descriptor
+readers; the console</td>
+</tr>
+<tr class="even">
+<td>the scale laws</td>
+<td>omx-contract</td>
+<td><code>docs/scale-position.md</code>,
+<code>data/scale-vectors.json</code></td>
+<td>omx-contract's authors; the vectors in 60-digit decimal
+arithmetic</td>
+<td>omx-contract</td>
+<td>omx-contract's C law and its wasm and ctypes doors (decision 1),
+which the core links; the core's conformance runners</td>
+</tr>
+<tr class="odd">
+<td>the unit list</td>
+<td>omx-contract (a schema enum, not an item)</td>
+<td><code>$defs.unit</code> of
+<code>schema/omx-contract.schema.json</code>; descriptor units,
+<code>docs/descriptors.md</code></td>
+<td>omx-contract's authors</td>
+<td>omx-contract</td>
+<td>descriptor validation; the core takes the unit as a plain string
+from the description until the NEW <code>PARAM_UNITS</code> item
+(decision 3)</td>
+</tr>
+<tr class="even">
+<td>readout ranges</td>
+<td>omx-contract; each kernel's owner</td>
+<td>readouts, <code>docs/readouts.md</code></td>
+<td>the kernel owners (omx-dsp's kernel files)</td>
+<td>omx-dsp or omx-contract</td>
+<td>omx-panel's <code>describe</code> into the description's
+<code>meters</code>; the core through the description</td>
+</tr>
+<tr class="odd">
+<td>control kinds</td>
+<td>panel</td>
+<td>NEW <code>PANEL_CONTROL_KINDS</code>: <code>knob</code>,
+<code>fader</code>, <code>switch</code>, <code>selector</code>,
+<code>xy</code>, <code>meter</code>, <code>display</code>,
+<code>curve</code>, <code>bar</code>, <code>handle</code></td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core at <code>open</code></td>
+</tr>
+<tr class="even">
+<td>gesture words</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_WORDS</code> (<code>x-c-codes</code>)</td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core (its codes header replaces the generated
+<code>renderer/src/gesture_words.h</code>); adapters through the core's
+answers</td>
+</tr>
+<tr class="odd">
+<td>gesture inputs</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_INPUTS</code> (<code>x-c-codes</code>): the
+16 of <code>inputs</code></td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core; adapter bindings by <code>x-from</code></td>
+</tr>
+<tr class="even">
+<td>the table</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_TABLE_&lt;KIND&gt;</code>, one words item
+per kind: each input, <code>x-group</code> its word,
+<code>x-groups: PANEL_GESTURE_WORDS</code></td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core at <code>open</code>, through the loader's word answer with
+its NEW <code>group</code> (decision 4)</td>
+</tr>
+<tr class="odd">
+<td>timings</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_TIMINGS</code>, a range item:
+<code>longPressMs</code>, <code>doubleTapMs</code>,
+<code>palmGuardMs</code>, <code>safetyHoldMs</code>,
+<code>claimMs</code></td>
+<td>omx-panel's authors (<code>default</code> the declared default,
+<code>minimum</code> the floor: <code>safetyHoldMs</code> 800)</td>
+<td>omx-panel</td>
+<td>the core; a surface's settings are checked against it</td>
+</tr>
+<tr class="even">
+<td>thresholds</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_THRESHOLDS</code>, a range item:
+<code>dragStartPx</code>, <code>fineRatio</code>,
+<code>stepFraction</code>, <code>coarseSteps</code>,
+<code>defaultTravelPx</code></td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core</td>
+</tr>
+<tr class="odd">
+<td>paint</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_PAINT</code>: <code>touch</code>
+<code>required</code>, <code>mouse</code> <code>optional</code></td>
+<td>omx-panel's authors</td>
+<td>omx-panel</td>
+<td>the core</td>
+</tr>
+<tr class="even">
+<td>gesture codes</td>
+<td>panel</td>
+<td>NEW <code>PANEL_GESTURE_CODES</code> (<code>x-c-codes</code>), the
+10 codes with their sentences as <code>x-text</code> and in the
+catalogs</td>
+<td>the words: omx-panel's authors; a refusal at run time: the core</td>
+<td>omx-panel</td>
+<td>adapters (what they show), the vectors</td>
+</tr>
+<tr class="odd">
+<td>section exceptions</td>
+<td>none</td>
+<td>dropped</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>value text rule</td>
+<td>panel</td>
+<td>NEW <code>PANEL_VALUE_TEXT</code>, a range item:
+<code>maxPlaces</code> (3), <code>significantFigures</code> (3)</td>
+<td>omx-panel's authors (today typed in
+<code>tools/modgui-gen.mjs</code>)</td>
+<td>omx-panel</td>
+<td>the core</td>
+</tr>
+<tr class="odd">
+<td>switch words</td>
+<td>panel</td>
+<td>NEW <code>PANEL_SWITCH_STATES</code>: <code>off</code>,
+<code>on</code>, translated in
+<code>contract.d/panel/catalogs/</code></td>
+<td>omx-panel's authors; the translators of the catalogs</td>
+<td>omx-panel</td>
+<td>the core's value text</td>
+</tr>
+<tr class="even">
+<td>text codes</td>
+<td>panel</td>
+<td>NEW <code>PANEL_TEXT_CODES</code> (<code>x-c-codes</code>):
+<code>TEXT_NOT_A_NUMBER</code>, <code>TEXT_NO_CHOICE</code>,
+<code>TEXT_OUT_OF_TRAVEL</code></td>
+<td>the words: omx-panel's authors; a refusal at run time: the core</td>
+<td>omx-panel</td>
+<td>adapters, the vectors</td>
+</tr>
+<tr class="odd">
+<td>value text</td>
+<td>none: an answer, not data</td>
+<td><code>omx_behaviour_text</code></td>
+<td>the core</td>
+<td>omx-panel (the rule)</td>
+<td>adapters, the MOD GUI generator</td>
+</tr>
+<tr class="even">
+<td>a control surface's inputs</td>
+<td>the adapter's domain, e.g. NEW <code>surface/xtouch</code></td>
+<td><code>SURFACE_XTOUCH_INPUTS</code>: each word <code>x-from</code>
+<code>{ "$ref": "https://openmixer.org/contract/panel#/components/schemas/PANEL_GESTURE_INPUTS", "x-term": "detent" }</code></td>
+<td>the adapter's authors</td>
+<td>the adapter's repository</td>
+<td>that adapter at start-up; <code>omx-contract validate</code> (rule
+<code>word-from</code>)</td>
+</tr>
+<tr class="odd">
+<td>an OSC binding</td>
+<td>the adapter's domain, e.g. NEW <code>osc/panel</code></td>
+<td><code>OSC_PANEL_ADDRESSES</code>: each address <code>x-from</code> a
+<code>PANEL_GESTURE_WORDS</code> term (<code>step</code>,
+<code>reset</code>) or the mapping it carries (a position or a plain
+value)</td>
+<td>the adapter's authors</td>
+<td>the adapter's repository</td>
+<td>that adapter; <code>omx-contract validate</code></td>
+</tr>
+<tr class="even">
+<td>the vectors</td>
+<td>none: a test file</td>
+<td><code>vectors/behaviour.json</code> (section 6)</td>
+<td>omx-panel's authors, worked by hand</td>
+<td>omx-panel</td>
+<td>the C, wasm and Python runners; each adapter's harness</td>
+</tr>
+</tbody>
+</table>
+<p><code>schema/gestures.json</code> becomes the items above and is then
+deleted: no second copy, no alias (<code>docs/contract-domains.md</code>
+already lists the <code>gestures</code> words as a follow-up; the
+owner's split puts them in <code>panel</code>). Its
+<code>exceptions</code> (empty today;
+<code>docs/panel-gestures.md</code>: "a section-word exception may be
+layered on it there, and none is used") is dropped with it, and so is
+the target's <code>section</code> field in the C unit
+(<code>renderer/src/gesture.h</code>); a section exception would be a
+NEW item the day one is needed. The deletion waits until no other
+repository reads the file (section 7, step 7). Assumption: a words
+item's <code>const</code> can serve as an <code>x-term</code> key;
+contract-dir names <code>x-term</code> "the term's key" of a terms item
+(omx-contract <code>docs/contract-dir.md</code>, "Domains").</p>
+<h2 id="5-adapters-the-starter-and-the-mod-gui">5. Adapters, the starter
+and the MOD GUI</h2>
+<h3 id="a-runtime-adapter-must">A runtime adapter must</h3>
+<ul>
+<li>read the served description at run time
+(<code>omx-panel describe</code>, or the host's copy of it) and build
+each control's travel and target from it;</li>
+<li>open one context from the installed domain documents, once;</li>
+<li>turn every toolkit input into a core event with the toolkit's own
+timestamp, and every timer into <code>tick</code>;</li>
+<li>draw what the core answers: the value, the gesture word, the
+<code>shown</code> interval, the text;</li>
+<li>send the value the core answers to the host through its protocol
+client;</li>
+<li>pass the conformance suite through its own input path (section
+6).</li>
+</ul>
+<h3 id="a-runtime-adapter-must-not">A runtime adapter must not</h3>
+<ul>
+<li>hold a timing, a threshold, a table cell, a scale law, a step or a
+text rule;</li>
+<li>compute a position, a step or a value text itself, or round one the
+core answered;</li>
+<li>keep generated UI code that is regenerated from the
+description;</li>
+<li>refuse an input the core accepts, or accept one the core
+refuses.</li>
+</ul>
+<h3 id="the-starter">The starter</h3>
+<p><code>omx-panel starter --toolkit &lt;nuxt|tk|c&gt; --out &lt;dir&gt;</code>
+writes, once, a skeleton adapter for one toolkit: the loading of the
+core, a widget per control kind wired to the core's calls, and the
+conformance harness. It refuses a directory that exists. After that the
+toolkit owns every file: its widgets, its layout, its look. omx-panel
+never rewrites them and keeps no template that tracks them. The starter
+is held by a test that its output passes the conformance suite as
+written.</p>
+<h3 id="the-mod-gui-the-static-target">The MOD GUI: the static
+target</h3>
+<p><code>omx-panel modgui</code> still generates the bundle from the
+descriptor (<code>docs/modgui.md</code>). The face is static. Its
+generated script loads the wasm module for what it moves at run time:
+meter positions and value text. Its values in the generated face
+(<code>valueText</code> today) come from the core at generation time,
+through the same loader, so a face and a live surface write one text. A
+knob drag inside mod-ui is mod-ui's own (<code>docs/modgui.md</code>:
+"mod-ui writes the port's value" into the scribble strip), and stays so
+(decision 5).</p>
+<h2 id="6-conformance">6. Conformance</h2>
+<p>One file: <code>vectors/behaviour.json</code> in this repository,
+owned by omx-panel, installed as
+<code>share/omx-panel/behaviour-vectors.json</code> and exported as
+<code>@openmixer/omx-panel/behaviour-vectors.json</code>.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;schema&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;panelFloor&quot;</span><span class="fu">:</span> <span class="st">&quot;x.y.z&quot;</span><span class="fu">,</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;cases&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;map/log-1k&quot;</span><span class="fu">,</span> <span class="dt">&quot;area&quot;</span><span class="fu">:</span> <span class="st">&quot;position&quot;</span><span class="fu">,</span> <span class="dt">&quot;travel&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">...</span> <span class="fu">},</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">1000</span><span class="fu">,</span> <span class="dt">&quot;expect&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;p&quot;</span><span class="fu">:</span> <span class="fl">0.5663</span> <span class="fu">},</span> <span class="dt">&quot;tolerance&quot;</span><span class="fu">:</span> <span class="st">&quot;ulp&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;text/ratio&quot;</span><span class="fu">,</span> <span class="dt">&quot;area&quot;</span><span class="fu">:</span> <span class="st">&quot;text&quot;</span><span class="fu">,</span> <span class="dt">&quot;control&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">...</span> <span class="fu">},</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span> <span class="dt">&quot;expect&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;text&quot;</span><span class="fu">:</span> <span class="st">&quot;4:1&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;gesture/eq-band-drag&quot;</span><span class="fu">,</span> <span class="dt">&quot;area&quot;</span><span class="fu">:</span> <span class="st">&quot;gesture&quot;</span><span class="fu">,</span> <span class="dt">&quot;control&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">...</span> <span class="fu">},</span> <span class="dt">&quot;events&quot;</span><span class="fu">:</span> <span class="ot">[</span> <span class="er">...</span> <span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;expect&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">...</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<ul>
+<li>Areas: <code>position</code>, <code>value</code>, <code>step</code>,
+<code>text</code>, <code>parse</code>, <code>meter</code>,
+<code>gesture</code>. The gesture cases are today's 20 scripts
+(<code>fixtures/gestures/scripts.json</code>) moved in, with the 117
+entries of <code>RULES</code>
+(<code>renderer/test/gesture-c.mjs</code>).</li>
+<li>Expected values are worked from the declaration and the law, never
+taken from the core, as <code>data/scale-vectors.json</code> is computed
+apart from its library. The scale law's own vectors stay omx-contract's;
+the core's suite also runs
+<code>share/omx-contract/scale-vectors.json</code> as it is.</li>
+<li>Tolerance per case: exact for a reset, a tap, a text and a parse;
+one ulp for the laws; <code>withinStep</code> for a drag. A native and
+wasm difference (glibc against wasi-libc's musl) is reported as omx-dsp
+<code>docs/wasm-vs-native.md</code> reports it, never absorbed by a
+wider tolerance.</li>
+<li>Three runners: C (<code>make -C core check</code>), wasm
+(<code>node --test</code> through <code>loadBehaviour</code>), Python
+(the ctypes module). All three in this repository's CI. Each is
+sabotaged once per area, as
+<code>renderer/test/gesture-c-sabotage.test.mjs</code> does.</li>
+<li>A toolkit proves its adapter by replaying the <code>gesture</code>
+cases through its own input path (synthetic toolkit events into its
+adapter, not straight into the core) and the <code>text</code> cases
+through its own widgets' displayed string, equal to the expected. The
+harness comes with the starter. A surface adapter replays the cases its
+inputs can make and lists the rest as not applicable, with the
+reason.</li>
+</ul>
+<h2 id="7-migration">7. Migration</h2>
+<p>One PR per owner repository per step. Each step is red first: one
+commit of tests that fails, then the commits that turn it green, the
+failing line and the run in the PR body. Nothing old is kept once its
+replacement lands. The core reads <code>schema/gestures.json</code> as
+today's unit does until step 7, so no client is broken before it has
+moved.</p>
+<ol start="0" type="1">
+<li><strong>omx-contract: the scale law in C.</strong> Before step 1.
+Red: omx-contract's <code>data/scale-vectors.json</code> run against a C
+law that does not exist. Green: the four laws in omx-contract's C
+library, with its wasm and ctypes doors (decision 1). Its TypeScript and
+Python functions stay until step 8.</li>
+<li><strong>omx-panel: the core and its vectors (this repository's first
+step).</strong> Red: <code>vectors/behaviour.json</code> with the
+<code>position</code>, <code>value</code>, <code>step</code> and
+<code>gesture</code> areas, and the three runners against
+<code>libomx-panel-behaviour</code>, which does not exist. Green:
+<code>core/</code> built from <code>gesture.c</code> and
+<code>gesture.h</code> moved (<code>git mv</code>, history kept), the
+four laws linked from step 0, the surface made allocation-free, the
+renderer linked to it, <code>omx_gesture_*</code> renamed to
+<code>omx_behaviour_*</code> with no alias. Proof: the 20 shipped
+scripts and the 117 entries of <code>RULES</code>
+(<code>renderer/test/gesture-c.mjs</code>: 66 written out, 8 rounding
+cases, 43 unreadable inputs, run by the 15 tests of
+<code>renderer/test/gesture-c.test.mjs</code>) pass in C, and
+<code>renderer/test/input.test.mjs</code> stays green.</li>
+<li><strong>omx-panel: value text and meters.</strong> Red: the
+<code>text</code>, <code>parse</code> and <code>meter</code> areas.
+Green: the text rule, the NEW text items, <code>modgui-gen.mjs</code>
+writing its face values through the C call, <code>view.c</code> through
+it too.</li>
+<li><strong>omx-panel: the Python door and the starter.</strong> Red:
+the Python runner; the starter's output run against the suite. Green:
+<code>python3-omx-panel-behaviour</code> (it finds the installed
+declaration itself, so no client names the file),
+<code>omx-panel starter</code>.</li>
+<li><strong>zynthian-ui: the adapter.</strong> Red: the
+<code>gesture</code> and <code>text</code> cases replayed through Tk
+events. Green: <code>zynthian_panel_gestures.py</code> and
+<code>zynthian_position_law.py</code> become an adapter over the ctypes
+door; the Python rules, <code>ZYNTHIAN_OMX_GESTURES</code>, the CI step
+that clones omx-panel for <code>schema/gestures.json</code> and the
+symlink of it in <code>zynthian_omx_panel_view.py</code> go. After this
+step no zynthian-ui file names the file.</li>
+<li><strong>omx-panel: wasm and the loader.</strong> Red: the wasm
+runner and a check that <code>./gestures</code> and
+<code>tools/gestures.mjs</code> are gone. Green:
+<code>./behaviour</code>, <code>loadBehaviour</code>, the module in the
+npm tree and the rpm and deb, the JS reference deleted.</li>
+<li><strong>The console: the web UI and its surface adapters.</strong>
+Lockstep with step 5 (decision 6). Red: the cases through its own
+pointer and surface paths. Green: its gesture table, its scale calls in
+the UI and its value text replaced by the loader.</li>
+<li><strong>omx-panel: the domain items.</strong> Red: a test that opens
+<code>panel</code> and finds the NEW gesture items; a fixture domain
+with one timing changed moves the core; a check that no file of this
+tree names <code>schema/gestures.json</code>. Green: the file becomes
+the items of section 4 and is deleted; <code>gesture_words.h</code> and
+<code>tools/gesture-words.mjs</code> give way to the codes header
+(omx-contract <code>docs/consumer-move.md</code>). The readers this step
+must find gone (grep of 2026-11-19):
+<ul>
+<li>omx-panel: <code>tools/gestures.mjs</code>,
+<code>tools/gesture-words.mjs</code>, <code>tools/copy-data.mjs</code>,
+<code>renderer/src/view.c</code> and <code>view.h</code> (the file
+beside the data directory), the renderer's tests
+(<code>gesture-c.mjs</code>, <code>gesture_driver.c</code>,
+<code>input.test.mjs</code>, <code>look-roles.test.mjs</code>,
+<code>harness.mjs</code>), <code>test/gestures.test.mjs</code>,
+<code>test/host_reads.py</code>, <code>test/packaging.test.mjs</code>,
+the CI step "gesture word names"
+(<code>.github/workflows/ci.yml</code>), and the docs and headers that
+name it;</li>
+<li>zynthian-ui (branch <code>openmixer</code>):
+<code>zyngine/zynthian_panel_gestures.py</code>,
+<code>zyngine/zynthian_omx_panel_view.py</code>,
+<code>zyngui/zynthian_widget_omx_panel.py</code>,
+<code>tests/test_panel_gestures.py</code>,
+<code>tests/test_bar_xy_gestures.py</code>,
+<code>tests/test_omx_panel_view.py</code>,
+<code>tests/test_ui_look_widgets.py</code>,
+<code>tools/pi/panel_gestures_on_the_pi.py</code>,
+<code>.github/workflows/tests.yml</code> lines 91 to 99,
+<code>docs/ui-look-drawn-widgets.md</code>; gone in step 4;</li>
+<li>the published technical note on the libraries that read our plugins
+(openmixer-www) lists the installed path; it is updated in the same
+window.</li>
+</ul></li>
+<li><strong>omx-contract: the TypeScript and Python scale
+functions.</strong> After every user named in decision 1 reads the law
+through the C doors: omx-contract's <code>./scale</code> and
+<code>omx_contract_scale.py</code> are deleted, with no alias.</li>
+</ol>
+<h2 id="8-decisions">8. Decisions</h2>
+<p>The owner decided the questions this design raised (2026-11-19).</p>
+<ol type="1">
+<li><strong>The scale law's code stays omx-contract's, in C.</strong> It
+has readers that draw nothing: the console's core param model and its
+server's library-range conformance test, as well as Zynthian and the
+console's UI. omx-contract carries the law in C with its own wasm and
+ctypes doors (step 0); the behaviour core links it, and the param model
+loads only omx-contract. omx-contract's TypeScript and Python functions
+are replaced by those doors (step 8). The core keeps steps, gestures and
+text.</li>
+<li><strong>A native client opens the domains through the
+loader.</strong> A native adapter opens <code>panel</code> through
+<code>omx_domain_open</code> first (the floor, the refusal, exit 78) and
+then hands the core the same file's text; the core repeats only the
+floor check.</li>
+<li><strong>The unit list becomes an item.</strong> omx-contract adds a
+<code>PARAM_UNITS</code> words item (the unit list, each word's symbol
+as written) and renders the schema's enum from it, in its own PR after
+the current pass. Until then the core reads the unit as a plain string
+and refuses none.</li>
+<li><strong>The gesture table is one words item per control
+kind.</strong> Each input is <code>x-group</code> its word, and the
+loader's word answer (<code>omx_domain_word_info</code>, omx-contract
+<code>include/omxcontract/omx_domain.h</code>) gains <code>group</code>:
+an additive omx-contract change, in its own PR after the current pass
+and before step 7.</li>
+<li><strong>The MOD GUI's knob drag stays mod-ui's.</strong> The
+generated script uses the core for meters and value text only.</li>
+<li><strong><code>./gestures</code> goes in lockstep.</strong> Step 5's
+omx-panel release and step 6's console change land together, the console
+requiring that release by a floor (<code>&gt;=</code>) and no ceiling;
+no alias is shipped and there is no overlap.</li>
+</ol>
+</body>
+</html>

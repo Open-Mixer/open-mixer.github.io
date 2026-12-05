@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The skin package</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-skin-package">The skin package</h1>
+<p>A skin package is a directory named after the plugin it draws. The
+plugin id is the name. An id that holds a byte outside
+<code>A-Z a-z 0-9 . _ -</code> (an LV2 URI) has each such byte written
+as <code>%XX</code>, and <code>.</code> and <code>..</code> alone are
+never a name, so the name is always safe in a path. One function writes
+the name, <code>encodeSkinId</code> (<code>src/skin-package.ts</code>),
+and <code>decodeSkinId</code> reads it back. This package creates
+<code>/usr/share/omx/skins</code> for packages to be installed into;
+which directories a host reads, and in what order, is the host's.</p>
+<pre><code>&lt;plugin id&gt;/
+  skin.json          the override file, required, even if it only names the licence
+  view/              optional: a view of the skin&#39;s own
+    index.mjs        an ES module, the entry
+  i18n/&lt;lang&gt;.json   optional: label key to text, one file per language
+  art/               optional: the images the override file names
+  modgui/            optional: a MOD GUI, imported from a bundle or generated</code></pre>
+<h2 id="skinjson">skin.json</h2>
+<p>One schema, declared twice in one place:
+<code>schema/skin-package.schema.json</code> (JSON Schema, what
+<code>omx-panel validate</code> checks) and
+<code>parseSkinOverride</code> (<code>src/skin-package.ts</code>, what a
+reader applies). A test holds the two to the same verdict on every
+broken copy of the example. A file holds:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>schema</code></td>
+<td><code>1</code>, the file's schema version; any other value refuses
+the file</td>
+</tr>
+<tr class="even">
+<td><code>plugin</code></td>
+<td>the plugin id; a reader refuses a file whose id is not the
+directory's decoded name</td>
+</tr>
+<tr class="odd">
+<td><code>licence</code></td>
+<td>the SPDX expression of everything in the package; required</td>
+</tr>
+<tr class="even">
+<td><code>source</code></td>
+<td>where the package came from: <code>own</code>,
+<code>generated</code> or <code>modgui</code>, with the
+<code>bundle</code> and the <code>licenceEvidence</code> an importer
+read; an imported MOD GUI may name its own icon template and stylesheet,
+<code>modgui: { html, css }</code>, both under <code>modgui/</code></td>
+</tr>
+<tr class="odd">
+<td><code>fingerprint</code></td>
+<td>the panel description fingerprint the file was written against; a
+mismatch is a warning, never a refusal</td>
+</tr>
+<tr class="even">
+<td><code>family</code></td>
+<td>a panel family; replaces the description's</td>
+</tr>
+<tr class="odd">
+<td><code>roles</code></td>
+<td>role (<code>time</code>, <code>band_freq[2]</code>) to control
+symbol; replaces the description's roles, each checked against the
+family</td>
+</tr>
+<tr class="even">
+<td><code>sections</code></td>
+<td><code>[{ key, labelKey?, label?, controls }]</code>; replaces the
+sections and their order; a control named nowhere goes to a last
+section, never hidden</td>
+</tr>
+<tr class="odd">
+<td><code>easy</code></td>
+<td>control symbols in order; the user's Easy list, the first pages of
+every surface, winning over the description's; a symbol of no control is
+dropped by name. Pages are never stored: no field carries them</td>
+</tr>
+<tr class="even">
+<td><code>labels</code></td>
+<td>control symbol to <code>{ labelKey?, label? }</code></td>
+</tr>
+<tr class="odd">
+<td><code>visibleWhen</code></td>
+<td>control symbol to <code>{ param, values }</code>, the integer values
+0 to 63 that show it</td>
+</tr>
+<tr class="even">
+<td><code>displays</code></td>
+<td><code>[{ kind, section, source, ... }]</code>, the displays the
+panel draws</td>
+</tr>
+<tr class="odd">
+<td><code>houseView</code></td>
+<td>the family of the house view to use</td>
+</tr>
+<tr class="even">
+<td><code>look</code></td>
+<td>the default look; a client's own choice still wins</td>
+</tr>
+<tr class="odd">
+<td><code>backdrop</code></td>
+<td>an image under <code>art/</code></td>
+</tr>
+<tr class="even">
+<td><code>view</code></td>
+<td><code>{ entry, api }</code>: the view's entry under
+<code>view/</code> (<code>view/index.mjs</code>) and the skin API
+version it was written for, <code>MAJOR.MINOR</code></td>
+</tr>
+<tr class="odd">
+<td><code>modgui</code></td>
+<td><code>{ entry }</code> under <code>modgui/</code>: the opt-in for a
+MOD GUI's own script, never beside a <code>view</code></td>
+</tr>
+</tbody>
+</table>
+<p>A path in a skin is relative to the package and stays inside it: no
+absolute path, no <code>..</code> segment, no backslash.</p>
+<p>The skin restates no range, unit or scale. The plugin's own
+description holds those, and the skin binds to a control by its symbol
+and its meaning.</p>
+<h2 id="applying-it">Applying it</h2>
+<p><code>applySkinOverride(description, override)</code> applies the
+file to a panel description field by field. An entry that names an
+unknown symbol, a role the family has no place for or whose unit it does
+not take, or a display in no section is dropped and listed with its
+reason (<code>unknown-symbol</code>, <code>unknown-section</code>,
+<code>role-not-in-family</code>, <code>role-unit</code>,
+<code>role-repeats</code>); the rest of the file stands. The role check
+reads <code>ROLES</code> of <code>tools/panel-description.mjs</code>; a
+caller may pass its own. That table is wider than the console's own at
+five roles: <code>threshold</code> of gate, dynamics, limiter and
+deesser and <code>ceiling</code> of limiter take
+<code>db, dbfs, dbu, lufs</code> here and <code>db, dbfs</code> in the
+console. A console that keeps its own table passes it as the check; one
+that adopts this table accepts a threshold in dBu or LUFS.</p>
+<h2 id="refusals">Refusals</h2>
+<p>Each refusal is a code with named arguments
+(<code>SKIN_REFUSAL_CODES</code>):
+<code>panel.skin.override-invalid</code> (the file does not parse or
+fails the schema, <code>args.field</code> the first field that broke
+it), <code>panel.skin.override-entry-dropped</code>,
+<code>panel.skin.api-mismatch</code>,
+<code>panel.skin.view-error</code>, <code>panel.skin.view-lint</code>,
+<code>panel.skin.override-refused</code> (the file is absent, does not
+parse or fails the schema: <code>args.plugin</code>,
+<code>args.field</code> the first field that broke it,
+<code>args.reason</code> the word for why: <code>parse-error</code>,
+<code>not-object</code>, <code>schema</code> or, when the console finds
+no override file at all, <code>missing</code>),
+<code>panel.skin.entry-missing</code> (an entry a <code>view</code> or
+<code>modgui</code> override names is not in the package:
+<code>args.field</code> <code>view</code> or <code>modgui</code>,
+<code>args.entry</code> the entry it named),
+<code>panel.skin.modgui-licence</code>, and the importer's own ten,
+<code>MODGUI_*</code> (below). A code is never reworded: omx-panel
+raises <code>panel.skin.override-refused</code> where it raised
+<code>panel.skin.override-invalid</code>, and a missing entry is
+<code>panel.skin.entry-missing</code>, never
+<code>panel.skin.view-error</code>; the two older codes keep their
+sentences for a client that still reads them. Every argument is a fact
+the surface already has or a short word, never a sentence: a sentence
+lives only in <code>schema/codes.json</code> and the catalogs, so a
+client can translate it.</p>
+<p>The one sentence a person reads for each code, in English and
+Catalan, is in <code>schema/codes.json</code> (exported as
+<code>@openmixer/omx-panel/codes.json</code>), beside the codes of
+<code>describe</code>, the bar rule and the easy list: an omx-contract
+codes document (<code>text</code> per language, <code>args</code> the
+placeholders it may use), keyed by the code word. A surface fills the
+placeholders from the refusal's <code>args</code> and keeps no sentence
+of its own.</p>
+<h2 id="the-licence">The licence</h2>
+<p><code>SKIN_LICENCE_ALLOW_LIST</code> is the one list a MOD GUI's
+licence must be on: GPL-2.0-or-later, GPL-3.0-or-later,
+LGPL-2.1-or-later, LGPL-3.0-or-later, MIT, BSD-2-Clause, BSD-3-Clause,
+ISC, Zlib, CC0-1.0 and CC-BY-4.0. <code>spdxFromDoapLicence</code> reads
+a plugin's <code>doap:license</code> as an SPDX id; mapping is not
+permission.</p>
+<h2 id="importing-a-mod-gui">Importing a MOD GUI</h2>
+<p><code>omx-panel import &lt;bundle.lv2&gt; --out &lt;skins dir&gt; [--plugin &lt;uri&gt;]</code>
+(<code>tools/modgui-import.mjs</code>) reads a bundle's
+<code>modgui.ttl</code> and the plugin's <code>doap:license</code> and
+writes a package: one section in <code>modgui:port</code> order, each
+port's <code>lv2:name</code> as its label, the screenshot as the
+backdrop under <code>art/</code>, the whole resources directory and the
+TTL under <code>modgui/</code>, and <code>source</code>
+<code>{ kind: "modgui", bundle, licenceEvidence }</code>. It writes no
+view, no family and no roles. It refuses, with a code that names the
+file it read and nothing written: <code>panel.modgui.not-found</code>,
+<code>panel.modgui.ttl-invalid</code>,
+<code>panel.modgui.no-licence</code>,
+<code>panel.modgui.licence-unmapped</code>,
+<code>panel.modgui.licence-refused</code> (outside the allow-list),
+<code>panel.modgui.unknown-property</code>,
+<code>panel.modgui.port-unknown</code> (a <code>modgui:port</code> or
+<code>modgui:monitoredOutputs</code> symbol the plugin does not carry),
+<code>panel.modgui.image-not-found</code> (a template image the bundle
+does not hold), <code>panel.modgui.path-escape</code> (a resource, or a
+template reference, outside the bundle) and
+<code>panel.modgui.target-exists</code>.</p>
+<p>The known <code>modgui:gui</code> properties are mod-ui's whole list,
+not only the ones a reviewed bundle used:
+<code>resourcesDirectory</code>, <code>iconTemplate</code>,
+<code>settingsTemplate</code>, <code>javascript</code>,
+<code>stylesheet</code>, <code>screenshot</code>,
+<code>thumbnail</code>, <code>documentation</code>,
+<code>discussionURL</code>, <code>brand</code>, <code>label</code>,
+<code>model</code>, <code>panel</code>, <code>color</code>,
+<code>knob</code>, <code>port</code> and <code>monitoredOutputs</code>
+(<code>MODGUI_GUI_PROPERTIES</code>). Any other <code>modgui:</code>
+property is <code>panel.modgui.unknown-property</code>, as is an
+<code>lv2:</code> property on a <code>modgui:port</code> other than
+<code>index</code>, <code>symbol</code> and <code>name</code>. The
+file-valued ones (<code>iconTemplate</code>,
+<code>settingsTemplate</code>, <code>javascript</code>,
+<code>stylesheet</code>, <code>screenshot</code>,
+<code>thumbnail</code>, and <code>documentation</code> when it names a
+<code>file:</code> IRI; <code>MODGUI_FILE_PROPERTIES</code>) must
+resolve inside the bundle and are copied with the package;
+<code>discussionURL</code>, and a <code>documentation</code> that names
+a web address, are kept as text and never fetched.</p>
+<p>Every <code>modgui:port</code> is checked against the plugin's own
+<code>lv2:port</code> declarations in the bundle, the same TTL the
+importer reads for the licence: a <code>modgui:port</code> whose
+<code>lv2:symbol</code> names no <code>lv2:symbol</code> of the plugin's
+own ports is <code>panel.modgui.port-unknown</code>, naming the file and
+the symbol, so a renamed or stale modgui entry is never imported as if
+it controlled a real parameter. A <code>modgui:monitoredOutputs</code>
+entry is checked the same way: its <code>lv2:symbol</code> (or the
+literal symbol it names) must be one of the plugin's own ports.</p>
+<p>Every image a template names
+(<code>MODGUI_TEMPLATE_PROPERTIES</code>: the icon template and the
+settings template; an HTML <code>src="..."</code> or
+<code>src='...'</code> or a CSS <code>url(...)</code> inside it) is
+checked. A Mustache suffix like <code>{{{ns}}}</code> (mod-ui's
+<code>?uri=...</code>), a query and a fragment are dropped, and the path
+is percent-decoded once and its dot segments resolved, as a browser and
+mod-ui's server do, before anything else is decided. Under mod-ui's
+<code>/resources/</code> route (<code>MODGUI_RESOURCES_ROUTE</code>, the
+bundle's <code>resourcesDirectory</code>) a path that climbs out of the
+resources directory is <code>panel.modgui.path-escape</code>, whether
+its target exists or not; one that names no file there, the directory
+itself included, is <code>panel.modgui.image-not-found</code>, naming
+the template file and the path it names. A web address, any other
+absolute path, or a relative path that climbs out of the bundle is
+<code>panel.modgui.path-escape</code>, so a drawn template never reaches
+outside the package. The absolute paths kept are mod-ui's own routes,
+the directories its static handler serves from its html directory,
+<code>/fonts/</code>, <code>/img/</code>, <code>/js/</code>,
+<code>/css/</code> and <code>/include/</code>
+(<code>MODGUI_SERVER_ROUTES</code>): a file the drawing supplies or
+replaces, kept as text and never fetched. A path holding a Mustache tag
+anywhere cannot be checked before mod-ui fills it in, so it is kept; a
+<code>data:</code> address and a value that is only a Mustache tag are
+left as they are too. The stylesheet is not checked this way: MOD's
+shared pedal stylesheets are one theme file covering every knob count
+and colour a style offers, most of it unused by any one plugin, so most
+of its <code>url()</code>s name no file the bundle carries, on
+purpose.</p>
+<h2 id="what-the-validator-checks">What the validator checks</h2>
+<p>The shape. That every control id exists in the plugin's description
+and that a role fits its control is <code>applySkinOverride</code>'s,
+against the description it is applied to.</p>
+</body>
+</html>

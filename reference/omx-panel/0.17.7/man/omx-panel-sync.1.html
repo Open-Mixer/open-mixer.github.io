@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-27" />
+  <title>omx-panel-sync.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OMX-PANEL-SYNC</h1>
+<p class="date">2026-11-27</p>
+</header>
+<h1>NAME</h1>
+<p>omx-panel-sync - the one sync pass: descriptions stored, then port
+groups and MOD GUIs from the store</p>
+<h1>SYNOPSIS</h1>
+<p><strong>omx-panel-sync</strong></p>
+<h1>DESCRIPTION</h1>
+<p><strong>omx-panel-sync</strong> runs the omx-panel sync in one pass.
+First <strong>omx-panel sync</strong> gives each LV2 plugin on LV2_PATH,
+and each CLAP plugin <strong>omx-clap-scan</strong> finds on CLAP_PATH,
+its entry in the descriptions store, once: read when a layer holds it,
+else derived and written to the layer of the effective uid (the system
+layer as root, the user layer otherwise); then that layer loses the
+entries of plugins no longer installed (another binary, or a URI or CLAP
+id no installed plugin declares). No other layer is written. With no
+omx-clap-scan on PATH no CLAP plugin is described and no CLAP entry is
+pruned. Then <strong>omx-complement-sync</strong>(1) and
+<strong>omx-modgui-sync</strong>(1) run as they run alone, reading the
+store the first step filled.</p>
+<p>It never runs systemctl: run by hand it does the whole work, and the
+unit is a batch convenience over it.</p>
+<h1>ENVIRONMENT</h1>
+<p>LV2_PATH, MODGUI_DIR, STATE_DIR and DESCRIPTOR_DIRS, as
+<strong>omx-complement-sync</strong>(1) reads them; LV2_PATH unset is
+MODGUI_DIR first, then /usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2.
+CLAP_PATH, the CLAP search list; unset,
+~/.clap:/usr/lib64/clap:/usr/lib/clap, as omx-clap-scan reads it.</p>
+<h1>FILES</h1>
+<dl>
+<dt><em>/etc/omx/modgui-sync.conf</em></dt>
+<dd>
+<p>KEY=value lines for the variables above, read by the unit</p>
+</dd>
+<dt><em>omx-panel-sync.service</em></dt>
+<dd>
+<p>runs the pass once; enabled by default where systemd exists
+(80-omx-panel.preset; the DEB enables it), it runs at boot and each time
+plugin-qualify-sync finishes (a drop-in,
+plugin-qualify-sync.service.d/omx-panel-sync.conf, queues it from
+ExecStartPost when the unit is enabled). Nothing depends on it:
+systemctl disable omx-panel-sync turns it off.</p>
+</dd>
+<dt><em>omx-panel-sync.path</em></dt>
+<dd>
+<p>starts the pass when a system plugin directory changes
+(/usr/lib64/lv2, /usr/lib/lv2, /usr/local/lib/lv2 and the same three for
+clap), whether plugin-qualify-sync ran, failed or is not installed;
+enabled by default.</p>
+</dd>
+<dt><em>omx-panel-sync.timer</em></dt>
+<dd>
+<p>starts the pass daily (a missed day at the next boot), so a change no
+directory watch sees, or a pass that failed, is caught up; enabled by
+default.</p>
+</dd>
+</dl>
+<h1>EXIT STATUS</h1>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>every step finished</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>a step did not; each one is named on standard error</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>usage error</p>
+</dd>
+</dl>
+<h1>SEE ALSO</h1>
+<p><strong>omx-complement-sync</strong>(1),
+<strong>omx-modgui-sync</strong>(1), <strong>omx-panel</strong>(1),
+<strong>omx-panel-store</strong>(1)</p>
+</body>
+</html>

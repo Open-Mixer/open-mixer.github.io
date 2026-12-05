@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The domains omx-panel owns</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-domains-omx-panel-owns">The domains omx-panel owns</h1>
+<p>omx-panel owns the words a panel is described in. They are declared
+here and installed into the contract directory by DOMAIN, not by package
+(omx-contract <code>docs/contract-dir.md</code>, "Domains"):
+<code>&lt;contractdir&gt;/&lt;domain&gt;/&lt;domain&gt;.json</code>, one
+JSON Schema 2020-12 document with <code>$id</code>,
+<code>info{title,version,x-owner}</code> and
+<code>components.schemas</code>. omx-panel is the domain's
+<code>x-owner</code> today; a domain that changes owner keeps its path
+and its consumers' references.</p>
+<p>Why: a change of a panel word is omx-panel's release alone.
+omx-contract holds the document kind, the loader check and the
+renderers, no panel word, so it is never released for one and no chain
+of consumers is walked for it. A consumer (omx-plugins, omx-clap-core)
+depends on the domain and floors omx-panel, the package that ships it,
+never omx-contract.</p>
+<h2 id="one-space-per-domain">One space per domain</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Domain</th>
+<th>Document</th>
+<th>Package</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>panel</code></td>
+<td><code>contract.d/panel/panel.json</code>: families, widgets, display
+kinds, display sources, placements</td>
+<td><code>omx-panel-contract</code></td>
+<td>shipped here</td>
+</tr>
+<tr class="even">
+<td><code>gestures</code></td>
+<td><code>contract.d/gestures/gestures.json</code>: the gesture words,
+timings, thresholds, table, paint rule and refusal codes
+(<code>GESTURES_*</code>), and
+<code>contract.d/gestures/catalogs/&lt;lang&gt;.json</code>, the refusal
+codes' sentences in each language; <code>schema/gestures.json</code> and
+<code>renderer/src/gesture_words.h</code> are rendered from it
+(<code>node tools/gestures-render.mjs</code>,
+<code>node tools/gesture-words.mjs</code>), and its refusal codes join
+the panel's in <code>schema/codes.json</code> and
+<code>catalogs/&lt;lang&gt;.json</code>
+(<code>node tools/codes-render.mjs</code>, #106)</td>
+<td><code>omx-panel-contract</code></td>
+<td>shipped here; the scripted fixtures are
+<code>fixtures/gestures/scripts.json</code>, shipped with the
+package</td>
+</tr>
+<tr class="odd">
+<td><code>look</code></td>
+<td><code>contract.d/look/look.json</code>: the control kinds a skin
+styles (<code>LOOK_KINDS</code>), the styles of each kind
+(<code>LOOK_STYLES_&lt;KIND&gt;</code>) and the look gate's refusals
+(<code>LOOK_CODES</code>, joined to <code>schema/codes.json</code> and
+the catalogs by <code>tools/codes-render.mjs</code>), and
+<code>contract.d/look/catalogs/&lt;lang&gt;.json</code>; read by
+<code>omx-panel look check</code> (<code>tools/look-check.mjs</code>,
+<code>docs/looks-widget-library-and-skin.md</code> sections 3, 5, 6)
+against each library's
+<code>libraries/&lt;library&gt;/library.json</code></td>
+<td><code>omx-panel-contract</code></td>
+<td>shipped here (omx-panel#288); look roles and tokens stay each
+library's skin files</td>
+</tr>
+</tbody>
+</table>
+<p>Each domain has its own document and its own version line, so a
+consumer reads only the domain it uses and a change in one domain
+touches no other domain's consumers. A consumer reads the words at
+start-up through omx-contract's loader (<code>libomx-domain</code> in C;
+Ajv 2020 with <code>@openmixer/omx-contract/domain-schema</code> in
+TypeScript), never a rendered copy (omx-contract
+<code>docs/consumer-move.md</code>). A domain gets a codes header only
+for the words C code switches on.</p>
+<h2 id="the-panel-domain">The panel domain</h2>
+<p>Its words and codes are those omx-contract main held in
+<code>data/panel.json</code> at b2e9bba (the last commit before they
+left; no release carried them) (<code>PANEL_FAMILIES</code>,
+<code>PANEL_WIDGETS</code>, <code>PANEL_STANDARD_WIDGETS</code>,
+<code>PANEL_DISPLAY_KINDS</code>, <code>PANEL_DISPLAY_SOURCES</code>,
+<code>PANEL_PLACEMENTS</code>); a word is a <code>oneOf</code> entry
+<code>{ const, title, description, x-code, x-text }</code>, its code its
+place in the order. The document states <code>info.x-stability</code>
+(<code>experimental</code>) and is in omx-contract's one formatting
+(<code>omx-contract fmt --check</code>). A consumer opens it through the
+loader, <code>omx_domain_open("panel", "1.0.0", ...)</code> in C,
+<code>openDomainAt</code> in JavaScript (the tools,
+<code>tools/vocabulary.mjs</code> <code>panelWords</code>). The six word
+items and <code>PANEL_STORE_CODES</code> are marked
+<code>x-c-codes</code>, the six word items <code>x-c-xmacro</code> too
+(sorting pass row V1): C code that tables them by code (the renderer's
+standard widgets, omx-clap-core's panel ABI) includes the one codes
+header, <code>include/omxdomain/panel_codes.h</code>, which
+<code>omx-contract render --target c --package panel --contract-dir contract.d</code>
+gives byte for byte; no other render exists.</p>
+<p>The refusal codes omx-panel emits are the domain's too (sorting pass
+row V3, domain 1.2.0; omx-panel#14's two codes at 1.3.0):
+<code>PANEL_SKIN_CODES</code> (7), <code>PANEL_MODGUI_CODES</code> (the
+importer's 10 and <code>panel.skin.modgui-licence</code>) and
+<code>PANEL_DESCRIBE_CODES</code> (16), each word's <code>title</code>
+its key, <code>x-text</code> its English sentence and
+<code>x-args</code> its placeholders (omx-contract &gt;= 3.21.0 reads
+<code>x-args</code>), their translations in the domain's catalogs.
+<code>schema/codes.json</code> and
+<code>catalogs/&lt;lang&gt;.json</code>, which the surfaces, the console
+(<code>@openmixer/omx-panel/codes.json</code>,
+<code>./catalogs/*.json</code>) and <code>tools/catalogs-gate.sh</code>
+read, are rendered from them by <code>tools/codes-render.mjs</code>
+(<code>make codes</code> checks them byte for byte); neither is written
+by hand.</p>
+<p>The translations of the words are
+<code>contract.d/panel/catalogs/&lt;lang&gt;.json</code> (six languages,
+one entry per word, moved from omx-contract's catalogs with nothing
+dropped). The family word is validated by
+<code>schema/skin-package.schema.json</code> <code>$defs.family</code>
+(a plain string in omx-contract's override schema), held equal to the
+domain's <code>PANEL_FAMILIES</code> by
+<code>test/panel-domain.test.mjs</code>. <code>make install</code> (its
+<code>install-contract</code> step) installs the domain as it is with
+omx-contract's domain installer
+(<code>install-contract-dir.sh --domain</code>) at
+<code>$(CONTRACTDIR)/panel/</code>, and the
+<code>omx-panel-contract</code> package ships it alone (noarch; a
+program that reads the panel words requires it).
+<code>test/panel-domain-contract.test.mjs</code> holds the document, the
+formatting, the one codes header, the installed tree as the loader opens
+it, and the package.</p>
+</body>
+</html>

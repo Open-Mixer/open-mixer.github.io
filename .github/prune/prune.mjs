@@ -320,6 +320,8 @@ export function parsePrimary(xml, repo, dir) {
       format: 'rpm', repo, dir, name, arch, evr,
       file: `${dir}/${unxml(b.match(/<location [^>]*href="([^"]*)"/)[1])}`,
       size: Number(attr((b.match(/<size [^>]*\/>/) || [''])[0], 'package') || 0),
+      // the build time (seconds since the epoch), for the batch's oldest-first order; 0 when the index has none
+      built: Number(attr((b.match(/<time [^>]*\/>/) || [''])[0], 'build') || 0),
       source: (b.match(/<rpm:sourcerpm>([^<]*)<\/rpm:sourcerpm>/) || [])[1] || null,
       provides,
       // a rich dependency is read by parseRich; if/unless/else and file paths are left to dnf
@@ -474,6 +476,15 @@ function uninstallableRows(pkgs, keptFiles) {
 // is not the plan's doing: its line goes to `already` ("already uninstallable, unchanged") and does not fail
 // the plan. Everything else stays in `refused`, exactly as uninstallable() reports it. (ruled 2026-11-16: a
 // trixie/amd64 plugin-qualify retirement was refused over dependents apt could not install either way.)
+//
+// A requirement on a name the kept build's own cell serves, that no build of that cell satisfies (kept or deleted),
+// is not the distribution's either: the cell lost the versions it needs (2026-11-25: a drop whose --cells left
+// aarch64 unjudged took omx-clap-host 0.31, omx-clap-core and plugin-hostd 0.20 from fedora/45 aarch64 and left
+// plugin-qualify 0.20.3 there; every plan after it passed it, until dnf refused it after a push). The plan cannot
+// keep what is not there, so the build is named in `already` with the requirement and its cell; never a refusal.
+// A name the cell does not serve at all (omx-clap-core there) stays the distribution's to the model: the same name
+// served for another architecture is no proof (libjack-jackd2-0 is ours on trixie arm64, Debian's on amd64). The
+// kept-install checks of prune.yml are the authority on those, before the push.
 export function judgeUninstallable(pkgs, keptFiles, { installableBefore = installsBefore } = {}) {
   const refused = [], already = [];
   const memo = new Map();
@@ -483,7 +494,34 @@ export function judgeUninstallable(pkgs, keptFiles, { installableBefore = instal
     if (memo.get(k)) refused.push(r.line);
     else already.push(`${r.pkg.format} ${r.pkg.repo} ${r.pkg.name} ${fmt[r.pkg.format].show(r.pkg.evr)} (${r.arch}): already uninstallable, unchanged`);
   }
+  already.push(...unmetInCell(pkgs, keptFiles));
   return { refused, already: [...new Set(already)] };
+}
+
+// the kept binaries with a requirement whose every alternative names a package their own cell serves, and that no
+// build of the cell satisfies, one line per requirement and architecture
+export function unmetInCell(pkgs, keptFiles) {
+  if (!pkgs.length) return [];
+  const F = fmt[pkgs[0].format];
+  const binaries = pkgs.filter((p) => p.arch !== 'src');
+  const arches = [...new Set(binaries.map((p) => p.arch).filter((x) => x !== F.indep))].sort();
+  const archList = arches.length ? arches : [F.indep];
+  const providers = providerIndex(binaries);
+  const inCell = (name, a) => (providers.get(name) || []).some(({ pkg }) => pkg.arch === a || pkg.arch === F.indep);
+  const show = (alt) => [alt, ...(alt.and || [])].map((t) => t.op ? `${t.name} ${t.op} ${t.evr.ver ?? t.evr}` : t.name).join(' with ');
+  const out = [];
+  for (const p of binaries) {
+    if (!keptFiles.has(p.file)) continue;
+    for (const group of p.requires) {
+      if (group.some((alt) => [alt, ...(alt.and || [])].every((t) => p.provides.some((pr) => pr.name === t.name && F.satisfies(pr, t))))) continue;
+      for (const a of p.arch === F.indep ? archList : [p.arch]) {
+        if (!group.every((alt) => inCell(alt.name, a))) continue; // an alternative the distribution may serve
+        if (groupCandidates(F, providers, p, group, a).length) continue;
+        out.push(`${p.format} ${p.repo} ${p.name} ${F.show(p.evr)} (${a}): already uninstallable, unchanged: requires ${group.map(show).join(' or ')}, which no build of ${p.repo} ${a} satisfies`);
+      }
+    }
+  }
+  return out;
 }
 
 // Does p install on architecture a from the repository as it is, the way the format's own installer resolves
@@ -541,13 +579,15 @@ export function installsBefore(pkgs, p, a, { budget = 200000 } = {}) {
 // source) and keep everything else, whatever the age. A drop is name@version, the version without the release.
 // name@version:<cell> scopes it to one cell: only that repository's builds of that architecture go (the source
 // stays, the other suites, releases and architectures are not touched). A cell is <suite>/<arch> for deb
-// (trixie|bookworm, amd64|arm64|all) or fedora/<rel>/<arch> for rpm (x86_64|aarch64|noarch).
+// (trixie|bookworm, amd64|arm64|all) or fedora/<rel>/<arch> for rpm (x86_64|aarch64|noarch|src). fedora/<rel>/src is
+// that release's source rpms (SRPMS) of the version: a retired release (Fedora 44, owner 2026-12-05) goes whole only
+// when its sources go too, and an architecture's cell never takes the source another architecture still uses.
 // package=<binary>@<version>:<cell> is a binary entry: only that binary's build in that cell goes, never its
 // source's other binaries or the source; the cell is required. A deb suite is one flat index for every
 // architecture, so an Architecture: all binary has one listing: <suite>/all removes it for every architecture,
 // and a binary entry that names an architecture for an all binary is refused (result.refused), not narrowed.
 export const DROP_SUITES = ['bookworm', 'trixie'];
-export const DROP_ARCHES = { deb: ['amd64', 'arm64', 'all'], rpm: ['x86_64', 'aarch64', 'noarch'] };
+export const DROP_ARCHES = { deb: ['amd64', 'arm64', 'all'], rpm: ['x86_64', 'aarch64', 'noarch', 'src'] };
 
 function parseCell(entry, cell) {
   const bad = (why) => new Error(`drop entry '${entry}': ${why}; a scope is <suite>/<arch> (suite ${DROP_SUITES.join('|')}, arch ${DROP_ARCHES.deb.join('|')}) or fedora/<rel>/<arch> (arch ${DROP_ARCHES.rpm.join('|')})`);
@@ -612,7 +652,7 @@ function selectDrop(pkgs, F, drops) {
     }
   }
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     const d = dropFor(F, p, drops);
     if (d && d.binary) out.delete.push({ ...row, reason: `binary entry ${dropEntry(d)}` });
     else if (d) out.delete.push(row);
@@ -696,6 +736,10 @@ export function selectRepo(pkgs, keep, opts = {}) {
     notes.push(`${p.name}: ${F.show(p.evr)} is dropped, its exact dependency has no build on every architecture`);
   }
 
+  // the batch (#35): what is outside it stays this run, before the closure, so a build of the batch that a staying
+  // package needs stays too and the plan never breaks what it was told to leave alone
+  if (opts.batch) for (const p of pkgs) if (!opts.batch.names.has(batchKey(p))) mark(p, opts.batch.why);
+
   // what a kept package needs and only a deleted package would provide stays as well
   const providers = providerIndex(binaries);
   const byFile = new Map(pkgs.map((p) => [p.file, p]));
@@ -709,7 +753,8 @@ export function selectRepo(pkgs, keep, opts = {}) {
           const cands = groupCandidates(F, providers, p, group, a);
           if (!cands.length || cands.some((c) => kept.has(c.file))) continue;
           const need = best(cands);
-          mark(need, `needed by ${p.name} ${F.show(p.evr)} (${p.arch})`);
+          // the plan names whose closure keeps it: "kept for plugin-qualify-0.20.3-1.fc45 (aarch64)"
+          mark(need, `kept for ${p.name}-${F.show(p.evr)} (${a})`);
           changed = true;
         }
       }
@@ -749,7 +794,7 @@ export function selectRepo(pkgs, keep, opts = {}) {
   };
   const out = { keep: [], delete: [], notes };
   for (const p of pkgs) {
-    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0 };
+    const row = { format: p.format, repo: p.repo, dir: p.dir, file: p.file, name: p.name, arch: p.arch, version: F.show(p.evr), source: p.source, size: p.size || 0, built: p.built || 0 };
     if (F.id === 'deb' && kept.has(p.file) && p.arch !== 'src') { const needs = needsOf(p); if (needs.length) row.needs = needs; }
     if (kept.has(p.file)) out.keep.push({ ...row, reason: kept.get(p.file) });
     else out.delete.push(row);
@@ -821,6 +866,61 @@ export function selectNpm(name, packument, keep) {
 // ---------------------------------------------------------------- the report
 
 // per package and format: what stays and what goes, the architectures of one build folded into one line
+// The newest-N guard, checked on the plan apart from the selection that made it (#35): none of the n newest builds
+// (version-release) of a package for an architecture of its repository loses its every file. Returns one line per
+// violation, naming package, build and architecture; the caller refuses the plan on any. `exempt` holds
+// "<name> <version>" of builds the selection itself drops on purpose (an indep build whose exact dependency has no
+// build on every architecture, named in its notes).
+export function newestDeleted(pkgs, deletedFiles, n, exempt = new Set()) {
+  if (!pkgs.length) return [];
+  const F = fmt[pkgs[0].format];
+  const binaries = pkgs.filter((p) => p.arch !== 'src');
+  const arches = [...new Set(binaries.map((p) => p.arch).filter((a) => a !== F.indep))].sort();
+  const archList = arches.length ? arches : [F.indep];
+  const out = new Set();
+  const byName = new Map();
+  for (const p of binaries) (byName.get(p.name) || byName.set(p.name, []).get(p.name)).push(p);
+  for (const [name, builds] of byName) {
+    for (const a of archList) {
+      const own = builds.filter((b) => b.arch === a || b.arch === F.indep);
+      const top = [];
+      for (const b of [...own].sort((x, y) => F.cmp(y.evr, x.evr))) {
+        if (top.some((e) => F.cmp(e, b.evr) === 0)) continue;
+        if (top.length === n) break;
+        top.push(b.evr);
+      }
+      // a build is deleted when no file of it is left for the architecture: a duplicate file of a kept build (the
+      // same version-release twice in the index) may go
+      for (const e of top) {
+        const files = own.filter((b) => F.cmp(e, b.evr) === 0);
+        if (files.some((b) => !deletedFiles.has(b.file)) || exempt.has(`${name} ${F.show(e)}`)) continue;
+        for (const b of files) out.add(`${b.repo} ${name} ${F.show(b.evr)} (${b.arch}): one of the newest ${n} builds for ${a}`);
+      }
+    }
+  }
+  return [...out].sort();
+}
+
+// The batch: a scheduled prune deletes the old builds of a few packages per run, never the whole backlog at once
+// (owner, 2026-12-03: keep 2, remove slowly, #35). A package is a package name as dnf and apt list it (a binary
+// package's name; a source rpm's, its source name), the unit the owner counts the backlog in.
+// pickBatch(rows, n) orders the packages that have something to delete by the oldest build time among their
+// deletions (rpm metadata carries it; a deb takes the oldest rpm build of its source package, and one with no rpm
+// build at all comes after every dated one), then by name, and returns the first n.
+// selectRepo's batch option keeps everything outside the named packages, before its closure.
+export const batchKey = (row) => row.name;
+const ageKey = (row) => (row.arch === 'src' ? row.name : sourceName(row) || row.name);
+export function pickBatch(deletions, n, all = deletions) {
+  const bySource = new Map();
+  for (const r of all) { const k = ageKey(r); if (r.built && !(bySource.get(k) <= r.built)) bySource.set(k, r.built); }
+  const oldest = new Map();
+  for (const r of deletions) {
+    const k = batchKey(r), t = r.built || bySource.get(ageKey(r)) || Infinity;
+    if (!oldest.has(k) || t < oldest.get(k)) oldest.set(k, t);
+  }
+  return [...oldest].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, n).map(([k]) => k);
+}
+
 export function report(results) {
   const lines = [];
   const groups = new Map();
