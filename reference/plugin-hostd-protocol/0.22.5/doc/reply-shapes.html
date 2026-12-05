@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The reply shapes: a JSON Schema per reply document, and its
+TypeScript type</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1
+id="the-reply-shapes-a-json-schema-per-reply-document-and-its-typescript-type">The
+reply shapes: a JSON Schema per reply document, and its TypeScript
+type</h1>
+<p>A reply is a line, <code>resp &lt;code&gt; &lt;words&gt;</code>, and
+a client turns the words into a document: a worker's record, an
+instance's cost, a curve's points. Each client wrote that document's
+type for itself. The table types 21 of the replies
+(<code>reply_forms</code> of
+<code>protocol/plugin-hostd-protocol.json</code>: the name and the type
+of each word, see <a href="protocol.html">protocol.md</a>), and each is
+now also a JSON Schema, the one source of the document's type in every
+language (the shapes facility of Open-Mixer/omx-contract,
+<code>docs/shapes.md</code>, and the typed-contracts spec, section
+3).</p>
+<p>Three replies with words have no form yet (#85):
+<code>param_info</code>, whose bounds and default may be
+<code>NaN</code>, <code>Infinity</code> or <code>-Infinity</code>, which
+a JSON number cannot hold; <code>audio_ports</code>, a leading
+<code>dry</code> that may be absent and a port record with optional
+fields; and <code>idle_hold</code>, whose target and held are
+<code>off</code> or microseconds. Each needs a type the table does not
+have.</p>
+<h2 id="what-is-where">What is where</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>shapes/reply_&lt;verb&gt;.schema.json</code></td>
+<td>the schema of the parsed reply of <code>&lt;verb&gt;</code>: JSON
+Schema 2020-12, written by hand, one per document; installed under
+<code>pkg-config --variable=shapesdir plugin-hostd-protocol</code></td>
+</tr>
+<tr class="even">
+<td><code>ts/shapes/reply_&lt;verb&gt;.d.ts</code></td>
+<td>the TypeScript render,
+<code>omx-contract render --target ts --shapes --shapes-dir shapes --out ts</code>,
+committed</td>
+</tr>
+<tr class="odd">
+<td><code>package.json</code></td>
+<td>the npm package <code>@openmixer/plugin-hostd-protocol</code>:
+<code>import type { InstanceInfoReply } from '@openmixer/plugin-hostd-protocol/shapes/reply_instance_info'</code>,
+and the schemas as
+<code>@openmixer/plugin-hostd-protocol/schemas/reply_instance_info</code></td>
+</tr>
+</tbody>
+</table>
+<p>The title of each is the verb in capitals and <code>Reply</code>
+(<code>InstanceInfoReply</code>); a record inside it keeps the table's
+name (<code>WorkerRecord</code>, <code>Point</code>,
+<code>Layout</code>, <code>Reason</code>, <code>MemberCode</code>,
+<code>HistoryEntry</code>). Titles are unique across the directory,
+because the shapes facility refuses two that spell one macro stem.</p>
+<h2 id="the-parsed-form">The parsed form</h2>
+<p>One property per word of the reply, in the order of the longest reply
+form, and the keys of the shortest are required (<code>estimate</code>
+has six words and, from a daemon with the memory budget, ten;
+<code>plan</code> and <code>plan_get</code> have their
+<code>cores</code> from a daemon with them). A list is an array and a
+record an object whose keys are the table's names; <code>uint</code> and
+<code>int</code> are integers, <code>number</code> a number; a word in
+double quotes is unquoted (<code>\"</code> and <code>\\</code> undone).
+Where a word can be <code>-</code> (<code>amount</code>,
+<code>core</code>, <code>worker-or-none</code>) it stays a string, since
+a number does not say none. A list's first none word is the empty array
+and a further one stays its word: <code>history_get</code> answers
+<code>[]</code> for <code>-</code> (no entry) and
+<code>"unavailable"</code> while the history file is blocked, so a
+client tells "no history yet" from "history off" (#86). <strong>RULED
+(2026-11-23, #86):</strong> for a list type, the first none word decodes
+to the empty array and any further one decodes to itself, so
+<code>history_get</code>'s document is
+<code>history: HistoryEntry[] | "unavailable"</code>; the wire and the
+table are unchanged. Held by the <code>read_reply</code> vectors of
+<code>clients/fixtures/codec.json</code> (both codecs), by
+<code>tests/reply_shapes.py</code> on
+<code>reply_history_get.schema.json</code> and its planted fault (a none
+word the table does not have), and by the rendered
+<code>ts/shapes/reply_history_get.d.ts</code>. A count that only counts
+the records (<code>worker_list</code>) is not a property: the array's
+length is it. <code>preset_get</code>'s <code>name</code> is the rest of
+the line, as the host wrote it (the table's <code>line</code> type): it
+may hold spaces and may be empty. <code>preset_list</code> answers only
+a count and has no document.</p>
+<p><code>tests/reply_shapes.py</code> builds that form from the reply
+with <code>tests/reply_args.py</code>'s decoder and holds it to the
+schema.</p>
+<h2 id="held-and-how">Held, and how</h2>
+<ul>
+<li><code>make test-reply-shapes</code> (python3-jsonschema): one schema
+per typed reply and no other; the properties, the required keys and
+every record's keys are the table's names; the state words are the
+table's <code>worker_states</code>; one sample of each reply form and
+every success reply of the golden transcript for these verbs validate;
+planted faults are refused.</li>
+<li><code>make check-shapes-render OMX_CONTRACT_DIR=&lt;checkout&gt;</code>:
+<code>ts/shapes/</code> is what omx-contract renders from
+<code>shapes/</code>, byte for byte, with the
+<code>json-schema-to-typescript</code> that checkout pins.
+<code>make render-shapes</code> writes it. <code>OMX_CONTRACT_DIR</code>
+is a checkout of Open-Mixer/omx-contract with <code>npm ci</code> run in
+it: the generator is its dev dependency, never an installed command, and
+CI pins the checkout to a commit.</li>
+<li><code>make test-shapes-sabotage</code>: each guard above broken in a
+scratch copy (a schema property dropped, a state word the table does not
+declare, a schema left open, a pid typed as a word, a record key
+renamed, the table renaming a reply word, a render edited by hand, a
+schema changed and not rendered again, a schema deleted, an extra
+render) goes red.</li>
+<li><code>make test-ts-package</code>: <code>npm pack</code>, the
+tarball installed as a dependency, a strict TypeScript file importing
+the types by the package's exports; it compiles, and a pid that is a
+string is refused.</li>
+<li><code>make version-check</code> holds <code>package.json</code>'s
+version to <code>VERSION</code>, as it holds the spec and the
+changelog.</li>
+</ul>
+<p>Only the TypeScript render is committed: Python and C readers use the
+table (<code>pkg-config --variable=table</code>) and the codec of
+<code>plugin_hostd_protocol</code>. A consumer that wants the TypedDicts
+or the X-macros renders them with the same command and
+<code>--target py</code> or <code>--target c</code>.</p>
+<h2 id="what-the-console-deletes">What the console deletes</h2>
+<p>The console's declarations package reads this protocol through two
+consumer-side generators: <code>plugin-hostd-protocol-gen.mjs</code>
+(537 lines, reading the C macro tables of
+<code>plugin-hostd/protocol.h</code>) and
+<code>mod-host-protocol-gen.mjs</code> (116 lines, reading
+<code>mod-host.json</code>), and writes
+<code>plugin-hostd-protocol.generated.ts</code> and
+<code>mod-host-protocol.generated.ts</code> with them. The reply types
+of this package replace the ones the console's engine writes by hand for
+the parsed replies (<code>WorkerRecord</code>,
+<code>InstanceInfo</code>, the words of <code>ModHostResponse</code>).
+The two generators also write the verb and constant <em>values</em>
+(templates, codes, limits); those are the data of
+<code>plugin-hostd.json</code> and <code>mod-host.json</code>, whose own
+schema (<code>protocol/plugin-hostd.schema.json</code>) predates the
+shapes rules (no titles or descriptions, open objects) and is not yet
+rendered: that render is the step after this one, and until it lands the
+generators stay for the values.</p>
+</body>
+</html>

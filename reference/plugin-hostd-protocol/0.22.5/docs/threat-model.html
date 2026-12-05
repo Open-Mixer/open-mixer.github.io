@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Threat model</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Pau Aliagas -->
+
+<h1 id="threat-model">Threat model</h1>
+<h2 id="what-it-is-and-where-it-runs">What it is and where it runs</h2>
+<p><code>libplugin-hostd-protocol</code> is a library, not a daemon. A
+host (plugin-hostd, omx-clap-host, or any mod-host style host) links it,
+registers a backend (<code>include/host-backend.h</code>) and calls
+<code>socket_start()</code> or <code>socket_adopt()</code> and then
+<code>socket_run()</code> (<code>src/socket.c</code>). The library then
+owns the listening sockets, the framing, the parser
+(<code>src/protocol.c</code>) and the command dispatch
+(<code>src/host-dispatch.c</code>, <code>src/host-curve.c</code>);
+everything a command does past parsing is the backend's.</p>
+<ul>
+<li>Sockets: two TCP/IPv4 listeners, a command port and an optional
+feedback port (<code>socket_start()</code>). No Unix socket.</li>
+<li>Bind address: loopback by default
+(<code>g_bind_address = INADDR_LOOPBACK</code> in
+<code>src/socket.c</code>). A host can widen it with
+<code>socket_set_bind_address()</code>, which takes any dotted IPv4
+address including <code>0.0.0.0</code>. With <code>socket_adopt()</code>
+the caller binds the sockets itself and the library only checks that
+each fd is a bound IPv4 stream socket.</li>
+<li>One controller at a time: <code>socket_run()</code> accepts one
+command connection, then one feedback connection, serves it until it
+closes, and returns.</li>
+<li>Not real-time code. The socket loop and the command callbacks run on
+the host's socket thread and call <code>malloc</code>,
+<code>realloc</code> and blocking <code>send</code>.
+<code>socket_send_feedback()</code> may allocate. Nothing in the library
+is marked safe to call from an audio callback.</li>
+<li><code>src/host-scenario.c</code> (<code>host_scenario_load()</code>,
+<code>host_scenario_run()</code>) is a test runner shipped in the
+library: it reads a scenario file and drives a host through the
+protocol.</li>
+</ul>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Read by</th>
+<th>Who can write it</th>
+<th>Trusted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Command bytes on the command port (NUL-framed lines)</td>
+<td><code>socket_run()</code>, <code>protocol_parse()</code></td>
+<td>any process that can reach the port: local users on loopback; the
+LAN when bound beyond loopback</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Words inside a command: instance and page numbers, values,
+symbols</td>
+<td><code>host-dispatch.c</code> callbacks (<code>atoi</code>,
+<code>atof</code>, <code>strtod</code>)</td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td>URIs and paths inside a command: <code>add</code> uri
+(<code>phd_add_uri()</code>), <code>preset_load</code> uri,
+<code>state_load</code>/<code>state_save</code> directory,
+<code>connect</code>/<code>disconnect</code> port names</td>
+<td>passed to the backend</td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Names and colors in <code>track_info</code></td>
+<td><code>valid_name()</code>, <code>valid_color()</code></td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td><code>curve_bind</code> terms, <code>curve_points</code> counts</td>
+<td><code>parse_term()</code>, <code>curve_points_cb()</code> in
+<code>src/host-curve.c</code></td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td><code>hello</code> version and extension words,
+<code>@&lt;tag&gt;</code> request tags</td>
+<td><code>hello_cb()</code>, <code>protocol_parse()</code></td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td>Connections on the feedback port</td>
+<td><code>socket_run()</code> (accepted, never read)</td>
+<td>as above</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Values the backend returns (param values, page names, param info
+strings)</td>
+<td>formatted into replies</td>
+<td>the host and the plugins it loads (a plugin author)</td>
+<td>trusted by the library</td>
+</tr>
+<tr class="odd">
+<td>Bind address and ports</td>
+<td><code>socket_set_bind_address()</code>,
+<code>socket_start()</code></td>
+<td>the host program</td>
+<td>trusted</td>
+</tr>
+<tr class="even">
+<td>Scenario file and its <code>$NAME</code> values</td>
+<td><code>host_scenario_load()</code></td>
+<td>whoever runs the test runner</td>
+<td>trusted (test input)</td>
+</tr>
+<tr class="odd">
+<td>Replies read by the scenario runner</td>
+<td><code>read_reply()</code> in <code>src/host-scenario.c</code></td>
+<td>the host under test</td>
+<td>trusted (test input)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="trust-boundary">Trust boundary</h2>
+<p>The boundary is the command port. Controllers are not authenticated
+(the comment on <code>socket_set_bind_address()</code> in
+<code>include/socket.h</code> says so), so anything that can open a TCP
+connection to the port can add and remove plugins, set parameters and
+make the backend load or save state at a path it names. On the default
+loopback bind that is every local user and process; once a host binds
+<code>0.0.0.0</code> or a LAN address, it is every host on that network.
+The backend and the plugins it loads are inside the boundary: the
+library formats what they return without checks.</p>
+<h2 id="what-the-code-assumes-and-enforces">What the code assumes and
+enforces</h2>
+<ul>
+<li>Command length: at most <code>SOCKET_MSG_MAX_SIZE</code> (16 MiB,
+<code>include/socket.h</code>) including the NUL. A longer command,
+finished or not, closes the connection (<code>socket_run()</code>). The
+receive buffer doubles as needed and stays under twice that limit.</li>
+<li>An unterminated last command is still run when the client
+disconnects (<code>socket_run()</code>), as mod-host does.</li>
+<li><code>SIGPIPE</code>: replies use <code>MSG_NOSIGNAL</code>
+(<code>socket_send()</code>), so a client that goes away does not kill
+the host.</li>
+<li>Command table: at most <code>PROTOCOL_MAX_COMMANDS</code> (128)
+registered forms (<code>protocol_add_command()</code>).</li>
+<li>Argument counts: <code>protocol_parse()</code> answers
+<code>few arguments</code>, <code>many arguments</code> or
+<code>not found</code> against the form's word count; <code>...</code>
+forms take any number of trailing words.</li>
+<li>Argument types: <code>%i</code> and <code>%f</code> words are
+checked with <code>strtol</code>/<code>strtod</code>
+(<code>typed()</code>), but only to choose between forms of one verb.
+When no form matches by type, the first form that matches by count still
+runs, as in mod-host, so a non-numeric instance reaches
+<code>atoi()</code> and becomes 0.</li>
+<li>Numbers: instances, pages and <code>bypass</code> values go through
+<code>atoi()</code> and values through <code>atof()</code> with no range
+check; <code>nan</code> and <code>inf</code> are accepted as
+<code>param_set</code> values. <code>param_set_many</code> refuses a
+value that <code>strtod</code> does not consume whole and sets all pairs
+or none (<code>param_set_many_cb()</code>). <code>hello</code> refuses a
+version that is not a whole number of 1 or more with -902.
+<code>curve_points</code> refuses fewer than 2 or more than
+<code>OMX_CURVE_POINTS_MAX</code> points (-539).</li>
+<li>Strings: <code>track_info</code> names must be valid UTF-8 (RFC
+3629), under 256 bytes, with no C0/C1 control characters; colors are
+<code>#RRGGBB</code> or <code>-</code>; kinds are <code>bus</code>,
+<code>return</code> or <code>master</code> (-902 otherwise). Curve
+symbols are capped at <code>CURVE_SYMBOL_MAX</code>, shapes and slopes
+at <code>CURVE_SHAPES_MAX</code>, terms at <code>CURVE_TERMS_MAX</code>
+(<code>src/host-curve.c</code>).</li>
+<li>Request tags: only <code>[A-Za-z0-9._-]</code>
+(<code>tag_char()</code>), and only in a session <code>hello</code>
+granted <code>tags</code>. What <code>hello</code> grants is reset for
+each new connection (<code>session_start()</code>).</li>
+<li>Monitors: <code>monitor_output_off</code> of an output this
+connection did not monitor is answered -543 without calling the backend;
+a connection's monitors end with it.</li>
+<li>Paths and URIs: none. The <code>add</code> uri, preset uri, state
+directory and port names are handed to the backend as received; any path
+check is the backend's. <code>phd_add_uri()</code> only bounds the
+joined <code>clap:</code> uri to its buffer.</li>
+<li>Refusals: the codes are in <code>include/host-errors.h</code> and
+the protocol's own in <code>include/plugin-hostd/protocol.h</code>; a
+missing backend entry answers -902
+(<code>ERR_INVALID_OPERATION</code>).</li>
+</ul>
+<h2 id="fuzz-coverage">Fuzz coverage</h2>
+<p>Harnesses are libFuzzer with AddressSanitizer and
+UndefinedBehaviorSanitizer (<code>fuzz/README.md</code>); CI runs each
+for 60 s on every push to main and every pull request
+(<code>.github/workflows/fuzz.yml</code>), with mutant records, sabotage
+patches and coverage floors (<code>fuzz/coverage-floor.txt</code>).
+<code>fuzz/socket_fuzz.c</code> replaces <code>src/socket.c</code>, so
+no harness opens a socket.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Untrusted input</th>
+<th>Harness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Command line splitting and form matching
+(<code>strarr_split()</code>, <code>protocol_parse()</code>)</td>
+<td><code>fuzz_protocol</code>, <code>fuzz_dispatch</code>,
+<code>fuzz_session</code></td>
+</tr>
+<tr class="even">
+<td>Backend verbs, their numbers, uris and paths,
+<code>param_get_many</code>/<code>param_set_many</code>,
+<code>track_info</code>, <code>remote_page_get</code>,
+<code>param_info</code>, <code>monitor_output</code></td>
+<td><code>fuzz_dispatch</code></td>
+</tr>
+<tr class="odd">
+<td><code>hello</code>, request tags, feedback <code>seq</code>
+numbering, a new connection</td>
+<td><code>fuzz_session</code></td>
+</tr>
+<tr class="even">
+<td>Scenario file and <code>$NAME</code> substitution (trusted, fuzzed
+anyway)</td>
+<td><code>fuzz_scenario</code></td>
+</tr>
+</tbody>
+</table>
+<p>Gaps:</p>
+<ul>
+<li>Framing in <code>socket_run()</code> is not fuzzed: the NUL split,
+the buffer growth and the 16 MiB limit are covered only by unit tests
+(<code>tests/framing-test.c</code>,
+<code>tests/socket-test.c</code>).</li>
+<li><code>curve_bind</code> and <code>curve_points</code>
+(<code>src/host-curve.c</code>) are not fuzzed: no harness calls
+<code>host_dispatch_register_curve()</code>. They have unit tests only
+(<code>tests/curve_test.c</code>).</li>
+<li><code>monitor_output_off</code> is not fuzzed: no harness calls
+<code>host_dispatch_register_monitor_output_off()</code>
+(<code>tests/monitor_test.c</code> only).</li>
+<li>No authentication or authorisation of controllers; not enforced
+anywhere in the library.</li>
+<li>No range check on <code>atoi()</code>/<code>atof()</code> results,
+and non-finite <code>param_set</code> values reach the backend.</li>
+<li>No cap on the number of words in a command; a 16 MiB line of short
+words makes <code>strarr_split()</code> allocate a pointer per
+word.</li>
+<li>One controller at a time and no timeouts: a client that holds the
+command port open, or connects to it without ever connecting the
+feedback port, keeps every other controller waiting.</li>
+<li>Path, uri and port-name validation is left entirely to the
+backend.</li>
+<li>The fuzz runs are 60 s per harness per CI run; there is no
+long-running or continuous fuzzing set up in this repository.</li>
+</ul>
+<h2 id="reporting">Reporting</h2>
+<p>Report a vulnerability privately through GitHub: the repository's
+Security tab, "Report a vulnerability". The policy is the organisation's
+<code>SECURITY.md</code>.</p>
+</body>
+</html>

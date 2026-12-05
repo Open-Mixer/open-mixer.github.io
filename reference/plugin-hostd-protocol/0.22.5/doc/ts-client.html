@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The TypeScript client: thin, published with the
+protocol</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="the-typescript-client-thin-published-with-the-protocol">The
+TypeScript client: thin, published with the protocol</h1>
+<p><code>@openmixer/plugin-hostd-protocol</code> already carries the
+reply shapes (<a href="reply-shapes.html">reply-shapes.md</a>). It also
+carries the protocol's TypeScript client, the Node twin of
+<code>python3-plugin-hostd-client</code> (<a
+href="client-library.html">client-library.md</a>), so that the console's
+server, a panel's server side and any web surface share one client and
+none writes its own transport or retypes a verb.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>Three things and no more.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>File</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the transport</td>
+<td><code>clients/typescript/client.mjs</code></td>
+<td><code>connect</code>, then <code>send(line)</code>: one command line
+out, its one reply line back, as the Python client does</td>
+</tr>
+<tr class="even">
+<td>the codec</td>
+<td><code>clients/typescript/codec</code>, the package's <code>.</code>
+export</td>
+<td><code>Protocol</code>, over the table
+<code>protocol/plugin-hostd-protocol.json</code> (installed, or the one
+<code>connect({ protocol })</code> is given): every line the client
+writes and every reply it reads, and the wire's constants. The one
+TypeScript encoder of the protocol (#106)</td>
+</tr>
+<tr class="odd">
+<td>one call</td>
+<td><code>curvePoints(instance, display, n)</code></td>
+<td>sends
+<code>curve_points &lt;instance&gt; &lt;display&gt; &lt;n&gt;</code> and
+answers the points and the marks,
+<code>{ points: [{ x, y }], marks: [{ freq, depth, q, origin }] }</code>,
+which plugin-hostd drew with omx-dsp's
+<code>omx_curve_points_marked</code>, a mark each band a feedback
+corrector planted</td>
+</tr>
+</tbody>
+</table>
+<p>The words of a line are the codec's: <code>call(verb, ...args)</code>
+is <code>Protocol.encode(verb, args)</code>, the verb's first form that
+takes the arguments, sent, and the reply read by
+<code>Protocol.parse</code>; <code>curvePoints</code> is
+<code>call('curve_points', ...)</code> and
+<code>Protocol.readReply('curve_points', ...)</code>, the table's reply
+form, its count held to the number of points. The command port without
+<code>port</code> is the table's constant
+<code>default_command_port</code>, and the cap on a reply its
+<code>message_max</code> (<code>SOCKET_MSG_MAX_SIZE</code>, written into
+the table by <code>tools/protocol-table.py</code>). A surface without
+TCP imports <code>Protocol</code> from the package's <code>.</code>
+export; the client keeps no encoder, no parser and no vocabulary of its
+own (<code>tests/one_ts_encoder_test.mjs</code>).</p>
+<h2 id="errors-are-typed">Errors are typed</h2>
+<p>A reply that is not a success is a <code>HostdError</code>, never a
+string to compare. It has <code>kind</code>, <code>reply</code> (the
+line), <code>code</code> and <code>word</code>:</p>
+<ul>
+<li><code>kind: 'refused'</code>, a <code>resp &lt;negative&gt;</code>:
+<code>code</code> is that number and <code>word</code> the stable word
+the table gives it (<code>reply.host.instance-non-exists</code> for -3),
+or the word the host sent in a session granted <code>errors</code>;</li>
+<li><code>kind: 'protocol'</code>, a parse refusal
+(<code>not found</code>, <code>few arguments</code>, ...):
+<code>word</code> is that text and <code>code</code> the table's number
+for it.</li>
+</ul>
+<p>The transport's failures are <code>HostdError</code> kinds too, with
+<code>reply</code> null and the system's code, if any, in
+<code>word</code>:</p>
+<ul>
+<li><code>connect</code>: the command or feedback port refused or
+unreachable;</li>
+<li><code>closed</code>: the peer closed or reset the connection, before
+or during a reply;</li>
+<li><code>timeout</code>: no reply in time; the connection is then
+closed, as a late reply would answer the next line;</li>
+<li><code>oversize</code>: a reply past the table's
+<code>message_max</code>, 16 MiB (<code>SOCKET_MSG_MAX_SIZE</code>); the
+socket is closed and every later call answers the same error.</li>
+</ul>
+<p>A reply the codec does not read as one the protocol declares is
+<code>kind: 'malformed'</code>. The one gap: a call the caller wrote
+wrongly (an unknown verb, an argument count or type no form of the table
+takes, a control character in an argument) throws the codec's
+<code>ProtocolError</code> before anything is sent. That is a fault of
+the caller's code, not of the connection or the host, and it is not a
+<code>HostdError</code>.</p>
+<h2 id="how-a-line-is-written">How a line is written</h2>
+<p>By the codec, <code>Protocol.encode</code>: the first form of the
+verb whose arguments fit, an <code>int</code> a JavaScript integer, a
+<code>float</code> a finite number, any other type one word. A word is
+bare when it holds no whitespace or double quote; otherwise it is
+quoted, a quote written <code>\"</code> and a backslash <code>\\</code>,
+which is how the daemon's tokenizer (<code>src/utils.c</code>) reads a
+quoted word; so a <code>quoted-escaped</code> argument is the value, and
+the codec writes its quotes. A control character in any argument is
+refused by <code>call</code>, whatever its type.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li><strong>No tags, no <code>hello</code>.</strong> A client sends one
+line and waits for its reply, in order; it asks for no extension. A
+caller that wants tags writes the <code>hello</code> line with
+<code>call</code> and frames its own.</li>
+<li><strong>No reconnect, no retry, no cache, no pool.</strong> A
+connection that closed is a connection that closed.</li>
+<li><strong>No second encoding of a verb.</strong> A line the table does
+not declare is not written; <code>send(line)</code> is the one way to
+send a line it does not know, and it is the caller's.</li>
+<li><strong>No maths.</strong> The curve is plugin-hostd's, drawn by
+omx-dsp's C; the client parses what it answers.</li>
+<li><strong>No compatibility layer</strong> with another spelling of a
+verb or an older reply.</li>
+</ul>
+<p>The transport follows <a
+href="client-library.html">client-library.md</a>: every line ends in one
+NUL and is split on the NUL only; the command port is connected first
+and then the feedback port (the command port plus one), and nothing is
+sent before both are open; <code>connect({ feedbackPort: null })</code>
+opens none, for a host started with <code>-n</code>. Feedback lines are
+read and passed to <code>onFeedback</code>, if one is given, so that the
+host's writes do not back up.</p>
+<h2 id="versioned-with-the-protocol">Versioned with the protocol</h2>
+<p>The client is files of this package and carries no version of its
+own: <code>package.json</code>'s version is <code>VERSION</code>
+(<code>make version-check</code>), the protocol's. The client reads the
+table it is given, so a table change that adds, drops or retypes a verb
+is spoken by the client with no change to it.</p>
+<h2 id="held-and-how">Held, and how</h2>
+<ul>
+<li><code>make test-ts-client</code>:
+<code>tests/one_ts_encoder_test.mjs</code> holds one TypeScript encoder
+(no <code>./lines</code> or <code>./vocabulary</code> export, no file of
+theirs, no generator, a client that imports the codec and writes no line
+itself), each rule red on its fault planted back; then, the codec built,
+the transport against a scripted peer that answers the way the daemon
+does, in the replies of
+<code>tests/golden/plugin-hostd-protocol.txt</code>; a verb added to the
+table the client is given is sent, and one the table does not declare is
+refused before anything is sent; the port and the cap are the table's;
+<code>curvePoints</code> sends the words the table declares and reads
+the reply; each error is typed.</li>
+<li><code>make test-ts-codec</code> runs the codec on
+<code>clients/fixtures/codec.json</code>, the one file the Python codec
+is tested on too; it is shipped in the npm package as
+<code>@openmixer/plugin-hostd-protocol/codec-vectors</code>, for a
+client elsewhere to run the same cases.</li>
+<li><code>make test-ts-package</code> packs the package, imports the
+client and the codec from the tarball, and finds no <code>./lines</code>
+and no <code>./vocabulary</code>.</li>
+</ul>
+<h2 id="the-table-driven-codec-the-packages--export">The table-driven
+codec (the package's <code>.</code> export)</h2>
+<p><code>@openmixer/plugin-hostd-protocol</code> also exports the codec
+plugin-hostd carried as its own TypeScript client
+(<code>clients/typescript/codec</code>, moved here: this repository owns
+the protocol and its codecs, issue 46). <code>Protocol</code> reads the
+installed table (<code>PLUGIN_HOSTD_PROTOCOL_TABLE</code>, else
+pkg-config's <code>table</code>), the vocabulary of omx-contract's
+contract directory and the catalogs, and encodes, decodes and parses
+every command and feedback line, reads the typed replies (plan,
+plan_get, estimate, worker_list, instance_info, hello...) and gives each
+reply code's sentence in a language. It has no transport; the
+<code>./client</code> export above opens the socket.
+<code>plugin-hostd-codec</code> (<code>dist/cli.js</code>) answers a
+batch of cases from stdin, as
+<code>python3 -m plugin_hostd_protocol</code> does.</p>
+<p>It runs <code>clients/fixtures/codec.json</code>, the one set of
+vectors the Python codec runs on (<code>make test-ts-codec</code>), so
+the two codecs are held to the same expected lines.
+<code>GroupingReason</code> and <code>RETRY_REASONS</code> are written
+by <code>tools/grouping-reasons.py</code> from plugin-hostd's domain
+<code>plugin-hostd/grouping</code>, the one generator of both codecs,
+and the tests hold them to the 16 golden reasons of
+<code>clients/fixtures/grouping-reasons.txt</code>. The library reads no
+environment variable and runs no program: it takes options
+(<code>table</code>, <code>contractDirs</code>, <code>datadir</code>)
+and its installed default (<code>INSTALLED</code>); the command line and
+the tests take theirs from <code>PLUGIN_HOSTD_PROTOCOL_TABLE</code>,
+<code>OMX_CONTRACT_PATH</code> and pkg-config
+(<code>src/environment.ts</code>). The <code>./client</code> transport
+writes and reads its lines through it: the package has one TypeScript
+encoder (#106).</p>
+</body>
+</html>

@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>plugin-hostd-protocol: overview</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="plugin-hostd-protocol-overview">plugin-hostd-protocol:
+overview</h1>
+<p>The plugin-hostd protocol, a superset of mod-host's text protocol:
+any mod-host client works unchanged.</p>
+<p><code>libplugin-hostd-protocol</code> is the socket server, the line
+protocol and the command dispatch that plugin-hostd and omx-clap-host
+answer their controllers with. A host registers a backend
+(<code>host_backend_t</code>) and the library does the rest: it listens
+on the command and feedback ports, splits the input into NUL-terminated
+commands, parses them against the command table and answers
+<code>resp &lt;status&gt; [value]</code>, as mod-host does.</p>
+<p>The library answers mod-host's commands as mod-host does, byte for
+byte, with two bugs fixed (below). Since 0.2 it also holds the whole
+declared protocol: the verbs plugin-hostd and omx-clap-host add, their
+replies and refusals, the events, and the one verb table and the grammar
+written from them (below and <a
+href="protocol.html">doc/protocol.md</a>).</p>
+<h2 id="use-it">Use it</h2>
+<pre><code>pkg-config --cflags --libs plugin-hostd-protocol</code></pre>
+<p>The headers are installed under
+<code>&lt;includedir&gt;/plugin-hostd-protocol/</code> with the names
+and the API of <code>libmod-host-protocol</code>
+(<code>protocol.h</code>, <code>socket.h</code>,
+<code>host-dispatch.h</code>, <code>host-backend.h</code>,
+<code>host-errors.h</code>, <code>host-scenario.h</code>,
+<code>mod-host.h</code>, <code>utils.h</code>), so a program built
+against <code>mod-host-protocol</code> changes only the package name it
+asks pkg-config for. The scenario corpus every host is tested with, the
+source of its runner and the protocol page are installed too:
+<code>pkg-config --variable=scenarios</code> (<code>runner</code>,
+<code>protocoldoc</code>) <code>plugin-hostd-protocol</code>.</p>
+<p>The commands and the error codes: <a
+href="protocol.html">doc/protocol.md</a>.</p>
+<h2 id="the-declared-protocol">The declared protocol</h2>
+<p>What plugin-hostd declares of the protocol is installed with the
+development package, so no consumer keeps a copy:</p>
+<ul>
+<li><code>&lt;plugin-hostd/protocol.h&gt;</code> (under
+<code>&lt;includedir&gt;/plugin-hostd-protocol/</code>, found with this
+package's Cflags): the verbs, the placement, the reply codes, the
+events, the host verb table and the settings, with the headers
+omx-contract renders from the domains
+<code>plugin-hostd-protocol</code>, <code>host</code> and
+<code>hosting-verb</code> of this tree (<code>contract.d</code>:
+<code>plugin_hostd_protocol_host_verbs.h</code>,
+<code>plugin_hostd_protocol_vocabulary.h</code>: the verbs plugin-hostd
+adds, the ones omx-clap-host shares with it and adds, the refusals every
+host answers and the hosts a verb names); the words of a pin line (its
+verdict, pool and key words and what pin_changed names) are generated
+into it from this package's domain <code>pin</code>
+(<code>contract.d/pin/pin.json</code>). Nothing of plugin-db's package
+is rendered or read here (#163): plugin-db builds on this protocol;</li>
+<li>the one verb table, <code>plugin-hostd-protocol.json</code>: every
+command, each once, with its origin (mod-host, plugin-hostd or
+omx-clap), its argument types, its reply and its refusals, and every
+feedback line
+(<code>pkg-config --variable=table plugin-hostd-protocol</code>);</li>
+<li>the grammar of a line, in ABNF, generated from that table
+(<code>--variable=grammar</code>);</li>
+<li><code>plugin-hostd.json</code>, what <code>protocol.h</code>
+declares as JSON, and its schema (<code>--variable=protocoljson</code>,
+<code>--variable=protocolschema</code>), and <code>mod-host.json</code>,
+mod-host's commands and codes
+(<code>--variable=modhostjson</code>);</li>
+<li>the reply shapes, a JSON Schema per typed reply
+(<code>--variable=shapesdir</code>), and the TypeScript types of them as
+the npm package <code>@openmixer/plugin-hostd-protocol</code> (<a
+href="reply-shapes.html">reply-shapes.md</a>);</li>
+<li>that npm package as an rpm and a deb,
+<code>nodejs-plugin-hostd-protocol</code>, installed under
+<code>/usr/lib/node_modules/@openmixer/plugin-hostd-protocol</code>: the
+table-driven TypeScript codec, the thin client over it
+(<code>./client</code>), the codec vectors
+(<code>./codec-vectors</code>) and the reply shapes
+(<code>./schemas/*</code>, <code>./shapes/*</code>); its
+<code>@openmixer/omx-contract</code> is the omx-contract package's
+tree;</li>
+<li>the source of the generator of <code>plugin-hostd.json</code>
+(<code>--variable=protocolgen</code>), for a consumer that checks its
+own pages against a changed copy of the headers;</li>
+<li><code>contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json</code>,
+the domain plugin-hostd-protocol of omx-contract's contract directory
+(<code>plugin-hostd-protocol-contract</code>).</li>
+</ul>
+<p>Every one is written from the declarations by a tool of
+<code>tools/</code>, and <code>make check-generated</code> fails when
+one is not what its tool writes. A word added to the protocol never
+changes a mod-host word: <code>tools/protocol-table.py</code> refuses to
+write the table when a verb of another origin neither extends mod-host's
+command of the same word nor is a second form of it told apart by its
+number of arguments (<code>preset_show &lt;uri&gt;</code> is mod-host's,
+<code>preset_show &lt;instance&gt; &lt;key&gt;</code> plugin-hostd's).
+There is no list of exceptions.</p>
+<p>What each host profile owes each verb a controller sends:</p>
+<!-- BEGIN GENERATED protocol:host-verbs -->
+
+<table>
+<thead>
+<tr class="header">
+<th>verb</th>
+<th>sent by</th>
+<th>lv2-worker</th>
+<th>clap-worker</th>
+<th>console</th>
+<th>zynthian</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>remove</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>bypass</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>connect</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>param_set</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>state_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>state_save</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>state_tmpdir</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>feature_enable</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>bundle_add</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>bundle_remove</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>preset_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>preset_save</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>preset_show</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>transport</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>transport_sync</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>cpu_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>midi_learn</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>midi_map</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>midi_unmap</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>cv_map</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>cv_unmap</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>monitor_midi_program</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>monitor_output</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>output_data_ready</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>patch_get</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>patch_set</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>cc_map</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>cc_value_set</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>cc_unmap</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>hmi_map</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>hmi_unmap</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>show_external_ui</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>set_midi_program_change_pedalboard_bank_channel</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>set_midi_program_change_pedalboard_snapshot_channel</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>disconnect</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>set_bpm</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>set_bpb</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>quit</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>param_get</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>param_monitor</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>licensee</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>monitor</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>load</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>save</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>help</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>track_info</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>remote_pages</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>remote_page_get</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>param_info</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>property_list</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>property_info</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>property_get</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>property_set</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>preset_list</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>preset_get</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>note_input</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>note_on</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>note_off</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>all_notes_off</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>hide_external_ui</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>worker_list</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>instance_info</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>supervisor_reset</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>quarantine_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>policy_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pool_config</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>worker_env</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>pin_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_accept</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>pin_reload</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_changed</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>lv2_worker_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>chain</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>chain_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>chain_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>plan</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>plan_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>plan_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>place</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>rack_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>rack_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>descriptor_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>panel_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>description_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>history_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>history_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>estimate</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>node_label</code></td>
+<td>daemon</td>
+<td>absent</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+</tbody>
+</table>
+<p>The profiles: <code>lv2-worker</code>, an LV2 plugin's worker:
+mod-host, or omx-clap-host's LV2 adapter; <code>clap-worker</code>, a
+CLAP plugin's worker, omx-clap-host; <code>console</code>, the openmixer
+console as a controller of the daemon; <code>zynthian</code>, Zynthian's
+mod-ui and its plugind engine as a controller of the daemon.
+<code>required</code> is answered as its grammar says;
+<code>optional</code> is answered, or refused with -902, and never
+misread; <code>absent</code> is refused on purpose, and no client of the
+profile may need it.</p>
+<!-- END GENERATED protocol:host-verbs -->
+
+<p>Packages: <code>plugin-hostd-protocol</code>,
+<code>plugin-hostd-protocol-devel</code> and
+<code>plugin-hostd-protocol-contract</code> (RPM),
+<code>libplugin-hostd-protocol0</code>,
+<code>libplugin-hostd-protocol-dev</code> and
+<code>plugin-hostd-protocol-contract</code> (DEB). The library package
+carries the table, the grammar and the JSON documents a program reads at
+run time; the development package the headers, the schema, the scenario
+corpus and its runner, the protocol page and the generator's source.</p>
+<h2 id="build-and-test">Build and test</h2>
+<pre><code>make
+make test
+make install PREFIX=/usr LIBDIR=/usr/lib64</code></pre>
+<p><code>make test</code> needs gcc with AddressSanitizer and
+UndefinedBehaviorSanitizer (libasan, libubsan), python3 and
+omx-contract's C headers (omx-contract-devel, libomx-contract-dev). It
+runs:</p>
+<ul>
+<li>the protocol, dispatcher and scenario tests over a fake backend
+(<code>test-protocol</code>, <code>test-protocol-commands</code>), and
+the input splitter, NUL framing and bind address tests
+(<code>test-utils</code>, <code>test-socket</code>,
+<code>test-bind</code>);</li>
+<li>the golden test (<code>test-golden</code>): the scenario corpus and
+both fuzz seed corpora sent over a real socket, each command answered
+nine ways by a recording backend, the transcript held byte for byte to
+<code>tests/golden/plugin-hostd-protocol.txt</code>;</li>
+<li>the comparison with mod-host (<code>test-golden-modhost</code>):
+every exchange of <code>tests/golden/mod-host-protocol.txt</code>, the
+same transcript taken from libmod-host-protocol 0.10.6-11.3, is the same
+in ours, except the ones <code>tests/golden/deviations.txt</code> names,
+which must differ.
+<code>make golden-modhost MODHOST_PREFIX=&lt;dir&gt;</code> takes it
+again from a libmod-host-protocol installed there;</li>
+<li>the fixes below (<code>test-fixes</code>), and each fix taken out
+again, which must fail (<code>test-fixes-sabotage</code>);</li>
+<li>the installed library as a consumer meets it
+(<code>test-install</code>), the exported symbols
+(<code>test-abi</code>, the list of libmod-host-protocol.so.0) and the
+version (<code>version-check</code>);</li>
+<li>the declared protocol: every generated file is what its tool writes
+from the declarations (<code>check-generated</code>,
+<code>check-protocol-doc</code>; <code>make gen</code> writes them), the
+host verb table covers every verb (<code>test-verb-table</code>),
+<code>mod-host.json</code> follows its headers
+(<code>test-mod-host-json</code>), and each generated file edited by
+hand, or each declaration changed without writing them again, turns
+those checks red (<code>test-generated-sabotage</code>), and so does
+each rule of the host verb table broken in a scratch copy of the
+header.</li>
+</ul>
+<p><code>make check-protocol-tools</code> runs what needs tools a
+package build does not carry, as CI does: the rendered headers against
+the installed omx-contract (<code>check-rendered</code>, and
+<code>test-rendered-sabotage</code>), the staged contract package
+(<code>check-contract-dir</code>), the JSON against its schema
+(<code>check-schema</code>, python3-jsonschema), and the grammar against
+the scenario corpus, the golden transcript and the table
+(<code>test-grammar</code>, python's <code>abnf</code> module,
+<code>PYTHON=&lt;an interpreter that has it&gt;</code>), each with its
+sabotage.</p>
+<p><code>make fuzz</code> and <code>make fuzz-run</code> build and run
+the libFuzzer harnesses with clang (<a
+href="../fuzz/README.html">fuzz/README.md</a>).</p>
+<h2 id="what-differs-from-mod-host">What differs from mod-host</h2>
+<ul>
+<li><code>format_number()</code> writes NaN, Infinity and -Infinity,
+where it wrote past a stack array: <code>param_info</code> of a port
+whose range or default is not finite (plugin-hostd#371).</li>
+<li><code>protocol_parse()</code> runs the callback of the command the
+message names, and no other: <code>zzz %s 5</code> is not found, where
+it ran <code>add</code> (plugin-hostd#372).</li>
+<li><code>protocol_parse()</code> reads a word <code>...</code> at the
+<code>...</code> of a pattern as one of the words the <code>...</code>
+takes: <code>add urn:x 5 ... c</code> runs <code>add</code>, where it
+answered <code>many arguments</code> (#12).</li>
+<li>A verb may have more than one form, told apart by its number of
+arguments (<code>preset_show &lt;uri&gt;</code> is mod-host's,
+<code>preset_show &lt;instance&gt; &lt;key&gt;</code> plugin-hostd's):
+<code>protocol_parse()</code> reads every command registered for the
+verb and runs the first whose arguments fit, in number and then in types
+(<code>%i</code> a whole number, <code>%f</code> a number), where it
+read only the first one registered. A line no form takes is refused as
+the first form refuses it, so a verb of one form answers as mod-host
+answers it (<code>make test-forms</code>, and
+<code>test-forms-sabotage</code> puts the first-form reading back).</li>
+<li>A host that calls <code>protocol_add_hello()</code> answers
+<code>hello</code>, which names the protocol version and grants
+extensions: request tags (a line may start with
+<code>@&lt;tag&gt;</code>, and its answer then carries the tag) and
+error words (a refusal's number is followed by its declared code) (<a
+href="protocol.html">doc/protocol.md</a>, Sessions). A client that never
+sends <code>hello</code> is answered as mod-host answers it, and a new
+connection starts with nothing granted (<code>make test-hello</code>,
+and <code>test-hello-sabotage</code> breaks each rule).</li>
+<li>The scenario runner reads a declared verb a host answers
+<code>not found</code> by what that host owes it
+(<code>host_scenario_set_host()</code>, <code>HOST=&lt;host&gt;</code>
+for <code>tests/host_scenarios.c</code>): one not required of it is a
+verb it does not serve, as <code>resp -902</code> is, so the lines after
+<code>hello</code> are skipped against mod-host; a required one fails
+(<code>make test-runner</code>).</li>
+</ul>
+<h2 id="credit">Credit</h2>
+<p>The library's code (<code>src/</code>, the headers at the top of
+<code>include/</code>) is mod-host's (<a
+href="https://github.com/mod-audio/mod-host">mod-audio/mod-host</a>), by
+Filipe Coelho, MOD Audio UG and the mod-host contributors, taken from
+OpenMixer's fork (<a
+href="https://github.com/Open-Mixer/mod-host">Open-Mixer/mod-host</a>,
+at 013ac7d): upstream 12335c2 with the pull requests that made it a
+library (#81, #82, #98, #100, #101, #104 to #109, #112, #113, #116 and
+the fork's bind address). The files that come from it keep mod-host's
+copyright and licence lines. The declared protocol
+(<code>include/plugin-hostd/</code>, <code>data/</code>,
+<code>protocol/</code>, <code>grammar/</code>, <code>tools/</code>) came
+from plugin-hostd.</p>
+<h2 id="licence">Licence</h2>
+<p>GPL-3.0-or-later, as mod-host: <a href="../COPYING">COPYING</a>.</p>
+</body>
+</html>
