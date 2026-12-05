@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The descriptions store</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-descriptions-store">The descriptions store</h1>
+<p>Status: draft. Design spec, not built. It designs within the owner's
+decisions of 2026-11-19 and re-opens none of them. A fact checked
+against a file names the file (sibling repositories at
+<code>origin/main</code>, zynthian-ui at its <code>openmixer</code>
+branch). Anything else is marked as an assumption. The owner's answers
+to the questions this design raised are in section 14.</p>
+<p>A plugin's panel description and its inferred port groups are made
+today on each run of each consumer: the console's server cuts a
+description from a descriptor, Zynthian runs
+<code>omx-panel describe</code> per plugin,
+<code>omx-complement-sync</code> infers the groups of every LV2 bundle
+again, and plugin-hostd reads declared <code>pg:group</code> only. This
+spec keeps them as DATA, in three SQLite files with the qualification
+store's key (the layers differ, section 2), so every consumer reads one
+answer per plugin binary, inference runs once per plugin and layer, and
+each host generates its toolkit files from the stored data, except where
+a key-gated staged file of a known set applies (section 6).</p>
+<h2 id="1-scope">1. Scope</h2>
+<h3 id="what-the-store-is">What the store is</h3>
+<ul>
+<li>Three files <code>panel.sqlite</code>, owned by omx-panel: a base
+built centrally and shipped in a noarch package, a system layer and a
+user layer (section 2).</li>
+<li>One schema, <code>schema/panel.sql</code> in this repository, with
+its own <code>PRAGMA user_version</code> (section 3).</li>
+<li>One reader and one writer, in C, with a command over them and a
+Python door (section 5).</li>
+<li>The key of the qualification store, (<code>sha256</code>,
+<code>format</code>, <code>uri</code>), so a host joins the two stores
+on that triple.</li>
+</ul>
+<h3 id="what-it-is-not">What it is not</h3>
+<ul>
+<li>Not a qualification store. The qualification store
+(plugin-db-qualification plugin-db-qualification's qualification store
+spec) holds no description, and this store holds no qualification
+figure.</li>
+<li>Not a toolkit file. A MOD GUI, an LV2 complement bundle and an LV2
+desktop UI bundle are generated from the store. They are shipped, STAGED
+and key-gated, only for the KNOWN plugin sets of two packages
+(<code>omx-plugins-gui</code>, <code>omx-zynthian-gui</code>), and a
+host generates them locally for every other plugin and for a non-default
+look (section 6). Nothing generated is committed to git.</li>
+<li>Not the derivation. <code>tools/describe.mjs</code>,
+<code>tools/group-infer.mjs</code> and
+<code>tools/group-model.mjs</code> stay the one derivation; the store
+keeps their answers.</li>
+<li>Not the behaviour core. The core
+(<code>docs/behaviour-core.md</code>) reads a served description; the
+store is where the served description is kept.</li>
+</ul>
+<h3 id="what-it-replaces">What it replaces</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Today</th>
+<th>Where</th>
+<th>With the store</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the description made per call</td>
+<td><code>bin/omx-panel.mjs:154</code> <code>describeCommand</code>
+(<code>--descriptor &lt;file&gt;</code>, stdout only); zynthian-ui
+<code>zyngine/zynthian_engine_plugin_hostd.py:1135</code> and
+<code>:1190</code> run it per plugin; the console's server cuts it with
+<code>@openmixer/omx-panel</code> (<code>docs/group-model.md</code>,
+"Where it lives")</td>
+<td>read from the store by key; derived once, when the key is
+absent</td>
+</tr>
+<tr class="even">
+<td>the port groups inferred per run</td>
+<td><code>tools/lv2-complement.mjs:227-228</code>
+(<code>inferGroups</code> with the model's instance groups) on every
+bundle of every run</td>
+<td>read from the store; inferred once, when the key is absent</td>
+</tr>
+<tr class="odd">
+<td>declared groups only in plugin-hostd</td>
+<td>plugin-hostd <code>src/lv2.c:918</code> (<code>port_read</code>,
+<code>pg:group</code>), <code>src/lv2.c:1120</code> (pages of 8 by
+group), <code>src/transforms.c:446</code></td>
+<td>the store's groups, else the plugin's declared <code>pg:group</code>
+(section 7)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-files-and-locations">2. Files and locations</h2>
+<table>
+<thead>
+<tr class="header">
+<th>file</th>
+<th>path</th>
+<th>shipped or written by</th>
+<th>opened</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>base</td>
+<td><code>/usr/share/omx/panel/panel.sqlite</code></td>
+<td>the noarch package <code>omx-panel-descriptions</code>, built
+centrally (section 6)</td>
+<td>read only, immutable</td>
+</tr>
+<tr class="even">
+<td>system layer</td>
+<td><code>/var/lib/omx/panel/panel.sqlite</code></td>
+<td>a writer run as root or as a system service</td>
+<td>read only by readers; read-write by the writer only</td>
+</tr>
+<tr class="odd">
+<td>user layer</td>
+<td><code>&lt;home&gt;/.local/share/omx/panel/panel.sqlite</code>,
+<code>&lt;home&gt;</code> from <code>getpwuid(geteuid())</code>;
+<code>XDG_DATA_HOME</code> is not read</td>
+<td>a writer run as that user</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td>the DDL</td>
+<td><code>schema/panel.sql</code> in this repository</td>
+<td>read by the writer when it builds the base or creates a layer</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scopes.</strong> <code>OMX_PANEL_STORE_SCOPE_USER</code>
+reads the user layer, the system layer and the base, in that order of
+precedence. <code>OMX_PANEL_STORE_SCOPE_SYSTEM</code> reads the system
+layer and the base and never the home. A process takes
+<code>SYSTEM</code> when its effective uid is 0 and <code>USER</code>
+otherwise, the rule plugin-hostd applies to its directories today
+(plugin-hostd <code>docs/guide.md:180-181</code>). The writer writes the
+layer of the same rule: the system layer as root, the user layer
+otherwise, never both and never the base. Only the key is shared with
+the qualification store; its layers differ by design. A qualification
+record is a measurement, taken by the sync of one scope for the
+processes of that scope, so its reader takes the base and its own
+scope's layer only (its section 2) and never another scope's figures. A
+description is no measurement: it is a layout and the edits made to it,
+so an administrator's entry in the system layer reaches every user and a
+user's own entry sits above it. The owner decided this store merges
+three layers (section 4).</p>
+<p><strong>Pointing elsewhere</strong> follows omx-contract
+<code>docs/runtime-data.md</code> and the qualification store's section
+2:</p>
+<ul>
+<li>The production entry point,
+<code>omx_panel_store_open(scope)</code>, takes no path and reads no
+environment variable: not <code>XDG_DATA_HOME</code>, not
+<code>HOME</code>, not <code>OMX_CONTRACT_PATH</code>.</li>
+<li><code>omx_panel_store_open_at(base, system, user, contract_dir)</code>
+takes the four places. Its header says TEST AND COMMAND ONLY, and no
+production binary calls it.</li>
+<li>The command <code>omx-panel-store</code> takes <code>--base</code>,
+<code>--system</code>, <code>--user</code> and
+<code>--contract-dir</code>, and when a flag is absent reads
+<code>OMX_PANEL_STORE_BASE</code>, <code>OMX_PANEL_STORE_SYSTEM</code>,
+<code>OMX_PANEL_STORE_USER</code> and <code>OMX_CONTRACT_PATH</code>,
+then the installed places. Only the command and the tests read these
+variables.</li>
+<li>The base builder takes its input and <code>--out</code> as required
+flags and reads no variable.</li>
+</ul>
+<h2 id="3-schema">3. Schema</h2>
+<h3 id="31-what-a-row-is">3.1 What a row is</h3>
+<p>An ENTRY is the description of one plugin binary and its port groups:
+one <code>description</code> row and the <code>port_group_*</code> rows
+of the same plugin, in one layer. The entry is the unit of the merge
+(section 4) and of a write: the writer replaces a key's whole entry in
+one transaction.</p>
+<p>The PLUGIN KEY is the qualification store's (its section 3.1):
+<code>sha256</code>, the SHA-256 of the plugin's binary as 64 lowercase
+hex digits (plugin-hostd computes it at an add,
+<code>src/descriptors.c:173-201</code> <code>identify</code>);
+<code>format</code>, a plugin-db format word (<code>clap</code>,
+<code>lv2</code>); <code>uri</code>, the CLAP id or the LV2 URI (for a
+CLAP plugin the id after the <code>#</code> of
+<code>clap:&lt;path&gt;#&lt;id&gt;</code>, as plugin-hostd
+<code>src/supervisor.c:3793-3799</code> <code>record_id</code> names a
+record). A different SHA-256 is a different plugin.</p>
+<h3 id="32-values">3.2 Values</h3>
+<p>The qualification store's rules hold as written there (its section
+3.2): a WORD column holds no white space and is checked against its
+owner's domain item through <code>word_check</code>, never by shape
+alone; a NAME is stored as written; every table is <code>STRICT</code>;
+a boolean is <code>INTEGER</code> with <code>CHECK (c IN (0, 1))</code>;
+no <code>CHECK</code> holds a list of quoted words. The one JSON column
+is checked by <code>json_valid</code> in the DDL and against the
+description schema by the writer.</p>
+<h3 id="33-ddl">3.3 DDL</h3>
+<p><code>schema/panel.sql</code> holds exactly this, with
+<code>WORD(c)</code> written out as the qualification store writes it.
+Foreign keys are <code>ON DELETE CASCADE</code>; the writer runs with
+<code>PRAGMA foreign_keys = ON</code>.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> store_info (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  one         <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span> <span class="kw">CHECK</span> (one <span class="op">=</span> <span class="dv">1</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">layer</span>       <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="kw">layer</span> <span class="kw">IN</span> (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)),   <span class="co">-- 0: the base, 1: the system layer, 2: a user layer</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  description TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,           <span class="co">-- the description&#39;s format name, as the description schema names it</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  built_from  TEXT <span class="kw">CHECK</span> (built_from <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> (<span class="fu">length</span>(built_from) <span class="op">=</span> <span class="dv">40</span> <span class="kw">AND</span> built_from <span class="kw">NOT</span> GLOB <span class="st">&#39;*[^0-9a-f]*&#39;</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- base: the commit its input was built from; a layer: NULL</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> store_domain (            <span class="co">-- each domain the words were checked against, at its info.version</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">domain</span>  TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,            <span class="co">-- &#39;panel&#39;, &#39;plugin-db&#39;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  version TEXT <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> word_check (</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  tbl TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>, col TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="kw">domain</span> TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> store_domain,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  item TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (tbl, col, <span class="kw">domain</span>, item)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> plugin (                  <span class="co">-- the qualification store&#39;s plugin table, column for column</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  plugin_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  sha256    TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="fu">length</span>(sha256) <span class="op">=</span> <span class="dv">64</span> <span class="kw">AND</span> sha256 <span class="kw">NOT</span> GLOB <span class="st">&#39;*[^0-9a-f]*&#39;</span>),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  format    TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (WORD(format)),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  uri       TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="fu">length</span>(uri) <span class="op">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="kw">UNIQUE</span> (sha256, format, uri)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>) STRICT;</span></code></pre></div>
+<p>The entry's own tables are in 3.4.</p>
+<h3 id="34-the-entry-to-agree-with-the-description-schema-owner">3.4 The
+entry: to agree with the description schema owner</h3>
+<p>The tables below are drafted from the description
+<code>omx-panel describe</code> serves today and are kept minimal. Their
+columns are agreed with the description schema owner before lane 1
+(section 13) merges; until then they are a proposal.</p>
+<p>What <code>describe</code> serves today
+(<code>tools/describe.mjs:283-309</code>): <code>family</code>,
+<code>fingerprint</code>, <code>easy</code>, <code>params</code>,
+<code>sections</code> (each with <code>bars</code>, or with the served
+<code>matrix</code> of a repeated group,
+<code>docs/group-model.md</code> "The served matrix"),
+<code>controls</code>, <code>meters</code>, <code>roles</code>,
+<code>displays</code> and <code>pages</code>. Each display carries its
+<code>axis</code>, a <code>PANEL_DISPLAY_AXES</code> word, in the body;
+<code>describeFromStored</code> refuses a body whose display has none or
+another word. What the complement writes
+(<code>tools/lv2-complement.mjs:227-228</code>): the verdict of
+<code>inferGroups</code> (<code>tools/group-infer.mjs:194</code>) with
+the group model's instance groups, each group a <code>symbol</code>, a
+<code>name</code>, a <code>displayPriority</code>, its
+<code>ports</code> by port symbol and the <code>rule</code> that made
+it.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> description (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  plugin_id   <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span> <span class="kw">REFERENCES</span> plugin <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  edited      <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (edited <span class="kw">IN</span> (<span class="dv">0</span>, <span class="dv">1</span>)),   <span class="co">-- 1: written by a person; 0: derived by omx-panel</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  made_by     TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,           <span class="co">-- a name: the omx-panel version that derived it, or that checked an edit</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  rules       <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (rules <span class="op">&gt;=</span> <span class="dv">1</span>),          <span class="co">-- OMX_PANEL_RULES_VERSION of the derivation (3.6)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">source</span>      TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="fu">length</span>(<span class="kw">source</span>) <span class="op">=</span> <span class="dv">64</span> <span class="kw">AND</span> <span class="kw">source</span> <span class="kw">NOT</span> GLOB <span class="st">&#39;*[^0-9a-f]*&#39;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- SHA-256 of the derivation&#39;s input as installed (3.6), not of the binary</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  family      TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (WORD(family)),           <span class="co">-- a PANEL_FAMILIES word</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  fingerprint TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (<span class="fu">length</span>(fingerprint) <span class="op">=</span> <span class="dv">64</span> <span class="kw">AND</span> fingerprint <span class="kw">NOT</span> GLOB <span class="st">&#39;*[^0-9a-f]*&#39;</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- panelFingerprint(layout): of the LAYOUT the description was derived from,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- before the skin, the matrices and the pages; what a client compares to know</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- the layout changed, not a check of body</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">body</span>        TEXT <span class="kw">CHECK</span> (<span class="kw">body</span> <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> json_valid(<span class="kw">body</span>)), <span class="co">-- the description BEFORE the skin and the matrices,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- canonical JSON, `pages` left out</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">groups</span>      TEXT <span class="kw">CHECK</span> (<span class="kw">groups</span> <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> json_valid(<span class="kw">groups</span>)), <span class="co">-- the repeated groups inferGroupModel found, as</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                                       <span class="co">-- JSON; NULL exactly when body is NULL</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  refused     TEXT <span class="kw">CHECK</span> (refused <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> WORD(refused)), <span class="co">-- a DESCRIBE_CODES word: describe derived no description</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">CHECK</span> ((<span class="kw">body</span> <span class="kw">IS</span> <span class="kw">NULL</span>) <span class="op">&lt;&gt;</span> (refused <span class="kw">IS</span> <span class="kw">NULL</span>)),              <span class="co">-- exactly one of the two</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">CHECK</span> ((<span class="kw">body</span> <span class="kw">IS</span> <span class="kw">NULL</span>) <span class="op">=</span> (<span class="kw">groups</span> <span class="kw">IS</span> <span class="kw">NULL</span>))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> description_control (     <span class="co">-- per control, what the skin, the matrices and the pages read (section 14, 1, 8)</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  plugin_id <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> description <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  ordinal   <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (ordinal <span class="op">&gt;=</span> <span class="dv">0</span>),          <span class="co">-- the control&#39;s place in the derivation&#39;s control order</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  symbol    TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,             <span class="co">-- a name: the SERVED symbol the body carries</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="kw">key</span>       TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,             <span class="co">-- a name: the layout key (`keyOf`)</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span>        TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,             <span class="co">-- a name: the effective control id, as `effective.controls` holds it</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  group_key TEXT,                      <span class="co">-- a name: its group key (`c[GROUP]`), NULL when it has none</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  governed  <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (governed <span class="kw">IN</span> (<span class="dv">0</span>, <span class="dv">1</span>)),   <span class="co">-- 1: the layout control has a visibleWhen</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (plugin_id, ordinal),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="kw">UNIQUE</span> (plugin_id, symbol)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> port_group_verdict (      <span class="co">-- LV2 only in this pass: CLAP states no port groups</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  plugin_id <span class="dt">INTEGER</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span> <span class="kw">REFERENCES</span> description <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span>,</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  outcome   TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (WORD(outcome)),            <span class="co">-- NEW PANEL_GROUP_OUTCOMES</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  reason    TEXT <span class="kw">CHECK</span> (reason <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> WORD(reason))     <span class="co">-- NEW PANEL_GROUP_REASONS</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> port_group (</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  plugin_id        <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> port_group_verdict <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span>,</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  symbol           TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,      <span class="co">-- a name: the group&#39;s lv2:symbol</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  name             TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,      <span class="co">-- a name: its lv2:name</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  display_priority <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rule</span>             TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (WORD(<span class="kw">rule</span>)),        <span class="co">-- NEW PANEL_GROUP_RULES</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  declared         <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (declared <span class="kw">IN</span> (<span class="dv">0</span>, <span class="dv">1</span>)),  <span class="co">-- 1: the plugin&#39;s own node, kept</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (plugin_id, symbol)</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>) STRICT;</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> port_group_member (</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>  plugin_id    <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  group_symbol TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  port_symbol  TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,          <span class="co">-- a name: the port&#39;s lv2:symbol, never a blank node</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (plugin_id, port_symbol),</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FOREIGN</span> <span class="kw">KEY</span> (plugin_id, group_symbol) <span class="kw">REFERENCES</span> port_group (plugin_id, symbol) <span class="kw">ON</span> <span class="kw">DELETE</span> <span class="kw">CASCADE</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>) STRICT;</span></code></pre></div>
+<ul>
+<li>The description is derived with the stored groups applied: for an
+LV2 plugin whose verdict is <code>grouped</code>, a control of the
+descriptor that states no group takes its stored group as its group path
+before <code>describe</code> runs. The sections a surface draws and the
+groups jalv and plugin-hostd see are then one grouping.</li>
+<li><strong>A refused derivation is an entry.</strong>
+<code>describe</code> returns
+<code>{ description: null, refusals }</code> for a plugin with no
+controls, a family it does not back, or bars it refuses
+(<code>tools/describe.mjs</code> about 258-266). Such a plugin is stored
+with <code>body</code> NULL and <code>refused</code> the refusing word,
+so a load does not derive it again; <code>source</code> and
+<code>rules</code> stale it like any entry (3.6). The reader answers it
+as "no description, refused for <word>", and a window draws as section 8
+says. A refusal that does not drop the description
+(<code>role_dropped</code>, <code>meter_refused</code>) is not stored:
+it is a finding for <code>describe</code>'s caller, not a fact a client
+draws from.</li>
+<li>A verdict of <code>nothing-to-do</code> or
+<code>no-confident-grouping</code> holds no <code>port_group</code> row:
+the plugin keeps its declared groups.</li>
+<li><strong>Skins and pages are applied over the stored entry by
+omx-panel</strong> (section 14, 1 and 8). <code>describe</code> applies
+the skin BEFORE the matrices (<code>tools/describe.mjs</code> 289-300),
+and <code>withMatrices</code> (321-326) and
+<code>pagesOfDescription</code> (391-393) read the controls' ids and
+group keys and the layout; <code>withMatrices</code> (321-326) also
+re-runs <code>inferGroupModel</code> over the descriptor and reads which
+layout controls are governed by a <code>visibleWhen</code>. So the entry
+stores the description BEFORE the skin and the matrices
+(<code>body</code>), the repeated groups <code>inferGroupModel</code>
+found (<code>groups</code>, JSON that round-trips equal over the
+omx-plugins corpus fixtures), and per control the three ways those
+functions key it (the served <code>symbol</code>, the layout
+<code>key</code>, the effective <code>id</code>), its group key and
+<code>governed</code> (<code>description_control</code>). omx-panel has
+ONE pure function,
+<code>describeFromStored(body, { skin, perPage, remote })</code>: skin,
+then <code>withMatrices</code> over the stored groups and
+<code>governed</code>, then the pages; <code>describe</code> calls the
+SAME functions after its derivation, so the two are byte-equal by
+construction, and a corpus test holds it. <code>pages</code> is never
+stored: it depends on the surface's width. No client needs the plugin's
+descriptor: plugin-hostd and Zynthian have none for a third-party
+plugin.</li>
+</ul>
+<p><strong>Bodies stored before the axis (panel domain 1.2.0).</strong>
+A body stored without <code>displays[].axis</code> is refused by
+<code>describeFromStored</code>, by name: the reader stays strict and
+never completes the axis, from the display's kind or from anything else,
+on read. What happens to the rows that exist at the upgrade: the base is
+built new by the release that adds the axis (3.5: never migrated), and a
+derived row of the system layer is stale (<code>rules</code> raised with
+the change, 3.6) and derived again. A person's EDITED row of the user
+layer (<code>edited</code> 1) is carried by the user-layer MIGRATION
+step of 3.5 (owner ruling: a person's edits are migrated across schema
+versions): it writes the axis into the row ONCE, at the upgrade. What it
+reads is exactly this: each display of the row's body keeps its
+<code>kind</code> word unchanged, and the step maps that word once by
+the same table <code>describe</code> uses (<code>AXIS_OF_KIND</code>,
+<code>tools/panel-description.mjs</code>: eq_response log-frequency,
+transfer_curve linear, gain_reduction_bar linear, meter linear,
+time_response time), writing the table's word into the display; the
+reader never does this on read and no default exists (a kind the table
+has no word for makes the whole row one the step cannot carry); an edit
+the step cannot carry is kept aside in the file beside the layer and
+NAMED, as 3.5 says, never dropped silently.</p>
+<h3 id="35-user_version">3.5 <code>user_version</code></h3>
+<p><code>PRAGMA user_version = 1</code>,
+<code>OMX_PANEL_STORE_SCHEMA_VERSION</code>, held once in
+<code>schema/panel.sql</code> and compiled into the reader and the
+writer. Any change of the DDL is +1, and the rule is the qualification
+store's (its section 3.6): a reader reads exactly its version;
+<code>schema-other</code> for a file at another version;
+<code>schema-mismatch</code> when the opened files differ from each
+other (checked first, naming every file and version);
+<code>not-a-store</code> for 0, a missing <code>store_info</code> row,
+or a file whose <code>store_info.layer</code> is not the place it was
+opened as. The base is built new at each version and never upgraded; a
+system layer is not upgraded: it is derived again. Version 1 has no
+older version to carry: a layer at another version is refused as
+<code>schema-other</code> by the reader and by the writer alike, and the
+user-layer migration below is written with the first schema change that
+needs it.</p>
+<p><strong>A schema change</strong> (section 14, 9; an owner-approved
+compatibility mechanism, scoped as follows and no wider). An omx-panel
+release that raises <code>OMX_PANEL_STORE_SCHEMA_VERSION</code> installs
+a base at the new version. Then:</p>
+<ul>
+<li><strong>The base</strong> is the new package's: built at the new
+version, never migrated.</li>
+<li><strong>The system layer</strong> is regenerated: its writer,
+finding the layer at another version, replaces it with an empty layer at
+the new version, and the next pass and plugin-hostd's asks derive its
+entries again.</li>
+<li><strong>A user layer</strong> is MIGRATED, and only its edited
+entries (<code>edited</code> 1): the writer, opening a user layer at an
+older version, writes a new layer at the new version holding the
+person's edits carried across (each one checked as an entry of the new
+schema; one that cannot be carried is kept aside in a file beside the
+layer and named, never dropped silently), renames it into place in one
+step, and leaves the derived entries to be derived again. The migration
+reads the one previous version only; it is written with the schema
+change that needs it and removed with the next.</li>
+<li><strong>A reader</strong> that opens files at different versions
+answers <code>schema-mismatch</code> as above until the writers have
+run. It never reads an old layer itself. For plugin-hostd a store
+refused so is the same as no store: it pages by the declared groups
+until the writers have run.</li>
+</ul>
+<h3 id="36-stale-entries-the-input-and-the-rules">3.6 Stale entries: the
+input and the rules</h3>
+<p>The key names the binary only, but an entry is derived from more than
+the binary: from the descriptor or the LV2 bundle's TTL, and from
+omx-panel's rules. An LV2 bundle whose TTL changes over the same
+<code>.so</code>, or a newer omx-panel that derives otherwise, would
+keep serving the old entry from every layer. So each entry stores what
+it was derived from:</p>
+<ul>
+<li><code>source</code>: the SHA-256 of the derivation's input as
+installed. For an LV2 plugin, the bundle's <code>.ttl</code> files,
+sorted by name, each as its name, a NUL and its bytes; for a CLAP
+plugin, the descriptor <code>describe</code> read as canonical JSON: for
+a plugin of omx-plugins the description it carries, for any other the
+descriptor plugin-hostd's scan wrote for its binary
+(<code>&lt;probe&gt; describe</code>, section 7), its described
+parameter list. One function computes it,
+<code>omx_panel_store_source(format, path, hex_out)</code>, in the
+reader library, so every caller hashes the same bytes the same way. The
+canonical JSON of a CLAP descriptor is the function the code uses:
+object keys in byte order, no white space, numbers as cJSON prints them.
+A change of that form only stales entries, which are then derived again;
+it is never a refusal.</li>
+<li><code>rules</code>: <code>OMX_PANEL_RULES_VERSION</code>, an integer
+NEW in omx-panel (lane 1 adds it with the schema and its golden), raised
+by every change that moves <code>describe</code>'s or the inference's
+output for the same input (a golden of the derivation tests changes with
+it, so the raise is not forgotten).</li>
+</ul>
+<p>The reader is given the caller's current <code>source</code> with the
+key (<code>omx_panel_store_get</code> takes it, section 5) and walks the
+layers top down:</p>
+<ul>
+<li>an entry whose <code>source</code> differs from the caller's is
+STALE: it is skipped as if absent, and the next layer is read;</li>
+<li>a derived entry (<code>edited</code> 0) whose <code>rules</code> is
+below the reader's is STALE the same way;</li>
+<li>an edited entry (<code>edited</code> 1) is never staled by
+<code>rules</code> (the person's choice stands across omx-panel
+releases), but is staled by <code>source</code> (its ports may be gone).
+It is skipped, never deleted, and the answer names it
+(<code>stale_edit</code>, the layer) so a client can tell the
+person;</li>
+<li><code>made_by</code> is a name for a person reading the row; no rule
+reads it.</li>
+</ul>
+<p>A key whose every entry is stale is ABSENT to a producer: a
+generator, <code>describe --store</code> or plugin-hostd's ask derives
+it again and the writer replaces its own layer's stale entry. A stale
+entry in a layer the producer may not write stays until that layer's
+writer runs (the base: the next base build). Entries of plugins no
+longer installed are pruned: each scan prunes the system and user layers
+it may write, each release of the base prunes the base (section 14,
+3).</p>
+<h3 id="37-joining-the-qualification-store">3.7 Joining the
+qualification store</h3>
+<p>The <code>plugin</code> tables are the same DDL. A host joins the two
+on the triple, never on <code>plugin_id</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ATTACH <span class="st">&#39;file:/usr/share/omx/qualification/qualification.sqlite?mode=ro</span><span class="ch">&amp;immutable</span><span class="st">=1&#39;</span> <span class="kw">AS</span> q;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> d.family, r.outcome</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> main.plugin p <span class="kw">JOIN</span> main.description d <span class="kw">USING</span> (plugin_id)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">JOIN</span> q.plugin qp <span class="kw">ON</span> qp.sha256 <span class="op">=</span> p.sha256 <span class="kw">AND</span> qp.format <span class="op">=</span> p.format <span class="kw">AND</span> qp.uri <span class="op">=</span> p.uri</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">JOIN</span> q.<span class="dt">record</span> r <span class="kw">ON</span> r.plugin_id <span class="op">=</span> qp.plugin_id;</span></code></pre></div>
+<p>A merged answer (a layer over the base) comes from each store's
+reader; the two answers are joined on the same triple.</p>
+<h2 id="4-merge-semantics">4. Merge semantics</h2>
+<ul>
+<li><strong>Per whole entry.</strong> When the user layer holds an entry
+for a key, that entry is the answer: the system layer's and the base's
+entries of the key are hidden whole, their description and their groups.
+Else the system layer's entry, else the base's. No field of a lower
+layer is ever taken beside a field of a higher one: a description and
+its groups are one derivation, and a user's edit of one section is a
+whole description.</li>
+<li><strong>Lower layers are never written by a higher writer.</strong>
+The base is immutable; the user writer never opens the system layer for
+writing, and neither writer opens the base.</li>
+<li><strong>No tombstone.</strong> Nothing asks to hide a lower entry
+without giving one: a user who wants a plugin left as it is writes an
+entry whose verdict is <code>nothing-to-do</code>. Removing a layer's
+entry brings the lower one back.</li>
+<li><strong>Conflicts.</strong> One entry per key per layer
+(<code>description.plugin_id</code> is the key's). A newer write for a
+key replaces the layer's entry whole, in one transaction. Across layers
+there is no conflict, and each answer names its <code>layer</code>.</li>
+<li><strong>Absent layers.</strong> An absent system or user layer is an
+empty layer. An absent base is <code>panel-store.absent</code>.</li>
+</ul>
+<h2 id="5-reader-and-writer">5. Reader and writer</h2>
+<p><strong>Language: C.</strong> One library,
+<code>libomx-panel-store.so.0</code>, header
+<code>&lt;omx-panel/omx_panel_store.h&gt;</code>, pkg-config
+<code>omx-panel-store</code>, built in a NEW directory
+<code>store/</code> beside <code>renderer/</code>, with the export map
+and ABI file of the renderer (<code>renderer/src/exports.map</code>,
+<code>renderer/abi/</code>). Its soname stays <code>.so.0</code> through
+development.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> omx_panel_store omx_panel_store<span class="op">;</span>          <span class="co">/* opened layers; opaque */</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">enum</span> <span class="op">{</span> OMX_PANEL_STORE_SCOPE_USER<span class="op">,</span> OMX_PANEL_STORE_SCOPE_SYSTEM <span class="op">}</span> omx_panel_store_scope<span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>code<span class="op">;</span> <span class="dt">char</span> message<span class="op">[</span><span class="dv">256</span><span class="op">];</span> <span class="op">}</span> omx_panel_store_error<span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_open<span class="op">(</span>omx_panel_store_scope scope<span class="op">,</span> omx_panel_store <span class="op">**</span>out<span class="op">,</span> omx_panel_store_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* </span><span class="al">TEST</span><span class="co"> AND COMMAND ONLY */</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_open_at<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>base<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>system<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>user<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>contract_dir<span class="op">,</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                             omx_panel_store <span class="op">**</span>out<span class="op">,</span> omx_panel_store_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_store_close<span class="op">(</span>omx_panel_store <span class="op">*</span>s<span class="op">);</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>sha256<span class="op">,</span> <span class="op">*</span>format<span class="op">,</span> <span class="op">*</span>uri<span class="op">;</span> <span class="op">}</span> omx_panel_store_key<span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>symbol<span class="op">,</span> <span class="op">*</span>name<span class="op">,</span> <span class="op">*</span>rule<span class="op">;</span> <span class="dt">long</span> display_priority<span class="op">;</span> <span class="dt">int</span> declared<span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                 <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span><span class="dt">const</span> <span class="op">*</span>ports<span class="op">;</span> <span class="dt">size_t</span> nports<span class="op">;</span> <span class="op">}</span> omx_panel_store_group<span class="op">;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>symbol<span class="op">,</span> <span class="op">*</span>key<span class="op">,</span> <span class="op">*</span>id<span class="op">,</span> <span class="op">*</span>group_key<span class="op">;</span> <span class="dt">int</span> governed<span class="op">;</span> <span class="op">}</span> omx_panel_store_control<span class="op">;</span>   <span class="co">/* group_key NULL: none */</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>layer<span class="op">;</span>                                   <span class="co">/* &quot;user&quot;, &quot;system&quot; or &quot;base&quot; */</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>stale_edit_layer<span class="op">;</span>                        <span class="co">/* a layer whose edited entry was skipped as stale, or NULL */</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> edited<span class="op">;</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>made_by<span class="op">,</span> <span class="op">*</span>family<span class="op">,</span> <span class="op">*</span>fingerprint<span class="op">;</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>body<span class="op">;</span>                                    <span class="co">/* the description as JSON, or NULL when refused */</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>repeated_groups<span class="op">;</span>                         <span class="co">/* the `groups` column: the repeated groups as JSON, or NULL when refused */</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>refused<span class="op">;</span>                                 <span class="co">/* the DESCRIBE_CODES word, or NULL */</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>group_outcome<span class="op">,</span> <span class="op">*</span>group_reason<span class="op">;</span>            <span class="co">/* NULL: no verdict (a CLAP plugin) */</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> omx_panel_store_group <span class="op">*</span>groups<span class="op">;</span> <span class="dt">size_t</span> ngroups<span class="op">;</span> <span class="co">/* the port groups, by display priority then symbol */</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> omx_panel_store_control <span class="op">*</span>controls<span class="op">;</span> <span class="dt">size_t</span> ncontrols<span class="op">;</span>   <span class="co">/* description_control, in `ordinal` order */</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> omx_panel_store_entry<span class="op">;</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="co">/* 0 and *e filled, valid until the next call on s; OMX_PANEL_STORE_NO_ENTRY for a key no layer holds */</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="co">/* source: the caller&#39;s omx_panel_store_source() of the plugin as installed (section 3.6); a stale entry is skipped */</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_get<span class="op">(</span>omx_panel_store <span class="op">*</span>s<span class="op">,</span> <span class="dt">const</span> omx_panel_store_key <span class="op">*</span>k<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>source<span class="op">,</span> omx_panel_store_entry <span class="op">*</span>e<span class="op">);</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_source<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>format<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">char</span> hex_out<span class="op">[</span><span class="dv">65</span><span class="op">]);</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="co">/* The writer: the layer of the effective uid (section 2), created from schema/panel.sql when absent. */</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_writer_open<span class="op">(</span>omx_panel_store <span class="op">**</span>out<span class="op">,</span> omx_panel_store_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_put<span class="op">(</span>omx_panel_store <span class="op">*</span>w<span class="op">,</span> <span class="dt">const</span> omx_panel_store_key <span class="op">*</span>k<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>entry_json<span class="op">,</span> omx_panel_store_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_panel_store_remove<span class="op">(</span>omx_panel_store <span class="op">*</span>w<span class="op">,</span> <span class="dt">const</span> omx_panel_store_key <span class="op">*</span>k<span class="op">,</span> omx_panel_store_error <span class="op">*</span>err<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><strong>Refusals, by name</strong> (NEW
+<code>PANEL_STORE_CODES</code>, <code>x-c-codes</code>, in the
+<code>panel</code> domain, as <code>docs/behaviour-core.md</code>
+section 4 adds its codes): <code>panel-store.absent</code>,
+<code>.unreadable</code>, <code>.not-a-store</code>,
+<code>.schema-mismatch</code>, <code>.schema-other</code>,
+<code>.word-unknown</code>, <code>.hot-journal</code>,
+<code>.busy</code>, <code>.entry-invalid</code> (a put whose JSON is not
+an entry of the description schema or whose words are not in their
+items), and the loader's codes passed through. The version a store
+records of a domain is what wrote it, never a floor. Each is the
+qualification store's code of the same name (its section 6), with
+<code>panel-store.</code> for the prefix. <code>PANEL_STORE_CODES</code>
+is the one item of the <code>panel</code> domain marked
+<code>x-c-codes</code>.</li>
+<li><strong>Test and command only, exported.</strong>
+<code>omx_panel_store_set_rules</code> (the reader's
+<code>OMX_PANEL_RULES_VERSION</code>, for a test of the rules rule),
+<code>omx_panel_store_writer_open_at</code> (the writer of a file given,
+as the system or a user layer) and <code>omx_panel_store_message</code>
+(the reason of the last refusal of a call on a handle, naming the file)
+stay in the ABI file and the export map, and their header says so. No
+production binary calls the first two.</li>
+<li><strong>Word check at open</strong> and at put, through
+omx-contract's loader (<code>omx_domain_open</code>,
+<code>omx_domain_word</code>), once.</li>
+<li><strong>Concurrency</strong>, as the qualification store's: the base
+opened <code>mode=ro&amp;immutable=1</code>; a layer opened
+<code>mode=ro</code> with <code>busy_timeout</code> 250 ms by a reader;
+the rollback journal (<code>journal_mode</code> <code>DELETE</code>),
+not WAL; one entry per transaction. Several writers (plugin-hostd's
+child, a generator, a person) share a layer through SQLite's lock.</li>
+<li><strong>Never in a real-time path.</strong> Every call allocates,
+reads files and takes locks. A plugin window and plugin-hostd read an
+entry when a plugin is added or a window opens, and copy what they
+keep.</li>
+<li><strong>SQLite floor 3.38.0</strong>: <code>STRICT</code> (3.37.0)
+and <code>json_valid</code> built in (3.38.0). No ceiling.</li>
+</ul>
+<p><strong>The doors.</strong> omx-panel has today a JavaScript package
+(<code>package.json</code> <code>exports</code>) and two C libraries
+(<code>libomx-panel-render</code>, the window);
+<code>docs/behaviour-core.md</code> section 3 plans a wasm module and
+one ctypes module. The store has:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Client</th>
+<th>Door</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plugin-hostd, a plugin window, the LV2 desktop UI, any C
+program</td>
+<td>link <code>omx-panel-store</code></td>
+</tr>
+<tr class="even">
+<td>Zynthian, a Python tool</td>
+<td><code>omx_panel_store.py</code>, ctypes on
+<code>libomx-panel-store.so.0</code>, in
+<code>python3-omx-panel-store</code>; it holds no rule</td>
+</tr>
+<tr class="odd">
+<td>omx-panel's own tools, the console's server (Node.js)</td>
+<td>the command <code>omx-panel-store get --json</code> and
+<code>put</code> (stdin), one call per plugin or per run: Node.js 18,
+this package's floor (<code>package.json</code> <code>engines</code>),
+has no SQLite, as the qualification store's ruling 4 found</td>
+</tr>
+<tr class="even">
+<td>a browser</td>
+<td>none: a browser has no store; the console serves the
+description</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The command</strong> <code>omx-panel-store</code>:
+<code>get --sha256 .. --format .. --uri .. --json</code> (the entry and
+its layer), <code>put --sha256 .. --format .. --uri ..</code> (the entry
+as JSON on stdin, into the layer of the effective uid),
+<code>remove</code>, <code>check</code> (opens every layer, prints
+<code>ok</code> or the code),
+<code>build --out &lt;file&gt; --built-from &lt;commit&gt;</code> (the
+base from the derived entries on stdin, section 6), <code>rules</code>
+(prints <code>OMX_PANEL_RULES_VERSION</code>, the one place a derivation
+outside C reads it from, so the <code>rules</code> an entry is put with
+is the reader's), and the four place flags of section 2. Exit 0, 1 with
+the code, 2 on usage. <code>get</code> of a key no layer holds prints
+<code>null</code> and exits 0.</p>
+<h2 id="6-producers">6. Producers</h2>
+<h3
+id="the-generators-read-infer-only-what-is-absent-and-write-the-layer-they-may">The
+generators read, infer only what is absent, and write the layer they
+may</h3>
+<p><code>omx-modgui-sync</code>, <code>omx-complement-sync</code> and
+the NEW LV2 desktop UI generator (<code>omx-lv2ui-sync</code>, section
+8) each do, per installed plugin:</p>
+<ol type="1">
+<li>read the store by key (the scope of their uid);</li>
+<li>when no layer holds the key, run
+<code>omx-panel describe --plugin &lt;target&gt; --store</code> (below):
+the description derived, the groups inferred, the entry written to the
+layer the generator may write (the system layer as root, the user layer
+otherwise);</li>
+<li>generate their toolkit files from the entry, whatever layer it came
+from.</li>
+</ol>
+<p>No generator infers a key the store holds. The three run as one pass
+(omx-plugins#120, "One sync pass"), <code>omx-panel-sync</code>, which
+runs step 2 once per plugin and then the three generators; each
+generator stays callable alone.</p>
+<p><strong>The single-plugin call.</strong>
+<code>omx-panel describe</code> takes
+<code>--descriptor &lt;file&gt;</code> and prints
+<code>{ description, refusals }</code> to stdout; it writes nothing and
+infers no port group (<code>bin/omx-panel.mjs:11</code>,
+<code>:154-203</code>). NEW:</p>
+<pre><code>omx-panel describe --plugin &lt;target&gt; [--descriptor &lt;file&gt;] [--sha256 &lt;hex&gt;] --store</code></pre>
+<p><code>&lt;target&gt;</code> is
+<code>clap:&lt;path&gt;#&lt;id&gt;</code> or
+<code>lv2:&lt;uri&gt;</code>, the form
+<code>plugin-hostd-probe describe</code> takes. With
+<code>--store</code> it reads the store first and prints the entry it
+finds, writing nothing. Else it takes the descriptor given, or finds one
+in <code>omx-modgui-sync</code>'s order (the installed declaration, the
+descriptor directories, <code>plugin-hostd-probe describe</code>,
+<code>bin/omx-modgui-sync:16-19</code>), infers the LV2 groups as
+<code>tools/lv2-complement.mjs:227-228</code> does, derives the
+description over them (section 3.4), writes the entry through
+<code>omx-panel-store put</code> and prints it. <code>--sha256</code> is
+the binary's hash when the caller has it; else the command hashes the
+binary by the same rule. One plugin, never a scan.</p>
+<p>Ruled with lane 3 (2026-11-24), the call's details:</p>
+<ul>
+<li><code>--plugin</code> is only ever given with <code>--store</code>;
+without it the call is a usage error (exit 2), never a derivation that
+quietly writes nothing.</li>
+<li>An LV2 target's bundle is the first on <code>LV2_PATH</code> (else
+plugin-hostd's list,
+<code>/usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2</code>) whose
+manifest declares the URI; its binary is the bundle's
+<code>lv2:binary</code> for it, its <code>source</code> the bundle
+(<code>omx-panel-store source --format lv2 --path &lt;bundle&gt;</code>).
+A CLAP target's binary is its path, its <code>source</code> the
+descriptor.</li>
+<li>The groups are <code>tools/lv2-complement.mjs</code>'s verdict for
+that one plugin (<code>verdictOf</code>, the function
+<code>planBundle</code> runs per plugin), so the complement and the
+store hold one inference. An inference rule is stored as its
+<code>PANEL_GROUP_RULES</code> word (rule 1 <code>own</code> to rule 6
+<code>modgui</code>, a repeated instance's group <code>instance</code>);
+<code>declared</code> is 1 for <code>own</code> only.</li>
+<li>ONE codec between <code>describeStored</code> and the store,
+<code>tools/store-entry.mjs</code>: <code>entryOf</code> makes the JSON
+<code>put</code> takes, and <code>storedOf</code> turns a
+<code>get</code> answer back into what <code>describeFromStored</code>
+reads. The <code>groups</code> column holds the repeated groups as
+<code>describeStored</code> gives them (an array). A control's
+<code>id</code> column is text: a CLAP parameter id (a
+<code>uint32</code>) is stored as its decimal digits and
+<code>storedOf</code> reads it back as a number for a <code>clap</code>
+key; an LV2 id is its symbol.</li>
+<li>A refused derivation is stored with <code>family</code>
+<code>none</code> and <code>fingerprint</code> 64 zeros: no layout was
+made, and the columns are <code>NOT NULL</code>.</li>
+<li>The answer printed is always a <code>get</code> answer: after a
+<code>put</code> the command reads the key back and prints that, so a
+caller sees one form whichever layer answered and the round trip through
+the store is what it reads.</li>
+</ul>
+<p>Ruled with lane 4 (2026-11-24), the generators and the pass:</p>
+<ul>
+<li><strong>The complement reads the store.</strong>
+<code>omx-panel complement</code> (so <code>omx-complement-sync</code>)
+takes each LV2 plugin's verdict from
+<code>omx-panel describe --plugin lv2:&lt;uri&gt; --store</code>: the
+entry a layer holds, or the one that call derives and writes when none
+does. It writes the stored groups, never its own inference of a stored
+key. A stored group with <code>declared</code> 1 keeps the plugin's own
+node: the <code>pg:group</code> its member ports state.</li>
+<li><strong>No store</strong> is the store command not on
+<code>PATH</code>, or no base (<code>panel-store.absent</code>, as
+plugin-hostd reads it, 3.5): the complement infers as before and says so
+once. A plugin the call finds no descriptor for has no entry to read: it
+is inferred from its TTL as before and counted <code>no-entry</code>.
+Any other refusal of the store refuses that plugin's complement by name
+(<code>store-refused</code>), never a silent inference.</li>
+<li><strong><code>omx-modgui-sync</code></strong> still draws from the
+descriptor in this lane: it infers no group. Its toolkit files from the
+stored entry come with <code>gui-stage</code> (lanes 14 and 17).</li>
+<li><strong><code>omx-panel-sync</code></strong>, the one pass: each LV2
+plugin on <code>LV2_PATH</code>,
+<code>omx-panel describe --plugin lv2:&lt;uri&gt; --store</code> once;
+then the prune; then <code>omx-complement-sync</code> and
+<code>omx-modgui-sync</code>, each from <code>PATH</code>. Exit 0 when
+every step did, 1 naming each step that did not. It never runs
+<code>systemctl</code>.</li>
+<li><strong>The prune.</strong> <code>omx-panel-store list</code> prints
+the keys of the layer of the effective uid (<code>sha256</code>,
+<code>format</code>, <code>uri</code>, tab-separated, one per line). The
+pass removes from that layer each key that is not installed now: for
+<code>lv2</code>, no bundle on <code>LV2_PATH</code> declares the URI,
+or its binary's SHA-256 is another; for <code>clap</code>, as below. No
+other layer is opened for writing.</li>
+<li><strong>CLAP plugins are enumerated too</strong> (owner order
+2026-11-27, superseding "CLAP keys are not pruned until the pass
+enumerates CLAP plugins"). After the LV2 plugins, the pass lists the
+CLAP plugins with <code>omx-clap-scan --json</code> over the directories
+of <code>CLAP_PATH</code> that exist (unset: <code>~/.clap</code>,
+<code>/usr/lib64/clap</code>, <code>/usr/lib/clap</code>, the scanner's
+own list): each plugin id by the first file holding it, keyed by that
+file's SHA-256. Each gets
+<code>omx-panel describe --plugin clap:&lt;path&gt;#&lt;id&gt; --store</code>
+once (its descriptor found in the call's order: the installed
+declaration, the descriptor directories,
+<code>plugin-hostd-probe describe</code>); a <code>clap</code> key whose
+id no file holds now, or whose file's SHA-256 is another, is pruned.
+With no <code>omx-clap-scan</code> on <code>PATH</code> (or no JSON from
+it) nothing can be said of what is installed: no CLAP plugin is
+described and no <code>clap</code> key is pruned, and the pass says so
+once.</li>
+<li><strong>One unit.</strong> <code>omx-panel-sync.service</code>
+replaces <code>omx-modgui-sync.service</code> and
+<code>omx-complement-sync.service</code>, and one drop-in
+<code>plugin-qualify-sync.service.d/omx-panel-sync.conf</code> replaces
+their two (no old name kept: development has no compatibility
+machinery). It is enabled by default where systemd exists: the RPM's
+preset <code>80-omx-panel.preset</code> and <code>%systemd_post</code>,
+the DEB's <code>dh_installsystemd</code> enabling it. Nothing depends on
+it.</li>
+<li><strong>The pass has triggers of its own</strong> (owner order
+2026-11-27). The drop-in queues the pass only after a SUCCESSFUL
+plugin-qualify sync, so a failed or absent one left a host's panels
+empty. Two units start <code>omx-panel-sync.service</code> whatever
+plugin-qualify does: <code>omx-panel-sync.path</code>
+(<code>PathChanged=</code> on <code>/usr/lib64/lv2</code>,
+<code>/usr/lib/lv2</code>, <code>/usr/local/lib/lv2</code> and the same
+three <code>clap</code> directories: a plugin installed or removed
+changes its directory) and <code>omx-panel-sync.timer</code> (daily,
+<code>Persistent=true</code>, for what no directory watch sees: a file
+replaced inside a bundle, a user's own directories, a pass that failed).
+Both are enabled by default as the service is (the preset, the RPM's
+scriptlets for all three, the DEB's <code>dh_installsystemd</code>), and
+nothing depends on them.</li>
+</ul>
+<h3
+id="generated-files-shipped-key-gated-for-known-sets-generated-locally-otherwise">Generated
+files: shipped key-gated for known sets, generated locally
+otherwise</h3>
+<p>Owner ruling (section 14, 11). A MOD GUI, an LV2 complement bundle
+and an LV2 desktop UI bundle are generated from the store's entries.
+Nothing generated is committed to git. Generated GUI formats ARE
+shipped, in two packages, for KNOWN plugin sets only, and a shipped file
+is only STAGED: a host uses it when its key matches and generates
+locally otherwise.</p>
+<ul>
+<li><strong><code>omx-plugins-gui</code></strong> is built in the
+omx-plugins package build, over its own built bundles. It carries MOD
+GUI and LV2 desktop UI and no LV2 complement: omx-plugins' own TTL
+already has the groups.</li>
+<li><strong><code>omx-zynthian-gui</code></strong> covers Zynthian's
+default third-party plugin set. It is built from the BASE descriptions
+by the zynthian-sys image or CI build, and carries MOD GUI, LV2
+complement and LV2 desktop UI.</li>
+<li>Both are noarch and both are made by the one builder,
+<code>omx-panel gui-stage</code> (below). omx-panel never builds a
+third-party binary: the builder reads the set's installed bundles.</li>
+<li>omx-plugins' committed MOD GUIs still leave the tree (each plugin's
+<code>modgui.ttl</code> and <code>modgui/</code>, generated by
+<code>omx-panel modgui</code> and committed: omx-plugins
+<code>plugins/omx-comp/Makefile:78-85</code>, <code>:113-120</code>; the
+manifest's <code>rdfs:seeAlso &lt;modgui.ttl&gt;</code>,
+<code>tools/gen.mjs:771</code>). The package build stages the same files
+generated, with a key.</li>
+</ul>
+<p><strong>Where staged files live.</strong> Under
+<code>/usr/share/omx/gui/&lt;package&gt;/</code>, beside the base's
+<code>/usr/share/omx/panel/</code> (section 2):
+<code>/usr/share/omx/gui/&lt;package&gt;/&lt;sha256&gt;/</code> per
+plugin, <code>&lt;sha256&gt;</code> the plugin binary's, holding
+<code>modgui/</code> (the <code>modgui.ttl</code> and its resources),
+<code>complement/</code> (the complement bundle,
+<code>omx-zynthian-gui</code> only) and <code>lv2ui/</code> (the desktop
+UI bundle), and
+<code>/usr/share/omx/gui/&lt;package&gt;/keys.json</code>, the key
+record.</p>
+<p><strong>The key record</strong> <code>keys.json</code>, one per
+package, holds per plugin: <code>sha256</code> (the binary's SHA-256,
+the store's plugin key), <code>format</code>, <code>uri</code>,
+<code>source</code> (the entry's <code>source</code> of section 3.6:
+every <code>.ttl</code> of an LV2 bundle, or the CLAP descriptor, as
+installed when the file was staged), <code>rules</code> (the
+<code>OMX_PANEL_RULES_VERSION</code> the file was built with), and the
+SHA-256 of each staged file. A binary alone is too narrow a key: a GUI
+is generated from the description, whose inputs are the source and the
+rules, so a TTL-only update over the same binary, or a host with another
+rules version, would activate a stale GUI. The key is therefore the
+triple (<code>sha256</code>, <code>source</code>, <code>rules</code>)
+for EVERY staged file, MOD GUI and desktop UI included. The entry's
+<code>fingerprint</code> is not used: it covers the layout only, not the
+source (section 3.4). For a complement, <code>source</code> is the
+installed TTL's hash and is the same field.</p>
+<p><strong>Activation</strong> is a step of <code>omx-modgui-sync</code>
+and <code>omx-complement-sync</code> (and of
+<code>omx-lv2ui-sync</code>), before they generate. For an installed
+plugin the sync finds the staged directory by the binary's SHA-256 and
+compares, for every kind, the record's triple with the store entry the
+host holds (read as in step 1 above, through the reader's
+<code>source</code> and <code>rules</code>):</p>
+<ul>
+<li>the binary's SHA-256 with the record's <code>sha256</code>;</li>
+<li>the host's <code>source</code> (computed from the installed files by
+<code>omx_panel_store_source</code>) with the record's
+<code>source</code>;</li>
+<li>the reader's <code>OMX_PANEL_RULES_VERSION</code> with the record's
+<code>rules</code>.</li>
+</ul>
+<p>On a match the sync LINKS the staged file with a symbolic link (it
+works across file systems; there is no copy) into the place it writes
+today (<code>MODGUI_DIR</code>, the bundle names of
+<code>docs/lv2-complement.md</code>), marked as the sync's own so the
+removal rules apply. Where a link cannot be made the sync generates
+locally and logs it: that is the non-match path below, not a second
+mechanism. A link whose target is gone (the package was removed or
+upgraded) is the sync's own file: the next pass removes it, or
+regenerates the file. Otherwise the sync generates locally from the
+entry, as before. The cases that generate locally: a key mismatch (a
+different binary, a changed source, another rules version), a
+NON-DEFAULT look (a skin or a per-page choice other than the default;
+the staged files are the default look's), and an unknown plugin (not in
+the record). Key-gating is the owner's ruling, not a compatibility
+mechanism, and there is no other fallback. A staged file never shadows a
+user's own edits (an edited entry, <code>edited</code> 1, is generated
+locally from the entry) nor a locally generated file for a non-default
+look: an existing file the sync did not write is left alone, and a
+locally generated file of a non-default look is never replaced by a
+link.</p>
+<p><strong>The builder</strong>
+<code>omx-panel gui-stage --set &lt;file&gt; --descriptions &lt;panel.sqlite&gt; --out &lt;dir&gt;</code>:
+for each plugin of the set it writes MOD GUI, LV2 complement and LV2
+desktop UI under <code>&lt;dir&gt;</code>, from the descriptions file's
+entries. The complement is written only where the installed TTL lacks
+groups, and never for our own plugins. It writes <code>keys.json</code>
+as above. It refuses a <code>sha256</code> that another package's
+<code>keys.json</code> already stages (the Zynthian set excludes
+omx-plugins' plugins), so no precedence between packages exists. Run in
+the zynthian-sys build, <code>gui-stage</code> reads the INSTALLED
+<code>omx-plugins-gui</code> <code>keys.json</code>
+(<code>/usr/share/omx/gui/omx-plugins-gui/keys.json</code>) for that
+check; the omx-plugins build has no other package's record to read. Its
+bytes are deterministic (fixed order, no timestamps), so two runs over
+the same input give the same bytes. <code>--set</code> is the list of
+installed bundles (each by its path), <code>--descriptions</code> the
+base file, <code>--out</code> required. Flags only: no environment
+variable is read.</p>
+<h3 id="the-base-is-built-centrally">The base is built centrally</h3>
+<p><code>omx-panel-store build</code> writes the base from a directory
+of inputs (each a descriptor with its plugin key, and for an LV2 plugin
+its bundle's TTL), running the same derivation per input. It follows the
+qualification store's migration rules (its section 5): a new file each
+run, inputs in byte order of their paths, rows in a fixed order,
+<code>journal_mode</code> <code>DELETE</code>, <code>page_size</code>
+4096, <code>VACUUM</code>, <code>user_version</code> last, written to a
+temporary file and renamed only when complete; row-identical everywhere
+and byte-identical with the same SQLite; <code>built_from</code> from
+git or a substituted <code>BUILT_FROM.txt</code> file, refused as
+<code>built-from-unknown</code> when neither. The package
+<code>omx-panel-descriptions</code> is noarch: a key carries its
+binary's hash, so one file serves every architecture. Its inputs (the
+reference sets' descriptors and TTL) live with the base package's build
+in omx-panel (section 14, 2).</p>
+<p>Ruled with lane 5 (2026-11-24), the builder and the package:</p>
+<ul>
+<li><strong>Two halves, as for every write.</strong> The derivation is
+omx-panel's JavaScript and the writer is C, so
+<code>omx-panel base --in &lt;dir&gt; --out &lt;file&gt;</code> derives
+each input's entry (the same <code>describeStored</code>, verdict and
+codec as <code>describe --plugin --store</code>) and hands them to
+<code>omx-panel-store build --out &lt;file&gt; --built-from &lt;commit&gt;</code>,
+which takes them as a JSON array on stdin
+(<code>[{ sha256, format, uri, entry }]</code>) and writes the base: a
+new file, <code>page_size</code> 4096, <code>journal_mode</code>
+<code>DELETE</code>, the entries in key order (<code>sha256</code>,
+<code>format</code>, <code>uri</code>), <code>VACUUM</code>,
+<code>user_version</code> last, written beside <code>&lt;file&gt;</code>
+and renamed only when complete. Every word is checked as a put checks
+it.</li>
+<li><strong>An input</strong> is a directory under
+<code>base/inputs/</code>: <code>key.json</code>
+(<code>{ sha256, format, uri }</code>, the key of the reference set's
+binary), <code>descriptor.json</code>, and for an LV2 plugin
+<code>bundle/</code> (its manifest and TTL: the groups are the
+complement's verdict over it and the source its hash). Inputs are read
+in byte order of their names.</li>
+<li><strong><code>built_from</code></strong> is
+<code>base/BUILT_FROM.txt</code> when it holds 40 hex digits
+(<code>$Format:%H$</code>, substituted by <code>git archive</code>
+through <code>export-subst</code>), else <code>git rev-parse HEAD</code>
+of the inputs' tree, else the build is refused
+<code>built-from-unknown</code>.</li>
+<li><strong>This lane ships <code>base/inputs/</code> empty.</strong> An
+empty base is a base: the store opens, and the generators and
+plugin-hostd read it. The reference sets' inputs arrive with their sets
+(lanes 15 and 16). Superseded for the package by the next ruling: the
+store still opens an empty base, but the package is no longer built from
+one.</li>
+</ul>
+<p>Ruled by the owner (2026-11-27), the base is real: a default install
+comes up with panels.</p>
+<ul>
+<li><strong>The reference set <code>omx-plugins</code>, both
+formats.</strong>
+<code>omx-panel base-inputs --set &lt;name&gt; --declarations &lt;contractdir&gt;/&lt;package&gt;/plugins --base base [--lv2-path L] [--clap-path C]</code>
+writes a set's inputs from the set as installed: for each declaration
+(its <code>plugin.uri</code> the LV2 URI, its <code>plugin.id</code> the
+CLAP id when its format is <code>clap</code>), one input per installed
+format,
+<code>base/inputs/&lt;set&gt;-&lt;format&gt;-&lt;name&gt;/</code>, the
+key the installed binary's SHA-256 (the LV2 bundle's
+<code>lv2:binary</code>; the CLAP file <code>omx-clap-scan</code> finds
+holding the id), <code>descriptor.json</code> the declaration's bytes
+(so a CLAP entry's <code>source</code> is the one a host computes from
+the same installed declaration) and, for LV2, <code>bundle/</code> the
+bundle's <code>.ttl</code> files. It writes
+<code>base/sets/&lt;set&gt;.json</code>
+(<code>{ set, versions, plugins: [{ name, lv2?, clap? }] }</code>) and
+<code>base/contract.d/&lt;package&gt;/</code>, the package's own domain
+files beside its declarations (its role meanings among them): the
+vocabulary the descriptions were derived against, linked into the
+build's contract directory in place of an installed one, so the package
+build, which installs nothing of omx-plugins, derives what a host with
+it installed derives. A set's earlier inputs are removed first; a
+declared plugin installed in neither format is refused.</li>
+<li><strong>The base is held to its sets.</strong>
+<code>omx-panel base --in &lt;inputs&gt; --out &lt;file&gt; --set &lt;set.json&gt;...</code>
+(<code>make base</code> passes every <code>base/sets/*.json</code>)
+answers each listed key from the built file alone and refuses the build
+<code>base-incomplete</code>, naming each key with no input, no entry, a
+refused entry or no controls, and leaves no file. A set that names
+nothing is refused.
+<code>omx-panel base --in &lt;inputs&gt; --check &lt;file&gt; --set &lt;set.json&gt;...</code>
+is the same check over a built file, a package's.</li>
+<li><strong>Made in CI, from the channel.</strong> omx-panel builds with
+nothing of omx-plugins, so the inputs are committed, and the base
+workflow (<code>.github/workflows/base.yml</code>, dispatched) is where
+they are made: it installs the channel's <code>omx-plugins-lv2</code>,
+<code>omx-plugins-clap</code>, <code>omx-plugins-contract</code> and
+<code>omx-clap-host</code>, runs <code>base-inputs</code>, builds the
+base held to the set, uploads what it wrote, and is red when that is not
+what is committed. The keys are binaries' hashes: a rebuilt omx-plugins
+is read from the base once its inputs are written again; until then each
+host derives its entries, as for any plugin the base lacks.</li>
+<li><strong>The package</strong> <code>omx-panel-descriptions</code>
+(RPM <code>BuildArch: noarch</code>, DEB <code>Architecture: all</code>)
+holds <code>/usr/share/omx/panel/panel.sqlite</code> and nothing else;
+<code>omx-panel-store</code> recommends it.</li>
+</ul>
+<h3 id="no-unit-is-needed">No unit is needed</h3>
+<p>Nothing in this design depends on systemd. Every producer is a
+command a person, a script, a package trigger or plugin-hostd runs
+directly. The units (section 10) are a batch convenience: enabled by
+default where systemd exists, and nothing depends on them (section 14,
+5).</p>
+<h2 id="7-plugin-hostd">7. plugin-hostd</h2>
+<h3 id="what-it-does-today-with-an-unknown-or-unqualified-plugin">What
+it does today with an unknown or unqualified plugin</h3>
+<ul>
+<li><strong>The add is not gated by a record.</strong> "a record gates
+no add" (<code>src/qualcost.h:8-10</code>); "A descriptor describes a
+plugin; it gates no load" (<code>src/descriptors.h:8-10</code>).</li>
+<li><strong>The pin.</strong> With <code>require_pins</code> 1 (the
+default, <code>docs/guide.md:204</code>) and <code>pin_mode</code>
+<code>first-use</code>, a plugin with no pin gets one learned from its
+files as they are and is not asked about again
+(<code>src/supervisor.c:2170-2182</code>). A plugin whose pin carries no
+in-process verdict is placed in a worker of its own
+(<code>src/supervisor.c:2192-2198</code>).</li>
+<li><strong>The figures.</strong> The planner reads the cost of
+<code>qualification_dir</code>'s records by <code>record_id</code>
+(<code>src/supervisor.c:3793-3799</code>, <code>:3846-3852</code>); with
+no record the cost is <code>PLANNER_COST_UNKNOWN</code>
+(<code>src/qualcost.h:20-22</code>); <code>estimate</code> names such a
+member <code>-533</code> (<code>docs/guide.md:310</code>).</li>
+<li><strong>The descriptor.</strong> After the add's reply,
+<code>descriptors_add</code> (<code>src/verbs.c:224-226</code>) starts,
+unless one is in place,
+<code>&lt;probe&gt; describe &lt;target&gt;</code> and then
+<code>&lt;probe&gt; panel &lt;target&gt;</code> in a child of its own
+(<code>src/descriptors.c:266-325</code>, <code>:335-397</code>),
+confined by <code>proc_confine</code> (<code>:309</code>); the file is
+named by the binary's SHA-256 (<code>docs/guide.md:180</code>).</li>
+<li><strong>The groups.</strong> Declared <code>pg:group</code> only
+(<code>src/lv2.c:918</code>), cut into pages of 8
+(<code>src/lv2.c:1120-1123</code>) and served by
+<code>remote_page_get</code> (<code>src/lv2.c:1200</code>);
+<code>src/transforms.c:446</code> maps a port's group. plugin-hostd
+never infers (plugin-hostd#179).</li>
+</ul>
+<h3 id="what-changes">What changes</h3>
+<ul>
+<li><strong>Groups from the store, else declared.</strong> At an add,
+after <code>identify</code> (<code>src/descriptors.c:173-201</code>)
+gives the format, the id and the hash, plugin-hostd reads the store
+entry of that key with the plugin's <code>source</code> as installed
+(<code>omx_panel_store_get</code>, its scope by its uid; a stale entry
+is absent, section 3.6). A <code>grouped</code> verdict's groups replace
+the declared ones for the pages and the port-group transform; any other
+verdict, or no entry, keeps the declared <code>pg:group</code>.
+plugin-hostd never infers. This is plugin-hostd#179's proof through the
+store: a plugin whose groups only the store holds pages the same as jalv
+reads through the complement, and is red with the entry removed.</li>
+<li><strong>The ask, for an unknown plugin.</strong> A plugin is unknown
+when no layer holds its key. plugin-hostd then asks for that one
+plugin's qualification and description, never a scan and never another
+plugin: once the descriptor stage of <code>descriptors_add</code> has
+ended, it runs, as children of its own at the lowest priority
+(<code>nice</code> 19, <code>SCHED_IDLE</code>, I/O class idle), under
+<code>proc_confine</code>, one after the other:
+<ol type="1">
+<li><code>plugin-qualify-sync --plugin &lt;target&gt;</code>
+(<code>--system</code> when it runs as root): the NEW single-plugin call
+of section 11. It does not exist today: <code>plugin-qualify-sync</code>
+scans every plugin (<code>packaging/plugin-qualify-sync.1</code>,
+synopsis) and <code>plugin-qualify &lt;uri&gt;</code> measures one but
+writes only <code>--out</code> documents, no record and no layer
+(<code>packaging/plugin-qualify.1</code>).</li>
+<li><code>omx-panel describe --plugin &lt;target&gt; --descriptor &lt;the descriptor its scan wrote&gt; --sha256 &lt;hash&gt; --store</code>.
+One ask per key at a time (as <code>scan_of</code> keeps one scan per
+binary, <code>src/descriptors.c:234</code>). A key whose ask failed is
+not asked again while plugin-hostd runs, until the next add of a changed
+binary; that memory is in the daemon only and is not stored, so a
+restart of plugin-hostd asks once more at the key's next add. Each child
+writes the layer it may (section 2).</li>
+</ol></li>
+<li><strong>Figures measured under load.</strong> The ask runs while the
+engine plays, at the lowest priority: the cost and latency figures
+<code>plugin-qualify-sync --plugin</code> measures then are not a quiet
+machine's. Decided (section 14, 10): the ask is not deferred, and the
+single-plugin call records its figures with a measured-under-load mark
+(a NEW word of the qualification domain, the record's run condition,
+owner plugin-qualify). The planner reads the cost of such a record as
+<code>PLANNER_COST_UNKNOWN</code>, as it does with no record today
+(<code>src/qualcost.h:20-22</code>), and uses its verdicts; the next
+scan with the engine idle replaces the record whole. No figure measured
+under load is read as a quiet one.</li>
+<li><strong>The ask's toolkit files</strong> (section 14, 6): after the
+two calls, the ask runs the three generators for THAT plugin only
+(<code>omx-complement-sync --only &lt;bundle&gt;</code>,
+<code>docs/lv2-complement.md:9-11</code>, and the same
+<code>--only</code> for the MOD GUI and the LV2 UI generators), under
+the same priority and confinement. Never another plugin.</li>
+<li><strong>Meanwhile the plugin loads as today</strong>: declared
+groups, the first-use pin, unknown cost. When the ask ends, plugin-hostd
+reads the entry again; the next <code>remote_pages</code> and
+<code>panel_get</code> answer from it, and a NEW event
+<code>description_changed &lt;uri&gt;</code> tells the clients, as
+<code>pin_changed_event</code> does for a pin
+(<code>src/supervisor.c:2182</code>).</li>
+<li><strong>On by default when plugin-qualify is installed.</strong> The
+NEW setting <code>ask_unknown</code> is <code>auto</code> (the default),
+<code>1</code> or <code>0</code>. <code>auto</code> asks when
+<code>plugin-qualify-sync</code> is found on the path
+(<code>proc_have_binary</code>, as the probe is checked at
+<code>src/descriptors.c:282</code>) and does nothing when it is absent:
+the plugin loads as today and nothing is reported as an error. The NEW
+optional last word of <code>add</code>, <code>ask</code> or
+<code>no-ask</code>, overrides the setting for that add either way. An
+ask forced while plugin-qualify is absent runs no child, logs the reason
+once, and the add answers as today. When <code>omx-panel</code> is
+absent, step 2 is skipped the same way.</li>
+<li><strong>No systemd.</strong> plugin-hostd starts the children
+itself; no unit, timer or drop-in is involved, and none is
+required.</li>
+<li><strong>A key for clients.</strong> NEW verb
+<code>description_get &lt;uri&gt;</code>:
+<code>resp 0 "&lt;sha256&gt; &lt;format&gt; &lt;uri&gt; &lt;layer&gt;"</code>,
+or <code>-529</code> when no layer holds it, <code>-530</code> while its
+ask runs. A client reads the store by that key.</li>
+</ul>
+<h2 id="8-plugin-guis">8. Plugin GUIs</h2>
+<p>Generated GUI files are staged, key-gated, for the known sets
+(section 6): the lists below say what draws or generates, and a host
+uses a matching staged file instead of generating.</p>
+<ul>
+<li><strong>Every plugin of omx-plugins offers <code>clap.gui</code> and
+an LV2 <code>ui:X11UI</code></strong>, both drawn from its description
+by omx-panel's renderer window
+(<code>renderer/include/omx_panel_window.h</code>).
+<code>clap.gui</code> comes first as a Wayland floating window
+(<code>CLAP_WINDOW_API_WAYLAND</code>), then X11 embedded and floating;
+omx-clap-core's host already opens both (omx-clap-core
+<code>src/window.c:350</code>, <code>src/clap_host.h:963</code>). The
+window is X11 only today (its header: "X11"): Wayland is a NEW backend
+of the window. The window reads its plugin's entry from the store; with
+no store or no entry it derives the description in process from the
+plugin's own (<code>org.openmixer.panel-description/1</code>,
+omx-plugins <code>include/omx_panel_description.h</code>), draws it and
+writes nothing: the store is a cache of that derivation, not its source
+of truth, so a window never refuses to open for want of an entry
+(section 14, 4). A refused entry draws the same way.</li>
+<li><strong>A CI gate in omx-plugins</strong> refuses a plugin of the
+tree whose CLAP face answers no <code>clap.gui</code> from
+<code>get_extension</code> or whose LV2 bundle declares no
+<code>ui:X11UI</code> for the plugin. It runs over every plugin of the
+tree, sabotage-checked.</li>
+<li><strong>Third-party LV2 plugins get a desktop UI from the
+host.</strong> <code>omx-lv2ui-sync</code> writes, for each installed
+LV2 plugin with no desktop UI, and whose key matches no staged
+<code>lv2ui/</code> bundle of <code>omx-plugins-gui</code> or
+<code>omx-zynthian-gui</code> (which it links instead, section 6), a
+separate bundle that declares a <code>ui:X11UI</code> on the plugin's
+URI, its <code>ui:binary</code> the one generic UI library omx-panel
+installs; the installed bundle is never touched, and the bundle is
+marked, rewritten and removed by the rules of the complement
+(<code>docs/lv2-complement.md</code>, "What is removed"). The generic UI
+reads the entry of the key the bundle names. No per-plugin binary is
+built.</li>
+<li><strong>A third-party CLAP plugin cannot get an outside UI.</strong>
+CLAP has no way to attach a UI to another plugin: a host asks the plugin
+itself for <code>clap.gui</code>, and only the plugin can answer. A host
+may draw its own panel for it from the store; that is the host's window,
+not the plugin's.</li>
+<li>plugin-hostd's workers show no LV2 desktop UI (omx-clap-core
+<code>docs/lv2-compatibility.md:29</code>, <code>:202</code>). The LV2
+UIs are for the hosts that do (jalv and desktop hosts); nothing changes
+in plugin-hostd for them.</li>
+</ul>
+<h2 id="9-clients">9. Clients</h2>
+<ul>
+<li><strong>The console</strong> serves descriptions. Its server reads
+the entry by the key plugin-hostd's <code>description_get</code> gives,
+through the command, and serves the stored description to the browser;
+it cuts no description for a plugin the store holds. Drawing stays its
+own (Nuxt UI).</li>
+<li><strong>Zynthian's Tk UI</strong> (zynthian-ui#93) reads the same
+entries through the ctypes door, by the same key, and draws them with
+Tk. The jalv path keeps reading groups through lilv from the complement
+bundle, which is generated from the same entry.</li>
+<li><strong>The plugin windows</strong> read the same entries through
+the C library.</li>
+<li>Each toolkit draws; none derives a description or infers a group the
+store holds.</li>
+</ul>
+<h2 id="10-systemd-every-place-that-assumes-a-unit">10. systemd: every
+place that assumes a unit</h2>
+<p>Nothing depends on a unit after this spec. The units stay, optional;
+the texts that present a unit as the way the work happens say instead
+that the work runs on a direct call and that the unit is a batch
+convenience.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Repository</th>
+<th>Place</th>
+<th>Today</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-panel</td>
+<td><code>systemd/omx-modgui-sync.service:5-6</code>,
+<code>:10-13</code>, <code>:25</code></td>
+<td>runs after each scan, opt-in</td>
+<td>runs <code>omx-panel-sync</code> (one pass, section 6); enabled by
+default where systemd exists (section 14, 5)</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td><code>systemd/omx-complement-sync.service:5-6</code></td>
+<td>the same</td>
+<td>folded into the one pass's unit</td>
+</tr>
+<tr class="odd">
+<td>omx-panel</td>
+<td><code>systemd/plugin-qualify-sync.service.d/omx-modgui-sync.conf:10</code>,
+<code>omx-complement-sync.conf:7</code></td>
+<td><code>ExecStartPost</code> queues each opt-in unit</td>
+<td>one drop-in for the one pass, enabled by default where systemd
+exists (section 14, 5)</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td><code>Makefile:19</code>, <code>:110-114</code>;
+<code>packaging/omx-panel.spec:3-4</code>, <code>:40</code>,
+<code>:123-128</code>; <code>debian/rules:26</code>,
+<code>:39-43</code>; <code>debian/omx-panel.postinst:6-9</code></td>
+<td>install the units and drop-ins, never enabled</td>
+<td>the same files for the one pass, ENABLED by default where systemd
+exists (section 14, 5); nothing depends on them</td>
+</tr>
+<tr class="odd">
+<td>omx-panel</td>
+<td><code>etc/omx/modgui-sync.conf:3</code>;
+<code>bin/omx-modgui-sync:29</code></td>
+<td>the unit's <code>EnvironmentFile</code></td>
+<td>unchanged: the scripts read the same file run by hand</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td><code>bin/omx-modgui-sync:87-88</code>,
+<code>bin/omx-complement-sync:80-81</code></td>
+<td><code>--check</code> reads other units' <code>LV2_PATH</code> when
+<code>systemctl</code> exists</td>
+<td>unchanged: a check, skipped without systemd</td>
+</tr>
+<tr class="odd">
+<td>omx-panel</td>
+<td><code>README.md:35</code>, <code>docs/overview.md:14-15</code>,
+<code>docs/lv2-complement.md:140-165</code>,
+<code>man/omx-modgui-sync.1:64-65</code>,
+<code>man/omx-complement-sync.1:52-53</code></td>
+<td>the unit after each scan is how GUIs and groups follow an
+install</td>
+<td>the store, the direct call and plugin-hostd's ask first; the unit as
+a batch option</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td><code>test/modgui-sync.test.mjs:225-235</code>,
+<code>test/sync-drop-ins.test.mjs:3</code>, <code>:17</code>,
+<code>:44</code>, <code>test/packaging.test.mjs:23</code>,
+<code>:31</code>, <code>tools/deb-lint-check.sh:20-21</code></td>
+<td>hold the units and drop-ins</td>
+<td>held for the one pass's unit; a NEW test runs the pass with no
+<code>systemctl</code> on the path</td>
+</tr>
+<tr class="odd">
+<td>plugin-qualify</td>
+<td><code>packaging/systemd/plugin-qualify-sync.service:1-43</code>,
+<code>.path</code>, <code>.timer</code>,
+<code>plugin-qualify-sync-generator</code>,
+<code>plugin-qualify.tmpfiles.conf</code></td>
+<td>the batch scan</td>
+<td>unchanged; the single-plugin call (section 11) runs without
+them</td>
+</tr>
+<tr class="even">
+<td>plugin-qualify</td>
+<td><code>packaging/systemd/80-plugin-qualify.preset:3-4</code>;
+<code>packaging/check-installed.sh:86-90</code></td>
+<td>the timer and the path unit enabled by the package, and checked
+so</td>
+<td>unchanged: enabled by default where systemd exists (section 14, 5);
+nothing depends on them</td>
+</tr>
+<tr class="odd">
+<td>plugin-qualify</td>
+<td><code>packaging/trigger-scan.sh:21-31</code>,
+<code>debian/triggers:1-6</code>,
+<code>debian/plugin-qualify.postinst:8-9</code>,
+<code>debian/rules:19-22</code>, <code>:33-43</code>,
+<code>packaging/plugin-qualify.spec:30</code>, <code>:57</code>,
+<code>:84-89</code>, <code>:101-109</code>, <code>:124-127</code>,
+<code>:140-143</code></td>
+<td>a package transaction starts the unit, else leaves a marker</td>
+<td>unchanged</td>
+</tr>
+<tr class="even">
+<td>plugin-qualify</td>
+<td><code>packaging/plugin-qualify-sync.1</code> (FILES),
+<code>docs/overview.md:743-752</code></td>
+<td>the units as the way plugins are followed</td>
+<td>name the single-plugin call and plugin-hostd's ask</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd</td>
+<td><code>docs/own-host.md:95-96</code></td>
+<td>the realtime grant as a drop-in on
+<code>plugin-qualify-sync.service</code></td>
+<td>add: the ask's child inherits plugin-hostd's own grant; the drop-in
+stays for the batch</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd</td>
+<td><code>docs/threat-model.md:18</code></td>
+<td>ships no unit</td>
+<td>unchanged; add the ask's two children to the model</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd</td>
+<td><code>tools/zynthian/image-boot-test.sh:96-97</code>,
+<code>:145-146</code></td>
+<td>lists the units an image holds, for observation</td>
+<td>unchanged; the one pass's unit replaces the two names</td>
+</tr>
+<tr class="even">
+<td>omx-plugins</td>
+<td>none</td>
+<td>no file names a unit</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-cross-repository-changes">11. Cross-repository changes</h2>
+<h3 id="omx-panel">omx-panel</h3>
+<p>The store (<code>schema/panel.sql</code>, <code>store/</code>,
+<code>omx-panel-store</code>, <code>python3-omx-panel-store</code>);
+<code>omx-panel gui-stage</code>; the staged-activation step of
+<code>omx-modgui-sync</code>, <code>omx-complement-sync</code> and
+<code>omx-lv2ui-sync</code> (section 6);
+<code>omx-panel describe --plugin --store</code>; the generators reading
+the store; <code>omx-panel-sync</code>; <code>omx-lv2ui-sync</code> and
+the generic UI library; the window's Wayland backend; the base builder
+and <code>omx-panel-descriptions</code>; the NEW <code>panel</code>
+items <code>PANEL_GROUP_OUTCOMES</code>,
+<code>PANEL_GROUP_REASONS</code>, <code>PANEL_GROUP_RULES</code> (the
+words <code>tools/group-infer.mjs</code> and
+<code>tools/group-model.mjs</code> write today) and
+<code>PANEL_STORE_CODES</code>; the texts and tests of section 10.</p>
+<h3 id="plugin-hostd-protocol">plugin-hostd-protocol</h3>
+<p>The <code>add</code> word <code>ask</code> / <code>no-ask</code>, the
+verb <code>description_get</code>, the event
+<code>description_changed</code>, and the codes they answer, in its
+table, grammar and header (lane 8), before plugin-hostd answers
+them.</p>
+<h3 id="plugin-hostd">plugin-hostd</h3>
+<p>The store reader linked; groups from the store, else declared; the
+ask, <code>ask_unknown</code>, the <code>add</code> word, the
+<code>description_changed</code> event and <code>description_get</code>;
+<code>docs/guide.md</code>, <code>docs/panel.md</code>,
+<code>docs/threat-model.md</code>, <code>docs/own-host.md</code>.
+plugin-hostd#179 is closed by the store: no lilv world change is needed
+for groups.</p>
+<h3 id="omx-plugins">omx-plugins</h3>
+<p><code>clap.gui</code> and <code>ui:X11UI</code> in every plugin,
+drawn from its description; the CI gate; the committed MOD GUIs removed
+with their <code>make modgui</code> checks, and the manifest's
+<code>&lt;modgui.ttl&gt;</code> with them (section 6); the package build
+runs <code>omx-panel gui-stage</code> over its own built bundles and
+ships <code>omx-plugins-gui</code> (MOD GUI and LV2 desktop UI, no
+complement). Nothing generated is committed.</p>
+<h3 id="zynthian-sys">zynthian-sys</h3>
+<p>Its image or CI build runs <code>omx-panel gui-stage</code> over the
+installed default third-party set, from the base file, and ships
+<code>omx-zynthian-gui</code> (MOD GUI, LV2 complement, LV2 desktop UI),
+noarch.</p>
+<h3 id="plugin-qualify">plugin-qualify</h3>
+<p>NEW <code>plugin-qualify-sync --plugin &lt;target&gt;</code>: the
+quick qualification of one plugin exactly as the scan gives it (pin,
+sweep, cost, latency, descriptor, the distributed record when one
+applies), into the scope <code>--system</code> names, with the same lock
+as a scan so a scan and a single call never measure at once (assumption:
+the sync has a lock to share; the lane checks). It never scans. After
+the qualification store's consumer switch it writes that store's
+layer.</p>
+<h3 id="plugin-db-qualification">plugin-db-qualification</h3>
+<p>Its spec names <code>plugin-qualify-sync of that user</code> and
+<code>plugin-qualify-sync --system</code> as the only writers of the two
+layers, both "after the consumer switch" (plugin-db-qualification's
+qualification store spec, its section 2 table). plugin-hostd's ask
+writes a layer through plugin-qualify's single-plugin call, run by
+another program. The spec's section 2 names the writer as
+plugin-qualify's one writer module, called by a scan or by
+<code>--plugin</code>, for one plugin, in the scope of the caller's uid;
+its section 6 adds that plugin-hostd starts a writer process for one
+plugin, which is no read ("it must not start a process to read a figure"
+stands). The change is that repository's PR, with plugin-qualify's.</p>
+<h3 id="zynthian-ui">zynthian-ui</h3>
+<p>The plugin-hostd engine reads entries through
+<code>omx_panel_store.py</code> by <code>description_get</code>'s key
+instead of running <code>omx-panel describe --descriptor</code> per
+plugin (<code>zyngine/zynthian_engine_plugin_hostd.py:1092-1142</code>,
+<code>:1157-1200</code>, branch <code>openmixer</code>); the Tk drawing
+is zynthian-ui#93's. The pages and the skin come from
+<code>describeFromStored</code> over the stored entry (section 14, 1 and
+8).</p>
+<p>The door for a client that is not Node.js is
+<code>omx-panel describe --stored &lt;answer.json&gt; --format &lt;lv2|clap&gt; [--skin &lt;file&gt;] [--remote &lt;file&gt;] [--pages [--per-page N]]</code>
+(omx-panel#220, the call zynthian-ui#99 makes).
+<code>&lt;answer.json&gt;</code> is the answer
+<code>omx-panel-store get --json</code> prints, read by
+<code>storedOf</code> and cut by <code>describeFromStored</code>: the
+output is <code>describe</code>'s,
+<code>{ description, refusals }</code>, or the pages alone with
+<code>--pages</code>. It reads no descriptor and no other file, so
+<code>--descriptor</code>, <code>--panel</code>, <code>--ns</code> and
+<code>--plugin</code> beside it are usage errors (exit 2). A refused
+entry (<code>body</code> null) prints its <code>refused</code> code and
+its sentence and exits 1, as a refused derivation does; the plugin a
+sentence names is the answer's file, since the answer carries no
+key.</p>
+<p>The drawn view stays derived: <code>describe --stored --layout</code>
+is a usage error. An entry holds no layout and
+<code>describeFromStored</code> serves none, and a stored description
+drawn over a derived layout would draw two answers for one plugin. A
+stored layout is a schema change (section 14, 9), not a flag.</p>
+<h3 id="the-console">The console</h3>
+<p>The server reads the stored description by plugin-hostd's key, serves
+it, and keeps no derivation for a plugin the store holds; it reacts to
+<code>description_changed</code>.</p>
+<h2 id="12-ownership">12. Ownership</h2>
+<table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>Owner domain</th>
+<th>Producer</th>
+<th>Changer</th>
+<th>Readers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>store_info</code>, <code>store_domain</code>,
+<code>word_check</code>, <code>user_version</code>, the DDL</td>
+<td>omx-panel</td>
+<td>the writer</td>
+<td>omx-panel</td>
+<td>the reader</td>
+</tr>
+<tr class="even">
+<td><code>plugin</code>: <code>sha256</code>, <code>format</code>,
+<code>uri</code></td>
+<td>the bytes; the format words are plugin-db's (checked against
+plugin-db's own item, the qualification store's precondition 2)</td>
+<td>the writer, from the caller's key or the binary, by plugin-qualify's
+rule</td>
+<td>nobody</td>
+<td>every reader; the qualification store by the triple</td>
+</tr>
+<tr class="odd">
+<td><code>description</code> columns and <code>body</code></td>
+<td>the description schema (omx-panel), to agree with its owner</td>
+<td><code>tools/describe.mjs</code> through
+<code>describe --store</code>; a person for an edit (<code>edited</code>
+1)</td>
+<td>omx-panel</td>
+<td>plugin-hostd, the console, Zynthian, the windows, the
+generators</td>
+</tr>
+<tr class="even">
+<td><code>family</code></td>
+<td><code>panel</code> (<code>PANEL_FAMILIES</code>)</td>
+<td>the derivation</td>
+<td>omx-panel</td>
+<td>as above</td>
+</tr>
+<tr class="odd">
+<td><code>refused</code></td>
+<td><code>panel</code> (<code>DESCRIBE_CODES</code>)</td>
+<td>the derivation (<code>describe</code>'s refusal)</td>
+<td>omx-panel</td>
+<td>as above</td>
+</tr>
+<tr class="even">
+<td><code>port_group_verdict.outcome</code>, <code>.reason</code></td>
+<td><code>panel</code>, NEW <code>PANEL_GROUP_OUTCOMES</code>,
+<code>PANEL_GROUP_REASONS</code></td>
+<td><code>tools/group-infer.mjs</code></td>
+<td>omx-panel</td>
+<td>plugin-hostd, the complement</td>
+</tr>
+<tr class="odd">
+<td><code>port_group.rule</code></td>
+<td><code>panel</code>, NEW <code>PANEL_GROUP_RULES</code></td>
+<td><code>tools/group-infer.mjs</code>,
+<code>tools/group-model.mjs</code></td>
+<td>omx-panel</td>
+<td>the complement; a reader of a diagnosis</td>
+</tr>
+<tr class="even">
+<td><code>port_group</code> symbol, name, priority,
+<code>declared</code>; <code>port_group_member</code></td>
+<td>names</td>
+<td>the inference, or the plugin for a declared node</td>
+<td>omx-panel (the rules)</td>
+<td>plugin-hostd, the complement, Zynthian</td>
+</tr>
+<tr class="odd">
+<td>store refusal codes</td>
+<td><code>panel</code>, NEW <code>PANEL_STORE_CODES</code></td>
+<td>the reader and the writer</td>
+<td>omx-panel</td>
+<td>every door</td>
+</tr>
+<tr class="even">
+<td><code>omx-panel gui-stage</code> and its output format
+(<code>keys.json</code>)</td>
+<td>omx-panel</td>
+<td>omx-panel</td>
+<td>omx-panel</td>
+<td>omx-plugins' and zynthian-sys's builds</td>
+</tr>
+<tr class="odd">
+<td><code>omx-plugins-gui</code> (staged MOD GUI, LV2 desktop UI)</td>
+<td>omx-panel (the formats); omx-plugins (the set)</td>
+<td>omx-plugins' package build, by running <code>gui-stage</code></td>
+<td>omx-plugins</td>
+<td>the syncs</td>
+</tr>
+<tr class="even">
+<td><code>omx-zynthian-gui</code> (staged MOD GUI, complement, LV2
+desktop UI)</td>
+<td>omx-panel (the formats); zynthian-sys (the set)</td>
+<td>zynthian-sys's image or CI build, by running <code>gui-stage</code>
+over the base</td>
+<td>zynthian-sys</td>
+<td>the syncs</td>
+</tr>
+<tr class="odd">
+<td>the activation of a staged file (key check, link)</td>
+<td>omx-panel</td>
+<td><code>omx-modgui-sync</code>, <code>omx-complement-sync</code>,
+<code>omx-lv2ui-sync</code></td>
+<td>omx-panel (its sync lane)</td>
+<td>the host's LV2 hosts and MOD</td>
+</tr>
+<tr class="even">
+<td><code>ask_unknown</code> (a plugin-hostd setting)</td>
+<td>plugin-hostd</td>
+<td>plugin-hostd</td>
+<td>plugin-hostd</td>
+<td>the person configuring it</td>
+</tr>
+<tr class="odd">
+<td>the <code>add</code> word <code>ask</code> / <code>no-ask</code>,
+the verb <code>description_get</code>, the event
+<code>description_changed</code>, and the codes they answer (today's
+<code>-529</code> <code>DESCRIPTOR_ABSENT</code> and <code>-530</code>
+<code>DESCRIPTOR_PENDING</code>, <code>doc/protocol.md:843-844</code>,
+widened to the store, or new codes)</td>
+<td>plugin-hostd-protocol (its table, grammar and header)</td>
+<td>plugin-hostd</td>
+<td>plugin-hostd-protocol</td>
+<td>the console, Zynthian</td>
+</tr>
+<tr class="even">
+<td><code>plugin-qualify-sync --plugin</code></td>
+<td>plugin-qualify</td>
+<td>plugin-qualify</td>
+<td>plugin-qualify</td>
+<td>plugin-hostd</td>
+</tr>
+<tr class="odd">
+<td>the qualification store's writers</td>
+<td>plugin-db-qualification</td>
+<td>plugin-qualify</td>
+<td>plugin-db-qualification (spec), plugin-qualify (code)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-lanes">13. Lanes</h2>
+<p>In this order. Each is one PR in its owner repository, red first: one
+commit of tests that fails, the failing line and the run in the PR body,
+then the commits that turn it green.</p>
+<ol type="1">
+<li><strong>omx-panel: the store and its reader.</strong> Proves: three
+layers merged whole, scopes, no environment, one version. Red: the
+reader's tests against a library that does not exist: an absent base is
+<code>absent</code>; a user entry hides the system's and the base's
+description and groups (sabotage: take the base's groups under a user
+description); the system scope never opens the home; a fixture
+<code>XDG_DATA_HOME</code> is not read; files at two versions are
+<code>schema-mismatch</code>; an entry with a family not in
+<code>PANEL_FAMILIES</code> is <code>entry-invalid</code>; the base file
+unchanged after reads; <code>json_valid</code> refuses a bad body; an
+entry with both or neither of <code>body</code> and <code>refused</code>
+is refused; an entry whose <code>source</code> differs from the
+caller's, or a derived entry below the reader's <code>rules</code>, is
+skipped and the next layer answers, and a stale edited entry is named,
+not deleted. Precondition: the description schema owner agrees section
+3.4.</li>
+<li><strong>omx-panel: <code>describeFromStored</code></strong> (the
+description schema owner). Proves: skins and pages from the stored entry
+alone. Red: over the reference corpus, for each plugin, every skin of
+the fixtures and the surface widths in use,
+<code>describeFromStored(stored body and controls, { skin, perPage, remote })</code>
+is byte-equal to <code>describe</code> from the descriptor; it reads no
+descriptor and no file. Sabotage: dropping a control's group key, a
+control's <code>governed</code>, or the stored <code>groups</code> each
+turns it red.</li>
+<li><strong>omx-panel: <code>describe --plugin --store</code>.</strong>
+Proves: one plugin, inferred once, the layer by uid. Red: a fixture with
+two plugins writes only the named one's entry to the user layer when run
+unprivileged; a second run writes nothing; a key the base holds is
+printed, not derived; an LV2 fixture without <code>pg:group</code> gets
+the groups the complement infers and a description whose sections are
+those groups.</li>
+<li><strong>omx-panel: the generators read the store and
+<code>omx-panel-sync</code>.</strong> Proves: no inference for a stored
+key, one pass, no systemd. Red: a fixture store whose entry's groups
+differ from what the rules infer makes the complement write the store's
+groups (red today: it infers); the pass runs with no
+<code>systemctl</code> on the path; an entry of a plugin no longer
+installed is pruned from the layer the pass writes, and a lower layer's
+is not touched; section 10's texts.</li>
+<li><strong>omx-panel: the base and
+<code>omx-panel-descriptions</code>.</strong> Proves: reproducible,
+noarch. Red: two builds give the same sorted dump and bytes; the package
+holds <code>/usr/share/omx/panel/panel.sqlite</code> at
+<code>layer</code> 0 with <code>built_from</code>.</li>
+<li><strong>plugin-qualify:
+<code>plugin-qualify-sync --plugin</code>.</strong> Proves: one plugin,
+never a scan. Red: two fixture plugins on the search path,
+<code>--plugin A</code> gives A a record, a pin and a descriptor and B
+none; a run as non-root writes no system path; the record is marked
+measured under load when the call is told the engine runs, and the
+planner fixture reads its cost as unknown.</li>
+<li><strong>plugin-db-qualification: the writer clause of its section 2
+and 6.</strong> A spec change, with plugin-qualify's lane 6. Its red is
+lane 6's.</li>
+<li><strong>plugin-hostd-protocol: the ask's words.</strong> Proves: the
+protocol states them before plugin-hostd answers them. The
+<code>add</code> word <code>ask</code> / <code>no-ask</code>, the verb
+<code>description_get</code>, the event <code>description_changed</code>
+in the table, the grammar and the header, and the codes they answer
+(<code>-529</code> and <code>-530</code> widened to the store with their
+text, or new codes: the protocol owner decides). Red: the protocol's own
+grammar and table tests with the new rows before the grammar holds
+them.</li>
+<li><strong>plugin-hostd: groups from the store, the ask.</strong>
+Proves: no inference in plugin-hostd, the ask's limits. Red: an LV2
+fixture with no <code>pg:group</code> and a store entry pages by the
+store's groups (red today: one page "Controls"); an add of an unknown
+plugin with stand-in <code>plugin-qualify-sync</code> and
+<code>omx-panel</code> on the path runs each once, with that target
+only, at nice 19, and never for a second plugin; with
+<code>plugin-qualify-sync</code> absent no child runs and the add
+answers as before; <code>ask_unknown 0</code> runs none, and
+<code>add ... ask</code> runs them; a known key runs none; the three
+generators run with that plugin's <code>--only</code> and no other; with
+no store installed, the add pages by the declared groups.</li>
+<li><strong>omx-panel: the window on Wayland, the generic LV2 UI and
+<code>omx-lv2ui-sync</code>.</strong> Proves: one UI library; the tree
+holds no generated bundle (the package may stage generated ones, lanes
+14 to 17). Red: for a fixture LV2 plugin with no UI, lilv lists a
+<code>ui:X11UI</code> on its URI from the generated bundle; the window
+opens under a headless Wayland compositor and under Xvfb and draws the
+stored description.</li>
+<li><strong>omx-plugins: <code>clap.gui</code>, <code>ui:X11UI</code>
+and the gate.</strong> Proves: every plugin of the tree has both. Red:
+the gate over today's tree fails on every plugin; the tree holds no
+generated <code>modgui.ttl</code> (git only: the package stages
+generated files, lane 15).</li>
+<li><strong>zynthian-ui: entries from the store.</strong> Proves:
+Zynthian reads, does not derive. Red: with a fixture store whose
+description differs from what <code>describe</code> derives, the engine
+draws the store's.</li>
+<li><strong>The console: served from the store.</strong> Red: a fixture
+entry is served as stored, and no derivation runs for its key.</li>
+<li><strong>omx-panel: <code>omx-panel gui-stage</code>.</strong>
+Proves: one deterministic builder. Red: two runs over the same set and
+base give the same bytes; <code>keys.json</code> holds the binary's
+SHA-256, format, uri, <code>source</code>, <code>rules</code> and file
+hashes; a <code>sha256</code> already in the installed
+<code>omx-plugins-gui</code> <code>keys.json</code> is refused when
+staging <code>omx-zynthian-gui</code>; the complement is omitted when
+the installed TTL has groups and for our own plugins (sabotage: writing
+it anyway turns that red); an input path that does not exist is refused
+by name.</li>
+<li><strong>omx-plugins: <code>omx-plugins-gui</code>.</strong> Proves:
+the package stages generated MOD GUI and LV2 desktop UI, and no
+complement, and git holds none. Red: the package build runs
+<code>gui-stage</code> over its built bundles and the package lists the
+staged files and <code>keys.json</code>; the tree holds no generated
+<code>modgui.ttl</code>.</li>
+<li><strong>zynthian-sys: <code>omx-zynthian-gui</code>.</strong>
+Proves: the default set is staged from the base. Red: the image or CI
+build runs <code>gui-stage</code> over the installed default set and the
+package holds MOD GUI, complement and desktop UI for it.</li>
+<li><strong>omx-panel: staged activation in the syncs.</strong> Proves:
+a key match activates, anything else generates. Red: a staged file whose
+key (binary, source, rules) matches is activated (symlinked into the
+place the sync writes today); a key mismatch is generated locally, for
+each of: another binary; a changed TTL over the same binary; another
+<code>OMX_PANEL_RULES_VERSION</code>; a non-default look; an unknown
+plugin; a link that cannot be made (generated locally and logged); a
+link whose target is gone is removed or regenerated on the next pass; a
+user's edit and a locally generated non-default file are never shadowed.
+Sabotage: activation without the key check, or with the binary alone as
+the key, turns it red.</li>
+</ol>
+<h2 id="14-decided">14. Decided</h2>
+<p>The owner's answers to the questions this design raised (2026-11-19).
+The sections above follow them.</p>
+<ol type="1">
+<li><strong>Pages</strong> are cut on read, never stored: omx-panel's
+ONE pure
+<code>describeFromStored(body, { skin, perPage, remote })</code> cuts
+them over the stored entry, which holds per control its served symbol,
+layout key, id, group key and <code>governed</code>
+(<code>description_control</code>); it is byte-equal to
+<code>describe</code> for the same inputs over the reference corpus, and
+no client needs a descriptor.</li>
+<li><strong>The base's inputs</strong> (the reference sets' descriptors
+and LV2 TTL) live with the base package's build in omx-panel.</li>
+<li><strong>Pruning.</strong> Each scan prunes, from the system and user
+layers it may write, the entries of plugins no longer installed; each
+release of the base prunes the base.</li>
+<li><strong>A window with no entry</strong> derives the description from
+its plugin's own (<code>org.openmixer.panel-description/1</code>) and
+draws it, writing nothing; the store is a cache of that derivation, and
+no window refuses to open for want of an entry.</li>
+<li><strong>Units</strong> (OWNER): ENABLED by default where systemd
+exists; nothing depends on them, and every path works without them.</li>
+<li><strong>The ask</strong> runs qualify, describe and the three
+generators for THAT plugin only.</li>
+<li><strong>plugin-hostd's lane does not wait for the qualification
+store's consumer switch</strong>: it reads the store when the store
+exists, and declared groups until then; the single-plugin call writes
+the records where the scan writes them today until the switch.</li>
+<li><strong>Skins.</strong> A user's skin is applied on read by
+<code>describeFromStored</code> over the stored entry (as 1); it is
+never stored as an edited entry.</li>
+<li><strong>A schema change</strong> (OWNER): a MIGRATION carries a
+person's edits across schema versions, an owner-approved compatibility
+mechanism scoped to the user layer only; the system layer and the base
+are regenerated (section 3.5).</li>
+<li><strong>Figures under load</strong> are recorded with a
+measured-under-load mark; the ask is not deferred (section 7).</li>
+<li><strong>Generated GUIs ship key-gated for known sets</strong>
+(OWNER, 2026-11-19). This supersedes "generated toolkit files are never
+shipped" (sections 1 and 6). Generated GUI formats are shipped for known
+plugin sets, in <code>omx-plugins-gui</code> (MOD GUI and LV2 desktop
+UI, built in the omx-plugins package build) and
+<code>omx-zynthian-gui</code> (MOD GUI, LV2 complement and LV2 desktop
+UI, built from the base descriptions for Zynthian's default third-party
+set). They are STAGED: the host's sync activates one only when the
+binary's SHA-256 (the store's plugin key) matches, and for a complement
+the installed TTL's hash. A mismatch, a non-default look or an unknown
+plugin is generated locally, as before. Nothing generated is committed
+to git, and omx-plugins' committed MOD GUIs still go away.
+<code>omx-modgui-sync</code> and <code>omx-complement-sync</code> gain
+the staged-activation step. One builder,
+<code>omx-panel gui-stage</code>, run by omx-plugins' build and by
+zynthian-sys's image or CI build (section 6). The key of a staged file
+is the triple (binary SHA-256, the entry's <code>source</code>, the
+rules version), because a GUI is generated from the description and a
+binary alone would activate a stale one after a TTL-only update;
+activation is a symbolic link only (section 6).</li>
+</ol>
+</body>
+</html>

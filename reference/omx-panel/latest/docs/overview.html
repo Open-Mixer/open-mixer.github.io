@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>omx-panel: overview</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-panel-overview">omx-panel: overview</h1>
+<h2 id="what-is-here">What is here</h2>
+<ul>
+<li>The layout: <code>tools/panel-description.mjs</code> lays out a
+panel from a plugin's descriptor (sections, controls, roles, the family,
+the pages of eight a controller shows), under the plugin's declared
+panel when it has one (<a
+href="panel-layout.html">panel-layout.md</a>).</li>
+<li>The MOD GUI generator: <code>omx-panel modgui</code> writes a
+plugin's MOD GUI from its descriptor, its images rasterised byte for
+byte, in the omx look (the colour roles of
+<code>schema/look-roles.json</code> at their defaults, the vintage
+tokens of <code>tools/look.json</code>) (<a
+href="modgui.html">modgui.md</a>).</li>
+<li>The sync: <code>omx-modgui-sync</code> gives a generated MOD GUI to
+every installed LV2 plugin that ships none, into
+<code>/usr/local/lib/lv2</code> (<code>~/.lv2</code> for a user), one
+bundle per plugin, never touching a bundle that is not its own. It runs
+by hand, or as a step of <code>omx-panel-sync</code>, the one pass that
+first stores each plugin's description in the descriptions store (<a
+href="descriptions-store.html">descriptions-store.md</a>);
+<code>omx-panel-sync.service</code>, enabled by default where systemd
+exists, is a batch convenience that runs the pass after each
+<code>plugin-qualify-sync</code> (a drop-in on that unit queues it when
+a scan finishes), and nothing depends on it.
+<code>omx-modgui-sync --check</code> says whether MOD-UI reads the
+folder. A plugin that cannot get a GUI never fails the run;
+<code>omx-modgui-sync(1)</code> has the directories, the exit status and
+the summary.</li>
+<li>The group inference: <code>tools/group-infer.mjs</code> finds the
+port groups an LV2 plugin lacks from what it states (its own partial
+groups, designations, name and symbol prefixes, units, index runs, its
+MOD GUI), or says it cannot with confidence and leaves the plugin as it
+is (<a href="group-inference.html">group-inference.md</a>).</li>
+<li>The group model: <code>tools/group-model.mjs</code> says which
+groups are one group repeated (bands, voices), as instances low to high
+holding the same parameters, or names why it cannot; the console, the
+Zynthian builder and the MOD GUI draw a repeated group as one aligned
+matrix, an EQ always horizontal (<a
+href="group-model.html">group-model.md</a>).</li>
+<li>The complement: <code>omx-complement-sync</code>
+(<code>omx-panel complement</code>) carries the groups the descriptions
+store holds (inferred once, by
+<code>omx-panel describe --plugin --store</code>) to lilv, for jalv on
+the Zynthian touchscreen: for an installed bundle with a plugin to group
+it writes, beside omx-modgui-sync's GUIs, a bundle that restates the
+installed TTL, adds the groups and raises <code>lv2:microVersion</code>
+by one, so lilv loads it in place of the installed one. The installed
+files are never touched; a marker makes a second run write nothing, a
+run removes the bundles of its own no longer wanted (the installed
+bundle gone, changed or needing no groups now), and deleting the bundle
+restores the plugin as installed (<a
+href="lv2-complement.html">docs/lv2-complement.md</a>,
+<code>omx-complement-sync(1)</code>).</li>
+<li>The skin package: its schema, <code>omx-panel validate</code>, and
+its facts as a module (<code>src/skin-package.ts</code>: the directory
+name, the override and how it applies, the licence allow-list, the
+refusal codes) (<a href="skin-package.html">skin-package.md</a>).</li>
+<li>The importer: <code>omx-panel import</code> turns a MOD GUI bundle
+into a skin package.</li>
+<li>The behaviour core (a design spec, not built): one C library, also
+built as WebAssembly, for gestures, scale laws, steps and value text on
+every client (<a href="behaviour-core.html">behaviour-core.md</a>).</li>
+<li>The widgets a panel names (<code>schema/panel.schema.json</code>):
+knob, fader, switch, selector, meter, display, curve, xy; their gestures
+are in <a href="panel-gestures.html">panel-gestures.md</a>.</li>
+<li>The renderer: a C library that draws a panel description in the omx
+look into a plain pixel buffer, the MOD GUI's face to the bit, at any
+size and scale, for a plugin window, a host's inline view or the console
+(<a href="renderer.html">renderer.md</a>).</li>
+<li>A worked example: a third-party LV2 plugin (ZamComp) and CLAP plugin
+(LSP Limiter Mono) from the scan to a generated panel, and where
+Zynthian reads the LV2 one (<a
+href="worked-example.html">worked-example.md</a>).</li>
+</ul>
+<p>The documents are also published at <a
+href="https://openmixer.org/projects/omx-panel">https://openmixer.org/projects/omx-panel</a>,
+and why most LV2 plugins on a Zynthian need inferred port groups is the
+technical note <a
+href="https://openmixer.org/notes/why-lv2-plugins-on-zynthian-need-inferred-port-groups">https://openmixer.org/notes/why-lv2-plugins-on-zynthian-need-inferred-port-groups</a>.</p>
+<h2 id="for-a-plugin-author">For a plugin author</h2>
+<p>A skin package is a directory named after the plugin, holding a
+<code>skin.json</code> that says how the plugin's panel is drawn: its
+sections, labels and displays, the art it brings, and the licence of
+everything in it. The plugin's own description keeps every range, unit
+and scale; the skin refers to controls by id. The format is described in
+<a href="skin-package.html">skin-package.md</a>;
+<code>omx-panel validate</code> checks a package before it is
+installed.</p>
+<p>A plugin with no MOD GUI gets one from its descriptor:
+<code>omx-panel modgui --descriptor &lt;file&gt; --out &lt;bundle.lv2&gt;</code>
+writes <code>modgui.ttl</code> and <code>modgui/</code> into the bundle,
+every control drawn with its own travel and default.
+<code>omx-panel descriptors --installed</code> lists the installed
+descriptor files, one path per line.</p>
+<p>A plugin that already ships a MOD GUI does not start from nothing:
+the importer reads the bundle's <code>modgui.ttl</code> and the plugin's
+licence and writes a skin package from them, one section in port order,
+the labels from the port names and the screenshot as the backdrop. A
+bundle whose licence is missing or not on the allow-list is refused with
+a named code and nothing is written.</p>
+</body>
+</html>

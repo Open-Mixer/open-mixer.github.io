@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>One gesture vocabulary</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="one-gesture-vocabulary">One gesture vocabulary</h1>
+<p>Every surface moves a panel's controls with one set of gestures,
+declared once here and in the <code>gestures</code> domain
+(<code>contract.d/gestures/gestures.json</code>, the
+<code>GESTURES_*</code> items; <code>schema/gestures.json</code> is
+rendered from it by <code>node tools/gestures-render.mjs</code>, never
+edited by hand); each surface maps its own inputs onto it. The reference
+is one C implementation, <code>renderer/src/gesture.c</code> in the
+renderer's library (<code>omx_panel_gesture.h</code>,
+<code>docs/renderer.md</code> "The gesture unit"): given a control and a
+script of events with timestamps, it answers the value in the control's
+own unit and the begin and end of each gesture.
+<code>tools/gestures.mjs</code> answers the same until it becomes the
+loader of that unit's WebAssembly build, and the two are held equal on
+the shipped scripts. Every surface is checked against it, and the parity
+fixtures carry scripted gestures
+(<code>fixtures/gestures/scripts.json</code>). A panel description gains
+nothing: the table is keyed by the standard widget, and by a bar and a
+curve handle bound by their roles.</p>
+<p>The console's own gesture table is the law this conforms to. It adds
+two things to it: painting across a bar group, and the timings declared
+here.</p>
+<h2 id="the-words">The words</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>drag</code></td>
+<td>Move the value with the pointer, relative to where the drag
+began.</td>
+</tr>
+<tr class="even">
+<td><code>fine</code></td>
+<td>A drag at 0.3 of the drag.</td>
+</tr>
+<tr class="odd">
+<td><code>step</code></td>
+<td>One declared step, else 1% of the normalised travel; coarse is 5
+steps. A wheel notch, an encoder detent and an arrow key are one
+<code>step</code>.</td>
+</tr>
+<tr class="even">
+<td><code>second</code></td>
+<td>A handle's Q, by pinch, encoder 3, a wheel on the node or Shift with
+the arrows.</td>
+</tr>
+<tr class="odd">
+<td><code>reset</code></td>
+<td>The declared default; nothing for a control that declares none. A
+band's reset is its gain: frequency and Q keep.</td>
+</tr>
+<tr class="even">
+<td><code>more</code></td>
+<td>The surface's precise editor or menu. Never a value change.</td>
+</tr>
+<tr class="odd">
+<td><code>select</code></td>
+<td>Select a bar or a handle. Never a value change.</td>
+</tr>
+<tr class="even">
+<td><code>toggle</code></td>
+<td>Flip a switch.</td>
+</tr>
+<tr class="odd">
+<td><code>paint</code></td>
+<td>A drag that leaves the pressed bar's column.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-table">The table</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Widget</th>
+<th>Gestures</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>knob</code>, <code>fader</code></td>
+<td>drag; fine (Shift, or the fine-mode toggle, or two fingers
+vertical); step (wheel, detent, arrow; Shift is coarse); reset
+(double-tap, Backspace); select (tap); more (long-press)</td>
+</tr>
+<tr class="even">
+<td><code>selector</code></td>
+<td>drag across the options; step; reset; select; more</td>
+</tr>
+<tr class="odd">
+<td><code>switch</code></td>
+<td>toggle (tap, on release inside); reset (Backspace); more</td>
+</tr>
+<tr class="even">
+<td><code>xy</code></td>
+<td>drag; fine; step; reset; select; more</td>
+</tr>
+<tr class="odd">
+<td><code>meter</code>, <code>display</code>, <code>curve</code></td>
+<td>none: a read-only control takes no gesture</td>
+</tr>
+<tr class="even">
+<td><code>bar</code></td>
+<td>drag within the column; paint (a drag that leaves it); fine; step;
+reset; select (tap); more</td>
+</tr>
+<tr class="odd">
+<td><code>handle</code></td>
+<td>drag (frequency and gain); fine; step (arrows: up and down the gain,
+left and right the frequency); second (pinch, encoder 3, wheel on the
+node, Shift+arrows); reset; select; more</td>
+</tr>
+</tbody>
+</table>
+<p><code>bar</code> is a bar group's bar (the <code>band_gain</code> of
+a graphic EQ, an organ's drawbar); <code>handle</code> is a curve's node
+(a band's <code>band_freq</code>, <code>band_gain</code> and
+<code>band_q</code> together). <code>schema/gestures.json</code> holds
+the table; a section-word exception may be layered on it there, and none
+is used.</p>
+<h2 id="the-rules">The rules</h2>
+<ul>
+<li>A tap acts on release inside its target. It selects a bar or a
+handle and never changes a value; a release outside the target is
+nothing.</li>
+<li>A drag starts past 10 px. The 10 px are dead travel: the value moves
+from the point the threshold was crossed. The travel of a knob or a
+fader is its drawn length, which the surface gives (200 px when it gives
+none).</li>
+<li>A read-only control takes no gesture. The reference refuses with
+<code>GESTURE_READ_ONLY</code> and changes nothing.</li>
+<li>A reset is the declared default. A control that declares none
+refuses with <code>GESTURE_NO_DEFAULT</code>.</li>
+<li>Painting. A drag that leaves the pressed bar's column paints: every
+bar the pointer enters takes its height, absolute, and a column jumped
+over in one event is entered at the height on the line between. The
+pressed bar keeps the height it had in its column. Painting is required
+on touch and optional with a mouse (<code>paintWithMouse</code>); a
+surface that turns it off for touch is refused. One sweep is one gesture
+id across all its bars, so one undo entry; a reset is its own
+entry.</li>
+<li>Pinch. A pinch is two pointers of one type that both began inside
+the control's target within the palm guard. Anything else is not a
+pinch. The spread of the two pointers scales Q.</li>
+<li>Ownership. A control belongs to the pointer, or the touch-sensed
+hardware fader, that pressed it. A later press on it is refused with
+<code>GESTURE_CONTROL_OWNED</code>, as one corrector refuses another.
+Two people are two pointers. Gloves and wet fingers: no claim. After a
+step the control is the stepper's through the claim.</li>
+<li>A control marked <code>hold</code> acts only when held the safety
+hold; a shorter press is refused with <code>GESTURE_HOLD_SHORT</code>.
+It has no long-press: the hold is its press.</li>
+<li>Steps of one source within the claim are one gesture, one undo
+entry.</li>
+</ul>
+<h2 id="the-refusal-codes">The refusal codes</h2>
+<p><code>schema/gestures.json</code> declares each code with its
+sentence under <code>codes</code>; the reference and the C unit answer
+no other. <code>GESTURE_READ_ONLY</code>,
+<code>GESTURE_CONTROL_OWNED</code>, <code>GESTURE_NO_DEFAULT</code>,
+<code>GESTURE_NOT_IN_TABLE</code>, <code>GESTURE_HOLD_SHORT</code>,
+<code>GESTURE_HOLD_BELOW_FLOOR</code>, <code>GESTURE_NO_TARGET</code>,
+<code>GESTURE_PAINT_REQUIRED_ON_TOUCH</code>,
+<code>GESTURE_BAD_SETTING</code> and <code>GESTURE_BAD_INPUT</code>
+(input neither reference can read, refused in the same words by the C
+unit and by <code>tools/gestures.mjs</code>). Each code also has a code
+word in the shape of <code>schema/codes.json</code>,
+<code>panel.gesture.&lt;kebab&gt;</code> (<code>GESTURE_READ_ONLY</code>
+is <code>panel.gesture.read-only</code>,
+<code>GESTURE_PAINT_REQUIRED_ON_TOUCH</code>
+<code>panel.gesture.paint-required-on-touch</code>): the gestures domain
+declares the pair once (<code>GESTURES_CODES</code>, in omx-contract's
+codes shape: <code>const</code> the code word, <code>x-name</code> the
+<code>GESTURE_*</code> name the C unit and the reference answer), and
+<code>tools/codes-render.mjs</code> renders each into the one sheet,
+<code>schema/codes.json</code>, and its sentence in every language into
+<code>catalogs/&lt;lang&gt;.json</code> (from
+<code>contract.d/gestures/catalogs/&lt;lang&gt;.json</code>), as the
+panel's own codes are. A surface shows a refusal's text by its code
+word; the <code>GESTURE_*</code> name stays what the units answer.
+<strong>RULED (owner, via the coordinator, 2026-11-24,
+omx-panel#106):</strong> "YES — panel.gesture.<kebab> code words mapped
+to the existing GESTURE_* names." Gate:
+<code>test/codes-sheet-domain.test.mjs</code> (every gesture code is in
+the sheet under its word, the word the kebab of its name, and in every
+catalog) and <code>tools/catalogs-gate.sh</code>.</p>
+<h2 id="the-timings">The timings</h2>
+<p>Declared defaults in <code>schema/gestures.json</code>; no component
+keeps a timing constant. Each surface shows them in its own settings,
+and <code>/surface/gestures</code> carries <code>holdMs</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Timing</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>longPressMs</code></td>
+<td>500 ms</td>
+<td>A press held this long without a drag is a long-press:
+<code>more</code>.</td>
+</tr>
+<tr class="even">
+<td><code>doubleTapMs</code></td>
+<td>300 ms</td>
+<td>A second tap that begins within this of the first tap's release is a
+double-tap.</td>
+</tr>
+<tr class="odd">
+<td><code>palmGuardMs</code></td>
+<td>300 ms</td>
+<td>Two pointers that begin within this of each other can be a pinch; a
+later one is refused.</td>
+</tr>
+<tr class="even">
+<td><code>safetyHoldMs</code></td>
+<td>800 ms</td>
+<td>The hold a <code>hold</code> control needs. A surface may lengthen
+it; <code>timingsOf</code> refuses less than the declared floor (800
+ms).</td>
+</tr>
+<tr class="odd">
+<td><code>claimMs</code></td>
+<td>300 ms</td>
+<td>How long a stepped control stays the stepper's and shows its value
+text.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="shown-while-touched">Shown while touched</h2>
+<p>From press to release, and through the claim after a step, the
+control shows its value text clear of the finger. The drawn value
+follows the finger; the read-back replaces it. The reference says so in
+each gesture: <code>shown</code> is
+<code>{ from, until, clearOfFinger, drawnFollowsFinger, readBackReplaces }</code>,
+<code>until</code> the release (or the last step plus the claim).</p>
+<h2 id="the-reference">The reference</h2>
+<p>The C unit (<code>omx_gesture_open</code>,
+<code>omx_gesture_run</code>, <code>omx_gesture_close</code>) takes the
+same control and events as the module below and answers the same JSON;
+the module is its JavaScript twin until the loader replaces it.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { runGesture<span class="op">,</span> timingsOf<span class="op">,</span> withinStep } <span class="im">from</span> <span class="st">&#39;@openmixer/omx-panel/gestures&#39;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> r <span class="op">=</span> <span class="fu">runGesture</span>(control<span class="op">,</span> script<span class="op">,</span> { <span class="dt">timings</span><span class="op">:</span> { <span class="dt">safetyHoldMs</span><span class="op">:</span> <span class="dv">1000</span> }<span class="op">,</span> <span class="dt">paintWithMouse</span><span class="op">:</span> <span class="kw">false</span> })<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// r.value, r.begin, r.end, r.gesture, r.gestures[{ id, word, begin, end, changes, shown }], r.undo, r.selected, r.refused</span></span></code></pre></div>
+<p>A control is
+<code>{ widget, min, max, def, scale, step, value, target, travelPx }</code>,
+a <code>handle</code> has <code>freq</code>, <code>gain</code> and
+<code>q</code> members and a <code>plot</code>, a <code>bar</code> has
+<code>bars</code>. <code>memberOf(descriptorControl)</code> builds a
+member from a descriptor control's own travel. The events are pointer
+<code>down</code>, <code>move</code> and <code>up</code> (with
+<code>id</code>, <code>ptype</code>: <code>touch</code>,
+<code>mouse</code>, <code>pen</code> or <code>fader</code>, and
+<code>fine</code>), <code>wheel</code> and <code>detent</code>
+(<code>n</code>, <code>coarse</code>, <code>encoder</code>), and
+<code>key</code>.</p>
+<h2 id="the-renderer">The renderer</h2>
+<p>The native renderer (<code>renderer/</code>) maps pointers, wheels,
+detents and keys onto these words in C and answers each call with the
+control, its value and the gesture's begin and end
+(<code>docs/renderer.md</code>, "Input"). It reads this declaration and
+holds none of its numbers. Its scripts are the fixtures'
+(<code>renderer/test/input.test.mjs</code>).</p>
+<h2 id="the-parity-check">The parity check</h2>
+<p>On each surface the value of a scripted gesture is within one
+declared step of the reference in the control's own unit
+(<code>withinStep</code>), and a reset or a tap is exact. The scripts
+are in <code>fixtures/gestures/scripts.json</code>, one set per fixture
+of the parity check: an omx-eq band (drag, fine, reset, step, second),
+an omx-comp threshold, an 8-band bar group (a sweep, a tap, a reset) and
+setBfree's drawbars (a sweep, a tap, a double-tap). The expected values
+are worked from the declared travel, not taken from the module.</p>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-10-28" />
+  <title>omx-modgui-sync.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OMX-MODGUI-SYNC</h1>
+<p class="date">2026-10-28</p>
+</header>
+<h1>NAME</h1>
+<p>omx-modgui-sync - give a MOD GUI to every LV2 plugin that ships
+none</p>
+<h1>SYNOPSIS</h1>
+<p><strong>omx-modgui-sync</strong> [<strong>--dry-run</strong>]
+[<strong>--no-scan</strong>]<br />
+<strong>omx-modgui-sync</strong> <strong>--check</strong></p>
+<h1>DESCRIPTION</h1>
+<p>For each LV2 plugin on the LV2 search list with no MOD GUI anywhere,
+writes a bundle named omx-modgui-&lt;name&gt;.lv2 in MODGUI_DIR:
+modgui.ttl and modgui/ made by <strong>omx-panel modgui</strong> from
+the plugin's descriptor, and a manifest.ttl, so lilv adds the GUI to the
+installed plugin. The plugin's own bundle is never touched. MODGUI_DIR
+may be a folder that also holds plugins.</p>
+<p>The descriptor is, in this order, the plugin's declaration in
+omx-contract (<strong>omx-panel descriptors --installed</strong>), the
+newest one in DESCRIPTOR_DIRS (written by plugin-hostd and
+plugin-qualify), or, unless <strong>--no-scan</strong>, one made by
+<strong>plugin-hostd-probe describe</strong>.</p>
+<p>A bundle newer than its descriptor is left as it is. A bundle without
+the marker file .omx-modgui-sync is never written or removed; one with
+it goes away when its plugin is uninstalled or ships a MOD GUI of its
+own.</p>
+<p>A plugin that cannot get a GUI never fails the run. One whose
+descriptor has no visible control (omx-panel modgui exit status 3) is
+counted as having nothing to draw; any other refusal is named in the
+summary. The run fails only when it cannot start: omx-panel, python3 or
+python3-lilv missing, or the plugins unreadable.</p>
+<p>CLAP plugins have no MOD GUI and get no bundle.</p>
+<h1>OPTIONS</h1>
+<dl>
+<dt><strong>--dry-run</strong></dt>
+<dd>
+<p>say what would be written or removed, and change nothing</p>
+</dd>
+<dt><strong>--no-scan</strong></dt>
+<dd>
+<p>do not run plugin-hostd-probe for a plugin with no descriptor</p>
+</dd>
+<dt><strong>--check</strong></dt>
+<dd>
+<p>change nothing and report: the LV2 search list and where it came
+from, whether MODGUI_DIR is on it, whether the LV2_PATH that the
+mod-host and mod-ui units run with holds MODGUI_DIR (MOD-UI shows the
+bundles only if it does), and the CLAP search list</p>
+</dd>
+</dl>
+<h1>ENVIRONMENT</h1>
+<dl>
+<dt><strong>LV2_PATH</strong></dt>
+<dd>
+<p>the LV2 search list. Unset, it is plugin-hostd's default, which
+plugin-hostd and plugin-qualify read too:
+/usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2</p>
+</dd>
+<dt><strong>MODGUI_DIR</strong></dt>
+<dd>
+<p>the bundles (default /usr/local/lib/lv2 for root, ~/.lv2 for a
+user)</p>
+</dd>
+<dt><strong>STATE_DIR</strong></dt>
+<dd>
+<p>the scans and work files (default /var/lib/omx/modgui-sync;
+$XDG_DATA_HOME/omx/modgui-sync for a user other than root)</p>
+</dd>
+<dt><strong>DESCRIPTOR_DIRS</strong></dt>
+<dd>
+<p>the scanned descriptors, a colon list (default
+/var/lib/omx/descriptors)</p>
+</dd>
+<dt><strong>CLAP_PATH</strong></dt>
+<dd>
+<p>only for <strong>--check</strong>: the CLAP search list is CLAP_PATH,
+then ~/.clap, then /usr/lib/clap</p>
+</dd>
+</dl>
+<h1>FILES</h1>
+<dl>
+<dt><em>/etc/omx/modgui-sync.conf</em></dt>
+<dd>
+<p>KEY=value lines for the variables above, read by the unit</p>
+</dd>
+<dt><em>omx-panel-sync.service</em></dt>
+<dd>
+<p>runs this sync within the one pass,
+<strong>omx-panel-sync</strong>(1); enabled by default where systemd
+exists, it runs at boot and each time plugin-qualify-sync finishes. If a
+scan finishes while a pass is still running, that start is a no-op until
+the next scan. Nothing depends on the unit: this command run by hand
+does the same work.</p>
+</dd>
+</dl>
+<h1>EXIT STATUS</h1>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>the run finished, whatever it could not draw; or --check reported</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>the run could not start</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>usage error</p>
+</dd>
+</dl>
+<h1>SEE ALSO</h1>
+<p><strong>omx-panel</strong>(1), <strong>omx-panel-sync</strong>(1)</p>
+</body>
+</html>

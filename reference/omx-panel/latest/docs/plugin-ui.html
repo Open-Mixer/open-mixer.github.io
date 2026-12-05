@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The plugin ui library</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-plugin-ui-library">The plugin ui library</h1>
+<p><code>libomx-panel-ui.so.0</code>
+(<code>renderer/include/omx_panel_ui.h</code>) is what a plugin's own
+GUI is made of, for every host protocol: CLAP's <code>clap.gui</code>
+and LV2's <code>ui:X11UI</code> are each a page of calls into it
+(omx-plugins <code>docs/plugin-guis.md</code>). It has no CLAP or LV2 in
+it, and a plugin has no drawing code of its own: the drawing, the
+layout, the gestures and the binding of a control to a value are written
+once, here, in C.</p>
+<h2 id="what-a-plugin-hands-in">What a plugin hands in</h2>
+<ul>
+<li>its <strong>layout</strong>, the output of
+<code>omx-panel layout</code> for its descriptor and declared panel
+(<code>docs/panel-layout.md</code>), as text in memory;</li>
+<li>its <strong>parameters</strong>, in the order the host numbers them:
+the symbol of the control each drives, and its own unit, travel
+(<code>min</code>, <code>max</code>, <code>def</code>,
+<code>step</code>, <code>log</code>, <code>integer</code>, the labels of
+an integer's steps) and <code>read_only</code>;</li>
+<li>three callbacks, <code>begin</code>, <code>set</code> and
+<code>end</code>, to tell the host a gesture's start, each value, and
+its end.</li>
+</ul>
+<p>The look, the geometry and the font are omx-panel's own, read from
+<code>&lt;datadir&gt;/omx-panel/tools</code> (or the directory the
+caller names).</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><code>omx_panel_ui_set_value</code> shows the host's reading in the
+control (the fraction along the travel, the text in the parameter's
+unit, an integer's label) and never reports it back through
+<code>set</code>.</li>
+<li><code>omx_panel_ui_event</code> and <code>omx_panel_ui_tick</code>
+take the renderer's input (<code>omx_panel_view_input</code>): the
+gesture moves the control, and the host is told <code>begin</code>, then
+each value in the parameter's own unit, then <code>end</code>. A control
+no parameter drives, and a <code>read_only</code> one, takes no
+gesture.</li>
+<li><code>omx_panel_ui_draw</code> draws the panel into a CPU buffer,
+with no window system.</li>
+<li>Built with the window (<code>make WINDOW=1</code>):
+<code>omx_panel_ui_open</code> makes the window, embedded in a host's
+X11 window or of its own; <code>omx_panel_ui_idle</code> is the host's
+GUI timer. Without it these answer false by name and the rest
+works.</li>
+</ul>
+<h2 id="loaded-at-run-time">Loaded at run time</h2>
+<p>A plugin's binary links nothing of this: its adapters
+<code>dlopen("libomx-panel-ui.so.0")</code> when a host first asks for a
+GUI. The library exports <code>omx_panel_ui_*</code> and nothing else
+(<code>src/ui-exports.map</code>, held to the header by
+<code>renderer/test/ui.test.mjs</code>), and carries the renderer's
+objects inside.</p>
+<h2 id="tests">Tests</h2>
+<p><code>renderer/test/ui.test.mjs</code> runs <code>ui_driver</code>
+(headless) over ZamComp's committed layout;
+<code>ui-sabotage.test.mjs</code> breaks one rule at a time in a copy of
+<code>src/ui.c</code> and holds each arm red;
+<code>ui-window.test.mjs</code> opens the window under Xvfb in CI
+(<code>WINDOW=1</code>, <code>OMX_PANEL_WINDOW_REQUIRED=1</code>). Not
+covered: the window's pointer, wheel and key events reaching the gesture
+(no synthetic X11 input yet).</p>
+</body>
+</html>

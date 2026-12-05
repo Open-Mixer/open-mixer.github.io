@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-10-26" />
+  <title>omx-panel.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OMX-PANEL</h1>
+<p class="date">2026-10-26</p>
+</header>
+<h1>NAME</h1>
+<p>omx-panel - check a skin package for an OpenMixer plugin panel</p>
+<h1>SYNOPSIS</h1>
+<p><strong>omx-panel</strong> <strong>--version</strong><br />
+<strong>omx-panel</strong> <strong>validate</strong> <em>skin.json |
+skin-package-directory</em>...<br />
+<strong>omx-panel</strong> <strong>describe</strong>
+<strong>--descriptor</strong> <em>file</em> [<strong>--panel</strong>
+<em>file</em>] [<strong>--skin</strong> <em>file</em>]
+[<strong>--remote</strong> <em>file</em>] [<strong>--pages</strong>
+[<strong>--per-page</strong> <em>N</em>] |
+<strong>--layout</strong>]<br />
+<strong>omx-panel</strong> <strong>describe</strong>
+<strong>--stored</strong> <em>answer.json</em> <strong>--format</strong>
+<strong>lv2</strong>|<strong>clap</strong> [<strong>--skin</strong>
+<em>file</em>] [<strong>--remote</strong> <em>file</em>]
+[<strong>--pages</strong> [<strong>--per-page</strong>
+<em>N</em>]]<br />
+<strong>omx-panel</strong> <strong>describe</strong>
+<strong>--plugin</strong> <em>target</em> [<strong>--descriptor</strong>
+<em>file</em>] [<strong>--sha256</strong> <em>hex</em>]
+<strong>--store</strong><br />
+<strong>omx-panel</strong> <strong>vocabulary</strong>
+[<em>package</em>/<em>name</em>]...<br />
+<strong>omx-panel</strong> <strong>descriptors</strong>
+<strong>--installed</strong><br />
+<strong>omx-panel</strong> <strong>picture</strong>
+<strong>--descriptor</strong> <em>file</em> [<strong>--panel</strong>
+<em>file</em>] <strong>--png</strong> <em>out.png</em>
+[<strong>--stem</strong> <em>name</em>] [<strong>--scale</strong>
+<em>S</em>] [<strong>--style</strong> <em>style</em>]<br />
+<strong>omx-panel</strong> <strong>skin</strong>
+<strong>--library</strong> (<strong>tk</strong>|<strong>nuxt</strong>)
+(<em>skin-id</em> | <em>skin-directory</em> |
+<strong>--list</strong>)</p>
+<h1>DESCRIPTION</h1>
+<p><strong>omx-panel describe</strong> prints the panel description of a
+descriptor and its refusals as JSON; with <strong>--pages</strong> only
+the pages, the Easy controls first, cut at <em>N</em> slots (eight when
+left out) by the one cut every surface uses, the skin applied first and
+a <strong>--remote</strong> file's declared pages, as given, replacing
+the derived ones; with <strong>--layout</strong> the layout the
+description was derived from, the family's displays included, which is
+what the panel renderer draws.</p>
+<p><strong>omx-panel describe --stored</strong> <em>answer.json</em>
+prints the same output cut from a descriptions-store entry instead of a
+descriptor: <em>answer.json</em> is what <strong>omx-panel-store get
+--json</strong> printed for a key of the <strong>--format</strong>
+given, and the skin, the remote pages and the pages are applied to it as
+above, so a derived entry prints what <strong>describe
+--descriptor</strong> prints and an edited one prints the edit. It reads
+no descriptor: <strong>--descriptor</strong>, <strong>--panel</strong>,
+<strong>--ns</strong>, <strong>--plugin</strong> and
+<strong>--layout</strong> beside it are usage errors (an entry holds no
+layout, so a drawn view is still derived from the descriptor). A refused
+entry prints its code and its sentence and exits 1.</p>
+<p><strong>omx-panel describe --plugin</strong> <em>target</em>
+<strong>--store</strong> prints one plugin's entry in the descriptions
+store, as <strong>omx-panel-store get</strong> answers it.
+<em>target</em> is <strong>lv2:</strong><em>uri</em> or
+<strong>clap:</strong><em>path</em><strong>#</strong><em>id.</em> The
+store is asked first, by the binary's SHA-256 (or
+<strong>--sha256</strong>) and the plugin's source as installed; an
+entry any layer holds is printed and nothing is written. Otherwise the
+descriptor (the one given, else the installed declaration, else the
+newest in DESCRIPTOR_DIRS, else one <strong>plugin-hostd-probe
+describe</strong> makes) is described with the port groups the LV2
+complement infers for that plugin, and the entry is written to the layer
+of the effective uid (the system layer as root, the user layer
+otherwise) and printed. One plugin, never a scan. LV2_PATH is the LV2
+search list (else /usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2).</p>
+<p><strong>omx-panel validate</strong> reads each skin given, a
+<em>skin.json</em> file or a directory holding one, and checks it
+against the skin package schema shipped with the package. Each skin
+prints one line: its path and whether it is valid, with the first
+problem found when it is not.</p>
+<p><strong>omx-panel vocabulary</strong> reads each installed source a
+panel is laid out by and prints one line for each, where it was read
+from: the contract directories, omx-contract's meanings, its standard
+units and the units the param-contract extension serves, and the
+descriptor of each <em>package</em>/<em>name</em> given. A line starts
+with <strong>ok</strong> or, for a source that is not installed,
+<strong>FAIL</strong>.</p>
+<p><strong>omx-panel descriptors --installed</strong> prints the path of
+each installed plugin descriptor, one per line, found under every
+contract directory whatever contract major is installed.</p>
+<p><strong>omx-panel picture</strong> draws a plugin's panel from its
+descriptor and declared panel alone into a PNG: the layout
+<strong>describe --layout</strong> derives, every control at its
+declared default with the text its face writes, drawn by
+<strong>omx-panel-render</strong>. The same files draw the same bytes; a
+declaration that changes what is drawn changes the picture. It prints
+the picture's width and height. The renderer is
+<strong>OMX_PANEL_RENDER</strong>, else the one on the path; the look is
+the package's, in its default style unless <strong>--style</strong>
+names another of its styles.</p>
+<p><strong>omx-panel skin --library tk</strong> renders a house skin's
+<strong>tk</strong> file (<em>skins/</em>skin-id<em>/tk.json</em>, or
+the <em>tk.json</em> of the directory named) into the Zynthian look
+preset zynthian-sys installs as
+<em>config/ui-looks/</em>skin-id<em>.sh</em>: its title, two generated
+lines, the pin (the sha-256 of its KEY=value lines) and one
+<strong>export</strong> per token, in the order
+<em>schema/tk-skin.json</em> declares them. The same skin prints the
+same bytes. A skin missing a token, carrying one the declaration does
+not know, a value off its type or range, or a Tk drawing token while it
+draws stock, is refused by the token's name and nothing is printed (exit
+1). <strong>--list</strong> prints the ids of the skins that carry a
+<strong>tk</strong> file.</p>
+<p><strong>omx-panel skin --library nuxt</strong> renders a house skin's
+<strong>nuxt</strong> file (<em>skins/</em>skin-id<em>/nuxt.json</em>,
+or the <em>nuxt.json</em> of the directory named) into the console's
+token set, as JSON: the skin id, the four axes its values paint (theme,
+accent, finish, style) and one <strong>tokens</strong> map, every colour
+role of <em>schema/look-roles.json</em> in its order, the font pair,
+then the chrome <em>schema/nuxt-skin.json</em> declares (the ground, the
+meter track, the display's grid and the fader's slot, the painted lines
+and the finish metal). The console's token generator fills its slots
+with it. The same skin prints the same bytes. A skin missing a token,
+carrying one neither file declares, a value off its type (a brace or a
+semicolon is off every type), a role under its contrast floor (a role
+drawn on the metal is measured on the skin's own metal), or a look short
+of an axis, is refused by name and nothing is printed (exit 1).
+<strong>--list</strong> prints the ids of the skins that carry a
+<strong>nuxt</strong> file. The package exports the same as
+<strong>emitSkin</strong> of <em>@openmixer/omx-panel/skin</em>.</p>
+<h1>EXIT STATUS</h1>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>every skin is valid; every source is read</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>at least one skin is not valid; a source is not installed</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>usage error, or a file could not be read</p>
+</dd>
+<dt><strong>3</strong></dt>
+<dd>
+<p><strong>modgui</strong> has nothing to draw: the descriptor has no
+visible control (a synth whose parameters are not LV2 ports). Not a
+fault; a sweep records a skip.<br />
+<strong>complement --check</strong> found a bundle of its own stale or
+out of date (see <strong>omx-complement-sync</strong>(1)).</p>
+</dd>
+</dl>
+<h1>ENVIRONMENT</h1>
+<dl>
+<dt><strong>OMX_PANEL_RENDER</strong></dt>
+<dd>
+<p>the <strong>omx-panel-render</strong> command
+<strong>picture</strong> runs</p>
+</dd>
+<dt><strong>OMX_CONTRACT_PATH</strong></dt>
+<dd>
+<p>a <strong>:</strong> list of contract directories, read in place of
+the installed one; the first that holds a package is the one read</p>
+</dd>
+<dt><strong>OMX_CONTRACT_SCHEMA</strong></dt>
+<dd>
+<p>an omx-contract.schema.json read in place of the installed one</p>
+</dd>
+</dl>
+<h1>FILES</h1>
+<dl>
+<dt><em>/usr/share/omx-panel/schema/skin-package.schema.json</em></dt>
+<dd>
+<p>the schema a skin is checked against</p>
+</dd>
+<dt><em>/usr/share/omx-contract/contract.d</em></dt>
+<dd>
+<p>the contract directory, where no <strong>OMX_CONTRACT_PATH</strong>
+is set and pkg-config has no omx-contract (omx-contract-data installs
+it; omx-contract-devel adds the pkg-config file)</p>
+</dd>
+<dt><em>/usr/share/omx-contract/omx-contract.schema.json</em></dt>
+<dd>
+<p>the meanings a descriptor's controls play</p>
+</dd>
+</dl>
+<h1>SEE ALSO</h1>
+<p>The skin package format, the panel description and the MOD GUI
+generator are documented in <em>/usr/share/doc/omx-panel/</em>.</p>
+</body>
+</html>

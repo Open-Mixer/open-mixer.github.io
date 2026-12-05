@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Building omx-panel</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="building-omx-panel">Building omx-panel</h1>
+<p>Needs Node.js 18 or newer and npm. The tools that read the plugin
+vocabulary need it installed: omx-contract's schema, contract directory,
+standard units and the units the param-contract extension serves (its
+param domain: PARAM_UNITS, and PARAM_UNITS_CLAP_ENCODED from 3.22.0)
+(<code>omx-contract-data</code>), and plugin-db's LV2 terms and their F1
+mapping to the standard words (its <code>lv2</code> domain,
+<code>plugin-db-contract</code> from 0.5.0). Nothing of omx-plugins is
+needed to build or test: its descriptors
+(<code>omx-plugins-contract</code>) are not a dependency of this
+package; <code>modgui --installed</code> reads them when they are
+installed. The contract directory is <code>$OMX_CONTRACT_PATH</code> (a
+<code>:</code> list, the first that holds a package wins), else
+omx-contract's pkg-config variable <code>contractdir</code> where
+<code>omx-contract-devel</code> installs <code>omx-contract.pc</code>,
+else <code>/usr/share/omx-contract/contract.d</code>; no pkg-config is
+needed. <code>$OMX_CONTRACT_SCHEMA</code> (an
+<code>omx-contract.schema.json</code>) stands in for the installed one.
+<code>omx-panel vocabulary [&lt;package&gt;/&lt;name&gt;]...</code>
+prints where each is read from. <code>tools/modgui-test.sh</code> also
+needs <code>sord_validate</code> (sord) and the LV2 specification
+bundles (lv2).</p>
+<pre><code>npm ci
+make                               # dist/: tsc over src/ and the .mjs tools (allowJs), the data files beside them
+make test                          # the node suite, over the built tree
+make check                         # the licence lines, no private pointer in a tracked file, the example validates, look.json is fresh
+make install PREFIX=/usr DESTDIR=…   # the built tree under share/omx-panel, the omx-panel command, the empty skins directory</code></pre>
+<p>The panel renderer (<code>renderer/</code>, <a
+href="docs/renderer.html">docs/renderer.md</a>) is C and builds on its
+own: a C11 compiler, cJSON (<code>cjson-devel</code>;
+<code>libcjson-dev</code> on Debian), omx-contract's C headers
+(<code>omx-contract-devel</code>; <code>libomx-contract-dev</code>) and
+omx-dsp's meter view (<code>omx-dsp-devel</code>;
+<code>libomxdsp-dev</code>). <code>make renderer</code> builds the
+library, its header, its pkg-config file and the
+<code>omx-panel-render</code> command into <code>renderer/build/</code>;
+<code>make renderer-check</code> draws the fixtures against the golden
+images and the MOD GUI face. <code>WINDOW=1</code> adds the window,
+which needs pugl and NanoVG (<code>pugl-devel</code>,
+<code>nanovg-devel</code>; <code>libpugl-dev</code>,
+<code>libnanovg-dev</code>, from the OpenMixer channel) and OpenGL;
+<code>xvfb-run -a make renderer-check WINDOW=1</code> holds the window
+to the buffer.</p>
+<p>Enable the commit message check once per clone:
+<code>git config core.hooksPath .githooks</code>. A commit message that
+carries an attribution line is refused; CI runs the same check over a
+pull request's commits.</p>
+<h2 id="the-command">The command</h2>
+<pre><code>omx-panel validate &lt;skin.json | skin package directory&gt;...
+omx-panel layout   --descriptor &lt;file&gt; [--panel &lt;file&gt;] [--ns &lt;label-key namespace&gt;] [--canonical | --pages]
+omx-panel modgui   --descriptor &lt;file&gt; | --installed &lt;package&gt;/&lt;name&gt; [--panel &lt;file&gt;] --out &lt;bundle.lv2&gt; [--check]
+omx-panel import   &lt;bundle.lv2&gt; --out &lt;skins dir&gt; [--plugin &lt;uri&gt;]
+omx-panel complement --out &lt;dir&gt; [--lv2-path &lt;list&gt;] [--state &lt;dir&gt;] [--only &lt;bundle.lv2&gt;]... [--dry-run] [--verbose]
+omx-panel look     [--check]
+omx-panel vocabulary [&lt;package&gt;/&lt;name&gt;]...</code></pre>
+<p><code>validate</code>: exit 0 every file is valid, 1 a file is not
+(each fault named by file and path), 2 a usage or read error.
+<code>import</code>: one <code>MODGUI-IMPORT-JSON</code> line, exit 0
+written, 3 refused, 2 usage. <code>vocabulary</code>: one
+<code>ok</code> or <code>FAIL</code> line for each source read, exit 0
+every source is read, 1 one is not installed. <code>complement</code>:
+one line per bundle written, refused or skipped and a summary, exit 0
+when the run finished whatever it refused, 1 when it could not start, 2
+usage.</p>
+<h2 id="layout">Layout</h2>
+<pre><code>src/skin-package.ts               the skin package&#39;s facts: name, schema 1, override application, licences, refusals
+tools/panel-description.mjs       the layout from a descriptor
+tools/vocabulary.mjs              the readers of the installed vocabulary: meanings, unit tokens
+tools/modgui-gen.mjs raster.mjs   the MOD GUI and its images
+schema/look-roles.json            the colour roles of a panel, each with its family, floor and one default
+tools/look.mjs look/ look.json    look.json and renderer/src/look_roles.h from the roles, the face&#39;s geometry (look/geometry.json)
+tools/modgui-test.sh modgui-terms.ttl  a written MOD GUI held to its descriptor
+tools/modgui-import.mjs turtle-read.mjs  a MOD GUI bundle in, a skin package out
+tools/group-infer.mjs             the port groups an LV2 plugin lacks, inferred
+tools/lv2-complement.mjs          the replacing bundle that carries them to lilv (bin/omx-complement-sync runs it)
+schema/                           the skin package schema, the panel&#39;s widget list
+lib/validate.mjs bin/omx-panel.mjs  the validator and the command
+examples/skins/                   a skin package that validates
+test/                             the suite and its fixtures
+packaging/ debian/                omx-panel (RPM), omx-panel (deb)
+renderer/                         the panel renderer, C: the library, its command, its tests and golden images</code></pre>
+<h2 id="building-with-no-network">Building with no network</h2>
+<p>The RPM and DEB builds run <code>npm ci</code> unless
+<code>node_modules</code> is already in the source tree. A distribution
+build (mock, pbuilder, koji) has no registry, so each release also
+carries <code>omx-panel-&lt;version&gt;-vendored.tar.gz</code>: the same
+source with <code>node_modules</code> inside. For the RPM, use it as
+<code>Source0</code>, named
+<code>omx-panel-&lt;version&gt;.tar.gz</code>.
+<code>tools/vendored-source.sh</code> makes it from a checkout, and
+<code>tools/offline-build-check.sh &lt;rpm | deb&gt;</code>, run as root
+where the build dependencies are installed (a container started with
+<code>--cap-add=SYS_ADMIN</code>, as CI's offline jobs are), builds it
+in a network namespace of its own (<code>unshare --net</code>), after
+proving the plain archive does not build there.</p>
+</body>
+</html>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Panel layout from a descriptor</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="panel-layout-from-a-descriptor">Panel layout from a
+descriptor</h1>
+<p><code>tools/panel-description.mjs</code> lays out a plugin's panel
+from its <strong>descriptor</strong>: the words omx-contract uses to
+describe one plugin, ours or anyone's (omx-contract
+<code>docs/descriptors.md</code>). A plugin from any origin
+(<code>authored</code>, <code>built</code>, <code>scanned</code>) gets a
+layout; a plugin that declares its panel (omx-plugins' do, in
+<code>&lt;stem&gt;.decl.json</code>) adds it on top, and what its faces
+serve as <code>org.openmixer.panel-description/1</code> is this
+layout.</p>
+<h2 id="the-two-inputs">The two inputs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Who has it</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The descriptor</td>
+<td>every plugin</td>
+<td>each control's <code>kind</code>, <code>travel</code> (range,
+<code>unit</code>, <code>scale</code>, default), choice ids and labels,
+<code>label</code>, <code>group</code>, <code>meaning</code>,
+<code>hidden</code>, <code>readonly</code>; the <code>ports</code>; the
+<code>origin</code></td>
+</tr>
+<tr class="even">
+<td>The declared panel</td>
+<td>a plugin that declares one (omx-plugins:
+<code>&lt;stem&gt;.decl.json</code>, <code>panel</code>)</td>
+<td>the family, the section keys and labels, the order of the controls
+in each section, the roles, the widgets the panel names, the graphs, the
+per-placement come-up values</td>
+</tr>
+</tbody>
+</table>
+<p>This package reads descriptors, never a declaration. omx-plugins
+renders its declarations as their <code>authored</code> descriptors (its
+<code>tools/descriptor.mjs</code>): one control per parameter, its id
+the parameter's index, its name the symbol, its label the parameter's
+name; a toggle is a <code>toggle</code>, an integer travel with labelled
+values a <code>choice</code>, every other parameter a
+<code>travel</code> with the declared unit and scale; its
+<code>group</code> the label of the panel section that lists it; its
+<code>meaning</code> the one the declared role names (below). The
+declared panel then goes to the layout unchanged.</p>
+<h2 id="units">Units</h2>
+<p>A control's unit is the descriptor's <code>travel.unit</code>, read
+as its standard id (omx-contract's PARAM_UNITS, its param domain:
+<code>%</code> is <code>percent</code>, <code>dB/oct</code> is
+<code>dBPerOct</code>; sorting pass P1, M4). A role checks the id
+against the units the param-contract extension serves
+(<code>tools/vocabulary.mjs</code>, <code>servedUnit</code>):
+omx-contract's <code>PARAM_UNITS_CLAP_ENCODED</code>, of the same param
+domain, the ids <code>org.openmixer.param-contract/1</code> encodes
+(omx-contract-data from 3.22.0; sorting pass V23d, P2). So a unit that
+set holds (<code>LUFS</code>, <code>dBu</code>, <code>dBPerOct</code>
+among them) is checked like any other. A unit it does not hold,
+<code>unknown</code> included, takes no role and is drawn as a plain
+number. Nothing here types a unit, and nothing reads a code sheet or
+omx-clap: the reader reads the installed param domain, and refuses by
+name when the set is missing.</p>
+<p>The level roles (<code>threshold</code>, <code>ceiling</code>) take
+<code>dB</code>, <code>dBFS</code>, <code>dBu</code> and
+<code>LUFS</code>.</p>
+<h2 id="meanings-and-roles">Meanings and roles</h2>
+<p>A skin binds by meaning, never by symbol. The meaning each family
+role plays is what the installed packages declare in their
+<code>roleMeanings</code> items (omx-contract docs/contract-dir.md, "A
+package's role meanings"; omx-plugins-contract installs omx-plugins'),
+read by <code>tools/vocabulary.mjs</code> (<code>meaningOfRole</code>)
+from the contract directories; omx-panel keeps no list of its own. A
+role is looked up, never read as a meaning: one no package declares, one
+declared <code>unknown</code> (<code>band_type</code>,
+<code>model</code>, <code>algorithm</code>, <code>knee_start</code>,
+...) and one whose meaning the installed schema does not list play none
+and are bound only by a declared panel. A role two packages declare is
+refused (<code>contract.role.duplicate</code>).
+<code>omx-panel vocabulary</code> says how many roles it read. The suite
+reads a stand-in for the panel families' roles,
+<code>test/fixtures/role-meanings/panel-roles.json</code>, through
+<code>$OMX_ROLE_MEANINGS</code> (a <code>:</code> list of files holding
+<code>roleMeanings</code> items), so omx-panel builds and tests with
+nothing of omx-plugins.</p>
+<p>With no declared panel the roles come from the meanings: in the
+family the layout takes, each meaning that names exactly one of the
+family's roles plays it; an indexed role (<code>band_*</code>) takes
+every control of its meaning, in order; any other role is played by its
+first control, and a second is left unpublished, named.</p>
+<p>With a declared panel the roles are the panel's, and they back the
+family too (#43): a control the panel binds to a role, whose own meaning
+the descriptor leaves unstated (a scan writes <code>unknown</code>),
+carries the role's meaning, for the family check and for what the
+description serves as the control's meaning. A meaning the descriptor
+does state stays the descriptor's and has to agree with the role: a
+declared role over a control that states another meaning is left
+unpublished, named (<code>panel.describe.role-dropped</code>, "the
+descriptor says it means ratio, not threshold, the threshold role's").
+So omx-comp's own panel over plugin-hostd's scan of it, every meaning
+<code>unknown</code>, is the dynamics family with its curve and its
+gain-reduction bar, as on the console.</p>
+<p><code>--panel</code> takes the declared form (omx-plugins'
+<code>&lt;stem&gt;.decl.json</code>, <code>panel</code>) or the panel
+the plugin serves: <code>org.openmixer.panel-description/1</code> as
+<code>omx-clap-scan --json</code> prints it and
+<code>plugin-hostd-probe panel</code> copies it
+(<code>{ plugin, panel: { family, fingerprint, sections, controls, roles, displays, placementDefaults } }</code>,
+or that <code>panel</code> object alone). The served tables name
+parameters by id; <code>tools/panel-served.mjs</code> reads them as the
+declared form over the descriptor's keys (a symbol, else
+<code>p&lt;id&gt;</code>): the control rows of a section in row order,
+the roles, a row's widget other than <code>auto</code>, a visibility row
+as a <code>visibleWhen</code> rule over the mask's set bits, a display
+of source <code>family</code> as the section's graph. A display of
+source <code>meters</code> is derived from the descriptor's meters as
+any describe does, the placement defaults are the descriptor's own
+travel defaults, and the plugin's fingerprint is not read: describe
+computes its own. A table the scan refused, a <code>panel</code> of null
+and a parameter id the descriptor does not have are refused by name
+(<code>panel.describe.layout-invalid</code>). plugin-hostd stays a host
+that copies bytes; the panel format is this package's.</p>
+<p>A <code>modulation</code> depth is a plain amount (<code>none</code>,
+<code>pc</code>, <code>coef</code>) or a sweep in octaves
+(<code>oct</code>), as a phaser's is.</p>
+<h2 id="the-family">The family</h2>
+<p>The family follows from the meanings, never from a guess about the
+plugin:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>A declared family needs one of</th>
+<th>Inferred, with no declared panel, from all of</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>limiter</code></td>
+<td><code>ceiling</code></td>
+<td><code>ceiling</code></td>
+</tr>
+<tr class="even">
+<td><code>deesser</code></td>
+<td><code>frequency</code>, <code>threshold</code></td>
+<td><code>frequency</code>, <code>threshold</code>,
+<code>listen</code></td>
+</tr>
+<tr class="odd">
+<td><code>gate</code></td>
+<td><code>threshold</code></td>
+<td><code>threshold</code>, <code>range</code></td>
+</tr>
+<tr class="even">
+<td><code>dynamics</code></td>
+<td><code>threshold</code>, <code>ratio</code></td>
+<td><code>threshold</code>, <code>ratio</code></td>
+</tr>
+<tr class="odd">
+<td><code>eq</code></td>
+<td><code>gain</code>, <code>frequency</code></td>
+<td><code>frequency</code>, <code>gain</code>, <code>q</code></td>
+</tr>
+<tr class="even">
+<td><code>filter</code></td>
+<td><code>cutoffFrequency</code></td>
+<td><code>cutoffFrequency</code></td>
+</tr>
+<tr class="odd">
+<td><code>drive</code></td>
+<td><code>drive</code></td>
+<td><code>drive</code></td>
+</tr>
+<tr class="even">
+<td><code>delay</code></td>
+<td><code>delay</code></td>
+<td><code>delay</code>, <code>feedback</code></td>
+</tr>
+<tr class="odd">
+<td><code>reverb</code></td>
+<td><code>size</code>, <code>decay</code></td>
+<td><code>size</code>, or <code>decay</code></td>
+</tr>
+<tr class="even">
+<td><code>pitch</code></td>
+<td><code>shift</code></td>
+<td><code>shift</code></td>
+</tr>
+<tr class="odd">
+<td><code>utility</code></td>
+<td>(any: a trim, a width control, a balancer or a clipper has no class
+of its own)</td>
+<td>none: a utility is always declared</td>
+</tr>
+<tr class="even">
+<td><code>modulation</code></td>
+<td>(any: a rotor's speeds and an LFO's shape have no meaning word
+yet)</td>
+<td><code>rate</code>, <code>depth</code></td>
+</tr>
+</tbody>
+</table>
+<p>A declaration whose family none of its meanings backs is refused,
+naming the family and the meanings it would need: a transient designer
+(attack and sustain amounts, no threshold, no ratio) is not a
+compressor, so its family is <code>none</code>. Inference tries the
+families in the order of the table and takes the first whose meanings
+are all there; none fits, <code>none</code>.</p>
+<h2 id="one-derivation-describe">One derivation:
+<code>describe</code></h2>
+<p><code>tools/describe.mjs</code> is the one function every surface
+calls:
+<code>describe(descriptor, { overrides, applyOverride, skin, panel })</code>
+answers <code>{ description, refusals }</code> and never throws. The
+override layers go over the descriptor through omx-contract's
+<code>applyOverride</code> (the caller passes it), the layout runs over
+the effective descriptor, and the skin applies last. The description is
+the family, the <code>params</code> (each control's contract facts read
+from its <code>travel</code>: kind, unit and its token, scale, step,
+ends, default, a choice's labels; <code>log</code> over a floor at or
+below zero is served linear), the sections, the controls, the roles, the
+displays and the pages.</p>
+<p>The facts are the ones the console's own derivation served for the
+same descriptor, so a session's params fingerprint holds across the
+switch:</p>
+<ul>
+<li>every symbol the description serves (<code>params</code>,
+<code>controls</code>, <code>roles</code>, <code>easy</code>, a
+<code>visibleWhen</code>'s param) is the name a host sets the parameter
+by, <code>servedSymbolOf</code>: an LV2 control's symbol, a CLAP
+parameter's id in decimal (<code>0</code>, <code>2147418112</code>). The
+layout's own key of a CLAP control, <code>p&lt;id&gt;</code>, which a
+declared panel names, stays inside the layout; the pages slot the id
+itself;</li>
+<li>a default rides only inside the ends; one outside them (a TTL that
+writes 440 on a 0..0.5 travel) is the floor;</li>
+<li>a choice is a stepped number over its values' span. It carries one
+label per integer of the span only when every value is an integer (a
+sparse one, FFT sizes 128..16384, labels each integer between, up to a
+16-bit span); a choice whose values lie between integers (0, 0.5, 1) is
+served unlabelled, its default rounded to an integer inside the
+ends;</li>
+<li>a gain the band inference reads as a linear factor (a range that
+stays above zero), its unit unstated, is served <code>coef</code>. A
+refusal is <code>{ code, args }</code>:
+<code>panel.describe.no-controls</code>,
+<code>panel.describe.family-not-backed</code>,
+<code>panel.describe.family-unknown</code>,
+<code>panel.describe.layout-invalid</code>, a bar group's
+<code>PANEL_BARS_*</code>, <code>PANEL_OVERRIDE_*</code>,
+<code>panel.describe.role-dropped</code>,
+<code>panel.describe.skin-dropped</code>. The description is
+<code>null</code> only where no panel can be made (no control, an
+invalid layout); a family the controls do not back is <code>none</code>
+with its refusal, and so is a family an override names that is no word
+of <code>PANEL_FAMILIES</code>
+(<code>panel.describe.family-unknown</code>, naming the plugin and the
+word).</li>
+</ul>
+<h3 id="the-family-of-a-plugin-that-declares-no-panel">The family of a
+plugin that declares no panel</h3>
+<p>One rule, the same on every surface, reading no list of plugins:</p>
+<ol type="1">
+<li><p>The candidate comes from what the plugin declares about itself,
+carried in the descriptor's extension bag (<code>extensions.lv2</code>:
+the class as a field or among <code>rdf:type</code>'s values;
+<code>extensions.clap["clap_plugin_descriptor.features"]</code>):</p>
+<table>
+<thead>
+<tr class="header">
+<th>LV2 class / CLAP feature</th>
+<th>Candidate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lv2:EQPlugin</code>, <code>lv2:ParaEQPlugin</code> /
+<code>equalizer</code></td>
+<td><code>eq</code></td>
+</tr>
+<tr class="even">
+<td><code>lv2:CompressorPlugin</code> / <code>compressor</code></td>
+<td><code>dynamics</code></td>
+</tr>
+<tr class="odd">
+<td><code>lv2:GatePlugin</code>, <code>lv2:ExpanderPlugin</code> /
+<code>gate</code></td>
+<td><code>gate</code></td>
+</tr>
+<tr class="even">
+<td><code>lv2:DistortionPlugin</code> / <code>distortion</code></td>
+<td><code>drive</code></td>
+</tr>
+</tbody>
+</table>
+<p>A plugin that declares nothing in the table has no candidate; one
+that declares two families has a family only when exactly one of them
+passes step 2.</p></li>
+<li><p>The candidate is kept only when every required role of the family
+(<code>REQUIRED_ROLES</code>) is mapped to a control, by a descriptor
+word or by the meaning inference below. Otherwise the family is
+<code>none</code> and the panel is the plain sections.</p></li>
+<li><p>A declared panel, or a user's override naming a
+<code>family</code>, wins and is applied as the layout applies
+it.</p></li>
+</ol>
+<p>The controls' meanings alone name no family for such a plugin: a
+plugin declares its class, or it has none.</p>
+<h3 id="the-band-inference">The band inference</h3>
+<p>A control with no <code>meaning</code> (or <code>unknown</code>, the
+word a scan writes when neither format states one) is read by
+<code>tools/meaning-infer.mjs</code> (only for a candidate
+<code>eq</code>): its symbol, name and unit give a band role (frequency,
+gain, Q or width, type, on) and the band it belongs to, as the console's
+heuristic did. A Q whose travel reaches zero and comes up at zero is no
+band's Q, so the width beside it is: LSP's equalizers carry a
+<code>q_N</code> at 0 beside the <code>w_N</code> width in octaves the
+band runs on. Every role it yields carries <code>inferred: true</code>,
+with the contract token it reads the control in (<code>hz</code>,
+<code>db</code> or <code>coef</code> for a gain whose range stays above
+zero, <code>oct</code> or <code>none</code>). A band whose shape no
+parameter selects carries <code>shape</code> on its
+<code>band_freq</code> role; a <code>band_type</code> role carries
+<code>shapes</code>, one word per choice value from 0 (<code>off</code>,
+<code>bell</code>, <code>lowshelf</code>, <code>highshelf</code>,
+<code>highpass</code>, <code>lowpass</code>, <code>notch</code>, or
+<code>-</code>), read from the choice's labels, so a curve function
+receives shapes and parses no label. The inference is a derivation,
+never stored; an override file corrects it.</p>
+<h3 id="displays-and-their-basis">Displays and their basis</h3>
+<p>A derived panel whose family has a closed form (<code>eq</code>,
+<code>dynamics</code>, <code>gate</code>, <code>drive</code>) gets its
+display (<code>eq_response</code> or <code>transfer_curve</code>) on the
+section holding its first required role, once the required roles are
+mapped. Every display carries a <code>basis</code>: <code>exact</code>
+only when an authored descriptor's declared section says
+<code>basis: exact</code> (the plugin's own audio runs the same closed
+form), else <code>modelled</code>, which every surface prints in the
+display's caption place. <code>basis</code> is a view and stays out of
+the canonical form. A declared panel's <code>origins</code> (band_freq
+symbol to the planter that owns the band, an authored descriptor's only)
+gives the role an <code>origin</code>, and a surface draws a mark there;
+nothing is inferred.</p>
+<h3 id="displays-and-their-axis">Displays and their axis</h3>
+<p>Every display also carries its <code>axis</code>, a word of the panel
+domain's <code>PANEL_DISPLAY_AXES</code>
+(<code>contract.d/panel/panel.json</code>, since 1.2.0):
+<code>log-frequency</code> (an <code>eq_response</code>: frequency in Hz
+on a log axis, the dB symmetric about 0), <code>linear</code> (a
+<code>transfer_curve</code>: input and output dB on one linear span; a
+<code>gain_reduction_bar</code> or a <code>meter</code>: its fill a
+linear fraction of its range) or <code>time</code> (a
+<code>time_response</code>: ms from 0, the level window from the floor).
+The layout gives it where it makes the display and <code>describe</code>
+serves it, so a surface reads the axis as data and never picks one by
+the kind's name (owner ruling: layout data comes via the description). A
+display whose axis is absent or no word of the item is refused by name:
+by <code>describe</code> and <code>describeFromStored</code>
+(<code>panel.describe.layout-invalid</code>), by a skin
+(<code>panel.describe.skin-dropped</code>, reason <code>axis</code>) and
+by the renderer; nothing is inferred. Like <code>basis</code>,
+<code>axis</code> is a view and stays out of the canonical form.</p>
+<h3 id="order-displays">Order displays</h3>
+<p>Draft, not built (owner, 2026-11-29; omx-panel#317). A chain plugin's
+run order is to be one stepped position parameter per reorderable
+element, the run order the elements sorted by (position, declared
+index), designed in omx-plugins
+<code>docs/chain-order-positions.md</code> (omx-plugins#262), which
+carries the whole design; this is its cross-reference. omx-panel's part
+is a display kind <code>order</code>, appended to
+<code>PANEL_DISPLAY_KINDS</code> (code 5): it binds the position
+parameters by their meaning <code>position</code> (never by symbol),
+draws one block per element in run order, the block named by the
+element's section label and dimmed when its switch is off, and a drag
+and drop of a block writes the positions that changed, renumbered
+<code>0 .. m-1</code>, as one gesture (one undo step); a tap selects the
+element; with a block selected each encoder detent moves it one place.
+The <code>gestures</code> domain gains the reorder word, held by the
+parity fixtures, and the renderer and Zynthian's Tk drawing draw it from
+the same description. Its <code>axis</code>, RULED 2026-11-29 (owner,
+omx-panel#319): one rule for every display, no exception; the order
+display's axis is a new word of <code>PANEL_DISPLAY_AXES</code>,
+<code>slots</code>, the elements' places first to last, which later
+chain views reuse. A host without the display shows the positions as
+stepped sliders, and every value is still a valid order. Owner ruling
+2026-11-29 (that spec's section 10): omx-strip's packed
+<code>order</code> parameter is replaced by the positions in one
+coordinated change, id 50 declared but unused, with no automatic
+conversion of saved values (the owner's shows hold
+<code>order = 0</code>, the positions' default). A parameter declared
+but unused, as <code>order</code> now is, is <code>hidden</code> and
+drawn nowhere; the layout's readers already skip a <code>hidden</code>
+control.</p>
+<p>The description also serves <code>easy</code> (the Easy controls) and
+its <code>pages</code>, cut after the skin applies; a control the values
+hide keeps its slot in a page, blank.</p>
+<h2 id="bars">Bars</h2>
+<p>A section gains an optional <code>bars</code>: a list of runs
+<code>{ controls, labels, tied }</code>, one label and one
+<code>tied</code> list (the controls an encoder changes beside the
+selected bar) per bar. Every bar is still a control of the section; the
+field stays out of the canonical form and the fingerprint, and out of
+the CLAP extension.</p>
+<p>The rule (<code>tools/bars.mjs</code>): inside one section, at least
+4 controls one after another that are each a visible, writable
+<code>travel</code> with the same ends, the same step (or all
+continuous), the same unit and the same scale, whose labels form one
+series: the same words with one varying number
+(<code>Band 1 Gain</code>, <code>Step 1</code>: the label is the
+number), a known footage (<code>16'</code>, <code>5 1/3'</code>,
+<code>8'</code>, <code>4'</code>, <code>2 2/3'</code>, <code>2'</code>,
+<code>1 3/5'</code>, <code>1 1/3'</code>, <code>1'</code>, also
+<code>DB &lt;footage&gt;</code>), or frequencies in strictly rising
+order (<code>100 Hz</code>, <code>1k</code>, <code>1.2 kHz</code>). A
+run of more than 16 is cut into runs of 16 (<code>MAX_BARS</code>). Runs
+over the same bands (the same length, different labels: an EQ's gains,
+frequencies and Qs) are one group: the run whose controls have a level
+meaning (<code>gain</code>) takes the bars and the others are its
+<code>tied</code>; with no meaning the first run in section order. Two
+runs over different bands are two groups. A declared section says
+<code>"bars": true</code> (its controls, in order, are one run; the
+rule's checks still apply and a failing one refuses the layout by
+<code>panel.describe.bars-too-few</code>, <code>_NOT_TRAVEL</code>,
+<code>_FACTS_DIFFER</code> or <code>_LABELS_NOT_SERIES</code>) or
+<code>"bars": false</code> (no inference there). A plugin that declares
+no panel gets its skin package's <code>skin.json</code> section word,
+the same <code>bars</code>; a skin that rebuilds the sections gets its
+bars recomputed over them, a failing <code>true</code> dropped by
+name.</p>
+<h2 id="the-widget">The widget</h2>
+<p>The widget is a step of its own,
+<code>widgetOf(control, declared)</code>, before any skin. It picks one
+of the standard widgets, and a representation (a skin) draws it; the
+skins are not chosen here.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Standard widget</th>
+<th>Taken by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>knob</code></td>
+<td>a travel</td>
+</tr>
+<tr class="even">
+<td><code>fader</code></td>
+<td>a travel the declared panel draws as a fader</td>
+</tr>
+<tr class="odd">
+<td><code>switch</code></td>
+<td>a toggle; a trigger (momentary)</td>
+</tr>
+<tr class="even">
+<td><code>selector</code></td>
+<td>a choice</td>
+</tr>
+<tr class="odd">
+<td><code>meter</code></td>
+<td>a read-only travel in a level unit (<code>dB</code>,
+<code>dBFS</code>, <code>dBTP</code>, <code>dBu</code>,
+<code>LUFS</code>, <code>LU</code>)</td>
+</tr>
+<tr class="even">
+<td><code>display</code></td>
+<td>any other read-only control</td>
+</tr>
+<tr class="odd">
+<td><code>curve</code></td>
+<td>a section's graph a host computes (<code>eq-curve</code>,
+<code>dynamics-curve</code>, <code>transfer-curve</code>;
+<code>delay-taps</code> and <code>decay-envelope</code>, the two words
+of the <code>time_response</code> display)</td>
+</tr>
+<tr class="even">
+<td><code>xy</code></td>
+<td>no descriptor word names a pair of controls yet; nothing takes
+it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="meters">Meters</h3>
+<p><code>describe</code> reads the descriptor's <code>meters</code> word
+(omx-contract, the first descriptor word for what a plugin publishes
+while it runs): each meter is a meter control in the description's
+<code>meters</code> list, in the descriptor's order, with
+<code>{ kind, measurement, unit, unitText, min, max, channels, symbol, held, clip }</code>.</p>
+<ul>
+<li><p><code>unit</code> is the PARAM_UNITS id. <code>unitText</code> is
+that id's <code>x-symbol</code>, the unit as a person reads it: a
+renderer's caption shows it (<code>percent</code> is shown as
+<code>%</code>), never the id.</p></li>
+<li><p><code>kind</code> is <code>level</code> or
+<code>gain-reduction</code>; a level's <code>measurement</code> is
+<code>peak</code>, <code>true-peak</code>, <code>lufs-m</code>,
+<code>lufs-s</code>, <code>lufs-i</code> or <code>lra</code> (units
+dBFS, dBTP, LUFS, LU), a gain reduction's is <code>gain-reduction</code>
+(dB). <code>rms</code>, <code>vu</code> and <code>ppm</code> are not
+words.</p></li>
+<li><p><code>held</code> says the plugin keeps the block value until the
+host reads it; a descriptor that does not say it is <code>false</code>,
+and the meter is unheld. <code>clip</code> is a digital clip word and
+only a level meter in dBFS or dBTP carries it; anything else is
+<code>false</code>.</p></li>
+<li><p>A foreign read-only control in a level unit stays a meter:
+<code>measurement</code> is <code>null</code> (never guessed from the
+unit), <code>held</code> and <code>clip</code> are
+<code>false</code>.</p></li>
+<li><p>A meter is a measurement. A meter, or a read-only control, whose
+meaning, symbol or name is phantom, pad or head-amp state is not a
+meter: it is left out and reported as
+<code>panel.describe.meter-refused</code>.</p></li>
+<li><p>A path or a text is a parameter, not a control port: an LV2
+plugin's patch:writable lv2:Parameter of range atom:Path or atom:String
+(a scan writes it under <code>extensions.lv2["patch:writable"]</code> as
+<code>{ uri, label, range }</code>) is served in <code>params</code> as
+<code>{ kind: 'path' | 'text', symbol, name, default: '' }</code>, its
+symbol the URI's fragment, and drawn as a control of the panel's last
+section. It is never on a surface page (a page drives a number) and
+stays out of the fingerprint. A plugin whose only parameters are paths
+or texts has a panel of one section, <code>controls</code>. A patch
+parameter of another range is not served and is reported as
+<code>panel.describe.param-unserved</code>.</p></li>
+<li><p>A dynamics, gate, limiter or de-esser family's gain-reduction
+meter is its section's <code>gain_reduction_bar</code> display (source
+<code>meters</code>, <code>meterIds</code> its index in
+<code>meters</code>). The transfer curve's operating point reads the
+level meters whose symbols name the input (<code>in</code>,
+<code>input</code>) and the output (<code>out</code>,
+<code>output</code>), as <code>meterIds</code>.</p></li>
+<li><p>The meters are a view: they stay out of the canonical form and
+the fingerprint. A description carries no ballistics: the fall of a
+marker is the surface's, from omx-dsp's
+<code>data/primitives/meter.json</code>.</p></li>
+</ul>
+<p>A meter that is no control of a section is drawn by a surface in a
+band below the sections: the renderer as a bar and a peak marker over
+the description's range (<code>omx_panel_view_set_meter</code>), the MOD
+GUI as a static frame with the range and the unit in its caption and no
+live meter yet. A meter with <code>clip: true</code> wears a clip lamp
+at its frame's top right on every surface, lit by omx-dsp's clip word
+(<code>omx_meter_view_clip</code>, kept lit until cleared); one without
+never lights one. An unheld meter's caption ends with the panel's word
+<code>words.unheld</code> (docs/renderer.md, "Meters").</p>
+<h3 id="words">Words</h3>
+<p>A layout and a description serve <code>words</code>, the words a
+surface draws of its own rather than the plugin's: the panel domain's
+<code>PANEL_LABELS</code> (<code>contract.d/panel/panel.json</code>,
+since 1.3.0), each as <code>{ labelKey, label }</code>, the key and its
+English sentence, by the word's title: <code>meters</code> (the meters
+band's title), <code>more</code> (the title of the last section a skin
+adds for the parameters its sections name nowhere), <code>unheld</code>
+(said in an unheld meter's caption) and <code>gainReduction</code> (a
+gain-reduction bar's label where the descriptor gives none). The keys
+and sentences are rendered into <code>schema/codes.json</code> and every
+<code>catalogs/&lt;lang&gt;.json</code> beside the codes
+(<code>tools/codes-render.mjs</code>), so a surface translates a word by
+its key as it does a code. No surface spells one
+(<code>test/panel-labels.test.mjs</code> reads their code);
+<code>describe</code> adds them when it serves, never from a stored
+body, and they stay out of the canonical form and the fingerprint.</p>
+<p>What a face serves keeps the extension's widget enum:
+<code>knob</code>, <code>fader</code> and <code>switch</code> as they
+are, a <code>selector</code> as <code>auto</code> (a CLAP selector needs
+<code>CLAP_PARAM_IS_ENUM</code>, which the faces do not set).</p>
+<h2 id="sections-with-no-declared-panel">Sections with no declared
+panel</h2>
+<p>Each distinct <code>group</code> path is a section, in the order its
+first control comes; its label is the path joined with <code>/</code>,
+its key the path's segments in the key grammar, joined with dots. The
+sections that are one repeated group (an EQ's bands and its filters) are
+then served as ONE section carrying the group's <code>matrix</code> (<a
+href="group-model.html">group-model.md</a>, L7), whatever the
+descriptor's origin: the high-pass is its first band and the low-pass
+its last, though the plugin declares both before its bands. Controls
+with no group go to a section <code>controls</code>. A hidden control is
+left out, and so is a control meaning <code>bypass</code>: the header
+draws the one bypass of a panel, and the param stays served for it to
+set. The layout also carries the ports: the audio inputs and outputs
+with their channels, whether one is a side-chain, and the note
+inputs.</p>
+<h2 id="pages">Pages</h2>
+<p>Every surface pages a plugin's controls from the one description, cut
+at its own width by one function: omx-panel's
+<code>pagesOf(description, { perPage, remote })</code>. No surface
+builds, stores or reorders pages, and the CLAP remote-controls emitter
+cuts with it too. The width is the surface's (Zynthian 4, the X-Touch
+and the Mackie 8, CLAP remote-controls 8; <code>perPage</code> left out
+is eight) and a surface declares nothing else. The sequence:</p>
+<ol type="1">
+<li><strong>The Easy controls first</strong>, on pages of their own
+named <code>Easy</code>, <code>Easy 2/2</code> (the description's
+<code>easy</code>; a skin's <code>easy</code> wins, see <a
+href="skin-package.html">skin-package.md</a>). A symbol of no control is
+no slot. <strong>One Easy, the plugin's own when it declares
+one</strong>: a declared remote-controls page named <code>Easy</code>
+(step 2) is the Easy page, cut in this place, and the description's
+<code>easy</code> is not cut beside it. A scan keeps no meanings, so the
+rule's <code>easy</code> of a scanned descriptor is not the list the
+plugin declared (omx-strip's Easy page holds Trim, HPF Freq, HPF Slope
+and LPF Freq; its scan's rule took the first four controls in order),
+and a surface showed two Easy pages. A skin's <code>easy</code> still
+wins: the plugin's Easy page is not cut then.</li>
+<li><strong>Then the plugin's declared remote-controls pages, as
+given</strong>, when the host that has the instance reports them
+(<code>remote</code>: <code>[{ name, ids }]</code>, a slot a control's
+id or <code>null</code>). They replace the derived pages and are not
+edited, so an Easy control may also sit on its remote page; a slot of no
+control is blank. A declared page that holds exactly the Easy controls
+is the Easy page the cut already made (a plugin whose remote-controls
+pages are this cut at eight declares one): it is not cut twice. A
+declared page wider than the surface runs on under its own name,
+<code>Gate</code>, <code>Gate 2/2</code>; declared pages that are this
+cut at eight carry its numbers (<code>Gate</code>,
+<code>Gate 2/2</code>), which a narrower surface takes off and numbers
+again over the whole run (<code>Gate</code>, <code>Gate 2/3</code>,
+<code>Gate 3/3</code> at four). The served description carries
+none.</li>
+<li><strong>Else the sections in their effective order</strong> (a
+skin's <code>sections</code> win), each cut at the width with <strong>a
+group kept whole at every width</strong>: a page ends early rather than
+split a group, and a group longer than a page is the only one split, on
+pages of its own, never mixed with its neighbour. <strong>A repeated
+group is cut by instance</strong>: where a section carries a group-model
+<code>matrix</code> (docs/group-model.md, P1), each instance is one
+group, its on/off first, on one page of its own; the instances come in
+the matrix's order (an EQ's high-pass first, its bands in their number
+order, its low-pass last: the drawing's order, the audio order
+untouched) and keep the same places, a place an instance has no control
+at left blank. An instance longer than the page keeps its first
+<code>perPage</code> places, and each place past them is a row of the
+aligned matrix, after the instances: that parameter of
+<code>perPage</code> instances a screen (<code>Bands: Type</code>,
+<code>Bands: Type 2</code>). A control with no group is its own. A
+derived page holds a control once, so the Easy controls are not
+repeated: in an instance, the slot of a control the Easy pages took
+stays, blank. <strong>A page is named by the labels the description
+declares, never by the controls it holds</strong>: a page of one group
+is <code>&lt;section&gt;: &lt;group&gt;</code> (<code>EQ: EQ 2</code>,
+an instance <code>Bands: Band 3</code>, a matrix row
+<code>Bands: Type</code>), a page of several groups
+<code>&lt;section&gt;: &lt;first group&gt; – &lt;last group&gt;</code>
+(<code>Bands: Band 1 – Band 2</code>), a page of the section's own
+controls alone <code>&lt;section&gt;</code> (<code>Gate</code>); the
+section's own controls beside a group leave the group's name. A name a
+section repeats is numbered from its second page as the page's place
+among them, <code>Gate 2/2</code>, <code>Bands: Type 2/2</code>, counted
+over the pages the governing values could show, so a name does not move
+with the values (a page they leave empty is not cut, its number kept). A
+group names a page only where its section holds several: a section all
+of one group (a <code>Gate</code> group in the <code>Gate</code>
+section) is named by the section alone.</li>
+</ol>
+<p>Every page carries <code>perPage</code> slots, a short page's last
+ones <code>null</code>. <strong>No screen has zero visible
+items</strong>: a page whose every slot is blank (its controls on the
+Easy pages, hidden by the values, or a declared page naming none) is not
+cut. Below two encoders a bar group (the Bars section) is plain
+controls, one a page.
+<code>omx-panel layout --pages [--per-page N]</code> cuts the layout;
+<code>omx-panel describe --pages [--per-page N] [--skin file] [--remote file]</code>
+serves the same cut over the whole derivation, the skin applied first,
+as JSON to a surface that is not node. The page sequence of the parity
+fixtures is held at 4 and 8
+(<code>test/pages-fixtures.test.mjs</code>).</p>
+<h2 id="visibility">Visibility</h2>
+<p>A declared panel can show a control only while another control holds
+certain values: <code>visibleWhen</code>, control symbol to a rule
+(<code>visibleWhen</code> in <code>schema/panel.schema.json</code>).
+<code>{ "param": "mode", "values": [1, 2] }</code> shows it while
+<code>mode</code> is 1 or 2;
+<code>{ "param": "eqBands", "atLeast": 5 }</code> shows it while
+<code>eqBands</code> is 5 or more, so a band's controls follow a band
+count and the rule does not go stale when the count's maximum moves.
+<code>param</code> is an integer or toggle parameter of the plugin (a
+choice, a toggle, or a travel with step 1), every value is 0 to 63, and
+a rule states one of <code>values</code> or <code>atLeast</code>;
+anything else is refused by name. The layout carries the rule as the
+extension's <code>visible</code> (the governing parameter's id) and
+<code>mask</code> (bit v set: shown while the value is v;
+<code>atLeast: n</code> sets bits n to 63), both in the fingerprint, and
+as <code>visibleWhen: { symbol, default }</code>, the governing control
+and its come-up value, for a renderer.</p>
+<p>The pages follow: a control the governing values hide keeps its slot,
+blank, so the slots after it do not move; a page whose controls are all
+hidden is not cut (no screen has zero visible items), so a section the
+values empty has no page.
+<code>omx-panel layout --pages --value eqBands=9</code> cuts at those
+values; a governing control left out reads its come-up value. A host
+cuts again when a governing value changes (a CLAP face announces its
+remote-controls changed). With a strip's band controls in band order,
+five a band, a band count of 4 gives the same page boundaries as before,
+with no hidden band on any page. The MOD GUI shows and hides each
+governed control as its governing port changes, and its screenshot draws
+the controls the come-up values show.</p>
+<h2 id="the-easy-face">The Easy face</h2>
+<p><code>tools/easy.mjs</code> picks the handful of controls a plugin
+opens on; every control is one click away, on the same processor.
+<code>easyOf</code> returns their symbols, and the layout carries them
+as <code>easy</code>. The first that answers wins:</p>
+<ol type="1">
+<li><strong>Declared</strong>: the declared panel's <code>easy</code>,
+else the descriptor's. At most 8. A list that names no control of the
+panel, a control no face can set, or one control twice is refused by
+name, never trimmed.</li>
+<li><strong>Roles</strong>: the family's row below, each role that is
+mapped, at most 6. An indexed role with more members than places takes
+them evenly spaced, both ends included, so a 31-band graphic shows its
+whole span.</li>
+<li><strong>Order</strong>: when the roles gave fewer than 4, the first
+controls in layout order fill up to 4.</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>Roles, in order</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gate</code></td>
+<td><code>threshold</code>, <code>range</code>, <code>attack</code>,
+<code>release</code></td>
+</tr>
+<tr class="even">
+<td><code>dynamics</code></td>
+<td><code>threshold</code>, <code>ratio</code>, <code>makeup</code>,
+<code>mix</code>, <code>attack</code>, <code>release</code></td>
+</tr>
+<tr class="odd">
+<td><code>limiter</code></td>
+<td><code>ceiling</code>, <code>threshold</code>, <code>release</code>,
+<code>output</code></td>
+</tr>
+<tr class="even">
+<td><code>deesser</code></td>
+<td><code>frequency</code>, <code>threshold</code>, <code>range</code>,
+<code>mix</code></td>
+</tr>
+<tr class="odd">
+<td><code>eq</code></td>
+<td><code>band_gain</code>, <code>output</code></td>
+</tr>
+<tr class="even">
+<td><code>filter</code></td>
+<td><code>cutoff</code>, <code>resonance</code>,
+<code>filter_type</code>, <code>mix</code></td>
+</tr>
+<tr class="odd">
+<td><code>drive</code></td>
+<td><code>drive</code>, <code>tone</code>, <code>model</code>,
+<code>mix</code></td>
+</tr>
+<tr class="even">
+<td><code>modulation</code></td>
+<td><code>rate</code>, <code>depth</code>, <code>feedback</code>,
+<code>mix</code></td>
+</tr>
+<tr class="odd">
+<td><code>delay</code></td>
+<td><code>time</code>, <code>feedback</code>, <code>tone</code>,
+<code>mix</code></td>
+</tr>
+<tr class="even">
+<td><code>reverb</code></td>
+<td><code>size</code>, <code>decay</code>, <code>damping</code>,
+<code>mix</code></td>
+</tr>
+<tr class="odd">
+<td><code>pitch</code></td>
+<td><code>shift</code>, <code>fine</code>, <code>mix</code></td>
+</tr>
+<tr class="even">
+<td><code>utility</code></td>
+<td><code>gain</code>, <code>width</code>, <code>amount</code>,
+<code>drive</code>, <code>ceiling</code>, <code>range</code></td>
+</tr>
+</tbody>
+</table>
+<p>A face can set any control that is not a reading, a trigger or a
+bypass. The list is a view of the panel, so it stays out of the
+canonical serialisation and the fingerprint.</p>
+<p>The pages put the Easy controls first (see Pages), on pages named
+<code>Easy</code>, <code>Easy 2/2</code>, with no control on two derived
+pages. With <code>omx-panel layout --pages --easy-first</code> a scanned
+descriptor takes the <code>easy</code> of the descriptor the plugin's
+package installed under the same plugin id, as a scan has nothing to
+read one from. <code>omx-panel modgui --easy-first</code> draws the Easy
+controls as a MOD GUI's first section and lists them as
+<code>modgui:port</code>.</p>
+<h2 id="verbatim">Verbatim</h2>
+<p>For omx-plugins' plugins the descriptor carries what the declaration
+did, so every generated header, every built face's description, every
+MOD GUI and its rasters stay byte-identical when omx-plugins lays them
+out through this package; its own <code>--check</code> runs hold
+that.</p>
+<p><code>test/panel-layout.test.mjs</code> (<code>make test</code>)
+holds each rule above by value, with an arm per rule that breaks its
+input and reads the result change; it lays out omx-contract's example
+descriptors (<code>test/fixtures/descriptors/</code>, scanned CLAP and
+LV2, a built instrument). The rule over omx-plugins' own plugins, which
+loads their declarations, stays in omx-plugins.</p>
+</body>
+</html>

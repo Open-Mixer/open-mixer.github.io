@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The MOD GUI generator</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-mod-gui-generator">The MOD GUI generator</h1>
+<p><code>tools/modgui-gen.mjs</code> writes a MOD GUI (MOD Devices'
+modgui, the format MOD and Zynthian draw) for one plugin, from its
+<strong>descriptor</strong> (omx-contract
+<code>docs/descriptors.md</code>) and, when the plugin declares one, its
+<strong>panel</strong>.</p>
+<pre><code>omx-panel modgui --descriptor &lt;file&gt; | --installed &lt;package&gt;/&lt;name&gt;
+                 [--panel &lt;file&gt;] --out &lt;bundle.lv2&gt; [--stem &lt;name&gt;] [--source &lt;text&gt;] [--easy-first] [--check | --emit-stdout]</code></pre>
+<ul>
+<li><code>--descriptor</code> names a descriptor file;
+<code>--installed omx-plugins/omx-delay</code> reads the one a package
+installed into omx-contract's contract directory
+(<code>&lt;contractdir&gt;/&lt;package&gt;/plugins/&lt;name&gt;.json</code>).</li>
+<li><code>--panel</code> names a JSON file holding the declared panel:
+<code>family</code>, <code>sections</code> (each <code>key</code>,
+<code>label</code>, <code>controls</code> by symbol) and, optionally,
+<code>widgets</code> (symbol to <code>knob</code>, <code>fader</code>,
+<code>switch</code> or <code>selector</code>, the list in
+<code>schema/panel.schema.json</code>) and <code>easy</code> (the
+controls of the Easy face); or the panel the plugin serves, as
+<code>plugin-hostd-probe panel</code> prints it (panel-layout.md,
+"Meanings and roles"). With none, the sections are the descriptor's
+groups, laid out by <code>tools/panel-description.mjs</code>, and the
+family the one their meanings make.</li>
+<li><code>--out</code> is the LV2 bundle the files go into:
+<code>modgui.ttl</code> and <code>modgui/</code>. <code>--stem</code>
+names the files (<code>icon-&lt;stem&gt;.html</code>,
+<code>stylesheet-&lt;stem&gt;.css</code>,
+<code>screenshot-&lt;stem&gt;.png</code>,
+<code>thumbnail-&lt;stem&gt;.png</code>); it defaults to the bundle's
+name without <code>.lv2</code>.</li>
+<li><code>--source</code> is the text the files' banner names as what
+they were made from; it defaults to the descriptor and the panel
+files.</li>
+<li><code>--check</code> writes nothing and refuses a stale, missing or
+extra file byte for byte; <code>--emit-stdout</code> prints every text
+file and one digest line per image.</li>
+</ul>
+<p>Every control's symbol, travel, default and label is the
+descriptor's. A toggle is a switch; a choice, or an integer travel of at
+most 16 steps, a selector over its values; every other travel a knob.
+The template lays out every section and every control;
+<code>modgui.ttl</code> lists the input controls of the first section as
+<code>modgui:port</code>. With <code>--easy-first</code> the Easy
+controls (<a href="panel-layout.html">panel-layout.md</a>) are that
+first section, so a pedal's listed ports are them; a plugin's package
+turns it on when it regenerates its committed files, and
+<code>omx-modgui-sync</code> always does.</p>
+<p>A repeated group (<a href="group-model.html">group-model.md</a>: an
+EQ's bands, a multiband compressor's bands) whose controls fill some
+sections exactly is one section drawn as its matrix: each parameter on
+one row and each band in one column, never flowed, an EQ always with its
+bands as columns, HPF leftmost and LPF rightmost, each band's on/off at
+its head.</p>
+<p>A bar group (<a href="panel-layout.html">panel-layout.md</a> "Bars";
+a declared section's <code>bars: true</code> or <code>false</code> wins
+over the rule) is a row of faders: each control of a run is the fader
+widget, an ordinary <code>input-control-port</code> MOD moves live with
+its own fader film, its title the bar's label (<code>16'</code>,
+<code>1</code>..<code>16</code>). A declared <code>bars: true</code>
+that fails the rule's checks is refused by its code. A section whose
+display is a curve (<code>eq_response</code>,
+<code>transfer_curve</code>) has a row above its controls: a frame with
+the basis word (<code>exact</code> or <code>modelled</code>) in its
+caption; the curve is omx-dsp's (<code>@openmixer/omx-dsp</code> &gt;=
+0.33.0, a plain dependency: its WebAssembly module, loaded once by
+<code>loadCurve</code>, then <code>curvePoints</code>) at the come-up
+values, a static SVG polyline in the template and the same stroke in the
+screenshot, with the axis and the basis word; a tree without omx-dsp
+does not load the generator, and says so by the package name (a MOD GUI
+drawn without its curves would be a false green). A band a planter owns
+(a declared panel's <code>origins</code>, an authored descriptor's, from
+fbs-fixed, fbs-live, hrp, room-mode) is a mark on the curve: a disc at
+the band's own depth and its planter's letter; no origin declared, no
+mark.</p>
+<p>A readout (a <code>readonly</code> control: a gain reduction, a
+level) has no travel to turn and no default. It is drawn as a display: a
+frame in its cell carrying its symbol and its range, never a knob, a
+fader, a switch or a selector, and never looked up as a control input.
+MOD's template binds input control ports by role
+(<code>input-control-port</code>) and has no role for an output control
+port, so the frame carries none; it is not a <code>modgui:port</code>
+either. Showing the reading live needs the bundle's own
+<code>modgui:javascript</code>, which this generator does not write. A
+declared panel that names a widget for a readout is refused.</p>
+<p>The images (the screenshot, the thumbnail, the knob film and the
+fader's when a control is one) are rasterised by
+<code>tools/raster.mjs</code> from the template's own layout, each
+control at its default. The screenshot and the thumbnail carry the
+plugin title, the section labels (one band per section, so per group of
+a grouped descriptor), and each control's name and its default with
+unit; the thumbnail is the screenshot at half size. The text is set from
+the font file the look names (<code>--font-file</code>,
+<code>tools/fonts/Inter-Regular.ttf</code>, SIL OFL 1.1, licence beside
+it), whose outlines <code>tools/font.mjs</code> reads and
+<code>tools/raster.mjs</code> fills at the shapes' own sampling: no host
+font is consulted. A fixed-code deflate and no zlib, so their bytes
+depend only on the descriptor, the panel and the look.</p>
+<h2 id="the-look">The look</h2>
+<p><code>schema/look-roles.json</code> declares the colour roles of a
+panel once: every colour a panel description makes a surface draw, under
+the console's token names, each with its family (theme, accent, fixed,
+state), the contrast floor its value clears on the grounds it is drawn
+on, and one default. The defaults are the vintage look, the console's
+own default: the dark theme, the orange accent, the aluminium finish,
+the vintage style, which the file names as its <code>look</code>. Each
+default is the value the console's <code>tokens.css</code> resolves for
+that token at that look.</p>
+<p>A ground is a ground role, or a key a finish sets
+(<code>--knob-face</code>). A role drawn on the hardware is read on the
+hardware, so such a floor is measured on that key in every finish of the
+console's pin, not on the page around it. <code>--knob-pointer</code>'s
+floor is 3:1 on <code>--knob-face</code>: the pointer is carved into the
+knob's face, and on a light page it keeps its cream on the dark
+metal.</p>
+<p><code>tools/look.json</code> is the one public source of the vintage
+tokens. <code>tools/look.mjs</code> writes it from the role file, every
+role at its default and the font, and the renderer's role list into
+<code>renderer/src/look_roles.h</code>;
+<code>omx-panel look --check</code> refuses either when it is not what
+the role file gives. The package carries it as
+<code>dist/tools/look.json</code>, exported as
+<code>@openmixer/omx-panel/look.json</code> and installed as
+<code>/usr/share/omx-panel/tools/look.json</code>. Its readers:</p>
+<ul>
+<li>the MOD GUI generator, whose host supplies nothing, so the MOD GUI
+wears it as it is;</li>
+<li>the renderer, when its host passes no look of its own;</li>
+<li>the Zynthian UI, which maps its colours from it, and its pixel test,
+which reads the colours it expects from it: no copy of the console's
+sheet and no second list of colours on that side;</li>
+<li>the console, whose <code>tokens.css</code> is held to it token by
+token by the console's own check, at the look the file names. A value
+that moves moves here first, and reaches the console with the release
+that carries it.</li>
+</ul>
+<p>A host may still value the roles itself (a console theme, a Zynthian
+palette); it then values every one of them.</p>
+<p>Two roles belong to one drawing each, and no surface draws either in
+<code>--accent</code>:</p>
+<ul>
+<li><code>--knob-pointer</code> colours a knob's pointer: the line from
+the knob's centre toward its rim that shows the value. Fixed family: it
+does not follow the accent.</li>
+<li><code>--curve-stroke</code> colours a curve's stroke: the line
+through the points of an <code>eq_response</code>, a
+<code>transfer_curve</code> or a <code>time_response</code> display,
+over a bare frame and over a spectrum alike. Accent family: at the
+vintage look its value is the accent's. The spectrum's own trace, a time
+response's stems, a fill, a lit switch and the head line stay
+<code>--accent</code>.</li>
+</ul>
+<p>A look that lacks any role is refused, and the refusal names the
+role: <code>tools/look.mjs</code> (<code>checkRoles</code> over a host's
+values), the MOD GUI generator and the renderer's <code>read_look</code>
+each refuse it, whether or not the surface draws that role. There is no
+stand-in: a look without <code>--knob-pointer</code> or
+<code>--curve-stroke</code> is not drawn with <code>--accent</code> in
+its place. No surface spells a colour, and every token a surface reads
+is a role (<code>test/look-roles.test.mjs</code>). The package also
+exports the role file, as
+<code>@openmixer/omx-panel/look-roles.json</code>.</p>
+<p>The C renderer wears the look's style as this face does
+(docs/renderer.md "What it draws"): under the vintage style its panel is
+this face, pixel for pixel.</p>
+<h2 id="the-test">The test</h2>
+<p><code>tools/modgui-test.sh &lt;bundle.lv2&gt; &lt;descriptor&gt; [&lt;panel&gt;]</code>
+holds a written MOD GUI to its descriptor on values: the files are the
+generation byte for byte; every control is drawn in the template with
+its symbol, travel and default (a readout with its symbol and range, as
+a display with no port role), every meter that is no control of a
+section as a static frame with its symbol, range and unit and no port
+role, and nothing undeclared is; every choice is a selector with each of
+its values; <code>sord_validate</code> accepts the bundle against the
+LV2 specifications, <code>tools/modgui-terms.ttl</code> (the closed
+modgui vocabulary) and omx-contract's resource-hint terms, and refuses a
+property outside that vocabulary; and a descriptor with its first
+control's default moved makes <code>--check</code> fail on the
+template.</p>
+<h2 id="looks">Looks</h2>
+<p>The MOD GUI wears one of three looks, the <code>modgui-look</code>
+setting: <code>vintage</code> (the default; the owner's reference: a
+cream enclosure, a dark label plate, black knobs with a white pointer, a
+red bypass LED, a chrome footswitch, recessed screens),
+<code>console</code> (the console's flat look) and <code>3d</code>
+(depth: a gradient and bevel body, recessed sections and screens, raised
+keycap switches with a pressed state, a lit LED). The setting is
+declared in <code>schema/modgui-looks.json</code> (name, values,
+default, the environment variable <code>OMX_MODGUI_LOOK</code> and the
+flag <code>--look</code>); every look sets every token of one schema
+there and <code>node tools/look.mjs</code> emits them into
+<code>tools/look.json</code>. Packages ship the default.</p>
+<p>An installer regenerates a plugin's MOD GUI in the chosen look, in
+place, with:</p>
+<pre><code>omx-panel modgui --look &quot;$(cat /etc/omx/modgui-look 2&gt;/dev/null || echo vintage)&quot; \
+    --installed omx-plugins/&lt;name&gt; --out /usr/lib/lv2/&lt;name&gt;.lv2</code></pre>
+<p>(the one-word file is the installer's to write;
+<code>--films-only</code> rewrites only the knob and fader strips.)</p>
+<p>The vintage screens' glass, grid, legend and orange accent are the
+console's own: <code>tools/look/console-vintage.json</code> pins them at
+one console commit with the hash of its <code>tokens.css</code>; a
+package build reads that copy and needs neither the console nor a
+network, and the release check runs
+<code>node tools/look-pin.mjs --check &lt;tokens.css&gt;</code> over the
+file at the pinned commit (re-pin with <code>--write</code>, then
+<code>node tools/look.mjs</code>).</p>
+<p>The value of a control is shown in a scribble strip,
+<code>mod-role="input-control-value"</code> bound to the port: mod-ui
+writes the port's value into it and the template carries no value text;
+the unit is its <code>data-unit</code>, spelled for a person: the
+<code>x-symbol</code> of the descriptor's unit id in omx-contract's
+PARAM_UNITS (<code>percent</code> shows <code>%</code>,
+<code>none</code> shows nothing). A selector's own value element is
+bound the same way.</p>
+<p>The knob film strips of <code>vintage</code> and <code>3d</code> are
+generated from one drawing each: the vintage knob's is a scene in
+<code>tools/look.json</code> (<code>drawings</code>, written there from
+<code>schema/modgui-looks.json</code>, the only copy of that drawing),
+the 3d knob's <code>tools/look/knob-3d.svg</code>: 65 frames of 48 px,
+left to right, minimum to maximum, MOD's horizontal sprite.
+<code>tools/svg-knob.mjs</code> paints the SVG's small subset with
+<code>tools/raster.mjs</code>, the generator's own byte-deterministic
+rasteriser, so the strips need no external tool.
+<code>node tools/look-contrast.mjs</code> prints the contrast of every
+text pair of every look; <code>console</code> and <code>3d</code> never
+fall below the flat look's, <code>vintage</code> clears 4.5:1 on every
+pair.</p>
+<p><strong>Ruled 2026-11-24 (#70): one home for the shared resources and
+for the shots.</strong> The resources every bundle wears (the pinned
+serif in <code>tools/fonts/</code> with its licence, the look's script
+and stylesheet parts in <code>tools/look/</code>) have one home, this
+repository's <code>tools/</code>; each generated bundle carries a copy
+made from it at generation time, because a MOD GUI bundle is
+self-contained (MOD-UI serves a bundle's files from its own
+<code>modgui:resourcesDirectory</code>, and a bundle is copied to a
+device on its own). A font update or a look change is one change here
+and a regeneration. The MOD GUI screenshots have one home,
+<code>docs/shots/</code> here (its README says how each was taken);
+omx-plugins links to them and keeps no copy of its own.</p>
+<h2 id="the-map-the-consoles-vintage-element-by-element">The map: the
+console's vintage, element by element</h2>
+<p>The owner's rule: any vintage look goes into mod-ui, so the
+<code>vintage</code> look draws each console element in the console's
+own tokens. <code>tools/look/console-map.json</code> is the MAP (the
+table below is it, printed by
+<code>node tools/console-map-render.mjs</code>: an edit to the table is
+made in the map, and <code>make console-map</code> and
+<code>test/console-map-render.test.mjs</code> are red on a table that is
+not what the map gives); <code>test/modgui-console-map.test.mjs</code>
+holds every row to it: each token a row lists is in the pin, is named as
+a placeholder (<code>{console:--x}</code> or <code>{finish:--x}</code>)
+in the look token or the drawing the row names, and is worn as the
+pinned value in <code>tools/look.json</code>; and a value moved in a
+<code>tokens.css</code> goes red in the drift check, token by token. A
+row marked "the owner's mock" is not a console element (the cream
+enclosure, the label plate, the red LED) and reads no pinned token.
+Those rows are the ONLY place a vintage token may hold a colour literal:
+the rows' <code>via</code> lists name them, and
+<code>test/modgui-no-retyped-look.test.mjs</code> refuses a
+<code>#rrggbb</code> anywhere else.</p>
+<!-- the map table: printed from tools/look/console-map.json by tools/console-map-render.mjs, do not edit by hand -->
+
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Console element</th>
+<th>MOD GUI element</th>
+<th>Pinned tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>knob-cap</code></td>
+<td>the console's Encoder .cap: a radial cap-hi to face gradient</td>
+<td>knob film strip, the domed cap (the knob-vintage drawing of
+tools/look.json)</td>
+<td><code>finish:--knob-cap-hi</code>,
+<code>finish:--knob-face</code></td>
+</tr>
+<tr class="even">
+<td><code>knob-rim</code></td>
+<td>the console's Encoder .cap stroke: the rim</td>
+<td>knob film strip, the rim</td>
+<td><code>finish:--knob-edge</code></td>
+</tr>
+<tr class="odd">
+<td><code>knob-knurl</code></td>
+<td>the console's Encoder .knurl: the knurled edge</td>
+<td>knob film strip, the teeth ring</td>
+<td><code>finish:--knob-knurl</code></td>
+</tr>
+<tr class="even">
+<td><code>knob-pointer</code></td>
+<td>the console's Encoder .needle with its groove-shade and groove-lit
+walls</td>
+<td>knob film strip, the carved pointer</td>
+<td><code>console:--knob-pointer</code>,
+<code>finish:--knob-knurl</code>, <code>finish:--knob-cap-hi</code></td>
+</tr>
+<tr class="odd">
+<td><code>knob-silk</code></td>
+<td>the console's Encoder .silk: the 270-degree tick ring printed on the
+panel</td>
+<td>knob film strip, the tick ring</td>
+<td><code>console:--legend</code></td>
+</tr>
+<tr class="even">
+<td><code>knob-shadow</code></td>
+<td>the console's Encoder .cap drop-shadow(--shadow-1)</td>
+<td>knob film strip, the drop shadow</td>
+<td><code>console:--shade</code></td>
+</tr>
+<tr class="odd">
+<td><code>fader-cap</code></td>
+<td>the console's FaderCap: ridges, groove, cream centre line,
+--shadow-2</td>
+<td>fader film strip (tools/look/fader-vintage.svg)</td>
+<td><code>finish:--fader-cap</code>,
+<code>finish:--fader-cap-ridge</code>,
+<code>finish:--fader-cap-groove</code>,
+<code>console:--fader-cap-line</code>, <code>console:--shade</code></td>
+</tr>
+<tr class="even">
+<td><code>screw</code></td>
+<td>--screw: the panel's screw heads</td>
+<td>.omx-pedal::before and ::after: 12 px heads in the foot's corners,
+with a slot</td>
+<td><code>finish:--screw</code>, <code>finish:--knob-cap-hi</code>,
+<code>console:--shadow-1</code>, <code>console:--shade</code></td>
+</tr>
+<tr class="odd">
+<td><code>glass</code></td>
+<td>GLASS_WELL (utils/glass.ts): --glass under --glass-grid in the inset
+track, on every display</td>
+<td>.omx-curve, .omx-meter-frame, .omx-display-image</td>
+<td><code>console:--glass</code>, <code>console:--glass-grid</code>,
+<code>console:--inset-track</code></td>
+</tr>
+<tr class="even">
+<td><code>scribble</code></td>
+<td>StripHead scribble strip: glass well, the accent lit</td>
+<td>.omx-scribble</td>
+<td><code>console:--glass</code>, <code>console:--accent</code>,
+<code>console:--inset-track</code></td>
+</tr>
+<tr class="odd">
+<td><code>curve</code></td>
+<td>the console's EqCurve and the console's DynGraph: the trace in the
+accent, the legend</td>
+<td>.omx-curve-line and the curve's text</td>
+<td><code>console:--accent</code>, <code>console:--legend</code></td>
+</tr>
+<tr class="even">
+<td><code>button-cap</code></td>
+<td>lamp.ts off: a cap in the finish's metal (--btn-face) with its cream
+legend</td>
+<td>.omx-selector-image and the look keys</td>
+<td><code>finish:--btn-face</code>, <code>console:--cap-legend</code>,
+<code>finish:--knob-cap-hi</code>, <code>console:--shadow-1</code></td>
+</tr>
+<tr class="odd">
+<td><code>toggle</code></td>
+<td>the console's ToggleSwitch: a thumb in --toggle-face on a recessed
+track</td>
+<td>.omx-switch-image and its thumb</td>
+<td><code>finish:--toggle-face</code>, <code>console:--glass</code>,
+<code>console:--inset-track</code></td>
+</tr>
+<tr class="even">
+<td><code>footswitch</code></td>
+<td>the finish's metal cap (knob cap-hi to face, knurl at the edge)</td>
+<td>.omx-bypass, the footswitch</td>
+<td><code>finish:--knob-cap-hi</code>, <code>finish:--knob-face</code>,
+<code>finish:--knob-knurl</code>, <code>console:--shadow-1</code></td>
+</tr>
+<tr class="odd">
+<td><code>section-relief</code></td>
+<td>a panel's --shadow-1 relief</td>
+<td>.omx-section</td>
+<td><code>console:--shadow-1</code></td>
+</tr>
+<tr class="even">
+<td><code>vu-bezel</code></td>
+<td>the console's Meter: the meter sits in recessed glass</td>
+<td>.omx-vu, the needle VU's bezel</td>
+<td><code>console:--glass</code></td>
+</tr>
+<tr class="odd">
+<td><code>legend-ink</code></td>
+<td>the console's light theme ink and ink-dim: the text it sets on a
+light plate</td>
+<td>the section title, a control's label and its value on the cream
+enclosure</td>
+<td><code>console:--ink-light</code>,
+<code>console:--ink-dim-light</code></td>
+</tr>
+<tr class="even">
+<td><code>brand-ink</code></td>
+<td>--cap-legend: the cream legend printed on a cap</td>
+<td>.omx-brand on the label plate</td>
+<td><code>console:--cap-legend</code></td>
+</tr>
+<tr class="odd">
+<td><code>key-state</code></td>
+<td>the accent a lit key wears, the glass a held key sinks to</td>
+<td>a pressed and a held key (--key-pressed-bg, --key-held-bg)</td>
+<td><code>console:--accent</code>, <code>console:--glass</code></td>
+</tr>
+<tr class="even">
+<td><code>enclosure</code></td>
+<td>none: the owner's mock, a cream enamel enclosure with a
+light-to-dark body gradient</td>
+<td>.omx-pedal body</td>
+<td>none (the owner's mock)</td>
+</tr>
+<tr class="odd">
+<td><code>label-plate</code></td>
+<td>none: the owner's mock, the dark label plate and its serif
+title</td>
+<td>.omx-head and .omx-label</td>
+<td>none (the owner's mock)</td>
+</tr>
+<tr class="even">
+<td><code>bypass-led</code></td>
+<td>none: the owner's mock, the red bypass LED</td>
+<td>.omx-bypass-light</td>
+<td>none (the owner's mock)</td>
+</tr>
+</tbody>
+</table>
+<!-- end of the map table -->
+
+<p><strong>What the pin keeps</strong>
+(<code>tools/look/console-vintage.json</code>, read from
+<code>tokens.css</code> at one commit with its sha-256, by
+<code>node tools/look-pin.mjs --write &lt;tokens.css&gt; &lt;commit&gt;</code>,
+verified by <code>--check</code> and <code>$OPENMIXER_TOKENS_CSS</code>
+in the test): the glass, its grid, the legend and the accent
+(<code>tokens</code>); the light theme's two text inks
+(<code>light</code>: <code>--ink</code>, <code>--ink-dim</code>, the
+text on a light plate such as the cream enclosure); the RELIEF the
+console draws depth with (<code>relief</code>: <code>--shade</code>,
+<code>--shadow-1</code>, <code>--shadow-2</code>,
+<code>--inset-track</code>); the base control paint no finish changes
+(<code>base</code>: <code>--knob-pointer</code>,
+<code>--fader-cap-line</code>, <code>--cap-legend</code>); and the three
+FINISH blocks (<code>finish</code>: aluminium, graphite, black; the
+metal a knob, a fader cap, a button cap, a toggle and a screw are made
+of), aluminium being the default (<code>defaultFinish</code>, the
+console's default <code>data-finish</code>). <code>tools/look.mjs</code>
+writes them into <code>tools/look.json</code> (<code>console</code>),
+and each look names its metal with the <code>--finish</code> token (the
+console's default finish, read from its <code>tokens.css</code>, for
+vintage; <code>none</code> for the others).</p>
+<p><strong>The metal knob and fader.</strong> The vintage knob and fader
+film strips are generated from the <code>knob-vintage</code> drawing of
+<code>tools/look.json</code> and
+<code>tools/look/fader-vintage.svg</code> through
+<code>tools/svg-knob.mjs</code>; every colour in them is a pinned
+placeholder, so a re-pin or another finish re-draws them with no hand
+drawing and no binary in the tree. The knob is the console's Encoder's:
+a radial cap-hi to face cap, an edge rim, a knurled ring, a pointer
+between a shaded and a lit groove wall, the silkscreened tick ring and
+the drop shadow.</p>
+<p><strong>3d is its own look.</strong> Four roles tell <code>3d</code>
+from the console's flat look, each held by a test: raised sections (a
+gradient plate under an outer drop shadow with a lit top edge,
+<code>--section-bg</code> and <code>--section-shadow</code>), recessed
+glass with a highlight (<code>--screen-shadow</code>: an inset sink with
+a lit lower lip), keycap switches with a pressed state
+(<code>--key-shadow</code> and <code>--switch-shadow</code> stand a cap
+on its own thickness, <code>--key-pressed-shadow</code> sinks it), and a
+glowing accent bar (<code>--accent-bar-glow</code> on the head's
+rule).</p>
+<h2 id="the-labels-of-a-face">The labels of a face</h2>
+<p>A control's label is set by rules declared once, in
+<code>tools/look/geometry.json</code>, and read by the stylesheet, the
+raster and the tests; the numbers below are that file's
+(<code>label</code>, <code>geometry.labelGap</code>,
+<code>geometry.cellH</code>, <code>geometry.scribbleH</code>).</p>
+<p><strong>A label breaks only between words.</strong> It wraps at
+spaces, never inside a word (<code>overflow-wrap: normal</code>,
+<code>word-break: keep-all</code>), and never in more than four lines
+(<code>line-clamp: 4</code>, ten px a line). A word that does not fit
+the cell makes the label's SIZE step down; it never makes the word
+break.</p>
+<p><strong>The declared size steps.</strong> <code>label.sizes</code>
+lists the sizes a label steps through, largest first (10, 9 and 8 px). A
+control's label takes the largest size at which EVERY word of its name
+fits the control's width (<code>span</code> cells of <code>cellW</code>)
+in EVERY look, the look's capitals and its tracking included: an
+uppercase label counts <code>label.letterSpacing</code> em for each
+letter (the one declaration of the tracking, 0.05 em; the stylesheet's
+<code>letter-spacing</code> and the fit both read it). A word that fits
+at no step takes the smallest step. The size is a class on the control,
+<code>omx-lbl-&lt;size&gt;</code>, and the largest step carries
+none.</p>
+<p><strong>The gap to the value strip, <code>labelGap</code>.</strong> A
+knob, a switch or a fader has a scribble strip (<code>scribbleW</code>
+by <code>scribbleH</code>) on the foot of its cell, and its label sits
+on the strip, its last line <code>labelGap</code> px above the strip's
+top (3 px), the label growing upward. One number sets the gap in every
+look; no look types its own. A selector and a display have no strip:
+their label stands directly under the control, its first line at the
+control's foot. The raster draws the same: the label's baseline is
+<code>text.nameBaseStrip</code> over a strip and
+<code>text.nameBase</code> under a selector or a display, and the
+strip's value is at <code>text.valueBase</code>, in the strip's
+well.</p>
+<p><strong>The selector rule.</strong> A control is drawn as a selector,
+never as a knob, when the descriptor says its values can be listed, and
+no plugin's name is read: a toggle is a switch; a parameter with
+labelled values (a choice, an enumeration port) is a selector; an
+integer travel is a selector when it has at most
+<code>MAX_SELECTOR_STEPS</code> steps (16), or has no unit and at most
+<code>MAX_COUNT_VALUES</code> values (32), a count such as an EQ's band
+count; every other travel, a time in milliseconds over thousands of
+steps included, is a knob. A selector's width is one cell, or as many
+cells as its longest option needs (never an ellipsis); a panel's
+<code>widgets</code> entry overrides the rule for one control.</p>
+<h2 id="the-look-switch-and-the-needle-meters">The look switch and the
+needle meters</h2>
+<p><strong>One template, three looks.</strong> The package ships the
+<code>vintage</code>, <code>console</code> and <code>3d</code> looks in
+ONE stylesheet: each look's rules are scoped by a class on the pedal
+root, <code>omx-look-&lt;name&gt;</code>, so the pedal wears the look
+its root names and a look swaps every token (colour, depth, font, knob
+film) with no other change. Geometry is shared, so every look has the
+same size and the same ports. <code>--look</code> (and
+<code>modgui-look</code>) only picks the class the pedal starts with,
+the shipped default; the default of the setting stays
+<code>vintage</code>. The header carries a small look switch (three
+keys, one per look). Clicking one swaps the root's look class and
+remembers the choice in the browser (<code>localStorage</code>, the key
+<code>omx-look</code>); every storage access is inside
+<code>try</code>/<code>catch</code>, so with storage absent or throwing
+the pedal is correct and wears the shipped default, vintage. The switch
+is never a plugin port: nothing about it is addressable or automatable,
+and a click on it stops propagation so mod-ui's own drag does not start.
+The knob and fader film strips are one per look
+(<code>knobs/omx-knob-&lt;look&gt;.png</code>).</p>
+<p><strong>Needle meters.</strong> The meters of a plugin (input and
+output level, gain reduction, key level) are its OUTPUT control ports.
+The MOD GUI's script receives each as a <code>change</code> event (MOD's
+modgui javascript port-value callback) and moves the meter it names. A
+meter is drawn twice, in the same box: as a bar (the
+<code>console</code> and <code>3d</code> looks) and as an analog needle
+(the <code>vintage</code> look: a cream dial, a black needle, an orange
+zone), the look class showing one of them. The needle's angle is a
+function of the port's value, declared once in
+<code>tools/look/geometry.json</code>, <code>vu</code>: the sweep
+(<code>angleMin</code> to <code>angleMax</code>, degrees from vertical),
+the fraction of the sweep that is the orange zone, and the ballistics,
+<code>tauMs</code> per meter kind: a level needle rises and falls like a
+VU, a first-order lag of 300 ms
+(<code>value += (target - value) * (1 - exp(-dt / tau))</code>, stepped
+by the script on a timer), and the gain-reduction needle is REVERSED: it
+rests at the right (0 dB) and swings left as the gain is reduced. The
+needle is a DOM transform; no port is written.</p>
+<p><strong>The clip lamp on a dial</strong> (omx-panel#218). The vintage
+look hides the frames, so a frame's clip lamp is never seen there: a
+dial whose meter has a clip word (<code>clip: true</code> in the
+description) wears its own, a period peak lamp. It is a round jewel of
+<code>meterLamp</code> px in a ring of the strong border, set in the
+dial's top right corner where a VU meter's peak lamp sits, at the frame
+lamp's place measured inside the face's border: 5 px in from the right
+and 3 px down inside the bezel (<code>meterLamp(w, border)</code>, the
+dials' places and bezels <code>vuFaces</code>). Dark, it is the look's
+unlit lamp (<code>--led-off</code>, the unlit lens the bypass lamp
+wears); lit, it is the meter red, the frame lamp's colour, glowing. The
+lamp follows the clip word as the frame's does: the same
+<code>omx-clip-lit</code> class, set while omx-dsp's clip word is (lit
+by a clip, kept lit until cleared), and a dial whose meter has no clip
+word wears none. The caption keeps clear of it, as the frame's does.
+Ruling (#218): the renderer and Tk draw the description's frames in
+every look (the description carries no dial and the renderer's style
+picks only its knob), so the vintage leg of <code>meter-surfaces</code>
+holds the dial's lamp to the renderer's frame lamp by what they share:
+lit or dark at every tick, and each lamp's edges against its own face's
+declared place.</p>
+<h2 id="tiers-and-edge-bands">Tiers and edge bands</h2>
+<p>A plugin declares each control's tier in its panel block,
+<code>tiers</code> (symbol to <code>easy</code> or
+<code>advanced</code>; a control that names none is advanced). MOD has
+no live switch, so the MOD GUI is generated for one tier: the
+<code>modgui-tier</code> setting (values <code>easy</code>,
+<code>advanced</code>, default <code>advanced</code>),
+<code>omx-panel modgui --tier &lt;name&gt;</code>, else
+<code>$OMX_MODGUI_TIER</code>, beside <code>--look</code>. Easy draws
+the easy controls and leaves the advanced ones out; Advanced draws every
+control. A plugin that names no easy control draws everything in Easy
+(nothing says easy, so nothing disappears). An unknown tier is refused
+by name (exit 2).</p>
+<p>A section may declare <code>edges</code>: its first and last band,
+borrowed from another section's controls. An EQ draws the plugin's
+high-pass as its first band and its low-pass as its last,
+<code>[HPF] [Band 1..N] [LPF]</code>, each edge band on a row of its own
+with <code>data-band</code> on its controls. Only the drawing moves: the
+audio order is the plugin's, and an <code>Order</code> control the
+plugin declares (set advanced) shows it. The section's curve carries the
+filters' roll-off when the panel's <code>roles</code> bind
+<code>hpf_freq</code>/<code>hpf_slope</code> and
+<code>lpf_freq</code>/<code>lpf_slope</code> (omx-dsp's twin draws them
+in the response). A slope that is a choice (12 or 24) takes its unit
+from the descriptor's <code>choiceUnits</code> (omx-contract: a choice
+control's name to its unit, <code>dBPerOct</code> or <code>dB</code> for
+a slope), declared once by the plugin, so the panel description, the MOD
+GUI and every host read the one unit and the twin takes the choice as a
+slope term (<code>test/modgui-choice-units.test.mjs</code>). A panel
+block declares no unit (#68): the schema has no <code>choiceUnits</code>
+word, and <code>panelLayout</code> refuses an option of that name.</p>
+</body>
+</html>

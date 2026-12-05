@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The group model: groups, repeated instances, parameters</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-group-model-groups-repeated-instances-parameters">The group
+model: groups, repeated instances, parameters</h1>
+<p>A plugin's controls are drawn by three surfaces: the console's
+processing view, the Zynthian panel builder and the MOD GUI that
+<code>omx-panel modgui</code> generates. Each needs to know which
+controls form a group, and which groups are the <strong>same group
+repeated</strong> (the bands of an EQ, the bands of a multiband
+compressor), so that it can draw the repeats as one aligned matrix
+instead of stacked sections whose controls wrap wherever a row runs out.
+<code>tools/group-model.mjs</code>
+(<code>@openmixer/omx-panel/group-model</code>) is the one place that
+decides it (omx-panel#61). No surface infers a repeat on its own.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { controlsOfDescriptor<span class="op">,</span> controlsOfLv2<span class="op">,</span> inferGroupModel<span class="op">,</span> servedMatrix } <span class="im">from</span> <span class="st">&#39;@openmixer/omx-panel/group-model&#39;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> { groups } <span class="op">=</span> <span class="fu">inferGroupModel</span>(<span class="fu">controlsOfDescriptor</span>(descriptor))<span class="op">;</span>     <span class="co">// or controlsOfLv2(triples, uri)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (<span class="kw">const</span> g <span class="kw">of</span> groups) <span class="cf">if</span> (g<span class="op">.</span><span class="at">kind</span> <span class="op">===</span> <span class="st">&#39;repeated&#39;</span>) <span class="fu">draw</span>(<span class="fu">servedMatrix</span>(g))<span class="op">;</span> <span class="co">// else draw g.parameters as a list</span></span></code></pre></div>
+<h2 id="what-exists-and-what-this-extends">What exists, and what this
+extends</h2>
+<table>
+<thead>
+<tr class="header">
+<th>piece</th>
+<th>where</th>
+<th>what it answers</th>
+<th>what it lacks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>port-group inference</td>
+<td><code>tools/group-infer.mjs:194</code> <code>inferGroups</code>, <a
+href="group-inference.html">group-inference.md</a></td>
+<td>flat groups for an LV2 plugin that states none (a Zynthian screen of
+four per group)</td>
+<td>no instance and no parameter across instances: "Band 1" and "Band 2"
+are two unrelated groups</td>
+</tr>
+<tr class="even">
+<td>the LV2 port reader</td>
+<td><code>tools/group-infer.mjs:663</code>
+<code>readPluginPorts</code></td>
+<td>a port's symbol, name, index, unit, <code>pg:group</code></td>
+<td>a port's kind and range, which this model matches across instances
+(extended here)</td>
+</tr>
+<tr class="odd">
+<td>EQ band roles</td>
+<td><code>tools/meaning-infer.mjs:139</code>
+<code>inferBands</code></td>
+<td>which control is band N's frequency, gain, Q, type (the curve)</td>
+<td>the other parameters of a band, and every repeat that is not an
+EQ</td>
+</tr>
+<tr class="even">
+<td>the panel's sections</td>
+<td><code>tools/panel-description.mjs:219</code>
+<code>panelLayout</code></td>
+<td>the served sections, from a declared panel or from the descriptor's
+<code>group</code> paths</td>
+<td>nothing about repeats: a section is a list</td>
+</tr>
+<tr class="odd">
+<td>the MOD GUI's layout</td>
+<td><code>tools/modgui-gen.mjs:340</code> <code>layout</code></td>
+<td>sections stacked top to bottom, each section's controls flowed into
+rows of <code>rowControls</code> (8)</td>
+<td>the same parameter lands at a different place in each band</td>
+</tr>
+<tr class="even">
+<td>the console</td>
+<td>its web UI's level 2 view (<code>level2Sections</code>) and its EQ
+house view</td>
+<td>the served sections as lists, one per section; the EQ house view's
+per-band roles, a hand-written table for one family</td>
+<td>any other repeat, and any plugin the house view does not know</td>
+</tr>
+<tr class="odd">
+<td>the Zynthian builder</td>
+<td>zynthian-ui's plugin-hostd engine (<code>panel_layout</code>);
+<code>zynthian_lv2.py</code> and <code>zynthian_engine.py</code> on the
+jalv path</td>
+<td>omx-panel's pages through <code>omx-panel describe --pages</code>;
+else lilv's <code>pg:group</code>, cut into screens of four</td>
+<td>a band as one screen; a page cut inside a band</td>
+</tr>
+</tbody>
+</table>
+<p>The model reuses <code>group-infer.mjs</code>'s name tokens and
+section words and its LV2 reader; it does not restate them. The EQ's
+role words (frequency, gain, Q, type, slope) and edge words (high-pass,
+low shelf, high shelf, low-pass) are ONE table, <code>EQ_WORDS</code> in
+<code>tools/meaning-infer.mjs</code>, which owns them: the band
+inference there and the group model's rows (S8) and edges (S9) both read
+it, and neither keeps a list of its own (omx-panel#75). Its role words
+name a role outright (a Q is <code>q</code>, <code>quality</code>,
+<code>resonance</code>); its fallback words (<code>bandwidth</code>,
+<code>bw</code>, <code>reso</code>, <code>width</code>, <code>w</code>
+for a Q, <code>mode</code> for a type) claim the role only as a unit
+does: a control called by a role word wins it (S8; the band inference's
+Q likewise), so a band holding a Bandwidth and a Q takes the Q, and an
+EQ whose only such control is a Bandwidth (x42 fil4) takes that.</p>
+<h2 id="where-it-lives-and-why">Where it lives, and why</h2>
+<p>One implementation, in JavaScript, in omx-panel:
+<code>tools/group-model.mjs</code>, exported as
+<code>@openmixer/omx-panel/group-model</code>. Each surface already
+reaches omx-panel, so none needs a second implementation:</p>
+<ul>
+<li>the <strong>console</strong> reads the served panel description,
+which its server cuts with <code>@openmixer/omx-panel</code> (a
+dependency of openmixer's <code>core</code>, <code>server</code> and
+<code>web-ui</code> already): the description carries the model, the
+browser draws it;</li>
+<li>the <strong>Zynthian builder</strong> already runs the
+<code>omx-panel</code> command for its pages (plugin-hostd engine) and
+reads the groups lilv hands it from the lv2-complement bundle omx-panel
+writes (jalv engine): both are outputs of this module;</li>
+<li><strong>modgui-gen</strong> is in this package.</li>
+</ul>
+<p>A Python port with a conformance corpus was the alternative, and is
+refused: two implementations of the same rules drift, and the corpus
+would then prove agreement on the cases it holds and nothing else.
+Zynthian needs the result, not an in-process call, and it already shells
+out to <code>omx-panel</code> for it.</p>
+<h2 id="the-model">The model</h2>
+<p><code>inferGroupModel(controls)</code> returns
+<code>{ groups }</code>, in the order of each group's first control
+(<code>index</code>); the controls an EQ took as its edges do not count,
+so omx-strip's EQ stays after its Gate though its HPF sits before it. A
+group is:</p>
+<ul>
+<li><code>kind: 'list'</code>: <code>parameters</code>, its controls'
+symbols in index order. A list that was a candidate repeat and failed a
+check carries <code>reason</code> (a code of the table below) and
+<code>detail</code> (the evidence, for a reader).</li>
+<li><code>kind: 'repeated'</code>:
+<ul>
+<li><code>instances</code>, <strong>low to high</strong> (ascending
+instance number): each <code>{ index, label, on, parameters }</code>,
+where <code>parameters</code> maps a row key to the control's symbol and
+<code>on</code> is the instance's head toggle,
+<code>{ symbol, sense: 'on' | 'off' }</code> (<code>off</code> for a
+bypass or a mute), or null;</li>
+<li><code>rows</code>: the parameters every instance holds, in drawing
+order, each <code>{ key, label, role }</code>;</li>
+<li><code>parameters</code>: the group's own controls that belong to no
+instance (an EQ's master on, its band count), a plain list;</li>
+<li><code>family</code>: <code>'eq'</code> or null; <code>edges</code>
+(an EQ only): its filters and shelves, each
+<code>{ edge, label, on, parameters }</code>;</li>
+<li><code>count</code>: <code>{ symbol }</code> or null, the control
+that sets how many instances are live (S10).</li>
+</ul></li>
+<li>both: <code>key</code>, <code>label</code> (the declared group's
+label, null for a plugin's undeclared controls) and <code>source</code>:
+<code>declared</code>, <code>indexed</code> or <code>none</code>.</li>
+</ul>
+<p>The input is one control shape from either reader:
+<code>{ symbol, name, index, kind: 'toggle'|'choice'|'travel', unit, min, max, options, path }</code>,
+where <code>path</code> is the declared group path.
+<code>controlsOfDescriptor(descriptor, { panel })</code> reads an
+omx-contract descriptor (<code>group</code> is the path; a declared
+<code>panel</code>'s sections, when given, replace it),
+<code>controlsOfLv2(triples, uri)</code> an LV2 plugin (its
+<code>pg:group</code>'s name is the path; the kind from
+<code>lv2:toggled</code> / <code>lv2:enumeration</code>, the range from
+<code>lv2:minimum</code> / <code>lv2:maximum</code>).</p>
+<p><strong>A descriptor of any origin is read</strong>, the one a scan
+wrote as the one a plugin's package ships: the model is what a plugin's
+parameters are, never which file named them. A control's
+<code>symbol</code> here is the key the layout names it by
+(<code>keyOf</code>): its symbol, else an LV2 control's id (its port
+symbol), else a CLAP parameter's id as <code>p&lt;id&gt;</code>. A scan
+states no <code>symbol</code>, and a host draws from a scan: a scanned
+plugin has the groups, the matrix and the pages its shipped descriptor
+has. Two things a CLAP scan does not state are read from what it does:
+the instance number of a parameter keyed by its id comes from its
+<strong>name</strong> ("Band 3 Gain"; the digits of <code>p13</code>
+number nothing), and a whole-number travel of the two points 0 and 1 is
+a <strong>toggle</strong> (a band's "On", an edge's "On": S6 makes it
+the head). <em>Tests: <code>test/eq-band-matrix.test.mjs</code>, omx-eq8
+as its LV2 and its CLAP scan and omx-eq16 as its LV2 scan, beside the
+two descriptors omx-plugins ships.</em></p>
+<h2 id="the-sources-in-order-of-trust">The sources, in order of
+trust</h2>
+<p>Each rule names the test that proves it
+(<code>test/group-model.test.mjs</code>).</p>
+<ul>
+<li><strong>S1, the declaration buckets.</strong> Controls are split by
+the first element of their declared path: one bucket per declared group,
+one for the undeclared controls. No inference ever joins controls of two
+declared groups into one instance. <em>Test: "S1: a repeat never crosses
+a declared group" (omx-strip's Filters and Gate stay lists beside its
+EQ).</em></li>
+<li><strong>S2, declared instances (source a).</strong> A bucket whose
+controls sit in sub-groups labelled one series ("Band 1" ... "Band 8")
+has those sub-groups as its instances. Declared top-level groups
+labelled one series ("Output 1" ...) are merged into one group of
+instances the same way. The symbol's number must agree with the declared
+one, or be one less (a symbol counting from 0), with one offset for the
+whole group; else <code>declared-index-conflict</code>. <em>Tests:
+omx-eq8, omx-eq16, omx-eq32 in the corpus; "S2: a declared band whose
+symbols carry another number is refused".</em></li>
+<li><strong>S3, indexed instances (source b).</strong> In a bucket with
+no declared instances, a symbol carrying exactly one number
+(<code>b3_freq</code>, <code>eq3Freq</code>, <code>f_3</code>,
+<code>freq3</code>, <code>threshold3</code>) is parameter
+<code>stem</code> (the symbol with <code>#</code> for the number) of
+instance <code>number</code>. A stem seen at two numbers or more is
+repeated; the instances are the numbers of the repeated stems. A text
+carrying more than one number (a CLAP name, which is what a scan reads
+the number from: "Band 3 Gain 2", "Band 3 2nd Order") is read by its
+shape, the text with every number <code>#</code>: when exactly one
+position varies across the bucket's controls of that shape, it is the
+instance number and the other numbers are part of the parameter (#97);
+when none or more than one does (a grid, "Send 1 Bus 2" over every send
+and bus), the control has no number and counts towards
+<code>two-indices</code>. <em>Tests: omx-strip, x42 fil4, LSP
+para-equalizer x8, Calf multiband compressor in the corpus;
+test/group-model-name-numbers.test.mjs.</em></li>
+<li><strong>S4, matched across instances (source c).</strong> A
+parameter (a stem every instance holds) has the same kind in every
+instance, the same unit, and, unless its unit is hertz or it is a
+toggle, the same range (a choice: the same number of options). A
+frequency may span another range per band. <em>Tests: "S4: kind / unit /
+range mismatch is refused", one each.</em></li>
+<li><strong>S5, the parameters.</strong> A stem every instance holds is
+a row. A stem held by all but one instance is a row too, <strong>with an
+empty cell</strong> for the instance that lacks it (omx-delay's
+<code>tap1Factor</code> .. <code>tap3Factor</code>: tap 1 plays at the
+delay's own time and has no factor), provided each control it holds is
+that instance's own: its name prints the one number the instance's other
+names print (the number it prints, or none where the instance prints
+none). That is what keeps Calf's three crossover frequencies
+(<code>freq0</code> .. <code>freq2</code>, "Split 1/2", held by three of
+four bands, each naming two numbers) out of the rows: they sit between
+bands, not in one. A stem held by fewer instances is no row either. The
+controls of every stem that is no row join the group's own
+<code>parameters</code>. A row held by all but one instance obeys S4
+over the instances that hold it, and the existing
+<code>ragged-instances</code> check counts it among the controls it is
+not a row of (so a group of mostly such stems is still refused). The
+words of a row's label are its first holding instance's name less the
+number and less the words every complete parameter of that instance
+shares ("Band 1 Gain" -&gt; "Gain"); such a row is drawn after the rows
+every instance holds. <em>Tests: the Calf multiband compressor in the
+corpus (its crossovers stay the group's own); omx-delay in the corpus
+(the Taps matrix's Time row, tap 0's cell empty); "S5: ...".</em></li>
+<li><strong>S6, the head.</strong> A toggle whose remaining words are
+none, or only <code>on</code>, <code>enable(d)</code>,
+<code>active</code>, <code>power</code> or a section word ("EQ 1",
+"Section 1", "Band 1 On"), is the instance's head with sense
+<code>on</code>; else a toggle of <code>bypass</code>, <code>mute</code>
+or <code>off</code> is the head with sense <code>off</code>. A head is
+not a row. <em>Tests: omx-eq8's <code>b1_on</code>, fil4's
+<code>sec1</code>, Calf's <code>bypass0</code>.</em></li>
+<li><strong>S7, the label.</strong> A declared instance keeps its
+declared label. An indexed one is the words its parameters share plus
+its number ("EQ 3"), else a section word its names hold plus its number
+("Section 3"), else "Band" and the number for an EQ, else the number
+alone. The number is the one its names print, else its symbol's.</li>
+<li><strong>S8, the EQ.</strong> A repeated group is an EQ
+(<code>family: 'eq'</code>) when its rows hold a frequency (unit hertz,
+or a word <code>frequency</code>, <code>freq</code>, <code>f</code>), a
+gain (unit dB, or <code>gain</code>, <code>g</code>,
+<code>level</code>), and a Q (<code>q</code>, <code>quality</code>,
+<code>resonance</code>) or a type, <strong>and a word names it</strong>:
+either a Q or a type is claimed by one of the table's strong words, or
+words claim both the frequency and the gain while the Q or type is a
+fallback word (<code>bandwidth</code>, <code>bw</code>,
+<code>reso</code>, <code>width</code>, <code>w</code> for a Q,
+<code>mode</code> for a type: fil4's Bandwidth). A fallback Q or type
+does not make an EQ of a band that also holds a dynamics word (the
+dynamics family's roles in <code>role-table.mjs</code>,
+<code>threshold</code>, <code>ratio</code>, <code>attack</code>,
+<code>release</code>, and <code>knee</code>, <code>thresh</code>,
+<code>comp</code>): a frequency, a gain, a threshold, a ratio and a
+mode, or a bandwidth, is a dynamic-EQ-shaped band,
+<code>family: null</code>, not an EQ. A band whose hertz and dB are only
+unit claims and whose Q or type is only a fallback word (a compressor
+band with a Mode, an imager band with a Width) is not an EQ either: it
+keeps its own stems as row keys and draws no EQ columns. Its rows that
+carry one of the roles <code>type</code>, <code>slope</code>,
+<code>freq</code>, <code>gain</code>, <code>q</code> are keyed by that
+role, so the edges below align with the bands. <strong>A role a
+control's words claim wins over a role its unit claims</strong>: a dB
+control that is not called <code>gain</code> (<code>threshold</code>,
+<code>range</code>) is no gain while another control of the band is, and
+keeps its own stem as its row key (omx-dyneq's <code>gain1</code> is the
+gain row; <code>threshold1</code> and <code>range1</code> are rows of
+their own, not three candidates for <code>gain</code> that key none).
+Where no control's words claim the role, the unit's claim stands (the
+<code>gain</code>-less EQ whose one dB control is its gain). <em>Tests:
+omx-dyneq and x42-fil4 in the corpus; "S8: ...".</em></li>
+<li><strong>S9, the EQ's edges.</strong> An EQ's high-pass, low shelf,
+high shelf and low-pass are found by the words its control names open
+with (<code>HPF</code>, <code>Highpass</code>, <code>Low cut</code>;
+<code>Lowshelf</code>; <code>Highshelf</code>; <code>LPF</code>,
+<code>Lowpass</code>, <code>High cut</code>): among the EQ's own
+<code>parameters</code>, and in <strong>any list group of the
+plugin</strong>, whatever else that group holds: <strong>every control
+whose name opens with an edge word is taken</strong>, and the remainder
+stays that group's own list. The high-pass is the EQ's first column and
+the low-pass its last on every plugin (the owner's rule for every
+grouped drawing; the audio order is unchanged). omx-strip's
+<code>Filters</code> group (<code>filterOn</code>, <code>hpfOn</code>,
+<code>hpfFreq</code>, <code>hpfSlope</code>, <code>lpfOn</code>,
+<code>lpfFreq</code>, <code>lpfSlope</code>) gives the EQ its HPF (head
+<code>hpfOn</code>, rows <code>freq</code>, <code>slope</code>) and its
+LPF, and keeps <code>filterOn</code> as a list of one. An edge has a
+frequency, or it is no edge and its controls stay where they were.
+<em>Tests: omx-eq8, x42 fil4, omx-strip in the corpus (HPF first, LPF
+last); "S9: ...".</em> <strong>Ruled 2026-11-24 (#97, localized
+edges):</strong> the edge words stay English and are not translated into
+lists per language. An edge named in another language is found by a
+descriptor word, the filter's response a plugin states on the control,
+once omx-contract declares one (omx-contract#208); until then such an
+edge keeps its number position (#205).</li>
+<li><strong>S10, the count.</strong> A repeated group's own parameter
+that sets how many of its instances are live is the group's
+<code>count: { symbol }</code>. It is a whole-number travel (step 1)
+from 0 or 1, whose maximum is the number of instances, and whose name
+holds a word the group is called by (the instances' shared word or the
+group's label), singular or plural: omx-strip's <code>eqBands</code>
+("EQ Bands", 1..32, over <code>EQ 1</code> .. <code>EQ 32</code>),
+omx-delay's <code>fxDelayTaps</code> ("Taps", 1..4, over
+<code>Tap 1</code> .. <code>Tap 4</code>). Anything else a group holds
+of its own is no count (Calf's <code>mode</code>). A count is inferred;
+no descriptor declares one. The control stays among the group's
+<code>parameters</code>. <em>Tests: omx-strip and omx-delay in the
+corpus; "S10: ...".</em></li>
+</ul>
+<h2 id="uncertain-a-reason-and-a-plain-list">Uncertain: a reason, and a
+plain list</h2>
+<p>An inference that does not hold is never drawn as a guessed matrix:
+the bucket is a <code>list</code> of all its controls, with one of these
+codes. The checks run in this order; the first that fails names the
+list.</p>
+<table>
+<thead>
+<tr class="header">
+<th>code</th>
+<th>the candidate fails when</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>two-indices</code></td>
+<td>more than half its numbered controls carry two numbers in their
+symbol (<code>mix_3_5</code>): a grid of two indices</td>
+<td>x42 matrixmixer (corpus)</td>
+</tr>
+<tr class="even">
+<td><code>declared-index-conflict</code></td>
+<td>a declared instance's symbol numbers are not its number nor one
+less, by one offset</td>
+<td>"S2: ..."</td>
+</tr>
+<tr class="odd">
+<td><code>ragged-instances</code></td>
+<td>more of its numbered controls sit in stems some instances lack than
+in stems all hold (a stem held by all but one, which S5 makes a row, is
+still a stem some instances lack here)</td>
+<td>AMS advenv (corpus)</td>
+</tr>
+<tr class="even">
+<td><code>one-parameter</code></td>
+<td>fewer than two stems are held by every instance: a row of one
+repeated control (<code>tools/bars.mjs</code>'s business)</td>
+<td>"one-parameter"</td>
+</tr>
+<tr class="odd">
+<td><code>index-gap</code></td>
+<td>the instance numbers of an indexed group are not consecutive (1, 2,
+4)</td>
+<td>"index-gap"</td>
+</tr>
+<tr class="even">
+<td><code>kind-mismatch</code></td>
+<td>a parameter is a toggle in one instance and a travel or a choice in
+another</td>
+<td>"S4: kind"</td>
+</tr>
+<tr class="odd">
+<td><code>unit-mismatch</code></td>
+<td>a parameter has two units across instances</td>
+<td>"S4: unit"</td>
+</tr>
+<tr class="even">
+<td><code>range-mismatch</code></td>
+<td>a parameter that is not a frequency nor a toggle spans two ranges,
+or a choice two option counts</td>
+<td>"S4: range"</td>
+</tr>
+<tr class="odd">
+<td><code>name-number-disagrees</code></td>
+<td>an instance's names print two numbers, or two instances print the
+same one</td>
+<td>"name-number-disagrees"</td>
+</tr>
+</tbody>
+</table>
+<p>A bucket with no repeated stem at all is a <code>list</code> with no
+reason: there was no candidate.</p>
+<h2 id="the-layout-every-surface-applies">The layout every surface
+applies</h2>
+<p><code>matrixOf(group)</code> turns a repeated group into
+<code>{ orientation, columns, rows, cells }</code>,
+<code>cells[row][column]</code> a symbol or null. A surface draws it as
+given; none reorders, wraps or transposes it.</p>
+<ul>
+<li><p><strong>L1, aligned, never flowed.</strong> The same parameter of
+every instance sits at the same position: one row of the matrix per
+parameter, one column per instance (or the transpose, L4). A cell an
+instance lacks (an edge without a gain) is left empty; nothing moves
+into it. <em>Test: "L1: every row holds one parameter across the
+instances".</em></p></li>
+<li><p><strong>L2, the EQ is always horizontal.</strong>
+<code>orientation: 'columns'</code>: the bands are columns, left to
+right in ascending instance number; the high-pass is the leftmost column
+and the low-pass the rightmost; a low shelf sits right of the high-pass
+and a high shelf left of the low-pass. Each column stacks its parameters
+in the owner's order: <code>freq</code>, then <code>gain</code> (one
+aligned row: the gain of a bell or shelf band and the slope of the
+high-pass and low-pass, an edge's <code>slope</code> taking the
+<code>gain</code> row when the bands hold no slope row of their own; a
+band that holds both keeps <code>gain</code>, then <code>slope</code>),
+<code>q</code>, <code>type</code>, then the rest in the first instance's
+order, the column's label and on/off heading it (L3). The edge's slope
+in the <code>gain</code> row is captioned as what it is: that row
+carries <code>labels</code>, the slope's own row label at the edge's
+place ("The served matrix"). <em>Tests: omx-eq8, omx-eq16, omx-eq32, x42
+fil4, LSP para-equalizer, omx-strip; "L2: an EQ of more rows than bands
+is still columns".</em></p></li>
+<li><p><strong>L3, the head.</strong> Each column (each row, transposed)
+carries its label and its on/off (<code>on</code>) as its head, which is
+its state, not a parameter row of <code>matrixOf</code>. The served
+matrix (below) opens its <code>rows</code> with ONE head row,
+<code>{ label: 'On', head: true }</code> when any head has an on/off,
+else <code>{ label: '', head: true }</code>: its cells are the heads'
+<code>on</code> symbols (the same controls as <code>heads[].on</code>,
+drawn once, there, each named by its head's label), and a head with no
+on/off (omx-delay's taps, the LSP para-equalizer's bands) has its
+<strong>caption</strong>, its label, drawn in its own cell of that row.
+The head row is always the first and always a row of its own: a caption
+never overprints a parameter's row. A band's name and on/off head its
+column, as a console's channel strip carries its name and its on at the
+top. <strong>RULED (owner, via the coordinator, 2026-11-24,
+omx-panel#121):</strong> "AMEND L3 — head row first." The head row was
+the last; it is now the first, in the served matrix and on every surface
+that draws it (modgui-gen, the C renderer, the console, Zynthian). Gate:
+<code>test/group-model-served.test.mjs</code> (the served head row is
+<code>rows[0]</code>) and the renderer, which refuses a description
+whose head row is not the first. <em>Tests: the corpus'
+<code>heads</code>;
+<code>test/group-model-served.test.mjs</code>.</em></p></li>
+<li><p><strong>L4, any other repeat takes the orientation that
+fits.</strong> <code>columns</code> when there are at least as many
+instances as rows, else <code>rows</code> (one row per instance, the
+parameters across). <em>Test: the Calf multiband compressor (4 bands, 8
+parameters: rows).</em></p></li>
+<li><p><strong>L5, the group's own parameters</strong>
+(<code>parameters</code>) are a plain list drawn before the
+matrix.</p></li>
+<li><p><strong>L6, the count.</strong> A group that has a
+<code>count</code> (S10) is drawn with <strong>only its first
+<code>count</code> instances</strong>, at the count port's current
+value: the instances are counted in ascending instance number, an
+instance beyond the count is hidden and <strong>leaves no gap</strong>
+(the next column closes up), and the edges (HPF, LPF, shelves) are
+always drawn. <code>matrixOf(g, { values })</code> applies it in the
+library; a surface applies it to the served matrix with
+<code>drawnHeads(served, value)</code> (the edges, and the non-edge
+heads while their place among the instances is below
+<code>value</code>), live as the value moves. <strong>A row the drawn
+heads leave empty leaves no gap either</strong>: a parameter row whose
+cell is null at every drawn head is not drawn and the rows after it
+close up, as the columns do; the head row is always drawn. omx-delay's
+Time row (tap 1 has no time of its own: it is the delay's) is empty at
+the come-up count of 1 and takes no row, and comes back when a second
+tap is drawn. A surface applies it with
+<code>drawnLines(served, heads)</code> (the head row, and every row with
+a cell at one of <code>heads</code>, <code>drawnHeads(served)</code>
+when left out), live with the count; in <code>rows</code> the lines are
+the columns. <strong>The count control itself is drawn as a
+selector</strong>: a port that is an enumeration, or a whole number of
+few points, is a selector and never a knob; the count is one whatever
+its range (<code>eqBands</code> 1..32 is a selector of 32 options). The
+MOD GUI face is static: it draws the first <code>count</code> instances
+at the count port's come-up value (omx-strip: 4 of 32; omx-delay: 1 of
+4), and an instance beyond it is not on the face, its ports not among
+the pedal's. A plugin whose declared panel already governs each instance
+by a <code>visibleWhen</code> rule on the count keeps that live rule
+instead: its instances stay on the face, hidden by the rule. <em>Tests:
+"L6: ..." (library); modgui-gen's omx-strip and omx-delay faces; "L6: a
+row empty at every drawn head" (library, the face and
+renderer/test/repeats.test.mjs).</em></p></li>
+<li><p><strong>L7, the owner's drawing rule for an EQ, every
+surface.</strong> An EQ is ONE aligned band matrix, and <strong>the
+high-pass is its first band and the low-pass its last</strong>, with the
+parametric bands between them in their number order (a low shelf after
+the high-pass, a high shelf before the low-pass): one band per column,
+or per row where that is what fits the screen. This is the order of the
+drawing only: <strong>the audio order is untouched</strong>, no
+parameter, port index or id moves, and the plugin filters in the order
+it always did. The order comes from what the parameters are (S9: the
+edge a control's name opens with, the instance number of a band), never
+from a list of plugins nor from the order the plugin declares its
+parameters in, so omx-eq8, which declares HPF, LPF, Band 1 .. Band 8, is
+drawn HPF, Band 1 .. Band 8, LPF from its shipped descriptor and from a
+scan alike. An EQ with no high-pass and no low-pass keeps its bands in
+their order; one with only one of them has it at its end. <strong>Every
+screen that shows more than one band shows a contiguous run of that
+order as the matrix</strong>, aligned: the same control at the same
+place in every band. A screen that shows one band at a time (a page, P1)
+walks the same order, and place <code>k</code> of every band's screen is
+the same parameter; a place past the page is a row of the matrix across
+a run of bands, never a screen of one band's leftovers. Each column's
+controls are stacked vertically, every column in the same row order, a
+control a band lacks an empty cell, so row <code>r</code> is the same
+parameter in every column (the HPF's gain cell is empty and its
+<code>freq</code> sits on the band's <code>freq</code> row). A surface
+shows <strong>as many columns as fit</strong>, the one rule every
+language applies to the SERVED matrix:
+<code>visibleColumns(served, { width, column, count })</code> is
+<code>min(across, max(1, floor(width / column)))</code>, where
+<code>across</code> is the number of columns the matrix is drawn with:
+in <code>columns</code> the heads drawn (<code>drawnHeads</code>: every
+edge, and the first <code>count</code> instances when the matrix has a
+<code>count</code>, <code>count</code> defaulting to the served
+<code>count.default</code>, every instance with none), in
+<code>rows</code> the rows drawn (<code>drawnLines</code> at those
+heads, L6: the head row among them, it is a column there). Never one
+band per screen while more fit; a surface that cannot show them all
+scrolls whole columns. An encoder surface (Zynthian) shows the whole
+matrix and its encoders edit the <strong>selected column</strong>:
+<code>selectedColumn(served, n, { count })</code> is the drawn head
+<code>n</code> clamped to them (one knob picks <code>n</code>), its
+cells in row order (the head row first), an empty cell leaving its
+encoder idle. Both take the served matrix and never throw on it.
+<strong>The C renderer applies the same rule</strong>
+(<code>omx_panel_view_visible_columns</code>), and one test vector,
+<code>test/fixtures/group-model/visible-columns.json</code> (a served
+matrix, a width, a column, a count, the answer), is read by the JS tests
+and by the renderer's, so the two cannot drift. <em>Tests: "L7: ...";
+the vector.</em></p></li>
+</ul>
+<h2 id="the-corpus">The corpus</h2>
+<p><code>test/fixtures/group-model/</code>: each plugin's input (a
+descriptor as omx-plugins ships it, or the TTL as its package installs
+it; provenance and licences in <code>SOURCES</code>) and
+<code>expected.json</code>, the inference written down before the
+library existed. <code>test/group-model.test.mjs</code> compares each in
+full.</p>
+<table>
+<thead>
+<tr class="header">
+<th>plugin</th>
+<th>input</th>
+<th>expected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-eq8, omx-eq16, omx-eq32</td>
+<td>descriptor</td>
+<td>one EQ, declared: HPF, bands 1..N, LPF as columns; rows freq, gain
+(the HPF's and LPF's slope on it), q, type</td>
+</tr>
+<tr class="even">
+<td>omx-strip</td>
+<td>descriptor</td>
+<td>its EQ indexed: HPF, 32 columns <code>EQ 1</code> ..
+<code>EQ 32</code> headed by <code>eqN On</code>, LPF (heads
+<code>hpfOn</code>, <code>lpfOn</code>; rows freq, gain (slope on it for
+the edges), q, type); <code>eqOn</code> and <code>eqBands</code> its
+own, <code>eqBands</code> its count; Filters a list of
+<code>filterOn</code>; Input, Gate, Comp, Order lists</td>
+</tr>
+<tr class="odd">
+<td>omx-dyneq</td>
+<td>descriptor</td>
+<td>one EQ, declared: Band 1..6 as columns headed by
+<code>bandOnN</code>; rows freq, gain, q, type (each the one control
+called that), then dynMode, threshold, ratio, range, attack, release,
+listen under their own stems; <code>mixPct</code> in Output</td>
+</tr>
+<tr class="even">
+<td>omx-delay</td>
+<td>descriptor</td>
+<td>its Taps indexed: Tap 1..4 as columns, rows Gain, Pan, then Time
+(tap 1's cell empty); <code>fxDelayTaps</code> its own and its count;
+not an EQ</td>
+</tr>
+<tr class="odd">
+<td>x42 fil4 (mono)</td>
+<td>TTL</td>
+<td>one EQ, indexed: Highpass, Lowshelf, Section 1..4, Highshelf,
+Lowpass; rows freq, gain, q</td>
+</tr>
+<tr class="even">
+<td>LSP para-equalizer x8 mono</td>
+<td>TTL</td>
+<td>one EQ, indexed: Band 0..7 (its names count from 0), no head (it has
+no on toggle), ten rows</td>
+</tr>
+<tr class="odd">
+<td>Calf multiband compressor</td>
+<td>TTL</td>
+<td>four bands as rows (L4), headed by their bypass (sense off); the
+split frequencies its own</td>
+</tr>
+<tr class="even">
+<td>x42 matrixmixer (ambiguous)</td>
+<td>TTL</td>
+<td>a list, <code>two-indices</code></td>
+</tr>
+<tr class="odd">
+<td>AMS advenv (ambiguous)</td>
+<td>TTL</td>
+<td>a list, <code>ragged-instances</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-served-matrix-one-function-served-once-read-everywhere">The
+served matrix: one function, served once, read everywhere</h2>
+<p><code>servedMatrix(g, { symbolOf, governs, title })</code> in this
+library is the ONE place the served shape is made;
+<code>omx-panel describe</code> serves its result and every surface
+reads it (the console, the MOD GUI generator, the C renderer of
+omx-panel#62, the Zynthian builder). No surface calls
+<code>matrixOf</code> to draw, re-derives the heads, re-orders the rows,
+moves the on/off or places a caption: each reads the served matrix and
+maps its symbols to what it draws.</p>
+<pre><code>{ orientation: &#39;columns&#39; | &#39;rows&#39;, title,
+  heads: [{ label, on: { symbol, sense } | null, edge: &#39;hpf&#39; | &#39;lowshelf&#39; | &#39;highshelf&#39; | &#39;lpf&#39; | null }],
+  rows:  [{ label: &#39;On&#39; | &#39;&#39;, head: true }, { label, labels? }, ...],
+  cells: [[symbol | null per head] per row],
+  count?: { symbol, default } }</code></pre>
+<ul>
+<li><code>heads</code> are the instances and the edges along one axis,
+every instance (a count closes them up only where it is drawn, L6);
+<code>rows</code> the head row, always first (L3), then the parameters
+in the owner's order (L2); <code>cells[row][head]</code> a symbol as
+<code>symbolOf</code> gives it (the served symbol in a description; the
+layout's own in <code>--layout</code>), or null;
+<code>orientation</code> says only whether the heads are laid out as
+columns or as rows.</li>
+<li><code>labels</code>, on a parameter row, only where a cell holds a
+parameter other than the row's: one entry per head, the cell's own
+caption, or null where the row's <code>label</code> names it. An EQ
+edge's slope in the <code>gain</code> row (L2) is served so,
+<code>{ label: 'Gain', labels: [null, ..., 'Slope'] }</code>, and every
+surface names that cell <code>Slope</code>, never <code>Gain</code>.
+<strong>RULED (owner, via the coordinator, 2026-11-24,
+omx-panel#122):</strong> "YES — the served matrix carries its own
+caption where a cell's parameter differs from its row's." Gate:
+<code>test/group-model-served.test.mjs</code> (the edge's slope cell is
+captioned) and the consumers' tests (the MOD GUI face and the renderer
+name the cell by <code>labels</code>).</li>
+<li><code>title</code> is the group's label (the declared group's:
+omx-eq8's <code>Bands</code>), else the label of the section that holds
+it: the section that carries the matrix is titled by it, in the
+description, in <code>--layout</code> and on the MOD GUI face
+alike.</li>
+<li><code>count: { symbol, default }</code> when the group has a count
+(S10) that no <code>visibleWhen</code> rule already governs: the surface
+draws <code>drawnHeads(served, value)</code>, the first
+<code>value</code> non-edge heads at the count port's value
+(<code>default</code> when it holds none, every instance when that is
+null), closed up, the edges kept (L6); the count control is drawn as a
+selector. A group whose instances a declared panel governs by
+<code>visibleWhen</code> on the count (<code>governs(symbol)</code>) is
+served with no <code>count</code>: its rules hide the instances live,
+and every instance keeps its cell.</li>
+</ul>
+<p><code>omx-panel describe</code> gives the section that holds a
+repeated group <code>matrix</code>, and
+<code>omx-panel describe --layout</code> (what the renderer draws)
+carries the SAME merged section: the section is the first that holds the
+group's instances, titled <code>title</code>; the controls the matrix
+places (the edges, taken from beside the EQ, among them) are that
+section's, each control's <code>section</code> index and
+<code>sectionKey</code> and each display's and meter's say so; a section
+the group emptied is left out. The sections are merged by ONE rule,
+<code>mergedSections(placed, sections, { idOf, holdsAfter })</code>
+(after <code>placeMatrix</code>): the home section becomes the matrix's,
+and a folded or donor section stays only while it still holds something
+once the group's members (and, on the face, a folded section's displays)
+have moved; the description, its <code>--layout</code> and the MOD GUI
+face all apply it, none merges on its own. That holds for every grouped
+plugin the description can place whole, omx-eq8 included. A group the
+description cannot place whole (a member it does not serve, or an
+instance section that holds another plugin control beside the group)
+carries no matrix and is drawn as before. <em>Tests:
+<code>test/describe-group-model.test.mjs</code>,
+<code>test/group-model-served.test.mjs</code>.</em></p>
+<h2 id="the-consumers">The consumers</h2>
+<ul>
+<li><strong>modgui-gen</strong> (<code>tools/modgui-gen.mjs</code>
+<code>withRepeats</code>): places the group (<code>placeMatrix</code>),
+takes <code>servedMatrix(g)</code> and draws it as given: the heads
+<code>drawnHeads</code> keeps at the count's come-up value (L6), each
+cell at its row and column, the head row first, a cell named by its
+row's <code>labels</code> where it carries one, a head's caption in its
+head-row cell, the section titled <code>title</code>, its own parameters
+flowed above the matrix, the count drawn as a selector. A group some of
+whose controls are not drawn (an Easy section took them), or whose
+instance section holds anything else beside the group, is drawn as
+before. <em>Test:
+<code>test/modgui-group-model.test.mjs</code>.</em></li>
+<li><strong>the panel renderer</strong> (<code>renderer/</code>), held
+pixel-equal to the MOD GUI face by
+<code>renderer/test/parity.test.mjs</code>: it reads the served matrix
+from <code>omx-panel describe --layout</code> and draws it
+(omx-panel#62; docs/renderer.md), inferring no group.</li>
+<li><strong>the console</strong>: the served panel description carries
+the model; the processing view draws a repeated group by its served
+<code>matrix</code> (a follow-up in openmixer, linked from
+omx-panel#61).</li>
+<li><strong>the Zynthian builder</strong>, by its two paths
+(Open-Mixer/zynthian-ui#54), a page never cuts inside an instance and an
+instance is one screen where it fits:
+<ul>
+<li><strong>P1, the page cut</strong> (the plugin-hostd engine,
+<code>omx-panel describe --pages --per-page N</code>):
+<code>pagesOf</code> takes the controls of a section that carries a
+<code>matrix</code> by instance, each head of the served matrix (the
+EQ's HPF and LPF edges included) one group, <strong>in the matrix's
+order: HPF first, the bands in their number order, LPF last</strong>
+(L7). An instance's controls run in the head's order, <strong>its on/off
+first</strong>, then its rows from the top down, and <strong>every
+instance keeps the same places</strong>: slot <code>k</code> of an
+instance's screen is the same parameter in every instance. A place an
+instance has no control at (the cell is empty: an edge with no Q; or the
+Easy pages took the control: a band's gain) is a <strong>blank
+slot</strong>, never closed up, so the Q of band 1 is not under the
+encoder that turns the gain of band 3; the blank places after an
+instance's last control are left off. The section's own parameters that
+print no number (the count, an EQ's master on) come before the
+instances, in the description's order; one that prints a number is one
+band's and no row of the group (a "Band 3 Drive" only band 3 has), and
+comes after the instances, so no screen ahead of the HPF holds it (#97,
+test/eq-band-only-control.test.mjs). An instance is one page of its own,
+never sharing it with the instance before or after (a page ends early),
+named by its head's label (<code>Band 3</code>). <strong>An instance
+longer than the page follows the aligned matrix (L7), never a
+continuation screen of its own:</strong> from two slots up, its first
+<code>perPage</code> places are its screen, and each place past them is
+a <strong>row</strong> of the matrix, cut after the instances: one
+screen per run of <code>perPage</code> instances that have that cell, in
+the matrix's order, slot <code>j</code> the run's instance
+<code>j</code> (a cell the Easy pages took blank in its slot), named by
+the row (<code>Bands: Type</code>, the next run
+<code>Bands: Type 2</code>). <strong>No screen has zero visible
+items</strong>: a page whose every slot is blank (its controls on the
+Easy pages, hidden by the values, or empty cells) is not cut. The counts
+at 4 slots: omx-eq8 (an instance five places: on, frequency, gain, Q,
+type; the edges three) is 2 Easy
+<ul>
+<li>HPF + 8 bands + ceil(8 / 4) = 2 Type rows + LPF =
+<strong>14</strong>; the Calf multiband compressor (six places: bypass,
+threshold, ratio, attack, release, makeup; band 1's first four on the
+Easy page) is Easy + bands 2..4 + the Release and Makeup rows =
+<strong>6</strong>. At 5 and 8 slots no eq8 band is past the page (11
+screens at 8). <em>Tests: <code>test/pages-instances.test.mjs</code>:
+omx-eq8, eight band screens each opening with the band's on/off, and the
+Type rows; the Calf multiband compressor at 4 cut in full; no screen
+with zero visible items at 2, 3, 4, 5 and 8 over the corpus, with a
+sabotage arm that puts back the empty <code>Band: Band 1</code> screen
+and reads red; <code>test/eq-band-matrix.test.mjs</code>, the order and
+the places at 4, 5 and 8 slots, a row screen a contiguous run, over
+shipped and scanned descriptors. Sabotage: the cut by
+<code>perPage</code> regardless of groups (the matrix ignored) fails
+both.</em></li>
+</ul></li>
+<li><strong>P2, the lilv path</strong> (the jalv engine, which reads
+each port's <code>pg:group</code>): lv2-complement writes <strong>one
+<code>pg:group</code> per instance</strong>, from the model, for a
+repeated group the plugin does not already declare instance by instance
+(source <code>indexed</code>; a plugin's own groups, source
+<code>declared</code>, are kept as they are). The instance's group node
+carries <code>lv2:symbol</code> the instance's label as an LV2 symbol
+(<code>band_3</code>; a label that is a bare number reads "Section 3"),
+<code>lv2:name</code> the label, and the ports the instance holds, its
+on/off included, ordered by the instance index so
+<code>displayPriority</code> falls with it. The group's own parameters,
+and the ports of no instance, keep what the flat inference
+(<code>inferGroups</code>) gave them, less the ports the instances took,
+or no group when it gave none: the instance groups replace the flat
+inference's for their ports, with no rule that keeps a flat grouping for
+the sake of the node names a bundle already carries (so LSP's para-EQ
+groups move from <code>group_N</code> to <code>band_N</code>, swh
+phasers' from <code>group_N</code> to <code>section_N</code>: accepted,
+there is no compatibility rule while developing). <em>Tests: the Calf
+multiband compressor, whose flat inference refuses it
+(<code>unplaced-controls</code>), gets four instance groups; a plugin
+already declaring its instances gets none added; "P2: ...". Sabotage:
+the instance groups dropped fails both.</em></li>
+</ul></li>
+</ul>
+<p>The unit tokens (<code>unitToken</code>) stay this library's own for
+now: <code>vocabulary.mjs</code>'s <code>unitTokenOf</code> reads the
+installed contract's unit table and throws without it, while the group
+model reads LV2 unit URIs with no contract installed; moving them is the
+vocabulary lane's.</p>
+</body>
+</html>

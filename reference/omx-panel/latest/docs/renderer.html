@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The panel renderer</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-panel-renderer">The panel renderer</h1>
+<p>One C library draws a plugin's panel from its panel description, the
+document <code>omx-panel describe --layout</code> serves (<a
+href="panel-layout.html">panel-layout.md</a>): the layout, the family's
+displays and a repeated group's served matrix. Every place a panel is
+shown draws through it:</p>
+<ul>
+<li>a plugin window in a DAW (CLAP <code>clap.gui</code>) or in
+omx-clap-host;</li>
+<li>a host-embedded inline view, at whatever size the host gives;</li>
+<li>a plain CPU pixel buffer (RGBA or BGRA, a width, a height, a stride
+and a scale): what a host that embeds a plugin's view hands the plugin
+to draw into.</li>
+</ul>
+<p>Each of these draws the same description with the same layout and
+widget code. The renderer is omx-panel's own toolkit, for a plugin's own
+GUI; the web console draws its panels with its own (Nuxt UI) and shows
+none of its pixels. The source is in <code>renderer/</code>.</p>
+<h2 id="what-it-draws">What it draws</h2>
+<p>The renderer reads the description's sections and controls: each
+section's label, and each control's symbol, label, section and standard
+widget (<code>knob</code>, <code>fader</code>, <code>switch</code>,
+<code>selector</code>, <code>meter</code>, <code>curve</code>,
+<code>xy</code>, <code>display</code>, omx-contract's
+<code>PANEL_STANDARD_WIDGETS</code>). A widget name it does not know is
+refused by name, and the build fails when omx-contract adds a widget the
+renderer does not draw yet.</p>
+<p>The description says what is on the panel. The host says what each
+control reads now: its place along its travel (0 to 1) and the text the
+plugin gives for that value (CLAP's <code>value_to_text</code>, or the
+host's own formatting for an LV2 port). A selector gets its option and
+the number of options. The renderer formats no value and reads no
+travel, so a third-party plugin's panel is drawn exactly as one of
+ours.</p>
+<p>The face is the MOD GUI's face, drawn the same way to the bit: the
+head (maker and name), each section with its label, each control in its
+cell with its label and value text. The look (colours, font) is the
+colour roles of <code>schema/look-roles.json</code> as its host values
+them, <code>tools/look.json</code> (the vintage tokens, the roles'
+defaults: <a href="modgui.html">modgui.md</a> "The look") when it passes
+no other; a look short of any role is refused by the role's name, with
+no other role drawn in its place. A knob's pointer is drawn in
+<code>--knob-pointer</code> and a curve's stroke in
+<code>--curve-stroke</code>, neither in <code>--accent</code>. The
+geometry and text sizes are <code>tools/look/geometry.json</code>, which
+<code>tools/modgui-gen.mjs</code> reads too. The renderer types no
+colour and no size.</p>
+<p>A look that names a style (<code>style</code>, one of its
+<code>looks</code>) is worn whole, as the MOD GUI's face wears it
+(#123): the enclosure (<code>--enclosure</code>, where
+<code>--body-bg</code> names it) with the body's radius, the head plate
+(<code>--head-bg</code>) inset by <code>--head-inset</code>, the head's
+rule and lamp (<code>--head-rule</code>, <code>--led-on-bg</code>), the
+screws in the foot's corners (<code>--screws</code>,
+<code>--screws-slot</code>), a plate under each section
+(<code>--section-bg</code>), the keys and the screens
+(<code>--key-bg</code>, <code>--key-pressed-bg</code>,
+<code>--screen-bg</code>), the scribble strip, the curve's line and each
+text's ink (<code>--t-brand</code>, <code>--t-label</code>,
+<code>--t-section</code>, <code>--t-control</code>,
+<code>--t-value</code>, <code>--t-key</code>, <code>--t-screen</code>,
+<code>--t-screen-dim</code>), and the knob the style names
+(<code>--knob</code>). A token is read by the face's rule: the first
+<code>#rrggbb</code> its text names, a colour role in braces read from
+the roles, <code>none</code> for a thing not drawn; a gradient is its
+first colour, as on the face. A style short of a token the face wears is
+refused by the token's name. The enclosure is the first of the style's
+list: a description names no plugin to choose another by. A look that
+names no style is worn as the roles give it. Under the vintage style the
+panel is the MOD GUI's vintage face, pixel for pixel
+(<code>renderer/test/vintage-face.test.mjs</code>); a fader is drawn
+flat in every style, as the face draws it.</p>
+<p>A meter fills along the foot of its frame to its reading. A display
+and an xy pad show a frame and their text for now; an xy pad gets its
+own drawing when a description carries what it needs (a pair of
+controls).</p>
+<p>A section's <code>bars</code> (a bar group, <a
+href="panel-layout.html">panel-layout.md</a> "Bars") is a row of faders:
+each control of a run is drawn as a fader, its label the bar's, in its
+own cell, so <code>omx_panel_view_control_rect</code> gives each bar's
+rectangle for hit-testing as for every control. A section with a bar
+group is never reflowed to fewer controls a row: it keeps the face's own
+(<code>rowControls</code>), so a group that fits one row stays one row
+in every box (omx-multiband's Split, a choice and four crossovers), and
+a longer one (an organ's nine drawbars) wraps where the natural face
+wraps it. Reflowing it made a staircase of the faders, each bar a row
+below the one before.</p>
+<p>A section of a repeated group (an EQ's bands, a multiband
+compressor's bands: <a href="group-model.html">group-model.md</a>)
+carries <code>matrix</code>, the group model's served matrix
+(<code>servedMatrix</code>, "The served matrix") exactly as
+<code>omx-panel describe --layout</code> serves it:
+<code>{ orientation, title, heads, rows, cells, count? }</code>. The
+renderer READS it and recomputes nothing: no group, no row order, no
+head row, no caption place, no transposition. <code>heads</code> are the
+instances and edges in drawing order, each
+<code>{ label, on, edge }</code> (<code>on</code> its on/off control as
+<code>{ symbol, sense }</code>, nothing else, or null; <code>edge</code>
+the EQ filter's name for a high-pass, shelf or low-pass, else null);
+<code>rows</code> are the head row, always the first,
+<code>{ label: 'On' | '', head: true }</code>, then the parameters in
+the owner's order (freq, gain with the high-pass's and low-pass's slope
+on that row, q, type, the rest), a row whose cell holds a parameter
+other than the row's carrying <code>labels</code> (one per head, null
+where the row's label holds); <code>cells[row][head]</code> is a
+control's symbol or null. The section is titled by <code>title</code>.
+It draws, in the section's box: the curve rows, then the section's other
+controls (those no cell names) flowed in rows of
+<code>rowControls</code> as any section's, then the matrix. In
+<code>columns</code> each head is a column, left to right, and each row
+a row; in <code>rows</code> each head is a row and each row a column.
+Every cell, the head row's among them, is placed as a cell: the control
+of that row at that head, named by the row's label, or by the row's
+<code>labels</code> entry for that head where it has one (a head-row
+control by its head's label), drawn ONCE, there. A head-row cell that is
+null is the head's caption: its label, in that cell's name place, in a
+row of its own (a matrix whose heads have no on/off, omx-delay's taps,
+has a caption row, and no caption overprints a row of controls). A head
+row whose cells differ from the heads' <code>on</code>, a second head
+row, a head row that is not the first, or a head whose <code>on</code>
+is not a <code>{ symbol, sense }</code> object is refused. A null cell
+is empty and nothing moves into it. A matrix is as wide as its drawn
+heads (its rows, in <code>rows</code>) and never narrower, whatever
+width a host gives: a smaller buffer scales the panel, it does not wrap
+a matrix.
+<code>omx_panel_view_visible_columns(view, width, scale)</code> is the
+group model's <code>visibleColumns</code> (L7):
+<code>min(across, max(1, floor(width / (cellW x scale))))</code>,
+<code>across</code> the drawn heads in <code>columns</code> and the
+drawn rows (the head row among them) in <code>rows</code>, 0 with no
+matrix; the command's <code>--visible-columns &lt;width&gt;</code>
+prints it, and the test vector
+<code>test/fixtures/group-model/visible-columns.json</code> holds it to
+the JavaScript answer. The EQ is <code>columns</code>, its high-pass the
+first column and its low-pass the last: the order is of the drawing, the
+audio order is the plugin's.</p>
+<p><code>count: { symbol, default }</code> (<code>default</code> null
+when the control has none: every instance is drawn until the host gives
+a value) names the control that says how many instances the plugin runs
+(an EQ's band count); the served matrix carries it only where no
+<code>visibleWhen</code> rule already governs the instances. The heads
+drawn are the group model's <code>drawnHeads</code>: every head that has
+an <code>edge</code>, and the first <code>count</code> of the others,
+closed up in order: a hidden head's controls take no cell, are not drawn
+and have no rect (as a control <code>visibleWhen</code> hides). A row
+whose cell is null at every drawn head is the group model's empty row
+(L6, <code>drawnLines</code>): it takes no row (no column, in
+<code>rows</code>) and the rows after it close up; the head row is
+always drawn. The value is the control's integer, <code>default</code>
+until the host gives one with <code>omx_panel_view_set_integer</code>;
+the control itself is drawn as the selector it is, a control of the
+section. A hidden control of a drawn head keeps its cell empty. A
+<code>matrix</code> that is not an object, names a control that is not
+there or not in its section, places one twice, has a <code>cells</code>
+row of another length than <code>heads</code>, or whose
+<code>orientation</code> is neither word is refused by message, as
+<code>bars</code> is. A section with no <code>matrix</code>, and a
+description with none, is laid out as before.</p>
+<p>The tests draw each repeated-group fixture (omx-eq8, the eq-marks EQ,
+the multiband compressor) from <code>omx-panel describe --layout</code>,
+as a host does: no fixture carries a matrix of its own making, and no
+tool grafts one onto a layout. The fixtures whose face draws a curve
+need omx-dsp's TypeScript twin (<code>@openmixer/omx-dsp</code>);
+without it those tests FAIL, naming the twin, and never skip, and CI's
+renderer job installs it. The tests that read only rectangles (HPF first
+and LPF last, the count's close-up, the head row first) need no twin and
+run everywhere.</p>
+<p>The layout reads the role vocabulary (<a
+href="panel-layout.html">panel-layout.md</a>, "Meanings and roles"):
+with none, no role plays a meaning, omx-eq8 derives no curve, and its
+goldens would be drawn without one. So the renderer's tests read the
+vocabulary as the JavaScript suite does, with nothing of omx-plugins:
+<code>make renderer-check</code> points <code>$OMX_ROLE_MEANINGS</code>
+at this tree's stand-in,
+<code>test/fixtures/role-meanings/panel-roles.json</code>, unless the
+caller names one, and a test run whose vocabulary declares no role
+FAILS, naming <code>$OMX_ROLE_MEANINGS</code>, before it draws
+anything.</p>
+<p>A display of the description that is a curve
+(<code>eq_response</code>, <code>transfer_curve</code>) has a row of its
+own at the top of its section, above the controls: a frame, the basis
+word (<code>exact</code> or <code>modelled</code>) in its caption place,
+and the stroke once the host gives points
+(<code>omx_panel_view_set_curve</code>). The renderer computes no point
+and picks no axis: the axis is the display's <code>axis</code> word,
+read from the description (<code>PANEL_DISPLAY_AXES</code>, <a
+href="panel-layout.html">panel-layout.md</a> "Displays and their axis"),
+and a display with none, or with another word, refuses the description
+by name. The host's points are copied, ascending in x, and scaled to the
+frame, an <code>eq_response</code> (<code>log-frequency</code>) on a log
+frequency axis with the dB symmetric about 0 to the next 6 dB, a
+<code>transfer_curve</code> (<code>linear</code>) on linear dB with
+input and output on one span and the unity line. A
+<code>time_response</code> (<code>time</code>) (a delay's tap train, a
+reverb's decay envelope: the processing-view spec, amendment
+2026-09-16h) is drawn on a time axis in ms from 0 to the content's end
+and a level window from the floor, -60 dB, to 0 (raised to the next 6 dB
+when a level exceeds 0), with the 0 dB line as the reference: its
+envelope is the display's curve (x in ms, y in dB) and its stems are
+<code>omx_panel_view_set_stems</code>, one per tap from the floor to its
+level, dimmed by its shade and with its leg letter above; each array is
+drawn when the host sets it. A display with no points draws the frame
+and the word alone. <code>omx_panel_view_set_marks</code> gives an
+<code>eq_response</code> its marks, one per band a planter owns
+(frequency, depth, the planter's letter): a disc on the curve and the
+letter above it; the renderer infers none. The state file's
+<code>"marks"</code> is
+<code>{"&lt;display index&gt;": [{"freq", "depth", "letter"}]}</code>.</p>
+<p><code>omx_panel_view_set_spectrum</code> gives an
+<code>eq_response</code> a measured spectrum in the console's tap modes
+(<code>omx_panel_tap_mode_t</code>): the bands' centres; PRE's levels
+(what the processor is given) and POST's (what it gives) in dBFS, each
+where the mode shows it (<code>-INFINITY</code> is silence, drawn as
+nothing; a tap the mode hides may be NULL); the filled tap's peaks; the
+mode; the delta switch; and the level window the host declares, with a
+graticule line every <code>grid_db</code>. While one is set the display
+is drawn on the console analyser's axes, as its line mode draws them:
+the log frequency axis the bands and the curve share; ONE dB graticule,
+the level window's, labelled. PRE or POST alone is its trace's area to
+the foot in the meter gradient (red at the top, amber at 0.18, green
+from 0.5 down) at 0.34 and the trace; BOTH fills POST so and draws PRE
+as a dim reference line (the dim ink at 0.7, thinner); with the delta
+(BOTH only) the two are full-strength lines with no area, PRE in the dim
+ink and POST in the accent, and over them each wedge of omx-dsp's
+<code>omx_rta_band_delta</code> (the deadband
+<code>RTA_DELTA_DEADBAND_DB</code>, the sign, the strength against the
+EQ's gain limit) in the <code>--eq-delta-boost</code> or
+<code>--eq-delta-cut</code> role at 45 % to 90 % with its strength. A
+clip tick stands over each band whose peak reaches the top of the
+window; then the curve, a gain, parked with 0 dB at the window's middle,
+and its marks on the same axis. <code>n == 0</code> clears it and the
+display returns to its own curve axis, exactly. The parity test
+(<code>renderer/test/spectrum.test.mjs</code>) holds the strokes and the
+graticule within 1 px of the console's own scene for the same bands and
+curve, PRE's dim line on the console's, and a wedge on each of the
+console's and nowhere else
+(<code>test/fixtures/rta/console-scene.json</code>, made by
+<code>tools/rta-console-reference.mjs</code> from a console checkout).
+The state file's <code>"spectrum"</code> is
+<code>{"&lt;display index&gt;": {"hz", "pre", "post", "peak", "mode", "delta", "dbMin", "dbMax", "gridDb"}}</code>,
+<code>"mode"</code> one of <code>"pre"</code>, <code>"post"</code> and
+<code>"both"</code>, a tap left out for none and a null level for
+silence. This signature replaces one that took a single tap's levels, so
+the shared library's soname is <code>libomx-panel-render.so.1</code> (it
+was <code>.so.0</code>).</p>
+<p>The parity of a surface that draws with another rasteriser is held in
+<code>renderer/test/harness.mjs</code>: <code>strokeParity</code> (every
+stroke pixel of the curve layer within 1 px for the console, 2 px for
+Tk, of the other's, both ways), <code>barHeights</code> and
+<code>barParity</code> (heights within a pixel, count, order and labels
+equal as text). The state file of <code>omx-panel-render</code> gives
+them as
+<code>"curves": {"&lt;display index&gt;": {"x": [...], "y": [...]}}</code>.</p>
+<h2 id="the-c-api">The C API</h2>
+<p><code>renderer/include/omx_panel_render.h</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>omx_panel_view_t <span class="op">*</span>omx_panel_view_create<span class="op">(</span><span class="dt">const</span> omx_panel_sources_t <span class="op">*</span>sources<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>omx_panel_view_t <span class="op">*</span>omx_panel_view_create_from_files<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>description_path<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>data_dir<span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                                                   <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_view_destroy<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">);</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* a gesture word&#39;s name as schema/gestures.json spells it, for a host that is not JavaScript (#23) */</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_panel_word_name<span class="op">(</span>omx_panel_word_t word<span class="op">);</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">uint32_t</span> omx_panel_view_count<span class="op">(</span><span class="dt">const</span> omx_panel_view_t <span class="op">*</span>view<span class="op">);</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int32_t</span> omx_panel_view_find<span class="op">(</span><span class="dt">const</span> omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>symbol<span class="op">);</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_view_set_title<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>brand<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_view_set_head<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">bool</span> shown<span class="op">);</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_set_value<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uint32_t</span> index<span class="op">,</span> <span class="dt">double</span> fraction<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_set_choice<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uint32_t</span> index<span class="op">,</span> <span class="dt">uint32_t</span> at<span class="op">,</span> <span class="dt">uint32_t</span> count<span class="op">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                               <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">);</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_set_integer<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>symbol<span class="op">,</span> <span class="dt">int64_t</span> value<span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_visible<span class="op">(</span><span class="dt">const</span> omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uint32_t</span> index<span class="op">);</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_control_rect<span class="op">(</span><span class="dt">const</span> omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uint32_t</span> width<span class="op">,</span> <span class="dt">uint32_t</span> height<span class="op">,</span> <span class="dt">double</span> scale<span class="op">,</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                                 <span class="dt">uint32_t</span> index<span class="op">,</span> <span class="dt">double</span> rect<span class="op">[</span><span class="dv">4</span><span class="op">]);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_view_natural_size<span class="op">(</span><span class="dt">const</span> omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uint32_t</span> <span class="op">*</span>width<span class="op">,</span> <span class="dt">uint32_t</span> <span class="op">*</span>height<span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_draw<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">const</span> omx_panel_buffer_t <span class="op">*</span>buffer<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_view_draw_dirty<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">const</span> omx_panel_buffer_t <span class="op">*</span>buffer<span class="op">,</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>                               omx_panel_rect_t <span class="op">*</span>rects<span class="op">,</span> <span class="dt">size_t</span> cap<span class="op">,</span> <span class="dt">size_t</span> <span class="op">*</span>count<span class="op">);</span></span></code></pre></div>
+<p>A view is made from four inputs held in memory: the description, the
+look, the geometry and the font bytes. <code>create_from_data</code>
+reads the description from memory (a plugin's own, generated into its
+binary) and the rest the same way; <code>create_from_files</code> reads
+them from a description file and omx-panel's tools directory (the
+installed <code>share/omx-panel/tools</code>, or the source tree's
+<code>tools/</code>). Nothing else is read from disk, so a plugin can
+embed the four and draw with no file at all.</p>
+<p>The library is built static (<code>libomx-panel-render.a</code>) and
+shared (<code>libomx-panel-render.so.1</code>), the shared one exporting
+the functions of the header and nothing else
+(<code>renderer/src/exports.map</code>, held to the header by
+<code>renderer/test/shared.test.mjs</code>): a surface that loads the
+renderer at run time, such as Zynthian's Tk panel through Python's
+ctypes, opens the shared one.</p>
+<p>The description a host draws is
+<code>omx-panel describe --layout</code>: the layout the one derivation
+made the description from, the family's displays included, a repeated
+group's sections merged into the one that carries its served
+<code>matrix</code>, in the shape this library reads.
+<code>omx-panel layout</code> alone lays out the declared panel and
+derives no display.</p>
+<p><code>omx_panel_view_draw</code> fills every pixel of the buffer,
+transparent where the panel does not reach. At the natural size times
+the scale the panel is drawn as laid out, its sections in one column.
+Any other buffer gets the number of controls a row and the number of
+columns its sections flow into that let the panel be drawn largest, and
+the panel is drawn at the scale that fits it in the buffer, in the
+top-left corner: smaller than the natural size it shrinks, larger it
+<strong>grows, up to <code>fill.maxScale</code></strong> of
+<code>tools/look/geometry.json</code> times the scale (owner ruling
+2026-11-28, Open-Mixer/omx-panel#309). A surface with room gets larger
+widgets, every one of them (knobs, switches, selectors, faders,
+displays, curves, meters, the text) by the one factor, so the skin's
+proportions stand and the controls read like the host's own (Zynthian's
+Tk controllers beside the panel); it never gets small widgets in a
+larger, empty enclosure. <code>maxScale</code> 2 draws a 48 px knob at
+most 96 px, about a Zynthian V5 controller's arc. A data set without
+<code>fill</code> grows nothing (the factor is 1), as before this
+rule.</p>
+<p><strong>Columns.</strong> A box wider than one column needs, whose
+height binds (a tall panel on a wide screen: omx-multiband, or
+omx-delay's Taps, on Zynthian's V5 layout), lets the sections flow into
+columns rather than leave the width empty. The sections keep their
+order, top to bottom and then left to right; each column is one section
+wide (every section of a face has the one width), with
+<code>sectionGap</code> between columns as between sections; the meters
+band flows after the last section, as one more. Of the splits into that
+many columns the one whose tallest column is shortest is taken, the
+later column the shorter at a tie. A layout is taken only when it draws
+the panel larger: at a tie the fewest columns win, then the most
+controls a row, so a panel drawn at its natural size (or at
+<code>maxScale</code>) keeps its one column, and the MOD GUI face
+(always the natural size, one column) is unchanged. The head spans the
+columns. Nothing is clipped: a column split only changes where a section
+stands, never what it holds. <em>Test:
+<code>renderer/test/columns.test.mjs</code>; the compact goldens are
+drawn with it.</em></p>
+<p>The buffer names its pixel format: RGBA or BGRA, each with its
+colours premultiplied by alpha (the default, what a compositor blends)
+or straight. The panel is drawn with straight alpha and premultiplied at
+the end, each channel times its alpha rounded to the nearest. A PNG
+holds straight alpha, so the command asks for straight when it writes
+one: the conversion is at the edge, never inside the drawing.</p>
+<p>A face has its head (the maker, the plugin's name, the accent rule
+and dot, <code>headH</code> of the geometry tall) unless the host calls
+<code>omx_panel_view_set_head(view, false)</code>: then there is none,
+the sections start at <code>pad</code> from the top and the face is
+<code>sectionTop - pad</code> shorter, so a host drawing one control per
+view (Zynthian's stock controller under the vintage look,
+Open-Mixer/zynthian-ui#70) gets the control, its label and its value and
+no empty head (#94). The command's state file says the same with
+<code>"head": false</code>. <em>Test:
+<code>renderer/test/headless.test.mjs</code>, held to a golden
+image.</em></p>
+<p><code>omx_panel_view_control_rect</code> gives a control's cell in a
+buffer of a given size and scale: what a pointer event will be
+hit-tested against.</p>
+<p>A control a declared panel shows only for certain values of another
+(the description's <code>visibleWhen</code> and <code>mask</code>,
+docs/panel-layout.md "Visibility") is shown while bit v of its mask is
+set, v the governing control's integer value: its come-up value
+(<code>visibleWhen.default</code>) until the host gives one with
+<code>omx_panel_view_set_integer</code>. A hidden control takes no cell,
+is not drawn and has no rect; a section it leaves with none takes no
+space, so the panel is drawn exactly as one without them.</p>
+<h2 id="dirty-rectangles">Dirty rectangles</h2>
+<p>A drag moves one control, and redrawing the whole panel for it costs
+14 to 25 ms at 1024 x 416 on a Raspberry Pi 5 (measured with 0.13.7),
+more than one display frame. <code>omx_panel_view_draw_dirty</code>
+draws into the buffer the last draw went into and repaints only what
+changed, then names the rectangles it repainted, so the host converts
+and blits only those.</p>
+<ul>
+<li><strong>What marks a rectangle.</strong> The view remembers, for
+every element of the panel (the head, each section, each control's cell,
+each display, the meters band, each meter in it), the box it filled and
+a signature of every value its drawing reads: a control's reading and
+text, a selector's option, a meter's bar and marker, a display's points,
+stems, marks and spectrum, the title. An element whose signature or box
+changed is repainted, and its old box too where it moved (a control a
+governing value hid, the one that took its place). One changed control
+reports its cell and nothing else; nothing changed reports none.</li>
+<li><strong>The bleed.</strong> A rectangle is the element's box grown
+by what its pixels can reach beyond it (anti-aliased edges, a glyph's
+overhang, a mark's letter above its disc): 4 logical px, 8 for a display
+(<code>BLEED</code>, <code>BLEED_DISPLAY</code> in <code>view.c</code>).
+The same number decides which elements a repaint reaches, so a pixel an
+element drew is always repainted with it.</li>
+<li><strong>A repaint is a full draw of that rectangle.</strong> Each
+rectangle is cleared to transparent and the panel drawn into it through
+a clip, the elements that cannot reach it skipped, the others cut by the
+clip, the colours premultiplied at the end as a full draw does. Every
+byte outside the rectangles is left as the last draw left it, and the
+buffer equals a full draw of the same state byte for byte
+(<code>renderer/test/dirty.test.mjs</code>).</li>
+<li><strong>A full draw stands</strong> for the first frame, a buffer
+that is not the last draw's (another address, size, stride, scale or
+pixel format), a resize, and a panel whose overall size changed (a
+governing value that grew or shrank it): the whole buffer is drawn and
+reported as one rectangle. The look is read when the view is made, so it
+never changes under one. <code>omx_panel_view_draw</code> always draws
+the whole buffer, and a host that did not keep the last draw's bytes
+calls it.</li>
+<li><strong>A mark is held to the plot.</strong> A mark whose frequency
+or depth is off the axes sits on the plot's edge, so a display draws at
+most the letter over a mark's disc above its frame and
+<code>BLEED_DISPLAY</code> covers it.</li>
+<li><strong>Short of memory</strong> the view draws the whole buffer and
+reports it as one rectangle: the layout is the only allocation a dirty
+draw makes, and what the view keeps to compare is taken once, when a
+draw is remembered (<code>renderer/test/dirty_alloc.c</code> fails each
+in turn).</li>
+<li><strong>More changes than rectangles.</strong> Up to
+<code>cap</code> rectangles are written; past that the pair whose
+covering rectangle adds the least area is merged until <code>cap</code>
+remain, so a change is never dropped. Rectangles that meet are merged
+first.</li>
+</ul>
+<p><code>omx-panel-render --steps &lt;script.json&gt; --steps-out &lt;dir&gt;</code>
+is the test's front door: the view is drawn in full, then each state
+object of the script is applied and drawn dirty into the same buffer;
+per step it writes the buffer before, after, and a full draw of the same
+state by a view made anew, and prints the step's rectangles.</p>
+<h3 id="frame-budget">Frame budget</h3>
+<p>One drag frame at 1024 x 416 on the Raspberry Pi 5, covering the
+input, the draw, the conversion and the blit, has a p99 of at most 16.7
+ms, one frame of a 60 Hz display. The figure is declared once, in
+<code>schema/frame-budget.json</code>, and a host's measurement reads it
+from there instead of carrying its own (zynthian-ui's
+<code>tests/pi/blit_per_frame_on_the_pi.py</code>).</p>
+<p><code>make -C renderer bench DESC=&lt;layout.json&gt; [CONTROL=&lt;symbol&gt;]</code>
+(<code>renderer/bench/dirty_frame.c</code>) times the renderer's share
+of a drag frame: one control moved 1000 times, each frame drawn in full
+and dirty into buffers of the same 1024 x 416 px, p50, p99 and max of
+each, and the end buffers held equal. The budget's p99 also covers the
+host's conversion and blit, which this does not time.</p>
+<table>
+<thead>
+<tr class="header">
+<th>where</th>
+<th>draw</th>
+<th>p50</th>
+<th>p99</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x86_64, Fedora 44 container, <code>-O2</code>, the ZamComp panel,
+<code>thr</code> moved: 6720 of 425984 px</td>
+<td>full</td>
+<td>3.52 ms</td>
+<td>3.57 ms</td>
+<td>4.91 ms</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>dirty</td>
+<td>0.217 ms</td>
+<td>0.234 ms</td>
+<td>0.275 ms</td>
+</tr>
+<tr class="odd">
+<td>Raspberry Pi 5</td>
+<td></td>
+<td>owed: the Pi's lock (<code>/root/pi-busy</code>) was held when this
+was written</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="meters">Meters</h2>
+<p>The description's <code>meters</code> (docs/panel-layout.md,
+"Meters") that are no control of a section stand in a band below the
+sections: a frame captioned with the label, the range and its unit, a
+bar along the foot and a marker over it.
+<code>omx_panel_view_set_meter(view, index, value, elapsed)</code> gives
+a reading: the bar is the value over the description's range (a level
+from the foot, a gain reduction from 0 dB), the marker holds the peak
+(the deepest reduction) and falls by <code>elapsed</code> seconds at
+omx-dsp's rate (<code>fallDbPerSecond</code> of its
+<code>data/primitives/meter.json</code>, 18 dB/s), the same at any draw
+rate and on silence. The marker is omx-dsp's own view law,
+<code>omx_meter_view_step</code> of
+<code>&lt;omxdsp/mix/omx_meter_view.h&gt;</code> (header-only,
+omx-dsp-devel at or above 0.32.2, checked by the build), the meter's
+range standing for the scale; no number of the law is copied into the
+source, and the tests hold the drawn marker to omx-dsp's golden fall
+vectors. Until a reading is given only the frame stands, which is what
+the MOD GUI face draws.</p>
+<p>A meter whose description says <code>clip: true</code> has a clip
+word, drawn as a lamp at its frame's top right (<code>meterLamp</code>,
+8 px square in <code>tools/look/geometry.json</code>, 6 px in from the
+right and 4 px down; the caption is kept clear of it): dark (the frame's
+body) until a clip, lit in the meter red while the word is. The word is
+omx-dsp's view law, <code>omx_meter_view_clip</code> and
+<code>omx_meter_view_clip_clear</code>:
+<code>omx_panel_view_set_clip(view, index, clip)</code> gives a draw
+tick's clip (whether the source saw one since the last tick), the word
+stays lit across ticks until
+<code>omx_panel_view_clear_clip(view, index)</code> (the operator's
+gesture, or a reset), and
+<code>omx_panel_view_meter_clip(view, index)</code> reads it. A meter
+whose description declares no clip word has no lamp and its word is
+never lit, whatever its source says. The tests hold the lamp to
+omx-dsp's clip vector tick by tick
+(<code>renderer/test/meter-clip.test.mjs</code>).</p>
+<p>A meter whose description says <code>held: false</code> (its plugin
+holds nothing between reads) says so in its caption, after the range:
+the description's word <code>words.unheld</code>. The band's title is
+<code>words.meters</code>. Both are the panel's own words (PANEL_LABELS,
+docs/panel-layout.md "Words"), served by the description with their
+keys: the renderer spells neither, and a description that draws one
+without serving it is refused by name.</p>
+<p><code>renderer/test/meter-surfaces.mjs</code> draws one recorded
+stream (<code>test/fixtures/meters/meters.stream.json</code>, 80 ticks
+at about 20 Hz) on three surfaces and measures each from its pixels: the
+renderer; the MOD GUI's own template and stylesheet in Chromium, each
+frame given a bar and a marker through omx-dsp's TypeScript twin (the
+MOD GUI has no live meter yet); and a Tk canvas through a Python copy of
+the law read against omx-dsp's vectors. Every bar end, marker and frame
+edge is held within 1 px of the renderer's in the browser and 2 px in Tk
+(<code>xvfb-run -a node renderer/test/meter-surfaces.mjs</code>; CI's
+<code>meter-surfaces</code> job). The stream's ticks carry clips and
+clears too: each surface lights its lamps by the clip word (the
+browser's lamp the MOD GUI template's own, its <code>omx-clip-lit</code>
+class set; Tk's through a Python copy read against omx-dsp's clip
+vector), and at every tick each meter's lamp must be lit or dark exactly
+as the renderer's, its four edges within the same 1 and 2 px; the
+loudness meter, which has no clip word, reports clips and lights nothing
+on any surface. <code>--look vintage</code> runs the same stream in the
+look every bundle wears by default (CI's second step): the MOD GUI there
+shows its needle dials, so the browser leg holds each dial's clip lamp
+(docs/modgui.md, "The clip lamp on a dial") to the renderer's, lit or
+dark at every tick and its edges within 1 px of its face's place, counts
+one lamp on each dial whose meter has a clip word and none on the
+others, and has no bar, marker or frame to compare; the renderer and Tk
+draw their frames as in every look. The command's state takes
+<code>"meters": {"&lt;symbol&gt;": [{"value", "elapsed", "clip", "clear"}, ...]}</code>,
+one entry for each draw tick: <code>clear</code> true clears the clip
+word first, then <code>clip</code> true is a clip since the last tick; a
+<code>clip</code> or <code>clear</code> that is not true or false is
+refused.</p>
+<h2 id="input">Input</h2>
+<p>The renderer answers input with the one gesture vocabulary
+(<code>docs/panel-gestures.md</code>, one-panel spec 7.8). An event
+(<code>omx_panel_event_t</code>: a pointer press, move or release, a
+wheel notch, an encoder detent, a key) goes to
+<code>omx_panel_view_input</code>, which writes the controls it changed
+(their fraction along the travel and their value in the control's own
+unit) and answers the gesture it touched: its word (<code>drag</code>,
+<code>fine</code>, <code>step</code>, <code>second</code>,
+<code>reset</code>, <code>more</code>, <code>select</code>,
+<code>toggle</code>, <code>paint</code>), its id (one id is one undo
+entry), where it began and ended, how long its value text stays clear of
+the finger, and the refusal by name when the event was refused.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>omx_panel_view_set_surface<span class="op">(</span>view<span class="op">,</span> width<span class="op">,</span> height<span class="op">,</span> scale<span class="op">);</span>          <span class="co">// the box the panel is laid out in</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>omx_panel_view_set_travel<span class="op">(</span>view<span class="op">,</span> i<span class="op">,</span> <span class="op">&amp;(</span>omx_panel_travel_t<span class="op">){...});</span>  <span class="co">// the control&#39;s unit; the layout carries none</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>omx_panel_view_set_handle<span class="op">(</span>view<span class="op">,</span> f<span class="op">,</span> g<span class="op">,</span> q<span class="op">,</span> target<span class="op">,</span> plot<span class="op">);</span>          <span class="co">// a curve handle bound by roles</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>omx_panel_event_t e <span class="op">=</span> <span class="op">{</span> <span class="op">.</span>t_ms <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> <span class="op">.</span>kind <span class="op">=</span> OMX_PANEL_EVENT_DOWN<span class="op">,</span> <span class="op">.</span>pointer <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> <span class="op">.</span>x <span class="op">=</span> <span class="dv">40</span><span class="op">,</span> <span class="op">.</span>y <span class="op">=</span> <span class="dv">90</span> <span class="op">};</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>omx_panel_change_t changed<span class="op">[</span><span class="dv">8</span><span class="op">];</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>omx_panel_answer_t a<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> n <span class="op">=</span> omx_panel_view_input<span class="op">(</span>view<span class="op">,</span> <span class="op">&amp;</span>e<span class="op">,</span> changed<span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="op">&amp;</span>a<span class="op">);</span>       <span class="co">// n controls changed; a.word, a.gesture, a.begin_ms, a.end_ms</span></span></code></pre></div>
+<p>The renderer keeps no timing, threshold or table cell of its own: it
+reads <code>schema/gestures.json</code> (given in
+<code>omx_panel_sources_t.gestures_json</code>;
+<code>omx_panel_view_create_from_files</code> finds it at
+<code>&lt;data dir&gt;/../schema/gestures.json</code>, which is the
+source tree's, <code>dist/</code>'s and an install's layout, else
+<code>&lt;data dir&gt;/gestures.json</code>). A view with none draws as
+before and refuses every input by name
+(<code>OMX_PANEL_REFUSED_NO_TABLE</code>). A surface's own timings go
+through <code>omx_panel_view_set_timing</code>: the safety hold may be
+lengthened and is refused below the declared floor, and so is any name
+or time the declaration does not have.</p>
+<p>Positions are the layout's logical px. A control takes presses on its
+cell; a fader and the bars of a bar group on their track (a bar's column
+is the cell's width), and a drag over a fader's whole travel is the
+cap's travel (<code>omx_panel_view_target_rect</code> gives both). A
+section's bar group is one target: a drag that leaves the pressed bar's
+column paints. The renderer draws no curve handle, so the surface places
+one (<code>omx_panel_view_set_handle</code>: the three controls its
+roles bind, its target and the plot's size). A control that is read-only
+(a meter, a display, a curve, or one the host marks) takes no gesture,
+and a control belongs to the pointer that pressed it, or to a stepper
+through the claim after a step; a later press is refused. The host's
+read-back (<code>omx_panel_view_set_value</code>) replaces the value a
+gesture drew.</p>
+<p><code>omx-panel-render --input &lt;script.json&gt;</code> runs a
+script of events through a view and prints what the renderer answered
+(the header of <code>renderer/src/cli.c</code> has the script's words).
+<code>renderer/test/input.test.mjs</code> runs the scripted gestures of
+the 7.5 fixtures (<code>fixtures/gestures/scripts.json</code>) through
+it, retargeted onto the renderer's own cells, and holds the values
+within one declared step of <code>tools/gestures.mjs</code>, reset and
+tap exact, the words, the counts and the begin and end equal; each guard
+has its sabotage arm there.</p>
+<h3 id="the-gesture-unit">The gesture unit</h3>
+<p>The arithmetic of every gesture is one C unit,
+<code>renderer/src/gesture.c</code>, built into
+<code>libomx-panel-render</code>: drag past 10 px (dead travel), fine at
+0.3, step (declared, else 1%; coarse is 5), second (a handle's Q), reset
+to the declared default, more and select (never a value), toggle on
+release inside, painting across a bar group (columns jumped over are
+interpolated, one gesture id per sweep), ownership and the claim, the
+safety hold. <code>input.c</code> keeps only the renderer's mapping:
+which of the view's controls form a target, where each sits on the
+surface, and what a gesture changed in the controls; it hands the engine
+(<code>src/gesture.h</code>, internal) the targets and the event on
+every call.</p>
+<p>The same unit has a JSON door,
+<code>renderer/include/omx_panel_gesture.h</code>, three calls and no
+struct across them:
+<code>omx_gesture_open(gestures_json, settings_json)</code>,
+<code>omx_gesture_run(ctx, control_json, events_json, answer, cap)</code>
+and <code>omx_gesture_close(ctx)</code>. A run takes one control (the
+member the JavaScript reference's <code>runGesture</code> takes) and a
+script of events, replays it through a fresh engine and answers as JSON
+what <code>runGesture</code> answers. The ABI of the three is
+<code>renderer/abi/omx_panel_gesture.abi</code>, held to the header, the
+export map and the built library by
+<code>renderer/test/shared.test.mjs</code>.
+<code>tools/gestures.mjs</code> stays the JavaScript reference until it
+becomes the loader of this unit's WebAssembly build.</p>
+<p><code>renderer/test/gesture-c.test.mjs</code> runs the 20 shipped
+scripts (<code>fixtures/gestures/scripts.json</code>, the package's
+<code>./gestures/scripts.json</code>) through the C unit, through
+<code>renderer/test/gesture_driver.c</code>, and holds every answer
+EQUAL to <code>tools/gestures.mjs</code>'s: value, every gesture with
+its words and times, the undo ids, what was selected, every refusal with
+its code and words. So do 117 rules of
+<code>docs/panel-gestures.md</code> and 4500 seeded random controls and
+scripts. <code>renderer/test/gesture-c-sabotage.test.mjs</code> breaks
+51 rules in a copy of the source and watches each go red.</p>
+<p>Where the two references differ (each a finding of the first run,
+none reached by a shipped script; the first disappears when the JS loads
+this unit as wasm):</p>
+<ul>
+<li>A logarithmic travel's value agrees to a relative 1e-11, not bit for
+bit: <code>log</code> and <code>exp</code> are the platform's in C and
+V8's in JavaScript, and <code>exp(log(x))</code> doubles the last
+digit's difference. The shipped log-frequency scripts are exact.</li>
+<li>An integer travel rounds as JavaScript's <code>Math.round</code>
+does, exactly (<code>round()</code> then a negative half back up, and
+-0); the first C port used <code>round()</code>, which rounds a negative
+half away from zero, a behaviour fix with its test and arms.</li>
+<li>A wheel's or detent's notch count is a double in both (a fraction
+counts, 1e300 runs to the end), not an int32.</li>
+<li>Input neither reference can read is refused
+<code>GESTURE_BAD_INPUT</code> by both, in the same words
+(<code>tools/gestures.mjs</code> gained <code>validateInput</code> for
+it).</li>
+<li>A reset with no bar selected is refused
+<code>GESTURE_NO_DEFAULT</code> in both, in the same words
+(<code>null declares no default</code>); the refused gesture's id is
+spent in both.</li>
+<li>(A JS bug, for the wasm lane to retire with the JS: the reference
+throws on a move of the finger left of a pinch after the other lifted;
+the unit ignores that move.)</li>
+</ul>
+<p>Still to come: redrawing only what changed.</p>
+<p><code>renderer/build/omx-panel-render</code> is the library's front
+door for tests and tools: it draws a description with a state file (the
+title, each control's reading and the governing values,
+<code>integers</code>) into a raw buffer or a PNG.</p>
+<h2 id="one-layout-two-rasterisers">One layout, two rasterisers</h2>
+<p>Every buffer is drawn by one CPU rasteriser; a window is drawn by
+NanoVG on OpenGL through pugl. Both take the layout, the widget code and
+where every line of text is cut from the same place
+(<code>renderer/src/view.c</code>): the widgets draw through a table of
+four primitives (<code>renderer/src/draw.h</code>: a rounded rectangle,
+a disc, a round-capped segment, a line of text), and each rasteriser
+fills that table once. What differs is only how a shape becomes
+pixels.</p>
+<p>The buffer needs its own rasteriser. NanoVG has no CPU backend,
+OpenGL output changes with the driver, and a host-embedded inline view,
+the console's copy of a view and the image tests all need the same
+pixels on every machine, with or without a GPU. The CPU rasteriser gives
+that: shapes are filled by coverage over 4 x 4 samples a pixel,
+coordinates snapped to 1/16 px, rounding half up, text from the TrueType
+outlines. A full redraw of ZamComp's 552 x 382 panel takes about 3.5 ms
+at scale 1 and 11 ms at scale 2 on a laptop core.</p>
+<p>A window takes the GPU when there is one. NanoVG draws the same
+primitives antialiased on OpenGL 3.3; on a machine with no GPU, Mesa's
+software OpenGL draws them.</p>
+<p>The CPU rasteriser is the MOD GUI generator's,
+<code>tools/raster.mjs</code>, carried to C operation for operation (and
+<code>tools/font.mjs</code> with it), built with
+<code>-ffp-contract=off</code>, since a fused multiply-add rounds
+differently. So the buffer is the MOD GUI face pixel for pixel:
+<code>renderer/test/parity.test.mjs</code> holds it equal to
+<code>modgui-gen.mjs</code>'s face at three scales and to the committed
+MOD GUI screenshot. The MOD GUI's images can then come from the
+renderer, and <code>tools/raster.mjs</code>'s shapes and
+<code>modgui-gen.mjs</code>'s drawing go away.</p>
+<h3 id="the-rules-both-languages-apply">The rules both languages
+apply</h3>
+<p>Helpers that exist in the JavaScript tools and again in the C
+renderer split in two (#76). A helper that encodes a RULE, a number both
+sides must agree on, is held by a shared vector, one JSON file both
+suites read; pure mechanics stay per language and are held by the
+drawing itself.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>JavaScript</th>
+<th>C</th>
+<th>Held by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The visible columns (docs/group-model.md L7)</td>
+<td><code>visibleColumns</code> (tools/group-model.mjs)</td>
+<td><code>omx_panel_view_visible_columns</code></td>
+<td><code>test/fixtures/group-model/visible-columns.json</code></td>
+</tr>
+<tr class="even">
+<td>The drawn heads under a count (L6: every edge, the first
+<code>count</code> instances)</td>
+<td><code>drawnHeads</code></td>
+<td><code>visible_heads</code> (view.c)</td>
+<td>the same vector, its <code>count</code> entries, set as a host sets
+it (the state's <code>integers</code>)</td>
+</tr>
+<tr class="odd">
+<td>A governed control shown at a value (docs/panel-layout.md
+"Visibility": the mask's bit, 0..63)</td>
+<td><code>visibilityMask</code>, <code>isVisible</code>
+(tools/panel-description.mjs)</td>
+<td><code>shown</code> (view.c)</td>
+<td><code>test/fixtures/rules/visible-when.json</code></td>
+</tr>
+<tr class="even">
+<td>Every gesture word, timing and refusal (docs/panel-gestures.md)</td>
+<td><code>runGesture</code> (tools/gestures.mjs)</td>
+<td><code>omx_gesture_run</code> (gesture.c)</td>
+<td><code>renderer/test/gesture-c.test.mjs</code>: the shipped scripts,
+the rules and a seeded fuzz, each answer equal</td>
+</tr>
+</tbody>
+</table>
+<p>Mechanics with no number of their own (a rectangle's arithmetic, the
+grid of a section, cutting a label to its cell) stay per language: the C
+rasteriser is the MOD GUI generator's carried operation for operation,
+and <code>renderer/test/parity.test.mjs</code> holds the two faces equal
+pixel for pixel, so a mechanic that drifts is red there. Each vector's
+readers are sabotage-checked: a C <code>shown</code> that reads bit 64,
+a <code>visible_heads</code> or <code>drawnHeads</code> that keeps one
+instance past the count, a <code>visibilityMask</code> that sets the bit
+after each value, each turns its vector red.</p>
+<h3 id="the-window">The window</h3>
+<p><code>renderer/include/omx_panel_window.h</code>, built with
+<code>WINDOW=1</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>omx_panel_window_t <span class="op">*</span>omx_panel_window_create<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uintptr_t</span> parent<span class="op">,</span> <span class="dt">double</span> scale<span class="op">,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                            <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_window_show<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">);</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_window_hide<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_window_redraw<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_window_idle<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">);</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> omx_panel_window_read<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">,</span> <span class="dt">const</span> omx_panel_buffer_t <span class="op">*</span>buffer<span class="op">);</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_panel_window_destroy<span class="op">(</span>omx_panel_window_t <span class="op">*</span>window<span class="op">);</span></span></code></pre></div>
+<p>A window is embedded in <code>parent</code> (an X11 window, as CLAP's
+<code>clap_window</code> and LV2's <code>ui:parent</code> give it) or
+opens on its own when there is none. With no display (neither
+<code>DISPLAY</code> nor <code>WAYLAND_DISPLAY</code>), create refuses
+by name instead of failing later. <code>read</code> reads the window's
+next frame back into a buffer, for a test or a screenshot. A build
+without <code>WINDOW=1</code> links no window system: the buffer path, a
+plugin's inline view and a headless worker pay for nothing they do not
+use.</p>
+<p>A window is held to the buffer by structure, not by pixel
+(<code>renderer/test/window.test.mjs</code>, run under Xvfb). Both must
+have the same size. In every control's cell, the accent (a fader's line,
+a switch, a meter's fill) must be in the same place within 1 px and of
+about the same amount. The text in the cell must cover the same extent
+within 2 px. Block by block, the image must have the same mean colour,
+within 20 in a channel for 97 in 100 blocks.</p>
+<p>A window takes the pointer, the wheel and the keys the gesture
+vocabulary reads: <code>omx_panel_window_set_input</code> hands each, in
+the panel's logical px, to a function the caller gives (a left press,
+move and release; a scroll step; Backspace and the arrows), and the
+window redraws after it. The binding of those events to a plugin's
+parameters is the ui library's (<code>docs/plugin-ui.md</code>).</p>
+<p>Next: Wayland when there is a desktop to prove it on, and redrawing
+only what changed.</p>
+<h2 id="a-picture-of-a-panel">A picture of a panel</h2>
+<p><code>omx-panel picture --descriptor &lt;file&gt; [--panel &lt;file&gt;] --png &lt;out.png&gt; [--stem &lt;name&gt;] [--scale S] [--style &lt;style&gt;]</code>
+(<code>tools/panel-picture.mjs</code>) draws a plugin's panel from its
+declaration alone, for a document that shows it: the layout
+<code>omx-panel describe --layout</code> derives from the descriptor and
+the declared panel, the host's side every control at its declared
+default with the text the MOD GUI face writes for it and the static
+curves the face draws (<code>defaultState</code>, the same host side the
+golden images are drawn with), drawn by this renderer into a PNG. No
+host runs and nothing is screenshotted or drawn by hand. The renderer is
+<code>$OMX_PANEL_RENDER</code>, else <code>omx-panel-render</code> on
+the path; the look is <code>tools/look.json</code> in its default style
+unless <code>--style</code> names another of its <code>looks</code>. It
+prints <code>&lt;width&gt; &lt;height&gt;</code>; a descriptor the
+derivation refuses draws nothing and exits 1, naming the refusal.</p>
+<p>The same two files draw the same bytes, and a declaration that
+changes what is drawn (a section's label, a control taken off the panel)
+draws another picture: <code>renderer/test/picture.test.mjs</code> holds
+both, and holds the picture of the served omx-delay to the renderer's
+own drawing of the same layout and state, pixel for pixel. omx-plugins'
+<code>make panel-images</code> draws every plugin's documentation
+picture this way.</p>
+<h2 id="dependencies">Dependencies</h2>
+<table>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>Used for</th>
+<th>Fedora 45</th>
+<th>Debian trixie</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cJSON</td>
+<td>reading the description, the look and the geometry</td>
+<td><code>cjson-devel</code></td>
+<td><code>libcjson-dev</code></td>
+<td>MIT</td>
+</tr>
+<tr class="even">
+<td>omx-contract's C headers</td>
+<td>the standard widget names</td>
+<td><code>omx-contract-devel</code></td>
+<td><code>libomx-contract-dev</code></td>
+<td>GPL-3.0-or-later</td>
+</tr>
+<tr class="odd">
+<td>omx-dsp's meter view (&gt;= 0.32.2)</td>
+<td>the meter's marker, header-only</td>
+<td><code>omx-dsp-devel</code></td>
+<td><code>libomxdsp-dev</code></td>
+<td>GPL-3.0-or-later</td>
+</tr>
+<tr class="even">
+<td>libm</td>
+<td></td>
+<td>glibc</td>
+<td>libc6</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>pugl (window)</td>
+<td>the window and its events</td>
+<td><code>pugl-devel</code></td>
+<td><code>libpugl-dev</code></td>
+<td>ISC</td>
+</tr>
+<tr class="even">
+<td>NanoVG (window)</td>
+<td>drawing in the window</td>
+<td><code>nanovg-devel</code></td>
+<td><code>libnanovg-dev</code></td>
+<td>Zlib</td>
+</tr>
+<tr class="odd">
+<td>OpenGL (window)</td>
+<td>NanoVG's backend</td>
+<td><code>mesa-libGL-devel</code></td>
+<td><code>libgl-dev</code></td>
+<td>MIT</td>
+</tr>
+<tr class="even">
+<td>node (tests only)</td>
+<td>laying out the fixtures, the golden images, the parity with the MOD
+GUI</td>
+<td><code>nodejs</code></td>
+<td><code>nodejs</code></td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>Neither Fedora nor Debian packages pugl or NanoVG. The OpenMixer
+channel builds both from pinned commits, as RPM and DEB, for both
+architectures. The library itself needs only cJSON, omx-contract's
+headers, omx-dsp's meter view header and libm. All of these licences can
+be combined with this repository's GPL-3.0-or-later. The font, Inter, is
+under the SIL Open Font Licence, as the MOD GUI already ships it
+(<code>tools/fonts/Inter-LICENSE.txt</code>).</p>
+<p><strong>Ruled 2026-11-24 (#185, #186, #187).</strong> pugl and NanoVG
+are channel layers with floors, never <code>pinned-rpms</code>: each is
+published by the channel from Open-Mixer/.github's packaging
+(<code>packaging/pugl</code>, <code>packaging/nanovg</code>), built
+inside-out before omx-panel (the release chain's order gains the two
+rows ahead of omx-panel's), and read here by floor,
+<code>pugl-devel &gt;= 0.5.9^20261102</code> and
+<code>nanovg-devel &gt;= 0^20260219</code>, the versions those specs
+build. The <code>renderer-window</code> job installs them from the
+channel the day the channel serves them, and its
+<code>pinned-rpms</code> step goes. <code>libomx-panel-ui</code> is a
+binary package of omx-panel's own spec (<code>libomx-panel-ui</code> and
+<code>libomx-panel-ui-devel</code>, header <code>omx_panel_ui.h</code>),
+BuildRequires on those two floors, its own floor the plugin adapters
+declare; it is packaged with the library it ships (PR #184).</p>
+<h2 id="building-and-testing">Building and testing</h2>
+<pre><code>npm ci &amp;&amp; make                 # the tree the tests read: dist/
+make -C renderer               # renderer/build/: libomx-panel-render.a and .so.1, omx_panel_render.h, omx-panel-render.pc, omx-panel-render
+make -C renderer check         # the golden images, the pixel formats and the parity with the MOD GUI face
+make -C renderer WINDOW=1      # the window too: libomx-panel-window.a, omx_panel_window.h, omx-panel-window.pc
+xvfb-run -a make -C renderer WINDOW=1 check   # and the window held to the buffer
+make -C renderer install PREFIX=/usr DESTDIR=...</code></pre>
+<p>The tests lay out one of our plugins (omx-delay, a declared panel)
+and a third-party LV2 plugin (ZamComp, from its scan alone and under a
+declared panel). <code>renderer/test/golden.test.mjs</code> draws each
+at its natural size and at a compact 320 x 200 box, at scale 1 and 2,
+and holds them to <code>renderer/test/golden/</code>: a pixel may move
+by 2 in a channel, and at most one in a thousand further. The parity
+test holds every pixel exactly. After a change meant to move the pixels,
+<code>OMX_PANEL_RENDER_UPDATE=1 node --test test/golden.test.mjs</code>
+in <code>renderer/</code> rewrites the golden images; look at each
+before committing them.</p>
+</body>
+</html>
