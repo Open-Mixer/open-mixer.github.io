@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>One generic face from a kernel descriptor</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="one-generic-face-from-a-kernel-descriptor">One generic face from
+a kernel descriptor</h1>
+<p>Every effect kernel used to reach a host through a hand-written
+instance face, <code>include/omxdsp/fx/omx_&lt;k&gt;_instance.h</code>:
+its own struct, its own <code>resolve()</code> taking the kernel's
+controls one argument each, its own <code>run()</code>,
+<code>latency()</code> and readouts. The faces repeat one pattern, and
+each one needs its name in hand lists (the Makefile, the spec, debian,
+face-conformance, the docs). This page specifies what replaces them:
+each kernel publishes a <strong>descriptor</strong>, and <strong>one
+face</strong>, a single family of C functions, serves every kernel from
+it. No code is generated.</p>
+<h2 id="the-descriptor">The descriptor</h2>
+<p><code>struct omx_kernel_desc</code>
+(<code>include/omxdsp/omx_kernel_desc.h</code>) is data. A kernel's
+header returns its own descriptor (<code>omx_trim_desc()</code>,
+<code>omx_width_desc()</code>, <code>omx_clipper_desc()</code>), and
+<code>include/omxdsp/fx/omx_fx_kernels.h</code> names every kernel the
+face serves, the one list there is.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>What it holds</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name</code></td>
+<td>the kernel's name, <code>width</code></td>
+<td>the kernel file's name, <code>data/kernels/width.json</code></td>
+</tr>
+<tr class="even">
+<td><code>params[]</code>, <code>n_params</code></td>
+<td>one row per control, in the declared order</td>
+<td>the kernel file's <code>controls</code></td>
+</tr>
+<tr class="odd">
+<td><code>params[i].name</code></td>
+<td>the control's contract name, <code>pseudoMs</code></td>
+<td><code>controls[i].name</code></td>
+</tr>
+<tr class="even">
+<td><code>params[i].kind</code></td>
+<td><code>OMX_PARAM_TRAVEL</code> or <code>OMX_PARAM_CHOICE</code></td>
+<td><code>controls[i].kind</code></td>
+</tr>
+<tr class="odd">
+<td><code>params[i].min</code>, <code>max</code>, <code>def</code></td>
+<td>a travel's range and default in its user unit; a choice's first
+index (0), last index and default index</td>
+<td>the render of the kernel file, <code>omxdsp_definitions.h</code>
+(<code>OMX_WIDTH_PSEUDO_MS_RANGE_MIN</code>,
+<code>OMX_WIDTH_PSEUDOS_COUNT</code>,
+<code>OMX_WIDTH_PSEUDOS_DEFAULT</code>)</td>
+</tr>
+<tr class="even">
+<td><code>params[i].unit</code></td>
+<td>the PARAM_UNITS id, <code>"percent"</code>; <code>"none"</code> for
+a choice</td>
+<td>omx-contract's <code>OMX_PARAM_UNITS_*</code>
+(<code>omxcontract/omx_vocabulary.h</code>), the id whose symbol is the
+travel's <code>unit</code></td>
+</tr>
+<tr class="odd">
+<td><code>meters[]</code>, <code>n_meters</code></td>
+<td>one row per readout: name, PARAM_UNITS id, range</td>
+<td>the kernel file's <code>readouts</code></td>
+</tr>
+<tr class="even">
+<td><code>state_size</code></td>
+<td>the bytes of the kernel's state, owned by the caller</td>
+<td><code>sizeof</code> the kernel's state struct</td>
+</tr>
+<tr class="odd">
+<td><code>init</code></td>
+<td>binds the state to a rate; 1 when usable</td>
+<td>the kernel</td>
+</tr>
+<tr class="even">
+<td><code>set</code></td>
+<td>takes the resolved values, in the declared order, and the
+bypass</td>
+<td>the kernel</td>
+</tr>
+<tr class="odd">
+<td><code>process</code></td>
+<td>one block, both legs in place</td>
+<td>the kernel</td>
+</tr>
+<tr class="even">
+<td><code>clear</code></td>
+<td>silences the kernel's memory, keeping its values (may be null)</td>
+<td>the kernel</td>
+</tr>
+<tr class="odd">
+<td><code>latency</code></td>
+<td>the frames the kernel delays at its resolved values</td>
+<td>the kernel</td>
+</tr>
+<tr class="even">
+<td><code>meter</code></td>
+<td>reads one readout (null: no readouts)</td>
+<td>the kernel</td>
+</tr>
+</tbody>
+</table>
+<p>The ranges are the render's macros, never typed again. The check that
+the descriptor is its kernel file is
+<code>tools/face-descriptor-check.sh</code> (in
+<code>make checks</code>): every row's name, order, kind, range, default
+and unit, and every meter, against
+<code>data/kernels/&lt;k&gt;.json</code>, travels resolved through their
+<code>ref</code>s and units through omx-contract's PARAM_UNITS. A
+descriptor that drifts (two rows swapped, a default moved, a unit
+changed) is named, and its <code>--self-test</code> plants each of
+those.</p>
+<h2 id="the-faces-five-calls">The face's five calls</h2>
+<p><code>include/omxdsp/fx/omx_fx_face.h</code>, over a
+<code>struct omx_fx_face</code> the caller owns and a kernel state the
+caller owns (<code>state_size</code> bytes):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Call</th>
+<th>Thread</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>omx_fx_face_init(f, desc, state, sr)</code></td>
+<td>control</td>
+<td>zeroes the state, <code>init</code>s it at the rate, resolves every
+default, engaged; 0 when the kernel refuses the rate</td>
+</tr>
+<tr class="even">
+<td><code>omx_fx_face_resolve(f, bypass, values)</code></td>
+<td>audio</td>
+<td>each travel clamped into its range, a non-finite value reading as
+its default; each choice rounded to its index, one outside the set
+reading as its default; then <code>set</code></td>
+</tr>
+<tr class="odd">
+<td><code>omx_fx_face_run(f, in_l, in_r, out_l, out_r, n)</code></td>
+<td>audio</td>
+<td>copies in to out where they differ, then, engaged,
+<code>process</code> in place on out</td>
+</tr>
+<tr class="even">
+<td><code>omx_fx_face_clear(f)</code></td>
+<td>audio</td>
+<td><code>clear</code></td>
+</tr>
+<tr class="odd">
+<td><code>omx_fx_face_latency(f)</code></td>
+<td>audio</td>
+<td><code>latency</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>omx_fx_face_meter(f, i)</code> reads readout <code>i</code>. A
+null face, a face that is not ready and an empty block are refused the
+way every hand-written face refuses them: nothing is touched, or out
+holds in.</p>
+<p><strong>The cost</strong> is one call through a function pointer per
+block (<code>process</code>), and one per resolve (<code>set</code>):
+never one per sample. The face allocates nothing and takes no lock; its
+run is <code>@thread audio</code> and the real-time gate walks the
+kernels' functions through the descriptor's fields as a table
+(<code>make rt-gate-selfrun</code>).</p>
+<h2 id="what-stays-hand-written">What stays hand-written</h2>
+<p>The faces whose state is more than their parameters keep their own
+state I/O: <strong>hrp</strong>, <strong>fbs</strong> and
+<strong>convolution</strong>. An analysis engine's learned bands, a
+feedback suppressor's notch pool and a convolver's impulse response are
+state a parameter list cannot express, so a descriptor of values cannot
+carry them.</p>
+<h2 id="migration">Migration</h2>
+<p>Phase 1 (this change): the descriptor, the face, their tests, and the
+first batch, <strong>trim</strong>, <strong>width</strong> and
+<strong>clipper</strong>, the three smallest kernels whose state is
+their parameters. Each is proven twice: its existing golden digests
+(<code>test/golden/&lt;k&gt;_instance.sha256</code>) pass unchanged
+through the generic face
+(<code>test/fx/face_&lt;k&gt;_golden.test.c</code>), and the generic
+face gives the hand-written face's output bit for bit, meters and
+latency included, over hostile values, bypass edges and the nine oracle
+rates (<code>test/fx/face.test.c</code>).</p>
+<p>A hand-written face is removed, with every hand list that names it,
+once no consumer outside this library includes it. The first batch's
+three headers are still included by omx-plugins (its trim, width,
+clipper and channel-strip plugins and their oracles), so they stay,
+unchanged, until those plugins call the generic face; no header is kept
+as a forwarding wrapper. While both faces stand, each body lives once,
+in the kernel's header, and both faces call it: the clip's block and
+knee (<code>omx_clipper_block</code>, <code>omx_clipper_knee</code>) and
+the width's redesign (<code>omx_width_redesign</code>); the trim's one
+ramp is omx_ramp.h's.</p>
+<p>The later batches, smallest first, each a kernel whose state is its
+parameters:</p>
+<ol type="1">
+<li>tremolo, upward, glue, limiter, phaser</li>
+<li>chorus, flanger, rotary, transient, deesser, pitch</li>
+<li>gate, spring, tone, loudlevel, leveler, mbcomp, balancer</li>
+<li>doubler, suboct, drive, plosive, delay, reverb</li>
+<li>dyneq, comp, geq, eq (the counted controls: a band's row taken once
+per band)</li>
+<li>align and idelay, written straight against the descriptor (no
+hand-written face first). Done (omx-dsp#185):
+<code>omx_align_desc()</code> and <code>omx_idelay_desc()</code>, served
+by <code>omx_fx_kernels.h</code>. With no hand-written twin,
+<code>test/fx/face.test.c</code> holds the face to the kernel itself,
+driven from its own calls, and <code>test/fx/face_align.test.c</code>
+and <code>test/fx/face_idelay.test.c</code> carry the kernels' closed
+forms through the face (a unit impulse exactly D samples late at exactly
+1, at the nine oracle rates). <code>tools/face-conformance.sh</code>
+requires both kernels to have a face, of either kind.</li>
+</ol>
+<p>Each batch removes its faces and their hand-list rows once their
+outside consumers call the generic face.</p>
+</body>
+</html>

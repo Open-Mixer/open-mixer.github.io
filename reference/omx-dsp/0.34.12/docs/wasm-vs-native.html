@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The curve function as WebAssembly against the native
+build</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-curve-function-as-webassembly-against-the-native-build">The
+curve function as WebAssembly against the native build</h1>
+<p>One C source (<code>omx_curve_json.h</code>) is compiled twice:
+natively against glibc, and to WebAssembly with clang and wasi-libc
+(<code>tools/wasm-build.sh</code>), whose libm is musl's. Both are held
+to the same closed-form vectors (<code>vectors/curve-points.json</code>,
+<code>make curve-vectors-wasm</code>) within each row's own tolerance,
+and both pass. Where the two doors are put against each other the
+doubles are not always the same: the difference is REPORTED here and by
+<code>node test/curve-vectors.mjs --native ... --wasm ... --report</code>,
+and no tolerance was widened to absorb it.</p>
+<h2
+id="what-differs-measured-2026-11-17-clang-2218-wasi-libc-34-glibc-of-fedora-44">What
+differs (measured 2026-11-17, clang 22.1.8, wasi-libc 34, glibc of
+Fedora 44)</h2>
+<ul>
+<li>The transfer curves (dynamics, de-esser, limiter, gate), the delay's
+x, the notch floor and every refusal: identical, bit for bit. They use
+no libm call, or one (<code>log10</code>, <code>pow</code> in the
+delay's levels: 1 ulp on one stem).</li>
+<li>The EQ rows (head filters, bell, notch): 68 of 504 numbers differ,
+by at most 3.5e-14 dB in absolute terms. The ulp counts are large (up to
+3e11) only where the answer is a cancellation near 0 dB; the same gap is
+1 ulp where the answer is around 1 dB. The cause is <code>cos</code>,
+<code>sin</code>, <code>exp</code> and <code>pow</code> of musl against
+glibc inside the biquad design and the magnitude.</li>
+<li>The wide agreement grid of <code>ts/test/agreement.test.mjs</code>
+(the module against the native oracle at the nine oracle rates) measures
+the largest gaps: EQ 2.6e-12 dB, the drive's shaper 3.8e-5 dB (float
+<code>tanhf</code>/<code>expf</code> of musl against glibc, within the
+float step the drive is held to), the time response 9e-13. Each is
+inside the bound its row declares in
+<code>ts/test/tolerances.mjs</code>, which are the bounds the TypeScript
+twin was held to; none was changed.</li>
+</ul>
+<p>A change of the toolchain that moves these numbers is a finding to
+read here, not a tolerance to widen.</p>
+<h2 id="what-it-costs-against-the-typescript-twin-it-replaced">What it
+costs, against the TypeScript twin it replaced</h2>
+<p>Run as <code>tools/curve-bench.sh --reps 1000</code> (the
+<code>--reps</code> default of <code>tools/curve-bench.mjs</code> is
+300; the wrapper passes the flag through). It builds the twin from the
+commit before its deletion and puts the shared vectors' 22 requests to
+each door 1000 times, every door in its own process (Node 22, one core,
+Fedora 44, the module built in a debian trixie container):</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>median per call</th>
+<th>p99 per call</th>
+<th>load</th>
+<th>peak resident set over a bare Node's</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WebAssembly <code>curvePoints</code> (JSON in, JSON out)</td>
+<td>4.2 us</td>
+<td>22.5 us</td>
+<td>0.15 ms (first 1.0 ms), 92 080 bytes</td>
+<td>+30.5 MB</td>
+</tr>
+<tr class="even">
+<td>WebAssembly <code>pointsJson</code> (the C call on text)</td>
+<td>2.3 us</td>
+<td>25.9 us</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>the TypeScript twin</td>
+<td>0.41 us</td>
+<td>16.3 us</td>
+<td>6.7 ms (first import)</td>
+<td>+21.4 MB</td>
+</tr>
+</tbody>
+</table>
+<p>The module answers a curve about ten times slower at the median than
+the twin did, and costs about 9 MB more of resident memory: each call is
+a JSON document in and out, and the twin was a JIT-compiled loop. A
+curve is drawn on a control change, a few microseconds against a frame
+of 16 ms; it loads in a fifth of the time. Against the twin its answers
+are 21.7 ulp of max(|v|, 1) apart at the largest, 3.6e-12 dB absolute,
+over 488 numbers (the twin's own bounds are in
+<code>ts/test/tolerances.mjs</code>). Run to run the medians move by a
+few percent. <code>node tools/curve-bench.mjs --json</code> prints the
+same as data.</p>
+</body>
+</html>

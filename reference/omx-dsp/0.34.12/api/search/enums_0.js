@@ -1,0 +1,28 @@
+var searchData=
+[
+  ['omx_5falign_5farrival_0',['omx_align_arrival',['../omx__align__fit_8h.html#ad8847b16ce403ddcf972f366509c6398',1,'omx_align_fit.h']]],
+  ['omx_5fanalysis_5frefusal_1',['omx_analysis_refusal',['../omx__align__fit_8h.html#ae19e8853d4ebc1d701299ac1f8c57e09',1,'omx_align_fit.h']]],
+  ['omx_5fbus_5fsum_5fwidth_2',['omx_bus_sum_width',['../omx__bus__sum_8h.html#ad6cdc3834a590d5f4b1d80f6c953ed71',1,'omx_bus_sum.h']]],
+  ['omx_5fcurve_5fcode_3',['omx_curve_code',['../omx__curve_8h.html#a2f1d2d72ee8eb3dc7b1a97b23d045057',1,'omx_curve.h']]],
+  ['omx_5fdeess_5fmode_4',['omx_deess_mode',['../omx__deesser_8h.html#a1eb30281aa88675da85f2043450c3407',1,'omx_deesser.h']]],
+  ['omx_5fdrive_5fband_5',['omx_drive_band',['../omx__drive_8h.html#a6d2ee006d769e64e33bd0f5253fbc98b',1,'omx_drive.h']]],
+  ['omx_5fdrive_5fcurve_6',['omx_drive_curve',['../omx__drive_8h.html#a3bc0af2309a81de9596752444723afae',1,'omx_drive.h']]],
+  ['omx_5feq_5fkind_7',['omx_eq_kind',['../omx__eq__design_8h.html#a201df7e21ba4762bafe85855507bb161',1,'omx_eq_design.h']]],
+  ['omx_5feq_5flv2_5fslope_8',['omx_eq_lv2_slope',['../omx__eq__instance_8h.html#a5dc56e5cf205c4070c6e868be9b2dca3',1,'omx_eq_instance.h']]],
+  ['omx_5feq_5flv2_5ftype_9',['omx_eq_lv2_type',['../omx__eq__instance_8h.html#aa11b8c80032106a065fc9ce63b2f9462',1,'omx_eq_instance.h']]],
+  ['omx_5ffdelay_5fcode_10',['omx_fdelay_code',['../omx__fdelay_8h.html#a61213f1ad5982ba16d45f676e22bc884',1,'omx_fdelay.h']]],
+  ['omx_5ffilter_5fresponse_11',['omx_filter_response',['../omx__eq__design_8h.html#afa5ea47be450f3d39703d2933018f310',1,'omx_eq_design.h']]],
+  ['omx_5ffx_5fdelay_5fmode_12',['omx_fx_delay_mode',['../omx__delay_8h.html#a7fe7e8258f05b82e5ea040dac0e731e2',1,'omx_delay.h']]],
+  ['omx_5fgeq_5fmode_13',['omx_geq_mode',['../omx__geq__instance_8h.html#ada3d1d4305c123ad6c68f24d7579bc40',1,'omx_geq_instance.h']]],
+  ['omx_5fpan_5fslev_14',['omx_pan_slev',['../omx__pan__law_8h.html#ac904c154574ed8877e617eaf5a08948d',1,'omx_pan_law.h']]],
+  ['omx_5fparam_5fkind_15',['omx_param_kind',['../omx__kernel__desc_8h.html#a59703aae12d414691239abbbea2d7bf8',1,'omx_kernel_desc.h']]],
+  ['omx_5freverb_5falgo_16',['omx_reverb_algo',['../omx__reverb_8h.html#a04760acbf9bb8e5e02decaf8960a015c',1,'omx_reverb.h']]],
+  ['omx_5frotary_5fspeed_17',['omx_rotary_speed',['../omx__rotary_8h.html#accc1c6ee6d7776ff86499890a9c1f575',1,'omx_rotary.h']]],
+  ['omx_5ftremolo_5fmode_18',['omx_tremolo_mode',['../omx__tremolo_8h.html#a819561d3d9601cb9185b90a9917809ac',1,'omx_tremolo.h']]],
+  ['omx_5fvelocity_5fcurve_19',['omx_velocity_curve',['../omx__note__map_8h.html#a500d92c1009acc705e2ed4c1aea7d230',1,'omx_note_map.h']]],
+  ['omx_5fwidth_5fpseudo_20',['omx_width_pseudo',['../omx__width_8h.html#a6f634852bd42fa38724bde8a42564a29',1,'omx_width.h']]],
+  ['omx_5fxover_5fstatus_21',['omx_xover_status',['../omx__xover_8h.html#a0583827922d93b5144f0349f03f876f6',1,'omx_xover.h']]],
+  ['omxfbsaction_22',['OmxFbsAction',['../omx__fbs__place_8h.html#ab03c97bb6fc21ca653c8c5c0270508e3',1,'omx_fbs_place.h']]],
+  ['omxfbspool_23',['OmxFbsPool',['../omx__fbs__detect_8h.html#a7662beb2ed3e25f9e45085cba8f762a0',1,'omx_fbs_detect.h']]],
+  ['omxhrpfamily_24',['OmxHrpFamily',['../omx__hrp__correct_8h.html#a585567664b34d866f9532d1bbaf162da',1,'omx_hrp_correct.h']]]
+];

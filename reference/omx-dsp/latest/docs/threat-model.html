@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>omx-dsp: threat model</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Pau Aliagas -->
+
+<h1 id="omx-dsp-threat-model">omx-dsp: threat model</h1>
+<h2 id="what-it-is-and-where-it-runs">What it is and where it runs</h2>
+<p>omx-dsp is a C11 library (<code>-lm</code> only) of DSP primitives
+and effect kernels. It is not a daemon and opens no socket, file or
+device. It ships as headers under <code>include/omxdsp/</code> and three
+static archives (<code>libomxdsp.a</code>,
+<code>libomxdsp-contracts.a</code>, <code>libomxdsp-tsan.a</code>, see
+<code>docs/overview.md</code>); most code is <code>static inline</code>
+in the headers, and <code>src/</code> holds the analysis units and the
+oversampler. Consumers link it at build time: the OpenMixer engine and
+the omx LV2/CLAP plugins (<code>README.md</code>).</p>
+<p>Most of the code runs on a host's audio thread. Functions carry a
+<code>@thread audio</code>, <code>control</code> or <code>worker</code>
+tag. The library does no allocation, takes no lock and makes no system
+call: every buffer and state is owned by the caller
+(<code>omx_instance_bind()</code> in
+<code>include/omxdsp/fx/omx_instance_io.h</code>, "Allocates nothing";
+the rings of <code>omx_fdelay.h</code> are "allocated on insert, never
+here"). The analysis shells
+(<code>include/omxdsp/analysis/omx_hrp_lv2.h</code>,
+<code>omx_fbs_lv2.h</code>) split their work so FFTs and detectors run
+in the host's worker, never in <code>run()</code>. A grep of
+<code>include/</code> and <code>src/</code> finds no
+<code>malloc</code>, <code>free</code>, <code>fopen</code> or
+<code>pthread_</code> call.</p>
+<p>The devel package also installs two developer tools
+(<code>packaging/omx-dsp.spec</code>): <code>omx-dsp-copy-check</code>
+(<code>tools/omx-dsp-copy-check.sh</code>) and, in its own package,
+<code>omx-rt-gate</code> (<code>tools/rt-gate/omx-rt-gate.c</code>).
+Neither runs inside an audio program.</p>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>input</th>
+<th>who can write it</th>
+<th>trust</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control/port values (float, int, choice words, incl. NaN, ±Inf,
+denormals)</td>
+<td>any host or graph client driving a plugin or the engine</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Audio sample blocks (finite or any float word)</td>
+<td>any graph client or upstream plugin</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td>Sample rate passed to init or design</td>
+<td>the host</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Block length <code>n</code> and the buffer pointers</td>
+<td>the host, through the consumer's own glue</td>
+<td>trusted (caller contract)</td>
+</tr>
+<tr class="odd">
+<td>MIDI 1.0 channel messages (<code>omx_note_map_*</code>)</td>
+<td>any MIDI source the host routes in</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Note-map leg policy (key range, transpose, velocity curve)</td>
+<td>the controller or user of the consumer</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td>SRC rate pair (<code>omx_src_plan_of</code>)</td>
+<td>the host or the engine's configuration</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Delay order, ring size and delay word (<code>omx_fdelay.h</code>,
+<code>omx_idelay.h</code>)</td>
+<td>the consumer (ring) and any port (delay)</td>
+<td>ring: trusted; delay: untrusted</td>
+</tr>
+<tr class="odd">
+<td>EQ bank (up to 24 bands, kinds, gains, Q, frequencies)</td>
+<td>port values from a host or controller</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Mix-matrix entries (<code>omx_mixmatrix_sparse</code>, strip/output
+indices)</td>
+<td>the engine's routing code</td>
+<td>trusted (caller contract)</td>
+</tr>
+<tr class="odd">
+<td>Analysis inputs (sweeps, room captures, RTA frames, FBS/HRP
+shells)</td>
+<td>audio from the graph; parameters from a controller</td>
+<td>untrusted</td>
+</tr>
+<tr class="even">
+<td>Compiled tables and definitions (<code>data/*.json</code> rendered
+to <code>omxdsp_definitions.h</code>)</td>
+<td>the maintainer and the packager, at build time</td>
+<td>trusted</td>
+</tr>
+<tr class="odd">
+<td>Presets, saved state, data files</td>
+<td>none: the library has no parser of any serialised format
+(<code>fuzz/README.md</code>)</td>
+<td>n/a</td>
+</tr>
+<tr class="even">
+<td>Source trees read by <code>omx-dsp-copy-check</code> and
+<code>omx-rt-gate</code></td>
+<td>the local user running the tool on their own checkout</td>
+<td>trusted</td>
+</tr>
+</tbody>
+</table>
+<h2 id="trust-boundary">Trust boundary</h2>
+<p>The boundary is the function call. Anything a plugin host, a graph
+client, a MIDI source or a remote controller can set reaches the library
+as a port word, a sample, a rate or a MIDI message, and the library must
+give a defined, bounded answer for every value of those. The caller
+(engine or plugin glue) is trusted for memory: buffer pointers, block
+lengths, ring sizes and matrix indices must describe memory it owns.
+Build-time data comes from this repository and the packager.</p>
+<h2 id="what-the-code-assumes-and-enforces">What the code assumes and
+enforces</h2>
+<ul>
+<li>Port words: <code>omx_clampf()</code> in
+<code>include/omxdsp/omx_param.h</code> maps NaN and -Inf to the floor
+and +Inf to the ceiling; <code>omx_clamp_or()</code> maps every
+non-finite word to the declared default.</li>
+<li>Rates: <code>omx_instance_bind()</code>
+(<code>include/omxdsp/fx/omx_instance_io.h</code>) refuses a rate
+outside the oracle set and leaves the face unready, so
+<code>run()</code> is the identity;
+<code>omx_instance_bind_positive()</code> refuses a non-positive or NaN
+rate. <code>omx_sweep_length()</code> (<code>src/omx_sweep.c</code>)
+returns 0 for a non-positive or over-large length.</li>
+<li>Blocks: <code>omx_instance_block_ok()</code> refuses a NULL pointer
+or <code>n == 0</code>; in and out may alias.</li>
+<li>MIDI: <code>omx_note_map</code>
+(<code>include/omxdsp/omx_note_map.h</code>) drops status bytes outside
+0x80..0xEF and data bytes above 127, validates a leg
+(<code>omx_note_leg_valid()</code>, transpose within
+±<code>OMX_NOTE_TRANSPOSE_MAX</code>), and bounds the held table to
+<code>OMX_NOTE_MAP_HELD_MAX</code> entries.</li>
+<li>SRC: <code>omx_src_plan_of()</code>
+(<code>include/omxdsp/omx_src.h</code>) returns -1 for a zero rate, a
+NULL plan, or an interpolation factor above <code>OMX_SRC_MAX_L</code>
+(1024), before anything is sized.</li>
+<li>Delay: <code>omx_fdelay_init()</code>
+(<code>include/omxdsp/omx_fdelay.h</code>) returns
+<code>OMX_FDELAY_BAD_ORDER</code> or
+<code>OMX_FDELAY_RING_TOO_SMALL</code> and leaves the line unarmed; an
+unarmed line leaves the block untouched.</li>
+<li>EQ design: Q is held in [<code>OMX_EQ_Q_MIN</code>,
+<code>OMX_EQ_Q_MAX</code>]
+(<code>include/omxdsp/omx_eq_design.h</code>).</li>
+<li>Contracts: every function states
+<code>OMX_PRE</code>/<code>OMX_POST</code> laws
+(<code>include/omxdsp/omx_contract.h</code>). They are compiled in only
+with <code>-DOMX_CONTRACTS</code>; in a release build they are
+<code>((void)0)</code> and not enforced. A release caller that breaks a
+PRE gets no check.</li>
+<li>Real time: <code>omx-rt-gate</code> checks a consumer's audio roots
+for allocation, locks, blocking calls and I/O against its tables in
+<code>tools/rt-gate/</code>; it is a build-time check, not a runtime
+one.</li>
+</ul>
+<h2 id="fuzz-coverage">Fuzz coverage</h2>
+<p>libFuzzer harnesses, built with ASan, UBSan and
+<code>-DOMX_CONTRACTS</code> (<code>fuzz/README.md</code>); CI runs each
+for 60 s (<code>.github/workflows/ci.yml</code>, job
+<code>fuzz</code>).</p>
+<table>
+<thead>
+<tr class="header">
+<th>untrusted input</th>
+<th>harness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Port words, sample blocks (finite and hostile) and rates of all 31
+instance faces in <code>include/omxdsp/fx/*_instance.h</code>, and of
+the generic face (<code>fx/omx_fx_face.h</code>) over align and
+idelay</td>
+<td><code>fuzz/fuzz_fx.c</code></td>
+</tr>
+<tr class="even">
+<td>Port words through the scalar laws (clamps, dB/linear, pan, balance,
+fader, ramp, slew, wet/dry, one-pole)</td>
+<td><code>fuzz/fuzz_laws.c</code></td>
+</tr>
+<tr class="odd">
+<td>EQ bank (up to 24 bands), design rate, blocks through the
+cascade</td>
+<td><code>fuzz/fuzz_eq.c</code></td>
+</tr>
+<tr class="even">
+<td>SRC rate pair, polyphase table, blocks</td>
+<td><code>fuzz/fuzz_src.c</code></td>
+</tr>
+<tr class="odd">
+<td>Delay order, ring size, delay word, blocks; integer delay and
+cross-fade</td>
+<td><code>fuzz/fuzz_delay.c</code></td>
+</tr>
+<tr class="even">
+<td>MIDI channel messages and note-map leg policy</td>
+<td><code>fuzz/fuzz_note_map.c</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="gaps">Gaps</h3>
+<ul>
+<li>The analysis code is not fuzzed: <code>src/omx_room.c</code>,
+<code>src/omx_sweep.c</code>, <code>src/omx_align_fit.c</code>,
+<code>src/omx_fbs_detect.c</code>, <code>src/omx_fbs_place.c</code>,
+<code>src/omx_hrp_place.c</code>, and the headers under
+<code>include/omxdsp/analysis/</code> (HRP, FBS and RTA shells,
+<code>omx_live_shell.h</code>). These take audio from the graph.</li>
+<li><code>src/omx_oversampler.c</code> and most of
+<code>include/omxdsp/mix/</code> (bus stage and sum, meter, route gain,
+mix coefficients, pan law, key) have no harness of their own; some are
+reached only through the instance faces.</li>
+<li><code>omx_mixmatrix_sparse()</code> checks entry indices against
+<code>n_strips</code>/<code>n_out</code> only under
+<code>OMX_CONTRACTS</code>; a release build indexes <code>out[]</code>
+and <code>in[]</code> unchecked. Not fuzzed.</li>
+<li>Release builds enforce no PRE; the harnesses only run the contracts
+flavour, so a path that is safe only because a PRE is held by the caller
+is not exercised as a release build.</li>
+<li>Block lengths are fuzzed only in 1..512 frames
+(<code>fuzz_fx.c</code>); larger blocks are not driven.</li>
+<li>In hostile mode (non-finite samples) only the sanitizers are the
+oracle; no output property is checked.</li>
+<li>No harness checks a real-time property (allocation, time per block);
+libFuzzer's 25 s timeout is the only bound.</li>
+<li>The installed tools <code>omx-dsp-copy-check</code> and
+<code>omx-rt-gate</code> parse source trees and are not fuzzed; their
+input is the local user's own checkout.</li>
+</ul>
+<h2 id="reporting">Reporting</h2>
+<p>Report vulnerabilities privately through GitHub: the repository's
+Security tab, "Report a vulnerability". The policy is the organisation's
+<code>SECURITY.md</code>.</p>
+</body>
+</html>

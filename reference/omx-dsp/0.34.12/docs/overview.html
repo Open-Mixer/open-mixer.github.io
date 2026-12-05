@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>omx-dsp: overview</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-dsp-overview">omx-dsp: overview</h1>
+<ul>
+<li>Plain C11 and <code>-lm</code>. No allocation, lock or system call
+on the audio path; every state is owned by the caller, so any number of
+threads can run the kernels on their own states.</li>
+<li>Pre- and postconditions on every function, compiled in with
+<code>-DOMX_CONTRACTS</code> for testing and absent from a release
+build.</li>
+<li>Every kernel is tested against its closed form at 44.1, 48, 88.2,
+96, 176.4 and 192 kHz, and its output is held bit for bit by golden
+digests. The dynamics, balance, rotor, limiter and loudness are also
+tested at 32, 64 and 128 kHz, the other rates of the oracle set.</li>
+<li>Build time only: headers and a static library. Nothing is installed
+that a running program loads.</li>
+</ul>
+<h2 id="checking-a-consumer-for-copies">Checking a consumer for
+copies</h2>
+<p>A consumer's CI can check that it calls the library instead of
+carrying its own copies of what the library exports. The devel package
+installs <code>omx-dsp-copy-check</code> and the exports file it reads;
+from the root of the consumer's checkout:</p>
+<pre><code>omx-dsp-copy-check --enforce</code></pre>
+<p>It scans the tracked C and TypeScript sources (tests, fakes,
+fixtures, oracles and generated directories excluded) and names each
+function that defines an exported name or a twin the library's
+documentation declares, repeats an export's body, carries two of its
+distinctive constants with the same maths calls, or writes a short
+export inline, such as <code>20 * log10(x)</code> or the mono sum
+<code>0.5f * (l[i] + r[i])</code>. Without <code>--enforce</code> it
+only reports. Copies kept on purpose go in
+<code>omx-dsp-copies.allow</code> at the root, one per line:</p>
+<pre><code>tools/measure.c:main | omx_lin_to_db_d | an independent measurement, kept on purpose | owner#12</code></pre>
+<p>An entry that no longer covers a copy, or that has no reason or
+owner, fails the check, so the list only shrinks.
+<code>omx-dsp-copy-check --help</code> describes every rule.</p>
+<h2 id="the-three-flavours">The three flavours</h2>
+<p>The library comes in three flavours, each with its own archive and
+pkg-config file. A program builds against the one that matches its own
+build, so that its contract and TSan builds also check the library's
+compiled code:</p>
+<table>
+<thead>
+<tr class="header">
+<th>pkg-config</th>
+<th>archive</th>
+<th>for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>omxdsp</code></td>
+<td><code>libomxdsp.a</code></td>
+<td>release builds; contracts compiled out</td>
+</tr>
+<tr class="even">
+<td><code>omxdsp-contracts</code></td>
+<td><code>libomxdsp-contracts.a</code></td>
+<td>test builds with <code>-DOMX_CONTRACTS</code></td>
+</tr>
+<tr class="odd">
+<td><code>omxdsp-tsan</code></td>
+<td><code>libomxdsp-tsan.a</code></td>
+<td>test builds under ThreadSanitizer, contracts on</td>
+</tr>
+</tbody>
+</table>
+<p>The contracts and TSan flavours put <code>-DOMX_CONTRACTS</code> (and
+<code>-fsanitize=thread</code>) in the cflags. The program defines the
+violation ledger in one of its files with
+<code>#define OMX_CONTRACT_STORAGE</code> before including the
+headers.</p>
+</body>
+</html>

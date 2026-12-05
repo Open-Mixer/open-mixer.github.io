@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The checks of the fuzz targets</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-checks-of-the-fuzz-targets">The checks of the fuzz
+targets</h1>
+<p>Every property the harnesses of <code>fuzz/</code> hold the library
+to, read one by one: 106 checks, each an <code>if (...) abort();</code>
+with its comment above it, and the stops that are not properties. This
+is the reading OSS Verify's enrollment review asks for (items F5 and F8
+of its <code>review.md</code>): does each check prove what its comment
+says, in both directions, and does its expected value come from the
+harness rather than from the library under test.</p>
+<p>How to read a row:</p>
+<ul>
+<li><strong>Check</strong>: the file and line of the
+<code>abort()</code>.</li>
+<li><strong>Property</strong>: the check's comment, less its records:
+the claim.</li>
+<li><strong>Expected value</strong>: what the library's answer is
+compared with, and where the harness gets it. A value the harness works
+out itself, a constant of the contract, or the caller's own input are
+independent of the code under test. Where a check compares the library
+with itself (a determinism or aliasing property), the row says so.</li>
+<li><strong>Breakage</strong>: the record in the check's comment: a
+one-line change of the library (<code>file:line</code>, the text before
+and after) and the seed of <code>fuzz/corpus/&lt;harness&gt;/</code>
+that makes this check abort with the change made. Each record is run
+alone: the library is changed, the harness rebuilt, and the seed must
+stop at this <code>abort()</code>; without the change every seed passes.
+A record is read only from the comment lines directly above the
+<code>if</code>, with no code between: the two slew checks of
+<code>fuzz_laws.c</code> (lines 363 and 374) had code between the
+comment and the <code>if</code>, so their records were not read, and
+those comments now sit directly above their <code>if</code>.</li>
+<li><strong>Verdict</strong>: OK when the check tests what the comment
+states, its expected value is right and independent, and its breakage
+makes it fail. WEAK would mean a wrong library can pass it; WRONG, that
+the comment or the value is wrong.</li>
+</ul>
+<h2 id="verdicts">Verdicts</h2>
+<p>All 106 checks are OK. Six were WEAK before this reading, and are
+fixed in the harnesses as they stand now:</p>
+<ul>
+<li><code>fuzz_fx</code>: a refused init was held to run() as the
+identity, but which rates an init refuses was the library's own answer.
+A face bound to the grid that took every rate, or a dynamics face that
+took only the grid, passed every check. A new check holds each init to
+the rates its face owes, by the harness's <code>rate_owed()</code>.</li>
+<li><code>fuzz_eq</code>: a section was held to its band only by its
+gain at DC, which is 1 for a peaking and a high-shelf band whatever
+their gain. A bell designed flat, or with its gain negated, passed. Two
+new checks read a bell's gain at its centre and a high shelf's at
+Nyquist, by the harness's own evaluation of the section.</li>
+<li><code>fuzz_src</code>, two checks: the bounds on the outputs of a
+take were read from <code>omx_src_out_frames()</code> and
+<code>omx_src_out_capacity()</code>, the library's own counts. The
+harness now works both out from the reduced ratio.</li>
+<li><code>fuzz_note_map</code>: the held table was compared with the
+harness's account by its count of keys only. It is now compared key by
+key.</li>
+<li><code>fuzz_laws</code>: the samples of a ramp were held only to the
+span of its two ends, and its end check reads what
+<code>omx_ramp_end()</code> stores, the target whatever the step. A step
+of half the change (<code>/ (float)(2u * n)</code>) went only half way
+and left the next block to jump the rest, and passed every check. A new
+check holds each sample to the rule of <code>omx_ramp.h</code>,
+<code>start + (end - start) * i / n</code>, worked out by the harness in
+double. It runs after the span check has read the whole block, so a
+sample past the span still stops at the span check.</li>
+</ul>
+<p>Each of these has a record of a breakage that the old checks let
+through and the new one stops: the ones in the rows of
+<code>fuzz_fx.c</code> (the init check), <code>fuzz_eq.c</code> (the
+bell and the shelf), <code>fuzz_note_map.c</code> (the table,
+<code>key ^ 1</code>) and <code>fuzz_laws.c</code> (the ramp's
+rule).</p>
+<h2 id="shared-by-every-harness-fuzzfuzzh">Shared by every harness:
+<code>fuzz/fuzz.h</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz.h:167</code></td>
+<td>No contract the library states is broken.</td>
+<td>the library's own PRE and POST laws, read from the ledger; the claim
+is that none is broken, not a value</td>
+<td><code>omx_onepole.h:124</code>
+<code>pole &gt;= 0.0f &amp;&amp; pole &lt; 1.0f</code> →
+<code>pole &lt; 0.0f</code>, on
+<code>onepole</code><br><code>omx_dyn.h:875</code>
+<code>gain[i] = g * p-&gt;gc.makeup_lin;</code> →
+<code>gain[i] = g * p-&gt;gc.makeup_lin * (prog &amp;&amp; done + i &gt;= 64u &amp;&amp; !omx_rate_is_declared(p-&gt;prp[0].sr) ? 2.0f : 1.0f);</code>,
+on <code>comp-feedback-opto-64000</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_fx-the-instance-faces"><code>fuzz_fx</code>: the instance
+faces</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_fx.c:319</code></td>
+<td>Two inits at one rate answer the same.</td>
+<td>the face's own second answer: a determinism property</td>
+<td><code>fx/omx_trim_instance.h:71</code> <code>return 1;</code> →
+<code>{ static int calls; return calls++ % 2; }</code>, on
+<code>trim-neutral</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_fx.c:329</code></td>
+<td>An init takes exactly the rates its face owes a yes: a face bound to
+the grid refuses every rate off it, and a face that takes any rate above
+its floor refuses none of them.</td>
+<td>the harness's <code>rate_owed()</code>: the nine grid rates from the
+contract, or the face's own floor (above 0; twice the tremolo's fastest
+rate, the phaser's top corner, the graphic EQ's 20 kHz ISO centre)</td>
+<td><code>fx/omx_instance_io.h:114</code>
+<code>return omx_rate_is_oracle_full(sr);</code> →
+<code>return sr &gt; 0.0f;</code>, on
+<code>refused-rate</code><br><code>fx/omx_instance_io.h:129</code>
+<code>return sr &gt; 0.0f;</code> →
+<code>return omx_rate_is_oracle_full(sr);</code>, on
+<code>comp-22050</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_fx.c:358</code></td>
+<td>Aliasing is safe: running in place gives the samples of running out
+of place, bit for bit.</td>
+<td>instance B, run out of place on a copy of the block</td>
+<td><code>fx/omx_trim_instance.h:98</code> <code>n)) return;</code> →
+<code>n)) return; if (out_l == in_l) out_l[0] += 1.0f;</code>, on
+<code>trim-neutral</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_fx.c:366</code></td>
+<td>A refused init leaves run() the identity, bit for bit, whatever the
+ports say.</td>
+<td>the harness's own copy of the block</td>
+<td><code>fx/omx_instance_io.h:156</code>
+<code>!(s)-&gt;ready) return;</code> →
+<code>!(s)-&gt;ready) { (out_l)[0] = 0.5f; return; }</code>, on
+<code>refused-rate</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_fx.c:374</code></td>
+<td>An instance that took finite samples gives finite samples back, at
+any port value.</td>
+<td><code>fuzz_all_finite()</code>, the harness's finiteness test</td>
+<td><code>fx/omx_trim_instance.h:101</code>
+<code>out_l[i] *= omx_ramp_at(g, i)</code> →
+<code>out_l[i] = NAN</code>, on <code>trim-neutral</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_laws-the-scalar-laws"><code>fuzz_laws</code>: the scalar
+laws</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_laws.c:69</code></td>
+<td>A clamp lands inside its travel, whatever the word.</td>
+<td>the travel [lo, hi] the harness passed</td>
+<td><code>omx_param.h:38</code> <code>(v &lt;= hi ? v : hi)</code> →
+<code>v</code>, on <code>clamp</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:77</code></td>
+<td>A word already inside the travel comes back unchanged.</td>
+<td>the word itself</td>
+<td><code>omx_param.h:38</code> <code>(v &lt;= hi ? v : hi)</code> →
+<code>(v &lt;= hi ? lo : hi)</code>, on <code>clamp</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:88</code></td>
+<td>omx_clamp_or lands inside the travel too.</td>
+<td>the travel the harness passed</td>
+<td><code>omx_param.h:58</code> <code>omx_clampf(v, lo, hi)</code> →
+<code>v</code>, on <code>clamp</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:96</code></td>
+<td>A word that is not finite reads as the declared default.</td>
+<td>the default the harness passed</td>
+<td><code>omx_param.h:58</code> <code>: dflt</code> → <code>: lo</code>,
+on <code>clamp</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:105</code></td>
+<td>omx_unit lands in [0, 1].</td>
+<td>the constant travel [0, 1]</td>
+<td><code>omx_param.h:70</code> <code>omx_clampf(v, 0.0f, 1.0f)</code> →
+<code>v</code>, on <code>clamp</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:117</code></td>
+<td>dB to linear is never negative.</td>
+<td>0, by the definition 10^(dB/20)</td>
+<td><code>omx_units.h:40</code> <code>powf(10.0f, db * 0.05f)</code> →
+<code>-powf(10.0f, db * 0.05f)</code>, on <code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:126</code></td>
+<td>Inside +-150 dB, dB to linear is finite and above 0.</td>
+<td>10^(dB/20) is finite and above 0 there</td>
+<td><code>omx_units.h:40</code> <code>powf(10.0f, db * 0.05f)</code> →
+<code>0.0f * powf(10.0f, db * 0.05f)</code>, on <code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:134</code></td>
+<td>Linear to dB brings a gain back to its dB, to 0.01 dB.</td>
+<td>the dB the harness started from; the two directions share no code
+(powf against log10f)</td>
+<td><code>omx_units.h:53</code> <code>20.0f * log10f</code> →
+<code>21.0f * log10f</code>, on <code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:142</code></td>
+<td>The polynomial dB to linear is finite and above 0 inside +-150
+dB.</td>
+<td>finite and above 0, the documented range of 10^(dB/20)</td>
+<td><code>omx_units.h:159</code> <code>p * scale</code> →
+<code>p * scale * NAN</code>, on <code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:153</code></td>
+<td>Linear to dB keeps its floor and stays finite for any finite word: 0
+is the floor, not -Inf.</td>
+<td>the documented floor OMX_LIN_TO_DB_FLOOR_DB</td>
+<td><code>omx_units.h:53</code>
+<code>lin &lt; floor_lin ? floor_lin : lin</code> → <code>lin</code>, on
+<code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:163</code></td>
+<td>The polynomial linear to dB is finite for any finite word.</td>
+<td>finite, the documented POST</td>
+<td><code>omx_units.h:124</code> <code>8.685889638065037f</code> →
+<code>NAN</code>, on <code>units</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:176</code></td>
+<td>The pan law is constant power: the squares of the two legs add up to
+1.</td>
+<td>cos^2 + sin^2 = 1, constant power</td>
+<td><code>omx_fader_law.h:59</code> <code>sinf(theta)</code> →
+<code>cosf(theta)</code>, on <code>pan-fader</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:186</code></td>
+<td>The balance law never boosts: both legs in [0, 1], and one of them
+is 1.</td>
+<td>[0, 1] with one leg at 1, the documented law</td>
+<td><code>omx_balance_law.h:49</code> <code>1.0f - p</code> →
+<code>1.0f + p</code>, on <code>pan-fader</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:204</code></td>
+<td>The fader law's coefficient is finite and not negative.</td>
+<td>finite and not below 0</td>
+<td><code>omx_fader_law.h:87</code> <code>fader * pan</code> →
+<code>-fader * pan</code>, on <code>pan-fader</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:212</code></td>
+<td>A muted strip or DCA has a coefficient of 0.</td>
+<td>0 when muted, the documented law</td>
+<td><code>omx_fader_law.h:85</code>
+<code>p-&gt;mute ? 0.0f : 1.0f</code> →
+<code>p-&gt;mute ? 1.0f : 1.0f</code>, on <code>pan-fader</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:234</code></td>
+<td>A ramp starts at the applied value, 0 for one that is not
+finite.</td>
+<td>the start the harness passed (0 for a non-finite one)</td>
+<td><code>omx_ramp.h:58</code> <code>r.cur + r.step</code> →
+<code>r.tgt + r.step</code>, on <code>ramp</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:243</code></td>
+<td>No sample of a ramp leaves the span of its two ends.</td>
+<td>the span of the two ends the harness passed</td>
+<td><code>omx_ramp.h:58</code> <code>r.step * (float)i</code> →
+<code>2.0f * r.step * (float)i</code>, on <code>ramp</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:255</code></td>
+<td>Each sample of a ramp is the rule of omx_ramp.h, start + (end -
+start) * i / n, to rounding.</td>
+<td>the harness's own evaluation of the rule, in double, from the start,
+target and length it passed; the slack is the rounding of
+<code>cur + step * i</code></td>
+<td><code>omx_ramp.h:43</code> <code>/ (float)n</code> →
+<code>/ (float)(2u * n)</code>, on <code>ramp</code> (the ramp goes half
+way, then the next block jumps to the target; the span and the end
+checks both still hold)</td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:264</code></td>
+<td>A ramp ends on its target.</td>
+<td>the target the harness passed (0 for a non-finite one)</td>
+<td><code>omx_ramp.h:68</code> <code>*cur = r.tgt</code> →
+<code>*cur = r.cur</code>, on <code>ramp</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:280</code></td>
+<td>A wet/dry mix of finite samples lies between the dry one and the wet
+one.</td>
+<td>the two samples the harness passed</td>
+<td><code>omx_wetdry.h:36</code> <code>dry * xl</code> →
+<code>2.0f * dry * xl</code>, on <code>wetdry</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:295</code></td>
+<td>Each sample of a cross-fade lies between the two bodies.</td>
+<td>the two bodies the harness passed</td>
+<td><code>omx_wetdry.h:82</code> <code>(step * (float)i)</code> →
+<code>(2.0f * step * (float)i)</code>, on <code>wetdry</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:308</code></td>
+<td>A time constant gives a pole in [0, 1), however long the time.</td>
+<td>the constant interval [0, 1)</td>
+<td><code>omx_onepole.h:123</code>
+<code>fminf(expf(-1.0f / (ms * 0.001f * sr)), OMX_POLE_MAX)</code> →
+<code>expf(-1.0f / (ms * 0.001f * sr))</code>, on
+<code>onepole</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:315</code></td>
+<td>A corner gives a pole in [0, 1), however low the corner.</td>
+<td>the constant interval [0, 1)</td>
+<td><code>omx_onepole.h:143</code>
+<code>fminf(expf(-2.0f * (float)M_PI * hz / sr), OMX_POLE_MAX)</code> →
+<code>expf(-2.0f * (float)M_PI * hz / sr)</code>, on
+<code>onepole</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:324</code></td>
+<td>A rescaled pole stays in [0, 1].</td>
+<td>the constant interval [0, 1]</td>
+<td><code>omx_onepole.h:169</code> <code>powf(p, ref / sr)</code> →
+<code>2.0f</code>, on <code>onepole</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:334</code></td>
+<td>One step of the filter lies between the input and the state, and the
+state is what it returns.</td>
+<td>the input and state the harness passed</td>
+<td><code>omx_onepole.h:52</code> <code>x * (1.0f - pole)</code> →
+<code>2.0f * x * (1.0f - pole)</code>, on <code>onepole</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:346</code></td>
+<td>A step is one sample's travel at most, and never none.</td>
+<td>the constant interval (0, 1]</td>
+<td><code>mix/omx_slew.h:49</code>
+<code>s &lt; 1.0f ? (s &gt; FLT_MIN ? s : FLT_MIN) : 1.0f</code> →
+<code>s</code>, on <code>slew</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_laws.c:363</code></td>
+<td>The cursor stays between where it was and its target, and is exactly
+the target once the walk fits the block.</td>
+<td>the start and target the harness passed</td>
+<td><code>mix/omx_slew.h:67</code> <code>up &lt; tgt ? up : tgt</code> →
+<code>up</code>, on <code>slew</code> (the comment directly above the
+<code>if</code>, so the record is read)</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_laws.c:374</code></td>
+<td>The hold's way back to open waits for a carried sample: over silence
+the position stays.</td>
+<td>the position the harness passed</td>
+<td><code>mix/omx_slew.h:127</code>
+<code>h &lt; t || xl != 0.0f || xr != 0.0f</code> → <code>1</code>, on
+<code>slew</code> (the comment directly above the <code>if</code>, so
+the record is read)</td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_eq-the-eq-design-and-run-path"><code>fuzz_eq</code>: the EQ
+design and run path</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_eq.c:108</code></td>
+<td>The head filters write at most their limit of sections.</td>
+<td>OMX_EQ_PASS_MAX_SECTIONS, the documented limit</td>
+<td><code>omx_eq_design.h:566</code> <code>return n;</code> →
+<code>return n + 9u;</code>, on <code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:116</code></td>
+<td>Each section of the head filters is stable and finite, by the
+harness's own reading of its coefficients.</td>
+<td>the harness's <code>stable()</code>, the Jury conditions</td>
+<td><code>omx_eq_design.h:564</code> <code>coeffs[i]);</code> →
+<code>coeffs[i]), coeffs[i][4] = 2.0;</code>, on
+<code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:140</code></td>
+<td>The bank has at most as many sections as bands.</td>
+<td>the band count the harness built</td>
+<td><code>omx_eq_design.h:509</code> <code>return n;</code> →
+<code>return nbands + 1u;</code>, on <code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:147</code></td>
+<td>The bank has a section for each band that is on, and none with the
+EQ off.</td>
+<td>the harness's count of bands that are on</td>
+<td><code>omx_eq_design.h:503</code>
+<code>if (!b-&gt;on) continue;</code> → ``, on
+<code>bank-off-band</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:157</code></td>
+<td>Each section of the bank is stable, by the harness's own reading of
+its coefficients.</td>
+<td>the harness's <code>stable()</code>, the Jury conditions</td>
+<td><code>omx_eq_design.h:504</code> <code>coeffs[n]);</code> →
+<code>coeffs[n]), coeffs[n][4] = 2.0;</code>, on
+<code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:165</code></td>
+<td>Each coefficient of the bank is finite.</td>
+<td>finite</td>
+<td><code>omx_eq_design.h:504</code> <code>coeffs[n]);</code> →
+<code>coeffs[n]), coeffs[n][0] = NAN;</code>, on
+<code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:175</code></td>
+<td>A section is parked exactly when its band is a peaking or shelf band
+at 0 dB.</td>
+<td>the harness's <code>parked()</code>: a peaking or shelf band at 0
+dB</td>
+<td><code>omx_eq_design.h:505</code> <code>? 0u : 1u</code> →
+<code>? 1u : 1u</code>, on <code>parked-and-live</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:185</code></td>
+<td>A section has the gain at DC of the i-th band that is on. The
+denominator is positive in a stable section; the tolerance leaves room
+for its rounding at the lowest corner (about 1e-5).</td>
+<td>the harness's <code>dc_gain()</code>: 10^(g/20) for a low shelf, 0
+for high-pass and band-pass, else 1</td>
+<td><code>omx_eq_design.h:504</code>
+<code>b-&gt;kind, b-&gt;freq_hz, b-&gt;q, b-&gt;gain_db</code> →
+<code>bands-&gt;kind, bands-&gt;freq_hz, bands-&gt;q, bands-&gt;gain_db</code>,
+on <code>shelf-then-shelf</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:206</code></td>
+<td>A peaking section has its band's gain at the band's centre, on its
+side of 0 dB: a boost boosts and a cut cuts, by at least the gain asked,
+to 0.1 % (the prototype bell is exactly the gain there; the matched
+design is that or more near Nyquist, never less). With its centre at
+most an eighth of the rate, where the matched design is the prototype
+bell, it is also at most the gain asked, to 5 % (the design is within
+1.6 % there, from Q 1e-3 to 100 at any rate). For a bell a console sets:
+from 20 Hz, no narrower than Q 100; below that the bell is narrower than
+its double coefficients resolve.</td>
+<td>the band's gain in dB, against the harness's own evaluation of |H|
+at the clamped centre</td>
+<td><code>omx_eq_design.h:176</code>
+<code>omx_eq_matched_pair(w0, 1.0 / (2.0 * A * qq), p);</code> →
+<code>omx_eq_matched_pair(w0, A / (2.0 * qq), p);</code>, on
+<code>peak-then-shelf</code><br><code>omx_eq_design.h:172</code>
+<code>exp(gain_db * (M_LN10 / 40.0))</code> →
+<code>exp(-gain_db * (M_LN10 / 40.0))</code>, on
+<code>peak-then-shelf</code><br><code>omx_eq_design.h:176</code>
+<code>1.0 / (2.0 * A * qq)</code> →
+<code>1.0 / (2.0 * A * A * qq)</code>, on
+<code>peak-then-shelf</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:218</code></td>
+<td>A high shelf whose corner is at most an eighth of the rate has at
+Nyquist, three octaves or more above it, at least a quarter of its
+band's gain, on its side of 0 dB: past its midpoint a shelf of any Q has
+gone at least half way to its gain, and the check asks half of
+that.</td>
+<td>a quarter of the band's gain, against the harness's own evaluation
+of |H| at Nyquist</td>
+<td><code>omx_eq_design.h:192</code>
+<code>omx_eq_matched_pair(w0 * sa, 1.0 / (2.0 * qq), p);</code> →
+<code>omx_eq_matched_pair(w0 / sa, 1.0 / (2.0 * qq), p);</code>, on
+<code>peak-then-shelf</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:233</code></td>
+<td>The bank's magnitude is finite at any frequency.</td>
+<td>finite</td>
+<td><code>omx_magnitude.h:129</code> <code>db_out[i] = db;</code> →
+<code>db_out[i] = NAN;</code>, on <code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:241</code></td>
+<td>A bank with no live section is 0 dB.</td>
+<td>0 dB, with <code>live</code> counted by the harness's
+<code>parked()</code></td>
+<td><code>omx_magnitude.h:125</code> <code>double db = 0.0;</code> →
+<code>double db = 1.0;</code>, on <code>bank-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:264</code></td>
+<td>The cascade gives finite samples for finite samples.</td>
+<td><code>fuzz_all_finite()</code></td>
+<td><code>omx_biquad.h:196</code> <code>enabled, state, NULL);</code> →
+<code>enabled, state, NULL); buf[0] = NAN;</code>, on
+<code>bank-2</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:272</code></td>
+<td>A bank with no live section leaves the block as it was, bit for
+bit.</td>
+<td>the harness's copy of the block</td>
+<td><code>omx_biquad.h:196</code> <code>enabled, state, NULL);</code> →
+<code>enabled, state, NULL); buf[0] = 0.5f;</code>, on
+<code>eq-off-mono</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:279</code></td>
+<td>In a stereo run, a bank with no live section leaves the right leg as
+it was too.</td>
+<td>the harness's copy of the right leg</td>
+<td><code>omx_biquad.h:170</code> <code>OMX_POST(!r ||</code> →
+<code>if (r &amp;&amp; !nl) r[0] = 0.5f; OMX_POST(!r ||</code>, on
+<code>bank-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_eq.c:293</code></td>
+<td>The width to Q conversion is finite and not negative.</td>
+<td>finite and not below 0</td>
+<td><code>omx_eq_design.h:331</code> <code>1.0 / (2.0 *</code> →
+<code>-1.0 / (2.0 *</code>, on <code>bank-0</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_eq.c:302</code></td>
+<td>The octaves to Q conversion is finite and above 0.</td>
+<td>finite and above 0</td>
+<td><code>omx_eq_design.h:432</code>
+<code>if (q &lt; OMX_EQ_Q_MIN) q = OMX_EQ_Q_MIN;</code> →
+<code>q = -q;</code>, on <code>bank-0</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_src-the-sample-rate-converter"><code>fuzz_src</code>: the
+sample-rate converter</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_src.c:91</code></td>
+<td>The plan refuses only what it cannot size: a zero rate, or an
+interpolation factor past the limit.</td>
+<td>the harness's <code>gcd()</code> and OMX_SRC_MAX_L</td>
+<td><code>omx_src.h:91</code> <code>l &gt; OMX_SRC_MAX_L</code> →
+<code>l &gt; 1u</code>, on <code>44100-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:100</code></td>
+<td>A plan taken is one that can be sized: neither rate is 0, and the
+factor is inside the limit.</td>
+<td>the harness's <code>gcd()</code> and OMX_SRC_MAX_L</td>
+<td><code>omx_src.h:91</code> <code>l &gt; OMX_SRC_MAX_L</code> →
+<code>l &gt; 2u * OMX_SRC_MAX_L</code>, on <code>one-to-1025</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:107</code></td>
+<td>The plan is reduced, by the harness's own gcd.</td>
+<td>the harness's <code>gcd()</code></td>
+<td><code>omx_src.h:88</code>
+<code>omx_src_gcd(out_rate, in_rate)</code> → <code>1u</code>, on
+<code>six-to-four</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:114</code></td>
+<td>The plan is the ratio of the two rates.</td>
+<td>the two rates of the input, l * in = m * out</td>
+<td><code>omx_src.h:90</code> <code>in_rate / g</code> →
+<code>in_rate / g + 2u</code>, on <code>44100-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:157</code></td>
+<td>A take is the same however it is cut into blocks, bit for bit.</td>
+<td>the same take run whole, a second conversion</td>
+<td><code>omx_src.h:345</code> <code>i &lt; in_n</code> →
+<code>i + 1u &lt; in_n</code>, on <code>44100-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:171</code></td>
+<td>Without a flush, a take makes no more than a whole file's frames and
+the half length of the filter.</td>
+<td>n * l / m by the harness's arithmetic, plus half the taps</td>
+<td><code>omx_src.h:322</code>
+<code>s-&gt;acc += (uint64_t)s-&gt;m</code> →
+<code>s-&gt;acc += (uint64_t)s-&gt;m / 2u</code>, on
+<code>96000-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:179</code></td>
+<td>A take makes no more samples than the capacity of what went in, n *
+l / m + 2, by the harness's arithmetic.</td>
+<td>n * l / m + 2 by the harness's arithmetic</td>
+<td><code>omx_src.h:322</code>
+<code>s-&gt;acc += (uint64_t)s-&gt;m</code> →
+<code>s-&gt;acc += (uint64_t)s-&gt;m / 2u</code>, on
+<code>48000-44100</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:188</code></td>
+<td>A flushed take makes at least a whole file's frames, n * l / m, by
+the harness's arithmetic: the flush walks the filter's tail out, so no
+input is left in the history.</td>
+<td>n * l / m by the harness's arithmetic</td>
+<td><code>omx_src.h:320</code>
+<code>(s-&gt;acc / (uint64_t)s-&gt;l) &lt; s-&gt;consumed</code> →
+<code>(s-&gt;acc / (uint64_t)s-&gt;l) &lt; s-&gt;consumed &amp;&amp; s-&gt;l == s-&gt;m</code>,
+on <code>32000-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:196</code></td>
+<td>Each output is finite, and inside the input's peak times the
+filter's worst gain.</td>
+<td>the input's peak times the sum of the absolute coefficients of the
+worst phase, summed by the harness</td>
+<td><code>omx_src.h:292</code> <code>c[k] * h[k]</code> →
+<code>1000.0f * c[k] * h[k]</code>, on <code>44100-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:205</code></td>
+<td>An identity plan returns the take unchanged.</td>
+<td>the harness's copy of the take</td>
+<td><code>omx_src.h:175</code> <code>coef[0] = 1.0f</code> →
+<code>coef[0] = 0.5f</code>, on <code>48000-48000</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:216</code></td>
+<td>The coefficients of each phase sum to 1, the rule of the table in
+omx_src.h. The bound on the outputs above takes its gain from this
+table, so this is what holds the table's scale.</td>
+<td>1, the rule of the table in omx_src.h, summed by the harness</td>
+<td><code>omx_src.h:208</code> <code>*= g;</code> →
+<code>*= 2.0f * g;</code>, on <code>44100-48000</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_delay-the-delay-lines"><code>fuzz_delay</code>: the delay
+lines</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_delay.c:104</code></td>
+<td>A ring takes a line exactly when it is longer than the kernel's
+reach: the lookbehind and two.</td>
+<td>the harness's <code>fits</code>: an order of 3 or 5 and a ring
+longer than the kernel's reach</td>
+<td><code>omx_fdelay.h:147</code>
+<code>omx_fdelay_max_delay(cap, order) &lt;= 0.0f</code> →
+<code>cap &lt; 2000u</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:112</code></td>
+<td>An order the kernel does not have is answered by the code that says
+so.</td>
+<td>OMX_FDELAY_BAD_ORDER, the documented code</td>
+<td><code>omx_fdelay.h:146</code>
+<code>return OMX_FDELAY_BAD_ORDER</code> →
+<code>return OMX_FDELAY_RING_TOO_SMALL</code>, on
+<code>fractional-refused-order</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:122</code></td>
+<td>A ring that cannot hold the kernel is answered by the code that says
+so.</td>
+<td>OMX_FDELAY_RING_TOO_SMALL, the documented code</td>
+<td><code>omx_fdelay.h:147</code>
+<code>return OMX_FDELAY_RING_TOO_SMALL</code> →
+<code>return OMX_FDELAY_BAD_ORDER</code>, on
+<code>fractional-tiny-ring</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:132</code></td>
+<td>A refused line is left unarmed.</td>
+<td>order 0, no ring, size 0</td>
+<td><code>omx_fdelay.h:145</code> <code>l-&gt;order = 0;</code> →
+<code>l-&gt;order = order;</code>, on
+<code>fractional-refused-order</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:155</code></td>
+<td>A line that is not armed delays nothing.</td>
+<td>0</td>
+<td><code>omx_fdelay.h:241</code> <code>return 0.0f</code> →
+<code>return 1.0f</code>, on <code>fractional-tiny-ring</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:164</code></td>
+<td>A line that is not armed leaves the block as it was, bit for
+bit.</td>
+<td>the harness's copy of the block</td>
+<td><code>omx_fdelay.h:509</code> <code>return;</code> →
+<code>{ if (buf) buf[0] = 0.0f; return; }</code>, on
+<code>fractional-refused-order</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:175</code></td>
+<td>A delay is delivered inside the ring, and finite.</td>
+<td>the harness's <code>longest()</code></td>
+<td><code>omx_fdelay.h:247</code> <code>d = maxd;</code> →
+<code>;</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:183</code></td>
+<td>A delay that is not finite reads as 0.</td>
+<td>0</td>
+<td><code>omx_fdelay.h:242</code> <code>: 0.0f</code> →
+<code>: 1.0f</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:191</code></td>
+<td>A line delivers what its comment says it owes a request.</td>
+<td>the harness's <code>owed()</code>, the rule in the comment of
+omx_fdelay_latency()</td>
+<td><code>omx_fdelay.h:246</code> <code>d = mind;</code> →
+<code>;</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:207</code></td>
+<td>The line gives finite samples for finite samples.</td>
+<td>finite</td>
+<td><code>omx_fdelay.h:517</code>
+<code>omx_fdelay_read_at(l, id, whole ? 0 : c)</code> →
+<code>NAN</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:214</code></td>
+<td>A sample stays inside the sum of the absolute Lagrange weights times
+the take's peak.</td>
+<td>the harness's <code>weights()</code> times the take's peak</td>
+<td><code>omx_fdelay.h:517</code>
+<code>omx_fdelay_read_at(l, id, whole ? 0 : c)</code> →
+<code>8.0f * omx_fdelay_read_at(l, id, whole ? 0 : c)</code>, on
+<code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:225</code></td>
+<td>A whole-sample delay is the take delayed, bit for bit.</td>
+<td>the harness's copy of the take, delayed by the whole part of
+<code>owed()</code></td>
+<td><code>omx_fdelay.h:517</code>
+<code>omx_fdelay_read_at(l, id, whole</code> →
+<code>omx_fdelay_read_at(l, id + 1u, whole</code>, on
+<code>fractional-3</code><br><code>omx_fdelay.h:267</code>
+<code>*id = (uint32_t)d;</code> → <code>*id = (uint32_t)d + 1u;</code>,
+on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:237</code></td>
+<td>A fractional delay is the Lagrange sum over the take, to float
+rounding.</td>
+<td>the Lagrange sum of the harness's <code>weights()</code> over its
+copy of the take</td>
+<td><code>omx_fdelay.h:269</code> <code>*kf = 1.0f - fr;</code> →
+<code>*kf = fr;</code>, on <code>fractional-3</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:266</code></td>
+<td>A delay in samples lands inside the ring for any finite ms and
+rate.</td>
+<td>the ring size the harness passed</td>
+<td><code>omx_idelay.h:71</code>
+<code>d = d &gt;= cap ? cap - 1 : d;</code> →
+<code>d = d &gt;= cap &amp;&amp; s &lt; 1.0e7f ? cap - 1 : d;</code>, on
+<code>integer-any-ms-and-rate</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:273</code></td>
+<td>It is the rounded delay, saturated at the ring's last slot, however
+large the request.</td>
+<td>the harness's <code>samples_owed()</code></td>
+<td><code>omx_idelay.h:70</code>
+<code>s &gt;= (float)cap ? cap : (uint32_t)s</code> →
+<code>s &gt;= (float)cap ? 0u : (uint32_t)s</code>, on
+<code>integer-any-ms-and-rate</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:285</code></td>
+<td>A delay in samples lands inside the ring, on both legs.</td>
+<td>the ring size the harness passed</td>
+<td><code>omx_idelay.h:71</code> <code>cap - 1 : d</code> →
+<code>d : d</code>, on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:293</code></td>
+<td>A delay of no length is 0 samples.</td>
+<td>0</td>
+<td><code>omx_idelay.h:67</code> <code>return 0;</code> →
+<code>return 1;</code>, on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:301</code></td>
+<td>A delay in samples is the rounded delay, on both legs.</td>
+<td>the harness's <code>samples_owed()</code></td>
+<td><code>omx_idelay.h:68</code> <code>* 0.001f</code> →
+<code>* 0.002f</code>, on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:325</code></td>
+<td>A steady delay on the left is the take delayed, bit for bit.</td>
+<td>the harness's copy of the left take, delayed</td>
+<td><code>omx_idelay.h:112</code>
+<code>omx_lookahead_back(w, tgt, cap)</code> →
+<code>omx_lookahead_back(w, tgt + 1u, cap)</code>, on
+<code>integer-pair</code><br><code>omx_idelay.h:125</code>
+<code>*cur = tgt;</code> → ``, on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:334</code></td>
+<td>A delay that moves on the left stays between the two taps it
+fades.</td>
+<td>the harness's old and new taps of the left take</td>
+<td><code>omx_idelay.h:122</code> <code>ring[r0] *</code> →
+<code>2.0f * ring[r0] *</code>, on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:346</code></td>
+<td>A steady delay on the right is the take delayed, bit for bit.</td>
+<td>the harness's copy of the right take, delayed</td>
+<td><code>omx_idelay.h:175</code>
+<code>omx_idelay_apply(r, n, d-&gt;ring_r, d-&gt;cap, &amp;d-&gt;wpos_r, &amp;d-&gt;cur_r, tgt_r);</code>
+→
+<code>{ omx_idelay_apply(r, n, d-&gt;ring_r, d-&gt;cap, &amp;d-&gt;wpos_r, &amp;d-&gt;cur_r, tgt_r); r[n - 1] += 1.0f; }</code>,
+on <code>integer-right-steady</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:355</code></td>
+<td>A delay that moves on the right stays between the two taps it
+fades.</td>
+<td>the harness's old and new taps of the right take</td>
+<td><code>omx_idelay.h:175</code>
+<code>omx_idelay_apply(r, n, d-&gt;ring_r, d-&gt;cap, &amp;d-&gt;wpos_r, &amp;d-&gt;cur_r, tgt_r);</code>
+→
+<code>{ omx_idelay_apply(r, n, d-&gt;ring_r, d-&gt;cap, &amp;d-&gt;wpos_r, &amp;d-&gt;cur_r, tgt_r); r[n - 1] += 1.0f; }</code>,
+on <code>integer-pair</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fuzz_note_map-the-midi-note-map"><code>fuzz_note_map</code>: the
+MIDI note map</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Property</th>
+<th>Expected value</th>
+<th>Breakage</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_note_map.c:102</code></td>
+<td>A call makes no more messages than it has room for.</td>
+<td>the room the harness gave</td>
+<td><code>omx_note_map.h:327</code> <code>return n;</code> →
+<code>return n + 9;</code>, on <code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:111</code></td>
+<td>Each message delivered is a channel message with data bytes of 7
+bits.</td>
+<td>the MIDI 1.0 channel message ranges</td>
+<td><code>omx_note_map.h:309</code> <code>0x90 | ch</code> →
+<code>0xF0 | ch</code>, on <code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:119</code></td>
+<td>A note on delivered has a velocity of 1 or more.</td>
+<td>1, MIDI 1.0: velocity 0 is a note off</td>
+<td><code>omx_note_map.h:311</code>
+<code>omx_velocity_curve_apply(m-&gt;leg.velocity_curve, in.data2, m-&gt;leg.velocity_fixed)</code>
+→ <code>0</code>, on <code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:128</code></td>
+<td>A note on is delivered only on a channel the leg takes.</td>
+<td>the harness's own copy of the leg in force</td>
+<td><code>omx_note_map.h:297</code>
+<code>!omx_note_map_takes_channel(m, ch) || </code> → ``, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:136</code></td>
+<td>A note off delivered is for a key the model has sounding on that
+channel.</td>
+<td>the harness's model of what sounds downstream</td>
+<td><code>omx_note_map.h:292</code> <code>m-&gt;out_key[ch][key]</code>
+→ <code>m-&gt;out_key[ch][key] + 1</code>, on
+<code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:161</code></td>
+<td>The leg the harness builds is one the library takes.</td>
+<td>valid by the harness's construction</td>
+<td><code>omx_note_map.h:168</code>
+<code>l-&gt;velocity_fixed &lt;= 127</code> →
+<code>l-&gt;velocity_fixed &lt;= 0</code>, on
+<code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:192</code></td>
+<td>A note on that the leg takes and whose transposed key is a key is
+delivered.</td>
+<td>the harness's copy of the leg: channel, key range and transposed
+key</td>
+<td><code>omx_note_map.h:297</code>
+<code>if (!omx_note_map_takes_channel</code> →
+<code>if (1 || !omx_note_map_takes_channel</code>, on
+<code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:201</code></td>
+<td>A note on is delivered only inside the leg's key range, and its
+output key is a key.</td>
+<td>the harness's copy of the leg</td>
+<td><code>omx_note_map.h:297</code>
+<code> || key &gt; m-&gt;leg.key_high</code> → ``, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:210</code></td>
+<td>A note on makes one message, or two when its key was held, and the
+last sounds the transposed key.</td>
+<td>the harness's account of held keys, and key + transpose from its
+copy of the leg</td>
+<td><code>omx_note_map.h:310</code> <code>(uint8_t)to</code> →
+<code>(uint8_t)key</code>, on
+<code>channel-1-up-an-octave</code><br><code>omx_note_map.h:204</code>
+<code>omx_note_leg_valid(leg) ? *leg : omx_note_leg_default()</code> →
+<code>omx_note_leg_default()</code>, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:220</code></td>
+<td>out_of_range counts the note ons the leg takes whose transposed key
+is outside 0..127.</td>
+<td>the harness's own count</td>
+<td><code>omx_note_map.h:300</code> <code>m-&gt;out_of_range++</code> →
+<code>m-&gt;out_of_range--</code>, on
+<code>out-of-range-twice</code><br><code>omx_note_map.h:300</code>
+<code>m-&gt;out_of_range++</code> → ``, on
+<code>out-of-range-twice</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:246</code></td>
+<td>set_leg takes a leg exactly when it is valid, by the harness's own
+reading of a leg.</td>
+<td>the harness's <code>leg_valid()</code></td>
+<td><code>omx_note_map.h:222</code>
+<code>if (!omx_note_leg_valid(leg)) return 0;</code> → ``, on
+<code>transposed-below-zero-and-change-leg</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:253</code></td>
+<td>A leg taken is the policy now, and a leg refused leaves the old
+one.</td>
+<td>the leg the harness passed, or the one before it</td>
+<td><code>omx_note_map.h:223</code> <code>m-&gt;leg = *leg;</code> → ``,
+on <code>transposed-below-zero-and-change-leg</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:266</code></td>
+<td>release_all writes no more than its cap.</td>
+<td>the cap the harness passed</td>
+<td><code>omx_note_map.h:351</code> <code>return n;</code> →
+<code>return n + cap + 1;</code>, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:275</code></td>
+<td>release_all writes only note offs.</td>
+<td>0x80, a note off</td>
+<td><code>omx_note_map.h:345</code> <code>0x80 | c</code> →
+<code>0x90 | c</code>, on <code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:287</code></td>
+<td>After release_all, nothing is held.</td>
+<td>0</td>
+<td><code>omx_note_map.h:349</code>
+<code>omx_note_map_mark(m, c, k, 0);</code> → ``, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:296</code></td>
+<td>After release_all, the model has nothing sounding.</td>
+<td>the harness's model: nothing sounding</td>
+<td><code>omx_note_map.h:348</code> <code>n++;</code> → ``, on
+<code>channel-1-up-an-octave</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:304</code></td>
+<td>held_count is the population of the held table.</td>
+<td>the population of the map's own table (an invariant between two
+fields; the next check holds the table to the harness)</td>
+<td><code>omx_note_map.h:253</code> <code>m-&gt;held_count++;</code> →
+<code>m-&gt;held_count += 2;</code>, on <code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:314</code></td>
+<td>The table holds the keys the harness's own account of what was
+played holds, key by key.</td>
+<td>the harness's own table of held keys</td>
+<td><code>omx_note_map.h:314</code>
+<code>omx_note_map_mark(m, ch, key, 1);</code> → ``, on
+<code>omni-linear</code><br><code>omx_note_map.h:314</code>
+<code>omx_note_map_mark(m, ch, key, 1);</code> →
+<code>omx_note_map_mark(m, ch, key ^ 1, 1);</code>, on
+<code>omni-linear</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:328</code></td>
+<td>The release at the end of the input leaves nothing held.</td>
+<td>0</td>
+<td><code>omx_note_map.h:349</code>
+<code>omx_note_map_mark(m, c, k, 0);</code> → ``, on
+<code>held-at-the-end</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:337</code></td>
+<td>No note sticks: after the release at the end, the model has nothing
+sounding.</td>
+<td>the harness's model: nothing sounding</td>
+<td><code>omx_note_map.h:348</code> <code>n++;</code> → ``, on
+<code>held-at-the-end</code></td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_note_map.c:348</code></td>
+<td>Each curve keeps a velocity in 1..127.</td>
+<td>1..127, MIDI 1.0 note-on velocities</td>
+<td><code>omx_note_map.h:133</code>
+<code>if (out &gt; 127) out = 127;</code> → <code>out = 128;</code>, on
+<code>leg-only</code></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_note_map.c:356</code></td>
+<td>The linear curve is the identity.</td>
+<td>the velocity itself</td>
+<td><code>omx_note_map.h:130</code> <code>out = v</code> →
+<code>out = 1</code>, on <code>leg-only</code></td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stops-that-are-not-properties">Stops that are not
+properties</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Stop</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuzz_fx.c:296</code></td>
+<td>malloc failed: an allocation of the harness's own, before the
+library is called</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_src.c:119</code></td>
+<td>malloc failed: an allocation of the harness's own, before the
+library is called</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_src.c:147</code></td>
+<td>malloc failed: an allocation of the harness's own, before the
+library is called</td>
+</tr>
+<tr class="even">
+<td><code>fuzz_delay.c:93</code></td>
+<td>calloc failed: an allocation of the harness's own, before the
+library is called</td>
+</tr>
+<tr class="odd">
+<td><code>fuzz_delay.c:249</code></td>
+<td>calloc failed: an allocation of the harness's own, before the
+library is called</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
