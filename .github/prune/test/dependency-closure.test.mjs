@@ -17,9 +17,9 @@
 // at all stays the distribution's to the model, even when another architecture serves it (libjack-jackd2-0 is ours
 // on trixie arm64 and Debian's on amd64); the kept-install checks, before the push, are the authority on those.
 import { test } from 'node:test';
+import { scratch } from './scratch.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -27,9 +27,6 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const select = path.join(here, '..', 'select.mjs');
 const expectMjs = path.join(here, '..', 'expect.mjs');
-
-const tmps = [];
-process.on('exit', () => { for (const d of tmps) fs.rmSync(d, { recursive: true, force: true }); });
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // one rpm as createrepo writes it; requires are dnf's own strings, a rich "(a >= 1 with a < 2)" as one name
@@ -107,8 +104,7 @@ function servedNow() {
 }
 
 function channel(served) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prune-closure-'));
-  tmps.push(dir);
+  const dir = scratch('prune-closure-');
   const tree = path.join(dir, 'channel');
   for (const d of ['aarch64', 'x86_64']) {
     const xml = primary(served[d]);
