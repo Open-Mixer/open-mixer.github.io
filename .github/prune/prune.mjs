@@ -579,13 +579,15 @@ export function installsBefore(pkgs, p, a, { budget = 200000 } = {}) {
 // source) and keep everything else, whatever the age. A drop is name@version, the version without the release.
 // name@version:<cell> scopes it to one cell: only that repository's builds of that architecture go (the source
 // stays, the other suites, releases and architectures are not touched). A cell is <suite>/<arch> for deb
-// (trixie|bookworm, amd64|arm64|all) or fedora/<rel>/<arch> for rpm (x86_64|aarch64|noarch).
+// (trixie|bookworm, amd64|arm64|all) or fedora/<rel>/<arch> for rpm (x86_64|aarch64|noarch|src). fedora/<rel>/src is
+// that release's source rpms (SRPMS) of the version: a retired release (Fedora 44, owner 2026-12-05) goes whole only
+// when its sources go too, and an architecture's cell never takes the source another architecture still uses.
 // package=<binary>@<version>:<cell> is a binary entry: only that binary's build in that cell goes, never its
 // source's other binaries or the source; the cell is required. A deb suite is one flat index for every
 // architecture, so an Architecture: all binary has one listing: <suite>/all removes it for every architecture,
 // and a binary entry that names an architecture for an all binary is refused (result.refused), not narrowed.
 export const DROP_SUITES = ['bookworm', 'trixie'];
-export const DROP_ARCHES = { deb: ['amd64', 'arm64', 'all'], rpm: ['x86_64', 'aarch64', 'noarch'] };
+export const DROP_ARCHES = { deb: ['amd64', 'arm64', 'all'], rpm: ['x86_64', 'aarch64', 'noarch', 'src'] };
 
 function parseCell(entry, cell) {
   const bad = (why) => new Error(`drop entry '${entry}': ${why}; a scope is <suite>/<arch> (suite ${DROP_SUITES.join('|')}, arch ${DROP_ARCHES.deb.join('|')}) or fedora/<rel>/<arch> (arch ${DROP_ARCHES.rpm.join('|')})`);

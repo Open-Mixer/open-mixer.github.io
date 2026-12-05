@@ -720,6 +720,18 @@ test('drop scoped: an all/noarch scope removes the arch-independent files of tha
   assert.deepEqual(r.delete.map((d) => `${cellOf(d)} ${d.name}`), ['fedora/44/noarch plugin-hostd-devel']);
 });
 
+test('drop scoped: fedora/<rel>/src deletes only that release\'s source rpm of the version', () => {
+  const f44 = Object.entries(hostdRpms(44)).flatMap(([dir, xml]) => parsePrimary(xml, 'fedora/44', dir));
+  const f45 = Object.entries(hostdRpms(45)).flatMap(([dir, xml]) => parsePrimary(xml, 'fedora/45', dir));
+  const drop = parseDrop('plugin-hostd@0.20.6:fedora/44/src');
+  assert.deepEqual(selectRepo(f44, [], { drop }).delete.map((d) => `${cellOf(d)} ${d.name} ${d.version}`),
+    ['fedora/44/src plugin-hostd 0.20.6-1.fc44'], 'the source alone, no binary');
+  assert.deepEqual(selectRepo(f45, [], { drop }).delete, [], 'another release is not touched');
+  const all = parseDrop(['x86_64', 'aarch64', 'noarch', 'src'].map((a) => `plugin-hostd@0.20.6:fedora/44/${a}`).join(','));
+  assert.deepEqual(selectRepo(f44, [], { drop: all }).keep.map((k) => `${cellOf(k)} ${k.name} ${k.version}`),
+    ['fedora/44/x86_64 plugin-hostd 0.20.4-1.fc44'], 'every cell of the version, its source too, and nothing else');
+});
+
 test('drop scoped: a malformed scope is refused with a line naming the entry', () => {
   for (const bad of ['hostd@0.16.0:sid/amd64', 'hostd@0.16.0:trixie/i386', 'hostd@0.16.0:trixie', 'hostd@0.16.0:',
     'hostd@0.16.0:fedora/44', 'hostd@0.16.0:fedora/44/amd64', 'hostd@0.16.0:fedora/x86_64', 'hostd@0.16.0:trixie/amd64/x',

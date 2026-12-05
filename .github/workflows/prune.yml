@@ -17,7 +17,7 @@ name: Prune the package repository
 # An entry name@version:<cell> drops only that cell's builds of the version, nothing in any other suite, release
 # or architecture, and not the source:
 #   deb  name@version:<suite>/<arch>        suite trixie|bookworm, arch amd64|arm64|all
-#   rpm  name@version:fedora/<rel>/<arch>   arch x86_64|aarch64|noarch
+#   rpm  name@version:fedora/<rel>/<arch>   arch x86_64|aarch64|noarch|src (src: the release's SRPMS of it)
 # e.g. plugin-hostd@0.20.6:trixie/arm64,plugin-hostd-contract@0.20.6:trixie/all. A malformed cell (an unknown
 # suite or architecture, a missing part) stops the plan. The invariant holds per cell: a kept package of that
 # suite or release and architecture whose only satisfier the drop deletes fails the plan, named.
