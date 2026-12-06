@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Presets in the host</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1 id="presets-in-the-host">Presets in the host</h1>
+<p>Presets in the host, as this tree builds it. The schema is <a
+href="../protocol/preset.schema.json">protocol/preset.schema.json</a>;
+<code>tests/preset_format.py</code> holds it to the examples below.</p>
+<h2 id="who-owns-what">Who owns what</h2>
+<ul>
+<li>The <strong>worker</strong> (omx-clap-host for CLAP, mod-host or
+omx-clap-host's LV2 adapter for LV2) holds the instance, so it owns the
+primitives: list the plugin's own presets, load one, write the instance
+to a file, load a file. What it writes is format-native: a CLAP worker
+writes this page's <code>org.openmixer.preset</code> file; an LV2 worker
+writes a standard LV2 pset bundle (a directory with its own
+<code>manifest.ttl</code>, loadable by any LV2 host) into the directory
+<code>preset_save</code> is given, the user's LV2 path.
+<code>org.openmixer.preset</code> is CLAP's own file; it is never
+written, or expected, for an LV2 plugin's user preset.</li>
+<li>The <strong>daemon</strong> relays the verbs to the worker that
+holds the instance and passes its answer back; it answers -902 only
+while the worker does. Before a CLAP <code>preset_load</code> or
+<code>preset_show</code> of a file reaches a worker it reads it and
+refuses one that is not an <code>org.openmixer.preset</code> file of a
+version it knows (<code>PRESET_INVALID</code>), so no worker guesses at
+a format; an LV2 worker's file is its own pset bundle, never ours to
+read first.</li>
+<li>The <strong>consumer</strong> (the console, the Zynthian engine)
+owns the library: where files live, the user's presets, rename, delete,
+banks. The host never decides a path or a name: both arrive as
+arguments.</li>
+</ul>
+<p>MIDI learn is policy of the surfaces: the host answers
+<code>midi_learn</code>, <code>midi_map</code>, <code>midi_unmap</code>,
+<code>cv_map</code> and <code>cv_unmap</code> only as the mechanism, and
+the host verb table keeps them optional for every profile.</p>
+<h2 id="verbs">Verbs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>verb</th>
+<th>arguments</th>
+<th>reply</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>preset_list</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp &lt;count&gt;</code>, then
+<code>preset_get &lt;instance&gt; &lt;index&gt;</code> one row each</td>
+</tr>
+<tr class="even">
+<td><code>preset_load</code></td>
+<td><code>&lt;instance&gt; &lt;stable name | file path&gt;</code></td>
+<td><code>resp 0</code></td>
+</tr>
+<tr class="odd">
+<td><code>preset_save</code></td>
+<td><code>&lt;instance&gt; &lt;dir&gt; &lt;file name&gt; &lt;label&gt;</code></td>
+<td><code>resp 0</code>: the worker wrote the file (CLAP:
+<code>org.openmixer.preset</code> at
+<code>&lt;dir&gt;/&lt;file name&gt;</code>; LV2: a pset bundle
+<code>&lt;dir&gt;/&lt;file name&gt;.lv2</code>, labelled
+<code>&lt;label&gt;</code>)</td>
+</tr>
+<tr class="even">
+<td><code>preset_show</code></td>
+<td><code>&lt;instance&gt; &lt;stable name | file path&gt;</code></td>
+<td><code>resp 0 &lt;json&gt;</code>: what a load would apply, on one
+line of JSON (below)</td>
+</tr>
+</tbody>
+</table>
+<p>The reply of <code>preset_show</code> is
+<code>resp 0 &lt;json&gt;</code>, one shape on every worker and through
+the daemon, which passes the worker's line on unchanged: the rest of the
+line after <code>resp 0 </code> is one JSON object on one line. For a
+file it is the document with each state body's <code>bytes</code>
+replaced by its decoded <code>size</code>; for a listed preset (a stable
+name) it holds <code>name</code>, <code>loadKey</code> and
+<code>location</code>. It is not
+<code>resp 0 &lt;carries&gt; &lt;name&gt;</code>: <code>carries</code>
+and <code>name</code> are fields of that object.</p>
+<p>A file path is absolute (it starts with <code>/</code>); any other
+word is a stable name of the plugin's own presets, the
+<code>load_key</code> of <code>preset_get</code>.
+<code>preset_save</code>'s three words after the instance are mod-host's
+own grammar (<code>&lt;dir&gt; &lt;file name&gt; &lt;label&gt;</code>),
+each one word, quoted when it holds a space: the directory, the bundle
+or file's name inside it (without an extension; the worker adds its own,
+<code>.lv2</code> for a pset bundle), and the display label written
+inside it. <code>preset_show</code> has two forms, told apart by their
+number of words: <code>preset_show &lt;instance&gt; &lt;key&gt;</code>
+goes to the worker that holds the instance alone, and
+<code>preset_show &lt;uri&gt;</code>, mod-host's form, goes to every
+worker and is answered as the LV2 world answers it (mod-host, or
+omx-clap-host's LV2 adapter, whichever holds the uri): the preset's
+state, with no <code>resp</code> before it (the first answer of the LV2
+world's workers that holds the uri, when one does, else the first answer
+of any worker). <code>bundle_add</code> and <code>bundle_remove</code>
+stay as declared.</p>
+<h3 id="refusals">Refusals</h3>
+<table>
+<thead>
+<tr class="header">
+<th>code</th>
+<th>name</th>
+<th>who</th>
+<th>when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>-523</td>
+<td><code>PRESET_NOT_OFFERED</code></td>
+<td>worker</td>
+<td>a stable name the plugin does not offer, or a plugin with no preset
+system and no state</td>
+</tr>
+<tr class="even">
+<td>-524</td>
+<td><code>PRESET_INVALID</code></td>
+<td>daemon, worker</td>
+<td>CLAP's own file: a path that is not absolute, a
+<code>preset_save</code> with no name, a file that cannot be read, is no
+JSON, is of an unknown format version, or breaks the schema; an LV2
+worker's pset bundle is never read against this schema</td>
+</tr>
+<tr class="odd">
+<td>-525</td>
+<td><code>PRESET_NEEDS_STATE</code></td>
+<td>worker</td>
+<td>a file that carries state for a worker that cannot take state yet;
+it disappears when every worker takes state</td>
+</tr>
+<tr class="even">
+<td>-526</td>
+<td><code>PRESET_PLUGIN_CHANGED</code></td>
+<td>worker</td>
+<td>the file's plugin id, version or fingerprint is not the
+instance's</td>
+</tr>
+<tr class="odd">
+<td>-527</td>
+<td><code>LOAD_REFUSED</code></td>
+<td>worker</td>
+<td>the plugin refused the state or the preset (its load callback
+failed)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-file-orgopenmixerpreset">The file: org.openmixer.preset</h2>
+<p>The console's format for a CLAP plugin's user preset, extended
+additively; CLAP only. An LV2 plugin's user preset is a standard LV2
+pset bundle, written and read as any LV2 host writes and reads one,
+never this file. <code>/1</code> stays valid and is params-only: our own
+plugins and their factory presets never change. A file with a state body
+is <code>/2</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>field</th>
+<th></th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>format</code></td>
+<td>required</td>
+<td><code>org.openmixer.preset/1</code> or
+<code>org.openmixer.preset/2</code>; any other is refused, never
+guessed</td>
+</tr>
+<tr class="even">
+<td><code>plugin.id</code></td>
+<td>required</td>
+<td>the plugin's CLAP id</td>
+</tr>
+<tr class="odd">
+<td><code>plugin.version</code></td>
+<td>required in /2</td>
+<td>the plugin's version as its descriptor says</td>
+</tr>
+<tr class="even">
+<td><code>plugin.fingerprint</code></td>
+<td>required in /2</td>
+<td>the descriptor fingerprint: the plugin's layout pin,
+<code>omx-layout/1:&lt;sha256&gt;</code>; a fingerprint of a scheme this
+version does not know is refused</td>
+</tr>
+<tr class="odd">
+<td><code>id</code></td>
+<td>required</td>
+<td>stable, minted by the consumer; a worker writing a file names it
+after the file (its name without <code>.json</code>)</td>
+</tr>
+<tr class="even">
+<td><code>name</code></td>
+<td>required</td>
+<td>display, free text, editable on user presets only</td>
+</tr>
+<tr class="odd">
+<td><code>alias</code></td>
+<td>optional</td>
+<td>a short label, at most 12 characters, for small displays (a scribble
+strip); absent means derive from <code>name</code></td>
+</tr>
+<tr class="even">
+<td><code>bank</code>, <code>tags</code>, <code>description</code></td>
+<td>optional</td>
+<td>the consumer's</td>
+</tr>
+<tr class="odd">
+<td><code>createdAt</code>, <code>modifiedAt</code></td>
+<td>optional</td>
+<td>ISO 8601 UTC, <code>YYYY-MM-DDTHH:MM:SSZ</code></td>
+</tr>
+<tr class="even">
+<td><code>carries</code></td>
+<td>required in /2</td>
+<td><code>params</code>, <code>params+state</code> or
+<code>state</code></td>
+</tr>
+<tr class="odd">
+<td><code>params</code></td>
+<td></td>
+<td><code>[{symbol, unit, value}]</code>: plain values, written as the
+plugin gave them, never a float widened</td>
+</tr>
+<tr class="even">
+<td><code>state</code></td>
+<td></td>
+<td><code>{encoding: "base64", context, bytes, files?}</code>;
+<code>context</code> is <code>preset</code> or <code>project</code> for
+CLAP (the clap.state context), <code>lv2</code> for LV2;
+<code>files</code> <code>[{name, encoding, bytes}]</code> are LV2 state
+paths, a file name each</td>
+</tr>
+</tbody>
+</table>
+<p>The writer picks <code>carries</code>: <code>params</code> when the
+plugin has only declared parameters, otherwise <code>state</code>
+(<code>params+state</code> when both are read). <code>carries</code> and
+the body agree: <code>params</code> has <code>params</code> and no
+<code>state</code>, <code>params+state</code> both, <code>state</code> a
+<code>state</code>. Unknown fields are kept on rewrite.</p>
+<p>A params-only file of /2:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;format&quot;</span><span class="fu">:</span> <span class="st">&quot;org.openmixer.preset/2&quot;</span><span class="fu">,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;plugin&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;org.openmixer.comp&quot;</span><span class="fu">,</span> <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;1.2.0&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">&quot;fingerprint&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-layout/1:0000000000000000000000000000000000000000000000000000000000000000&quot;</span><span class="fu">},</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;warm&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Warm Pad&quot;</span><span class="fu">,</span> <span class="dt">&quot;createdAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-22T21:00:00Z&quot;</span><span class="fu">,</span> <span class="dt">&quot;modifiedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-10-22T21:00:00Z&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;carries&quot;</span><span class="fu">:</span> <span class="st">&quot;params&quot;</span><span class="fu">,</span> <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;gain&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;dB&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="fl">-3.25</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<p>A state file adds <code>"carries": "params+state"</code> and
+<code>"state": {"encoding": "base64", "context": "preset", "bytes": "AAEC"}</code>.</p>
+<h2 id="loading-a-file">Loading a file</h2>
+<ol type="1">
+<li>The daemon reads the file and checks it against the format above
+(<code>PRESET_INVALID</code> when it does not hold); no worker is
+asked.</li>
+<li>The worker compares <code>plugin</code> with the instance: another
+id, version or fingerprint answers <code>PRESET_PLUGIN_CHANGED</code>
+and nothing is applied.</li>
+<li>The worker applies the state body when the file carries one, then
+the parameter values, each clamped to its declared range, an unknown
+symbol ignored, as clap.state's load does.</li>
+</ol>
+<p>Parameter feedback (the <code>param_set</code> event a worker writes
+for a value the plugin moved by itself, a preset load included) is the
+declared event of the protocol's JSON (plugin-hostd-protocol's
+<code>plugin-hostd.json</code>); a controller's own writes produce
+none.</p>
+</body>
+</html>

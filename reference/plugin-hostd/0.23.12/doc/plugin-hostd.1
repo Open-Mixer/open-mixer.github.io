@@ -1,0 +1,233 @@
+.TH PLUGIN\-HOSTD 1 "December 2026" "plugin-hostd 0.23.12" "User Commands"
+.SH NAME
+plugin\-hostd \- supervisor of plugin host processes behind one mod\-host protocol socket
+.SH SYNOPSIS
+.B plugin\-hostd
+.RB [ \-n ]
+.RB [ \-p
+.IR port ]
+.RB [ \-f
+.IR port ]
+.RB [ \-c
+.IR file ]
+.RB [ \-\-placement =\fIspread\fR|\fInone\fR]
+.RB [ \-\-pin\-files =\fIuri\fR]
+.br
+.B plugin\-hostd
+.RB [ \-V | \-h ]
+.SH DESCRIPTION
+.B plugin\-hostd
+speaks mod\-host's socket protocol to a controller and runs one worker process per plugin, or per named
+pool of plugins, behind it: a plugin that crashes takes down its own worker and nothing else, and the
+daemon puts it back. Workers are
+.BR mod\-host (1)
+for LV2 plugins and
+.BR omx\-clap\-host (1)
+for CLAP plugins, each started as
+.B \-n \-p
+.I port
+.B \-f
+.IR port ,
+a feedback port of its own that the daemon reads.
+Audio never passes through the daemon: every worker is a jack client named
+.BI effect_ instance
+as in mod\-host, and links are made in the graph.
+.PP
+It prints
+.\" BEGIN GENERATED protocol:man-ready
+.B plugin\-hostd ready!
+.\" END GENERATED protocol:man-ready
+once both ports accept. No worker exists until the first
+.BR add .
+.B quit
+or SIGTERM stops every worker and the daemon.
+.SH OPTIONS
+.TP
+.BR \-p ", " \-\-socket\-port =\fIport\fR
+.\" BEGIN GENERATED protocol:man-port
+Command port (default 5555).
+.\" END GENERATED protocol:man-port
+.TP
+.BR \-f ", " \-\-feedback\-port =\fIport\fR
+Feedback port (default the command port plus one, unless
+.B \-n
+is given).
+.TP
+.BR \-b ", " \-\-bind\-address =\fIaddress\fR
+The IPv4 address both ports listen on; over the setting
+.BR bind_address .
+The default, 127.0.0.1, is this machine alone. 0.0.0.0 is every address of the machine.
+A controller is not authenticated and can load a plugin from any path, so widen it only on a
+network whose hosts you trust.
+.TP
+.BR \-c ", " \-\-config =\fIfile\fR
+Settings file.
+.TP
+.BR \-\-placement =\fIspread\fR|\fInone\fR
+The setting
+.B placement
+over the settings file: spread pins each new worker to the least-loaded audio core and the daemon to the
+reserved one, none pins nothing.
+.TP
+.BR \-\-pin\-files =\fIuri\fR
+Print the files a pin of the plugin holds, as an add collects them before it checks their hashes, and exit:
+.B root
+and the directory, then one
+.B file
+and a name relative to it a line. Exit 1 when the files cannot be collected (the reason on stderr), 2 for a uri of no
+format. A qualifier writes its pins from this list.
+.TP
+.BR \-n ", " \-\-nofork
+Accepted; the daemon never forks.
+.TP
+.BR \-V ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print a help text and exit.
+.SH FILES
+The settings live in
+.IR file ,
+in
+.B $PLUGIN_HOSTD_CONF
+or in
+.IR ~/.config/plugin\-hostd.conf ,
+one
+.\" BEGIN GENERATED protocol:man-keys
+.RI \(dq key " value" \(dq
+per line: mod_host, clap_host, lv2_worker, lv2_path, lv2_extra, clap_path, state_root, pin_mode, grouping, bind_address, placement, audio_cores, pin_store, pins_dir, descriptor_dir, probe, history_file, host_class, ask_unknown, ready_timeout_ms, rpc_timeout_ms, add_timeout_ms, backoff_base_ms, backoff_max_ms, storm_deaths, storm_window_ms, suspect_window_ms, checkpoint_ms, chain_form_timeout_ms, idle_ms, pool_max, history_window_s, history_save_s, history_regroup_s, ram_budget_mb, group_max, group_cost_max, group_rate, group_quantum, require_pins.
+.\" END GENERATED protocol:man-keys
+.PP
+The protocol itself, its JSON and the schema of it are plugin\-hostd\-protocol's, in
+.IR /usr/share/plugin\-hostd\-protocol .
+The development package installs the schemas of the documents the daemon's probe writes and its workers read, in
+.IR /usr/share/plugin\-hostd :
+.IR probe\-output.schema.json
+and
+.IR preset.schema.json
+(the org.openmixer.preset file).
+.SH DIRECTORIES
+What the scan of an
+.B add
+gathers is state, kept across a reboot, in a directory of its own:
+.\" BEGIN GENERATED protocol:man-dirs
+.TP
+.B descriptor_dir
+the scanned descriptors, one file per plugin binary (<id>@<version>\-<hash>.json, the hash the binary's SHA\-256), written by the scan of an add and read by descriptor_get; empty is $XDG_STATE_HOME/omx/descriptors, else /var/lib/omx/descriptors run as root (a system service), else $HOME/.local/state/omx/descriptors; its variable is for tests only.
+The variable
+.B $OMX_DESCRIPTOR_DIR
+stands in for the empty default; the key in the settings file holds over it.
+.PP
+A missing directory is made, mode 0700, with its parents. One that cannot be made or written stops the daemon before it is ready: stderr names the key and the path with resp \-528.
+.PP
+The answered
+.B add
+of a plugin whose files have no descriptor yet runs
+.I probe
+.B describe
+in a child of its own and files its stdout as
+.IR "<id>@<version>\-<hash>.json" ,
+written once; the add never waits for it.
+.B descriptor_get
+.I uri
+answers the file's path, or \-529 (none), \-530 (the scan runs), \-531 (the scan wrote nothing).
+Once the descriptor is in place the same scan runs
+.I probe
+.B panel
+and files the plugin's panel as
+.IR "panels/<id>@<version>\-<hash>.json" ,
+under the descriptor's name;
+.B panel_get
+.I uri
+answers its path, with the same codes.
+.\" END GENERATED protocol:man-dirs
+.SH PINS
+With require_pins on,
+.B add
+admits only a plugin that has a pin.
+With pin_mode strict the pin comes from
+.BR pin_set ,
+from the qualification store's record of the plugin's files, or from a
+.B pins_dir
+pin; with pin_mode first\-use, the default, the first
+.B add
+of a plugin with no pin records it in the pin store and places the instance own.
+A change after that is refused and announced by the
+.B pin_changed
+event until
+.B pin_accept
+takes the new pin.
+.PP
+Packages ship pins in a read\-only layer: every
+.I *.pins
+file of
+.B pins_dir
+(by default
+.IR /usr/share/plugin\-hostd/pins.d )
+is read at start, in name order, in the same line format.
+A pin there with verdict=refused holds until the user chooses otherwise: neither the pin store, the qualification store
+nor
+.B pin_set
+overrides it, and
+.B pin_set
+of its uri answers \-516.
+Under pin_mode first\-use,
+.B pin_accept
+of such a plugin, or of one the qualification store refuses, records the user's choice (in the file
+.IR <pin_store>.accepted )
+and its files as its pin with no verdict, so it runs alone in a worker of its own;
+.B pin_clear
+takes the choice back, and under pin_mode strict it counts for nothing.
+Any other package pin is under the host's: a pin of the same uri in the pin store, the qualification store or from
+.B pin_set
+holds over it, and
+.B pin_clear
+lets the package pin hold again.
+When two files hold the same uri a refusal wins, otherwise the last file by name.
+A bad line is skipped and named on stderr; a missing or empty directory holds no pins.
+.PP
+What cannot be pinned:
+.\" BEGIN GENERATED protocol:man-pin-limits
+.IP \(bu 2
+a path is pinned percent\-encoded (%XX): ',', '=', whitespace, '%', a quote, a backslash and a control byte are escaped, so any file name is one word; a path holding one of them as it is, or a stray %, is refused by pin_set as a token outside its grammar.
+.IP \(bu 2
+a pin_set line is at most line_max, 4096 bytes, the protocol socket's buffer; a longer one is refused as outside the grammar.
+.IP \(bu 2
+a manifest that uses @base makes add answer OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP (\-509): the daemon does not resolve it, so it cannot know the file the host would load. A file the manifest names by a percent\-encoded IRI is pinned as written, one word, and opened decoded; a name with a stray % is refused the same way.
+.\" END GENERATED protocol:man-pin-limits
+.SH WORKER FEEDBACK
+What a worker writes on its feedback port reaches the controller on the daemon's:
+.\" BEGIN GENERATED protocol:man-relay
+.IP \(bu 2
+every line a worker writes on its feedback port goes out on the daemon's feedback port as the worker wrote it: output_set, param_set, data_finish and the rest of mod\-host's feedback, and a line the daemon does not know.
+.IP \(bu 2
+the instance number in a relayed line is already the controller's: add hands it to the worker unchanged, so nothing in a line is rewritten.
+.IP \(bu 2
+a worker's lines go out in the order it wrote them, and what a worker wrote before it died goes out before its worker_died event; an instance lives in one worker at a time, so its lines keep their order across a respawn; the lines of different workers interleave.
+.IP \(bu 2
+monitor_output is in the ledger, one line per output, until monitor_output_off or the end of the connection that set it takes the line out, and param_monitor as it was sent; a respawn replays them after the add, so a respawned instance reports the same outputs, each once, starting again from its first value.
+.IP \(bu 2
+output_data_ready names no instance and goes to every worker; each worker's data_finish is relayed.
+.IP \(bu 2
+show_external_ui and hide_external_ui go to the worker that holds the instance and its resp comes back unchanged; the window is the worker's, on the display session of the daemon's environment (WAYLAND_DISPLAY, else DISPLAY), which every worker inherits; a daemon with neither refuses both with \-902 hosting.window.no\-display and sends the worker nothing; the ledger keeps the latest of the two per instance, so a respawn shows again a window that was shown.
+.IP \(bu 2
+with no feedback port, or no controller on it, a line is dropped, as mod\-host drops it; the daemon reads every worker's feedback all the time, so no worker waits on it.
+.\" END GENERATED protocol:man-relay
+.SH HOST SETTINGS
+What the daemon keeps of the commands every worker shares, so that a synced plugin comes back at the right tempo after a crash:
+.\" BEGIN GENERATED protocol:man-host-settings
+.IP \(bu 2
+the tempo, the metre and the transport a controller sets (mod\-host's set_bpm, set_bpb, transport and transport_sync) are kept, the latest line of each as it was sent, in the order they were last sent.
+.IP \(bu 2
+a worker is handed them before anything else: a respawned one before its first add, and a worker started later, of a new placement, as well; a worker's refusal of one is written to stderr and is no failure.
+.IP \(bu 2
+a line whose words are not that command's grammar is passed on and not kept.
+.\" END GENERATED protocol:man-host-settings
+.SH SEE ALSO
+.BR mod\-host (1),
+.BR omx\-clap\-host (1)
+.PP
+The protocol, the placement of an instance, the verbs the daemon adds and the events on the feedback port are
+declared in
+.I plugin\-hostd/protocol.h
+and described in docs/guide.md of the source tree.

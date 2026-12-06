@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The pins come from the qualification store: no pin file, no
+sync export</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1
+id="the-pins-come-from-the-qualification-store-no-pin-file-no-sync-export">The
+pins come from the qualification store: no pin file, no sync export</h1>
+<p>Status: RULED by the owner 2026-11-28: the ruling of section 1, and
+the six rulings of section 9 on the points this spec put to the owner
+(point 7 of section 9 is decided by the coordinator, the owner to
+confirm), which replace the recommendations it made where they differ.
+Settled: this spec is law for the pins of plugin-hostd,
+plugin-db-qualification's reader, the qualification domain and
+plugin-qualify's sync and spool.</p>
+<p>plugin-hostd keeps no design directory since the notes moved to
+openmixer.org (b50718fe); this spec is the first to come back, because a
+settled spec is law and the change crosses five repositories:
+plugin-hostd (the reader of the pins, and the owner of the qualification
+domain), plugin-db-qualification (the store and its reader library),
+plugin-hostd-protocol (the settings table) and plugin-qualify (the
+store's writer: the sync and the quick-check spool).</p>
+<h2 id="1-the-ruling">1. The ruling</h2>
+<p>Owner, 2026-11-28, "the file and the sync step should go":
+plugin-hostd reads every plugin's pin (the SHA-256 of each file it
+loads, its layout) and its verdict straight from the sqlite
+qualification store through libplugin-qualification-db, as it already
+reads the costs there. The pin file
+<code>/var/lib/omx/qualified.pins</code> (the default when the settings
+name no <code>pin_file</code>, plugin-hostd#316) and
+plugin-qualify-sync's step that exports the store's verdicts into it are
+REMOVED. No compatibility path, no fallback to the file.</p>
+<h2 id="2-what-the-store-holds-and-what-its-reader-does-not-give-yet">2.
+What the store holds, and what its reader does not give yet</h2>
+<p>The store (plugin-db-qualification
+<code>schema/qualification.sql</code>, user_version 2; its spec
+plugin-db-qualification's <code>qualification-sqlite.md</code>, section
+3.7 "Binary identity, the key's SHA-256 and the pin") already holds
+every fact a pin needs. <strong>No column is missing, so no
+migration</strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>a pin needs</th>
+<th>the store holds it in</th>
+<th>the reader gives it today</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the plugin, by format and id</td>
+<td><code>plugin.format</code>, <code>plugin.uri</code> (the CLAP id or
+the LV2 URI)</td>
+<td><code>pqdb_each</code> (query <code>format</code>,
+<code>uri</code>)</td>
+</tr>
+<tr class="even">
+<td>the main binary below its install root</td>
+<td><code>record.binary_path</code> (a <code>.clap</code>: its own file
+name)</td>
+<td><code>pqdb_each</code> (query <code>binary_path</code>)</td>
+</tr>
+<tr class="odd">
+<td>every file the pin holds and its SHA-256</td>
+<td><code>record_file (path, sha256)</code>, ascending by path, the list
+plugin-hostd's <code>--pin-files</code> names</td>
+<td><code>pqdb_files</code></td>
+</tr>
+<tr class="even">
+<td>the layout</td>
+<td><code>record.layout_scheme</code>,
+<code>record.layout_sha256</code>; <code>record.unpinnable</code></td>
+<td><code>pqdb_result.layout_*</code>, <code>.unpinnable</code></td>
+</tr>
+<tr class="odd">
+<td>the verdict of a host profile</td>
+<td><code>verdict (host, measured, rating)</code></td>
+<td><code>pqdb_verdict_of</code></td>
+</tr>
+<tr class="even">
+<td>why a conditional verdict is conditional</td>
+<td><code>reason (verdict_ord, rating, code)</code></td>
+<td><strong>nothing</strong></td>
+</tr>
+<tr class="odd">
+<td>the isolated step and the pool step</td>
+<td><code>run_step (step, result)</code></td>
+<td><strong>nothing</strong></td>
+</tr>
+<tr class="even">
+<td>that the store changed</td>
+<td>the layer files (base, and the scope's user layer)</td>
+<td><strong>nothing</strong></td>
+</tr>
+</tbody>
+</table>
+<p>So the reader library gains two functions (section 5), and the
+store's schema does not change.</p>
+<h2
+id="3-every-path-of-the-daemon-that-reads-the-file-and-what-it-reads-after">3.
+Every path of the daemon that reads the file, and what it reads
+after</h2>
+<table>
+<thead>
+<tr class="header">
+<th>path</th>
+<th>today</th>
+<th>after</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pin_mode strict</code></td>
+<td>admits a plugin pinned by <code>pin_set</code>, a
+<code>pin_file</code> (the default
+<code>/var/lib/omx/qualified.pins</code>) or <code>pins_dir</code></td>
+<td><code>pin_set</code>, <strong>the store</strong>,
+<code>pins_dir</code> (ruling 1: no <code>pin_file</code>)</td>
+</tr>
+<tr class="even">
+<td><code>pin_mode first-use</code>: the verdict of a learned pin</td>
+<td>the learned pin (pin store) has none; it comes from a
+<code>pin_file</code> line or a <code>pins_dir</code> pin with a
+verdict</td>
+<td><strong>the store's record of the files the daemon hashed</strong>,
+or a <code>pins_dir</code> pin with a verdict</td>
+</tr>
+<tr class="odd">
+<td>R-112: a bypassed insert going live</td>
+<td>the tick reads a changed <code>pin_file</code>/<code>pins_dir</code>
+and promotes the inserts whose pin now carries a verdict</td>
+<td>the same, and a changed store is a change (section 6)</td>
+</tr>
+<tr class="even">
+<td>the spool's verdict pins
+(<code>&lt;pins_dir&gt;/90-qualify-spool.pins</code>,
+plugin-qualify-spool)</td>
+<td>read as a <code>pins_dir</code> file</td>
+<td>none: the spool's verdict is a record in the store (ruling 2)</td>
+</tr>
+<tr class="odd">
+<td><code>pin_accept</code> and
+<code>&lt;pin_store&gt;.accepted</code></td>
+<td>the user's choice over a refusal of <code>pins_dir</code> or the
+<code>pin_file</code></td>
+<td>the user's choice over a refusal of <code>pins_dir</code> <strong>or
+the store</strong>, kept the same way</td>
+</tr>
+<tr class="even">
+<td><code>pin_reload</code> and the tick's re-read</td>
+<td>stat of the <code>pin_file</code> and the <code>pins_dir</code>
+files</td>
+<td>stat of the <code>pins_dir</code> files and of a named
+<code>pin_file</code>, and <code>pqdb_changed</code> of the store
+(section 6)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-the-store-layer-which-record-is-a-uris-pin">4. The store
+layer: which record is a uri's pin</h2>
+<p>A layer of its own, read only, between the controller's
+<code>pin_set</code> and the host's other pins:</p>
+<ol type="1">
+<li><strong>The lookup.</strong> For the uri of an <code>add</code> the
+daemon collects the files the format loads (<code>pin_collect</code>,
+the list <code>--pin-files</code> prints) and hashes each. It asks the
+store for the records of the plugin: the format, the id (the CLAP id
+after <code>#</code>, or the LV2 URI; both spellings of an IRI, as
+<code>qualcost</code> asks) and, for a CLAP, <code>binary_path</code> =
+the <code>.clap</code> file's own name. A record is the uri's when its
+file list is exactly the files hashed: the same paths, the same SHA-256
+each, none missing, none beside them (store spec 3.7: the match is on
+the hashes alone; the record's set, class and name decide nothing). A
+record that is <code>unpinnable</code> or holds no layout gives no
+pin.</li>
+<li><strong>The pin</strong> is the record's list and layout, and the
+verdict and pool words of <code>pqdb_pin_of</code> (section 5) under the
+host profile <code>omx-clap-host</code> (ruling 3), with the history
+adjustment of the daemon's class (ruling 6).</li>
+<li><strong>Several records match</strong> (two offers, two classes, the
+base and the user layer under different keys): the worst verdict stands,
+<code>refused</code> over <code>isolated</code> over
+<code>in-process</code> over none, as plugin-qualify's pin file kept it
+("a plugin found twice is never pinned more kindly than its worst
+measurement"); a pool word stands only when every matching record that
+gives a verdict other than <code>refused</code> says
+<code>cores</code>.</li>
+<li><strong>Precedence.</strong> A <code>pins_dir</code> refusal holds
+over everything but the user's choice, as today. Then a controller's
+<code>pin_set</code>. Then the store layer, which holds over a pin the
+daemon learned (the learned pin is what it hashed for the check it asked
+for; the store's record of those files is the check's answer) and over a
+named <code>pin_file</code>'s pin. Then the host's other pins, then the
+<code>pins_dir</code> pins, as today. A store refusal is overridden by
+<code>pin_accept</code> (first-use only) where the check reads the
+choice (<code>pins_check</code>), as a <code>pin_file</code> refusal
+was.</li>
+<li><strong>No record</strong> of those bytes: the store layer gives
+nothing and the daemon goes on as with no pin file, so under first-use
+the plugin is learned and its quick check requested (R-112), and under
+strict it is <code>-508</code>.</li>
+</ol>
+<p>The store is opened by the daemon's scope, as <code>qualcost</code>
+opens it: <code>PQDB_SCOPE_SYSTEM</code> as root,
+<code>PQDB_SCOPE_USER</code> otherwise; the test build opens the file
+<code>PLUGIN_HOSTD_TEST_QUALIFICATION_STORE</code> names. A store that
+cannot be opened is said once on stderr by its
+<code>qualification-db.*</code> name and gives no pin, never a start
+that fails.</p>
+<h2 id="5-what-the-reader-library-gains-plugin-db-qualification">5. What
+the reader library gains (plugin-db-qualification)</h2>
+<ul>
+<li><code>int pqdb_pin_of(const pqdb *db, const pqdb_result *r, const char *host, pqdb_pin *out)</code>:
+the words the record's pin carries for one host profile,
+<code>out-&gt;verdict</code> (<code>in-process</code>,
+<code>isolated</code>, <code>refused</code>, or NULL) and
+<code>out-&gt;pool</code> (<code>cores</code>, <code>off</code>, or
+NULL). 0; 1 when the record gives no whole pin (unpinnable, or no
+layout). The rule, one place, from the stored rows, in this order:
+<ol type="1">
+<li>the host's verdict: not measured, <code>unknown</code> or none: no
+word; <code>unsuitable</code>: <code>refused</code>;
+<code>suitable</code>: <code>in-process</code>;
+<code>conditional</code>: <code>in-process</code> when it has at least
+one reason of rating <code>conditional</code> and every such reason's
+code is a groupable one, else <code>isolated</code>. The groupable codes
+are <code>hosting.rt-safety.own-threads</code> (D20, plugin-qualify's
+the qualification domain's
+<code>QUALIFICATION_GROUPABLE_CONDITIONAL_CODES</code>, ruling 5);</li>
+<li>the record's <code>isolated</code> step, when it has one:
+<code>isolated</code> makes the word <code>isolated</code>,
+<code>refused</code> makes it <code>refused</code>, <code>not-run</code>
+leaves no word (plugin-qualify's <code>pinAfterStep</code>);</li>
+<li>the record's <code>pool</code> step: <code>cores</code> or
+<code>off</code> is the pool word, none for a <code>refused</code>
+verdict (<code>pinAfterPool</code>).</li>
+</ol></li>
+<li><code>int pqdb_changed(const pqdb *db)</code>: 1 when a layer the
+handle opened is no longer the file it opened (device, inode, size or
+modification time of the file or of its <code>-wal</code>), or a layer
+that was absent at the open now exists; 0 otherwise. It opens nothing
+and reads no row, so a daemon may call it at every idle tick.</li>
+</ul>
+<p>Both are exported in the library's map and its Debian symbols, a
+minor raise of the library.</p>
+<h2 id="6-noticing-a-store-change-without-a-restart">6. Noticing a store
+change without a restart</h2>
+<p>Today the daemon stats the <code>pin_file</code> and the
+<code>pins_dir</code> files at every idle tick and before every
+<code>add</code>, and reads them again when one changed. After: the
+daemon keeps one store handle for its pins, opened at the first lookup.
+At every idle tick and before every <code>add</code> it asks
+<code>pqdb_changed</code>; a change closes the handle and forgets every
+pin the store layer gave, then does what a changed <code>pins_dir</code>
+does now: the running instances are checked against the pins as they are
+(one the new pins refuse keeps running and is marked <code>!</code> in
+<code>worker_list</code>), and the bypassed inserts whose pin now
+carries a verdict go live (R-112). <code>pin_reload</code> does the same
+at once. The sync's <code>pin_changed</code> notice and its
+<code>pin_set</code> of every changed pin are no longer needed (section
+7).</p>
+<h2 id="7-what-is-removed">7. What is removed</h2>
+<ul>
+<li><strong>plugin-hostd</strong>: the default
+<code>/var/lib/omx/qualified.pins</code>
+(<code>HOSTD_DEFAULT_PIN_FILE</code>, <code>default_pin_file</code>,
+<code>pins_file_optional</code>, the test seam
+<code>PLUGIN_HOSTD_TEST_DEFAULT_PIN_FILE</code>); settings that name no
+<code>pin_file</code> read none. The guide's paragraph on the default,
+and every sentence that has the qualification sync write a pin
+file.</li>
+<li><strong>plugin-qualify</strong>: plugin-qualify-sync's
+<code>pin_file</code> setting and <code>--pin-file</code> flag, the pin
+file it writes (<code>syncPinsText</code>), and the
+<code>pin_set</code>/<code>pin_clear</code> it sends the daemon's
+command port for each changed pin (<code>hostd_port</code>,
+<code>hostd_feedback_port</code>): the same export by another door,
+which the store change of section 6 replaces. The sync still writes the
+records, with the list plugin-hostd's <code>--pin-files</code> names
+(store spec 3.7), and that is how a verdict reaches the daemon.</li>
+</ul>
+<p>No compatibility path: an installed
+<code>/var/lib/omx/qualified.pins</code> is a file nothing reads; the
+packages that wrote it remove it on upgrade.</p>
+<h2 id="8-what-stays-and-why">8. What stays, and why</h2>
+<ul>
+<li><strong><code>pin_set</code></strong>: a controller's pin, held over
+the store, kept over a reload. A host that pins by itself
+(<code>pin_mode strict</code> with its own controller) and the tests
+need it; it writes no file.</li>
+<li><strong><code>pins_dir</code></strong>: the packages' read-only
+layer. A package that ships a plugin may ship its pin with it, before
+any store record exists, removed with the package; and its
+<code>refused</code> is the distribution's word, which only the user
+overrides.</li>
+<li><strong>The first-use pin store</strong>
+(<code>$XDG_STATE_HOME/plugin-hostd/pins</code>): what the daemon hashed
+on a first add of a plugin no record names, the files its R-112 request
+carries and the files a later verdict is about. The store holds
+measurements; the pin store holds what this machine saw before any
+measurement.</li>
+<li><strong><code>pin_accept</code> and
+<code>&lt;pin_store&gt;.accepted</code></strong>: the user's choice over
+a refusal, the daemon's alone; it now covers a store refusal too.</li>
+</ul>
+<h2 id="9-the-owners-rulings-2026-11-28-in-force">9. The owner's rulings
+(2026-11-28), in force</h2>
+<ol type="1">
+<li><p><strong><code>pin_file</code> is removed entirely.</strong> The
+pins come only from the qualification store, a controller's
+<code>pin_set</code> and the packages' read-only <code>pins_dir</code>.
+The setting leaves plugin-hostd-protocol's settings table; a settings
+line naming <code>pin_file</code> is refused by name
+(<code>bad setting 'pin_file'</code>) and the daemon does not start.
+Sections 3, 4, 7 and 8's sentences on a named <code>pin_file</code> are
+void.</p></li>
+<li><p><strong>The quick-check spool writes its verdict into the
+store</strong>, through the store's writer, never as a pin file in
+<code>pins_dir</code>; <code>pins_dir</code> holds the packages' pins
+alone. plugin-qualify-spool qualifies a request with
+<code>plugin-qualify-sync --plugin &lt;uri&gt;</code>, the one-plugin
+qualification that puts the record; the daemon reads it at its next tick
+(section 6). A check that crashes, hits the memory limit or times out is
+recorded too (point 7).</p></li>
+<li><p><strong>The verdicts are read under the fixed host profile
+<code>omx-clap-host</code></strong>, with no setting, for now.</p></li>
+<li><p><strong><code>cores</code> is a word of
+<code>QUALIFICATION_STEP_RESULTS</code></strong> (the qualification
+domain, plugin-hostd's <code>contract.d</code>, its
+<code>info.version</code> 0.1.1 to 0.1.2: its own word change). The
+writer stores a pool step that ended <code>cores</code>, the reader
+returns it, and a store pin carries <code>pool=cores</code>
+(plugin-db-qualification's
+<code>test/test_pool_round_trip.sh</code>).</p></li>
+<li><p><strong>The qualification domain declares the groupable reason
+codes once</strong>:
+<code>QUALIFICATION_GROUPABLE_CONDITIONAL_CODES</code> (since 0.1.2).
+plugin-qualify's rule and the store's reader read them from the domain;
+no source holds a copy, and a test in each fails on one.</p></li>
+<li><p><strong>The daemon reads the history-adjusted verdict as the
+store records it</strong>: <code>pqdb_pin_of</code> applies the latest
+adjust block (<code>record_history</code>,
+<code>history_verdict.adjusted</code>) of the daemon's history class
+(the <code>host_class</code> setting, else the class of the machine)
+that holds a verdict of <code>omx-clap-host</code>, after the isolated
+step and before the pool word.</p></li>
+<li><p><strong>A quick check that ran and ended with no figures is a
+refusal in the store.</strong> Decided by the coordinator 2026-11-28
+(owner away, the no-regression rule: the pin file made such a plugin
+<code>-516</code>), the owner to confirm. A check killed by a signal, at
+its memory limit, or past its budget is stored as a record kind of its
+own, "ran, no figures": the store's user_version 3 adds the tables
+<code>no_figures</code> (format, uri, host, reason, at) and
+<code>no_figures_file</code> (the files the daemon hashed and their
+SHA-256s), one per plugin and host, migrated from 1 and 2 by SQL with no
+re-measure. Its reason is a word of
+<code>QUALIFICATION_NO_FIGURES_REASONS</code> (qualification domain
+0.1.2: <code>probe.crashed</code>, <code>probe.memory-limit</code>,
+<code>probe.timeout</code>), and the writer
+(<code>plugin-qualification-db-write no-figures</code>) refuses one with
+no reason or another word by name. The reader gives it
+(<code>pqdb_no_figures_of</code>, the exact file list as a record's) as
+<code>verdict=refused</code> with that reason and an unknown layout; the
+daemon answers <code>-516</code> for those files until
+<code>pin_accept</code>, as the pin file made it. A record with figures
+put later for the plugin takes its place: the writer's <code>put</code>
+removes the plugin's figure-less records.</p></li>
+</ol>
+<h2 id="10-red-first-tests">10. Red-first tests</h2>
+<ul>
+<li>plugin-db-qualification: <code>pqdb_pin_of</code> gives each word of
+the rule from fixture rows (suitable; conditional with a groupable
+reason only; conditional with another; unsuitable; unknown; not
+measured; an isolated step of each result; a pool step of each result; a
+refused verdict with a <code>cores</code> pool step; unpinnable; no
+layout); <code>pqdb_changed</code> is 0 on an untouched store, 1 after a
+rename over the base, 1 after a write in place, 1 after an absent user
+layer appears.</li>
+<li>plugin-hostd: under strict, a plugin whose bytes a store record
+holds is admitted with no <code>pin_file</code>; a record of other bytes
+admits nothing (<code>-509</code>/<code>-508</code>); a
+<code>refused</code> record refuses the add (<code>-516</code>); an
+<code>isolated</code> record runs it in a worker of its own and an
+<code>in-process</code> one shares; under first-use, a bypassed insert
+goes live when a record of its files is written into the store while the
+daemon runs, with no restart and no <code>pin_reload</code>;
+<code>pin_accept</code> overrides a store refusal; settings that name no
+<code>pin_file</code> read no
+<code>/var/lib/omx/qualified.pins</code>.</li>
+<li>plugin-qualify: a sync writes no pin file and sends no
+<code>pin_set</code>; its settings know no <code>pin_file</code>.</li>
+</ul>
+</body>
+</html>

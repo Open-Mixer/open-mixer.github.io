@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>formats</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1 id="the-format-tables-how-a-scan-becomes-a-descriptor">The format
+tables: how a scan becomes a descriptor</h1>
+<p>plugin-hostd turns what a CLAP or LV2 plugin states about itself into
+a <code>scanned</code> descriptor (omx-contract
+<code>docs/descriptors.md</code>). Three layers do it, and each is one
+thing:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L1 description</td>
+<td>one mapping table per format, data: every field a scan reads, mapped
+to a descriptor word, carried in the extension bag, or dropped by a
+named decision</td>
+<td>the domain <code>plugin-hostd/clap</code>
+(<code>contract.d/plugin-hostd/clap/clap.json</code>,
+<code>PLUGIN_HOSTD_CLAP_MAP</code>) and the domain
+<code>plugin-hostd/lv2</code> (<code>PLUGIN_HOSTD_LV2_MAP</code>), each
+item an <code>x-kind</code> <code>map</code> (omx-contract's
+mapping-table kind), one row per source field</td>
+</tr>
+<tr class="even">
+<td>L2 transforms</td>
+<td>a closed list of named functions, each with its inverse, which a
+table names and never defines</td>
+<td><code>src/transforms.h</code> (<code>TRANSFORMS(X)</code>),
+<code>src/transforms.c</code></td>
+</tr>
+<tr class="odd">
+<td>L3 runtime</td>
+<td>the field dump of one plugin, read as a host reads it</td>
+<td>omx-clap-core's <code>omx-clap-scan --fields</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>plugin-hostd-probe describe</code> joins them: it runs the dump
+in an isolated child, applies the table and its transforms, and writes
+the descriptor. The same tables, read backwards, are what omx-plugins'
+generators write a CLAP face and an LV2 <code>.ttl</code> from: one
+vocabulary, two directions, and the round trip (author, generate both
+faces, scan back, compare) is the proof.</p>
+<h2 id="the-tables">The tables</h2>
+<p>Each table is a domain of the contract directory
+(<code>docs/contract-dir.md</code> of omx-contract, Domains):
+<code>plugin-hostd/clap</code> and <code>plugin-hostd/lv2</code>, named
+by their item's prefix, installed by <code>make install</code>
+(<code>install_vocabulary_domains</code>, with omx-contract-devel's
+<code>install-contract-dir.sh --domain</code>) to
+<code>&lt;contractdir&gt;/plugin-hostd/&lt;format&gt;/&lt;format&gt;.json</code>,
+beside the domains <code>plugin-hostd/grouping</code> and
+<code>plugin-hostd/history</code>. The daemon's verbs are the domain
+<code>plugin-hostd-protocol</code>
+(<code>&lt;contractdir&gt;/plugin-hostd-protocol/plugin-hostd-protocol.json</code>),
+which plugin-hostd-protocol ships under its own name. The document is a
+domain header (<code>$id</code>
+<code>https://openmixer.org/contract/plugin-hostd/&lt;format&gt;</code>,
+<code>info.version</code>, <code>x-owner plugin-hostd</code>,
+<code>x-stability</code>) over one item,
+<code>PLUGIN_HOSTD_&lt;FORMAT&gt;_MAP</code>, of <code>x-kind</code>
+<code>map</code> (omx-contract <code>docs/contract-dir.md</code>,
+Domains; the kind ruled for a mapping table by the owner on 2026-11-23,
+decision 1 of plugin-hostd#215, omx-contract#191): its
+<code>description</code> is the table's doc, its <code>x-format</code>
+the format, and its <code>oneOf</code> one row per source field, in the
+table's order: <code>const</code> and <code>title</code> the source
+field, <code>x-code</code> its place, what it covers
+(<code>x-term</code> or <code>x-from</code>), its class
+(<code>x-word</code>, <code>x-extension</code> or
+<code>x-dropped</code>) and its <code>description</code> the row's doc.
+That item is what <code>plugin-hostd-probe describe</code>,
+<code>tests/format_coverage.py</code> and omx-plugins' generators
+(<code>tools/format-tables.mjs</code>) read, and what omx-contract's
+<code>render --with-domain</code> rebuilds, byte for byte, as the data
+form's <code>formatMap</code> (<code>{ kind, format, rows }</code>, the
+row keys <code>term</code>, <code>from</code>, <code>word</code>,
+<code>extension</code>, <code>dropped</code>, <code>doc</code>); this
+page names a row's parts by those data-form keys. The one
+<code>MANIFEST.json</code> of
+<code>&lt;contractdir&gt;/plugin-hostd/</code>
+(<code>make install-contract</code>) names no file and the top-level
+domains this tree owns; it is what tells omx-contract's reader that
+<code>&lt;contractdir&gt;/plugin-hostd/</code> holds domains. No copy of
+the tables stays under <code>plugin-hostd/formats/</code>. The noarch
+package plugin-hostd-contract (<code>plugin-hostd-contract</code> on
+Debian too) ships them, and a program that reads them at run time
+requires it. It requires omx-contract 3.2.0 or later
+(<code>Requires</code>, Debian <code>Depends</code>): the tables live in
+omx-contract's contract directory and are read against its schema, and
+3.2.0 is the first whose source field takes an index
+(<code>omx_clap_panel_display.meter_ids[0]</code>), so an older
+omx-contract never sits beside a table it refuses.</p>
+<p><code>make check-contract-dir</code> installs the package and the
+domains into a staging directory and runs
+<code>omx-contract validate</code> over it together with the installed
+contract directory (omx-contract's own tables, omx-clap-core's): red on
+any table the installed schema refuses, and red, never a skip, when the
+<code>omx-contract</code> command is absent. The coverage test below
+walks the schema for the words only, never for the row keys; this gate
+reads every key as a reader of the installed directory does.</p>
+<p>A table's <code>rows</code> are keyed by the source field, and each
+row has exactly one class:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>Carries</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>word</code></td>
+<td><code>{ word, transform, values? | factor? }</code></td>
+<td>the descriptor word it becomes
+(<code>controls[].travel.unit</code>), the transform that converts it (a
+name of <code>TRANSFORMS(X)</code>) and that transform's data:
+<code>values</code> for <code>lookup</code>, <code>factor</code> for
+<code>scale-by</code>; none for a transform whose data is an owner's
+published mapping (<code>unit-id</code>,
+<code>designation-meaning</code>: <a
+href="#lookup-values-the-owners-publish">Lookup values the owners
+publish</a>). Never code</td>
+</tr>
+<tr class="even">
+<td><code>extension</code></td>
+<td><code>true</code></td>
+<td>carried verbatim into the descriptor's
+<code>extensions.&lt;format&gt;.&lt;field&gt;</code> (a record of a
+control's or a port's scope under
+<code>&lt;scope&gt;/&lt;field&gt;</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>dropped</code></td>
+<td><code>{ ruling }</code></td>
+<td>left out, by the decision it names: a spec path and section, or the
+TERM's own <code>out-of-scope</code> mark</td>
+</tr>
+</tbody>
+</table>
+<p>A record of the plugin's scope whose row is a control's or a port's
+word (<code>controls[].*</code>, <code>ports[].*</code>) says that field
+of the plugin, not of a control: LV2 lets a plugin carry its own
+<code>lv2:symbol</code>, and mda Piano does. It is carried as an
+extension (<code>extensions.lv2.lv2:symbol</code>), never refused and
+never read as a control.</p>
+<p>Each row names what it covers, one of two: <code>term</code>, a TERM
+of the format's domain (<code>LV2_UNITS_TERMS#unit</code>: plugin-db's
+domain lv2; CLAP's: omx-clap's domain clap), or <code>from</code>, the
+header or specification link of a field no TERM file lists (the CLAP
+struct fields and <code>clap_entry</code>, <code>rdf:type</code>,
+<code>rdfs:comment</code>, <code>rdfs:seeAlso</code>,
+<code>doap:name</code>, <code>doap:license</code>).</p>
+<h3 id="field-names">Field names</h3>
+<p>The key of a row is the field as the dump names it:</p>
+<ul>
+<li>a CLAP TERM: its <code>id</code>
+(<code>CLAP_PARAM_IS_STEPPED</code>, <code>CLAP_EXT_LATENCY</code>,
+<code>CLAP_PLUGIN_FEATURE_DELAY</code>);</li>
+<li>a CLAP struct field: <code>&lt;struct&gt;.&lt;member&gt;</code> as
+the headers spell them (<code>clap_param_info.min_value</code>), or
+<code>&lt;struct&gt;.&lt;function&gt;</code> for what a call returns
+(<code>clap_plugin.get_extension</code>,
+<code>clap_plugin_params.value_to_text</code>);</li>
+<li>an LV2 TERM: <code>&lt;prefix&gt;:&lt;term&gt;</code>, the term's
+own name under the prefix of its specification (<code>units:db</code>,
+<code>lv2:toggled</code>, <code>pg:group</code>,
+<code>units:units.lv2</code> for the specification itself);</li>
+<li>any other LV2 predicate: its usual CURIE (<code>rdf:type</code>,
+<code>rdfs:comment</code>, <code>doap:name</code>).</li>
+</ul>
+<p>The LV2 prefixes: <code>lv2</code> lv2core, <code>atom</code>,
+<code>bufsz</code> buf-size, <code>da</code> data-access,
+<code>dman</code> dynmanifest, <code>ev</code> event, <code>ia</code>
+instance-access, <code>log</code>, <code>midi</code>,
+<code>morph</code>, <code>opts</code> options, <code>param</code>
+parameters, <code>patch</code>, <code>pg</code> port-groups,
+<code>pprops</code> port-props, <code>pset</code> presets,
+<code>rsz</code> resize-port, <code>state</code>, <code>time</code>,
+<code>ui</code>, <code>units</code>, <code>urimap</code> uri-map,
+<code>urid</code>, <code>work</code> worker; and <code>rdf</code>,
+<code>rdfs</code>, <code>doap</code>, <code>foaf</code> for the W3C and
+DOAP vocabularies.</p>
+<h3 id="field-rows-and-value-rows">Field rows and value rows</h3>
+<p>Some TERMs are fields (<code>lv2:minimum</code>,
+<code>units:unit</code>); others are values a field takes
+(<code>units:db</code> is a value of <code>units:unit</code>,
+<code>lv2:toggled</code> of <code>lv2:portProperty</code>,
+<code>CLAP_PARAM_IS_STEPPED</code> of
+<code>clap_param_info.flags</code>). Every TERM has its row either way.
+A record of the dump is resolved in this order:</p>
+<ol type="1">
+<li>when its value is the key of a row (a value row): a
+<code>word</code> row converts it, a <code>dropped</code> row drops it,
+an <code>extension</code> row says the value has no word of its own and
+defers to the field's row;</li>
+<li>otherwise the field's row: a <code>word</code> row converts the
+value (a <code>lookup</code> that has no entry for it carries the value
+in the bag instead), an <code>extension</code> row carries it in the
+bag, a <code>dropped</code> row drops it;</li>
+<li>a field with no row at all is refused: <code>describe</code> names
+it and writes no descriptor.</li>
+</ol>
+<p>A unit value row (<code>units:db</code>) and a designation value row
+(<code>param:gain</code>) hold no pair of their own: their transform
+reads the one the format's owner publishes (next section), and where the
+TERM file names the unit's word, the owner's mapping gives that word,
+which the coverage test holds.</p>
+<h3 id="lookup-values-the-owners-publish">Lookup values the owners
+publish</h3>
+<p>A unit and a meaning are not this table's words, and the format's own
+spelling of them belongs to the package that owns the format's level
+(plugin-hostd#215, row M5). A row that turns one into the other names,
+by its transform, the mapping that owner publishes in its domain, and
+carries no <code>values</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Transform</th>
+<th>Rows</th>
+<th>The owner's mapping, read from the contract directory</th>
+<th>Pair</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>unit-id</code></td>
+<td>CLAP <code>omx_clap_param_contract_entry.unit</code></td>
+<td>omx-clap's domain <code>omx-param-contract</code>, the sheet
+<code>OMX_PARAM_CONTRACT_UNIT_IDS</code></td>
+<td>each code (<code>db</code>) -&gt; its id (<code>dB</code>)</td>
+</tr>
+<tr class="even">
+<td><code>unit-id</code></td>
+<td>LV2 <code>units:&lt;unit&gt;</code> value rows</td>
+<td>plugin-db's domain <code>lv2</code>, the word of
+<code>LV2_UNIT_IDS</code> whose <code>x-from</code> names the row's
+TERM</td>
+<td>the row's key (<code>units:db</code>) -&gt; the word's
+<code>const</code> (<code>dB</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>unit-id</code></td>
+<td>LV2 <code>units:unit</code></td>
+<td>plugin-db's domain <code>lv2</code>, every word of
+<code>LV2_OPENMIXER_UNIT_IDS</code></td>
+<td>its <code>x-uri</code> (<code>urn:openmixer:unit#dBFS</code>) -&gt;
+its <code>const</code> (<code>dBFS</code>)</td>
+</tr>
+<tr class="even">
+<td><code>designation-meaning</code></td>
+<td>LV2 <code>param:&lt;term&gt;</code> and <code>lv2:enabled</code>
+value rows</td>
+<td>plugin-db's domain <code>lv2</code>, the word of
+<code>LV2_DESIGNATION_MEANINGS</code> whose <code>x-from</code> names
+the row's TERM</td>
+<td>the row's key (<code>param:gain</code>) -&gt; the word's
+<code>const</code> (<code>gain</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Each value is a JSON string. A unit's is a <code>PARAM_UNITS</code>
+id of omx-contract spelled as its standard symbol (<code>dB</code>,
+<code>Hz</code>, <code>ms</code>, <code>percent</code>; never a
+lowercase key, an alias or a second accepted spelling), and the
+dimension that id carries in <code>PARAM_UNITS</code>
+(<code>x-dimension</code>, <code>gain</code> for <code>dB</code>) is
+read there, never stored beside it (decision 2 of plugin-hostd#215,
+ruled 2026-11-23). A plugin unit no owner maps to a standard id is a
+<code>dropped</code> row naming its ruling, never a new spelling
+here.</p>
+<p><code>describe</code> reads each owner's domain, once, from the
+contract directory it was given (<code>--contract-dir</code>, else
+<code>$OMX_CONTRACT_PATH</code>), and when that holds no such domain,
+from the installed one: a domain found but unreadable, a document that
+is not that owner's (<code>$id</code>, <code>info.x-owner</code>), a
+mapping item that is absent, and a <code>unit-id</code> or
+<code>designation-meaning</code> row for which the mapping holds no
+pair, are refused by name and no descriptor is written. The inverse
+reads the same pairs backwards; a pair is one to one or refused, as a
+<code>lookup</code>.</p>
+<h3 id="what-a-table-drops">What a table drops</h3>
+<p>A row is <code>dropped</code> only by a decision it names. The TERMs
+their domain marks <code>out-of-scope</code> are dropped by that mark,
+which the row quotes. A field this section rules out is dropped by
+<code>docs/formats.md#what-a-table-drops</code>:</p>
+<ul>
+<li>a runtime handle that is no fact of the plugin
+(<code>clap_param_info.cookie</code>, a pointer the host passes
+back);</li>
+<li>every field of the panel description
+(<code>omx_clap_plugin_panel_description.*</code> and the
+<code>omx_clap_panel_*</code> structures of omx-clap-core's
+<code>omx_clap_ext.h</code>): the panel travels whole, as the scan's
+<code>panel</code> object, by <code>panel_get</code> (<a
+href="panel.html">panel.md</a>), and the descriptor carries none of it.
+A panel field's row is a drop and nothing else, but for one: a role's
+<code>omx_clap_panel_role.role</code> is the word
+<code>controls[].meaning</code> through <code>role-to-meaning</code>,
+the meaning the role plays given to the control its
+<code>param_id</code> names (omx-panel's
+<code>docs/panel-layout.md</code>, "Meanings and roles": a declared
+panel names the role, a descriptor the meaning). <code>describe</code>
+refuses a table that makes any other panel field a word or the bag, and
+the role field a word by any other transform.</li>
+</ul>
+<p>A TERM its domain marks <code>used</code> is never dropped: its row
+is a word or the bag.</p>
+<h3 id="outbound-read-rows">Outbound-read rows</h3>
+<p>A generator reads a value row of a table to write a face: the TERM is
+a value (not a <code>property</code>) and omx-contract lists omx-plugins
+among its users (<code>by</code>). Such a row's transform is
+<code>identity</code> or <code>lookup</code>, the two a generator
+applies by reading the table alone, or <code>unit-id</code> or
+<code>designation-meaning</code>, which a generator applies by reading
+the same owner's mapping backwards; what is structure (scale points,
+groups, module paths) stays in the generator's code.</p>
+<h2 id="the-transforms">The transforms</h2>
+<p><code>src/transforms.h</code> declares the closed list as one
+X-macro, <code>TRANSFORMS(X)</code>: the name a table writes, the
+inbound function (format to descriptor) and its inverse (descriptor to
+format), all prefixed <code>transforms_</code>. A value crosses as text:
+a JSON literal on the descriptor side (<code>-60</code>,
+<code>"dB"</code>, <code>true</code>,
+<code>["Filter","Envelope"]</code>), the dump's text on the format
+side.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Inbound</th>
+<th>Inverse</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>identity</code></td>
+<td>the value as it is, a number as a number</td>
+<td>the same</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>lookup</code></td>
+<td>the value's entry in <code>values</code></td>
+<td>the key whose entry it is</td>
+<td><code>values</code>, one to one: a table whose values repeat is
+refused</td>
+</tr>
+<tr class="odd">
+<td><code>scale-by</code></td>
+<td>the number times <code>factor</code></td>
+<td>the number divided by <code>factor</code></td>
+<td><code>factor</code>, not zero</td>
+</tr>
+<tr class="even">
+<td><code>flag</code></td>
+<td>present -&gt; <code>true</code></td>
+<td><code>true</code> -&gt; the row's key, <code>false</code> -&gt;
+nothing</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>scale-points</code></td>
+<td><code>&lt;number&gt; &lt;label&gt;</code> -&gt; one point of the
+control's <code>values</code> and <code>labels</code></td>
+<td>the point back as <code>&lt;number&gt; &lt;label&gt;</code></td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>group-path</code></td>
+<td>a CLAP module path <code>a/b</code> -&gt; the group
+<code>["a","b"]</code></td>
+<td>the group joined by <code>/</code></td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>port-group</code></td>
+<td>an LV2 group's label -&gt; the group <code>["label"]</code>; a
+<code>pg:subGroupOf</code> label -&gt; a level put before the group read
+so far</td>
+<td>the path's last level, the group a port names</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>role-to-meaning</code></td>
+<td>a declared panel's role -&gt; the meaning it plays, from the
+contract directory's role tables; a role no package declares gives
+nothing (the meaning stays <code>unknown</code>)</td>
+<td>the one role that plays the meaning; refused when two or more
+do</td>
+<td>the contract directory's <code>roleMeanings</code> items, never the
+row's own <code>values</code></td>
+</tr>
+<tr class="odd">
+<td><code>unit-id</code></td>
+<td>a unit as the format spells it -&gt; its standard id, from the
+owner's mapping (<a href="#lookup-values-the-owners-publish">Lookup
+values the owners publish</a>); a spelling the mapping lacks gives
+nothing (carried in the bag)</td>
+<td>the spelling whose id it is</td>
+<td>the owner's published unit mapping, never the row's own
+<code>values</code></td>
+</tr>
+<tr class="even">
+<td><code>designation-meaning</code></td>
+<td>an LV2 designation -&gt; the standard meaning, from plugin-db's
+<code>LV2_DESIGNATION_MEANINGS</code></td>
+<td>the designation whose meaning it is</td>
+<td>the owner's published mapping, never the row's own
+<code>values</code></td>
+</tr>
+<tr class="odd">
+<td><code>output-symbol</code></td>
+<td>a CLAP meter's name -&gt; the output symbol a host reads it by,
+omx-clap-core's rule (<code>doc/reference.md</code>): each byte outside
+<code>[A-Za-z0-9_]</code> is <code>_</code>, a leading digit gets a
+<code>_</code> before it; an empty name is refused</td>
+<td>the symbol itself, refused when it is no symbol</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>A new transform is added when a row needs it, never before;
+<code>make test-transforms</code> runs every function and its inverse
+over its vectors (in, out, back in, equal).</p>
+<h2 id="the-coverage-test">The coverage test</h2>
+<p><code>make test-format-coverage</code> runs
+<code>tests/format_coverage.py</code> once per format. The field list is
+every term of the format's TERMs, the items of its domain
+(<code>&lt;contractdir&gt;/lv2/lv2.json</code>, plugin-db's, for LV2;
+<code>&lt;contractdir&gt;/clap/clap.json</code>, omx-clap's, for CLAP)
+plus every row with a <code>from</code>; each field has exactly one row.
+It prints, per field,
+<code>mapped &lt;word&gt; &lt;transform&gt;</code>,
+<code>extension &lt;format&gt;</code> or
+<code>dropped &lt;decision&gt;</code>, then the count per class. It is
+red for:</p>
+<ul>
+<li>a field with no row, and a row that covers no field (its
+<code>term</code> is no installed term);</li>
+<li>a <code>word</code> the descriptor schema lacks (walked in the
+installed <code>omx-contract.schema.json</code>), or a
+<code>lookup</code> entry that is no value the word takes;</li>
+<li>a <code>transform</code> that is not in <code>TRANSFORMS(X)</code>,
+or a <code>lookup</code> that is not one to one;</li>
+<li>a <code>used</code> TERM that is <code>dropped</code>, and a
+<code>dropped</code> row that names no decision;</li>
+<li>an outbound-read row whose transform is neither
+<code>identity</code> nor <code>lookup</code>;</li>
+<li>a unit row that does not map to the word its TERM names;</li>
+<li>a <code>unit-id</code> or <code>designation-meaning</code> row that
+carries <code>values</code>, whose owner's mapping holds no pair for it,
+or whose pair's value is no value the word takes; a <code>unit-id</code>
+value that is no <code>PARAM_UNITS</code> id of omx-contract's domain
+<code>param</code> or carries no dimension there;</li>
+<li>a row an owner's mapping covers written as a <code>lookup</code>
+with <code>values</code> of its own: any row of the word
+<code>controls[].travel.unit</code>, and an LV2 row whose TERM a word of
+<code>LV2_DESIGNATION_MEANINGS</code> names;</li>
+<li>a table item that is not an <code>x-kind</code> <code>map</code> of
+its format.</li>
+</ul>
+<p><code>tests/format_coverage.py --self-test</code> breaks a copy of
+each table three ways (one row removed, one <code>word</code> misspelt,
+one transform renamed) and each arm must go red naming the field.</p>
+<h2 id="the-field-dump">The field dump</h2>
+<p><code>omx-clap-scan --fields clap:&lt;path&gt;#&lt;id&gt; | lv2:&lt;uri&gt;</code>
+writes one record per line, TAB-separated:</p>
+<pre><code>&lt;scope&gt; &lt;field&gt; &lt;value&gt;</code></pre>
+<ul>
+<li><code>scope</code>: <code>plugin</code>;
+<code>param:&lt;index&gt;</code> (CLAP, in
+<code>clap_plugin_params.get_info</code> order);
+<code>audio_in:&lt;index&gt;</code>,
+<code>audio_out:&lt;index&gt;</code>,
+<code>note_in:&lt;index&gt;</code>, <code>note_out:&lt;index&gt;</code>
+(CLAP ports); <code>meter:&lt;index&gt;</code> (a CLAP meter of
+<code>clap.meters/1</code>, in <code>get_info</code> order);
+<code>port:&lt;index&gt;</code> (an LV2 port, by
+<code>lv2:index</code>). A scope is a source field's first segment, so a
+bag key <code>&lt;scope&gt;/&lt;field&gt;</code> is one too. A CLAP
+plugin that serves a panel description adds <code>panel</code>,
+<code>section:&lt;index&gt;</code>, <code>control:&lt;index&gt;</code>,
+<code>role:&lt;index&gt;</code>, <code>display:&lt;index&gt;</code> and
+<code>placement_default:&lt;index&gt;</code> (omx-clap-scan 0.20.0);
+these scopes are no entry of the descriptor, and each of their fields is
+dropped (above).</li>
+<li><code>field</code>: a row key, as named above.</li>
+<li><code>value</code>: the field's value as text. A number in
+<code>%.17g</code>; a CLAP constant (a flag bit, a port type, a note
+dialect, an extension id, a feature the headers define) by its macro
+name, one record per flag set or per item; an LV2 URI as a CURIE under
+the prefixes above, a URI no prefix covers in full; a scale point or a
+CLAP value text as <code>&lt;number&gt; &lt;label&gt;</code>. A TAB or a
+newline in a text becomes a space.</li>
+<li>the provenance: a CLAP dump writes
+<code>plugin    clap_entry  &lt;file name of the .clap&gt;</code>, an
+LV2 dump
+<code>plugin   rdfs:seeAlso    &lt;bundle directory&gt;/&lt;data file&gt;</code>,
+the <code>.ttl</code> that describes the plugin.</li>
+</ul>
+<p>The first line is <code># omx-clap-scan --fields 1</code>, the
+format's version; a dump with another version is refused.</p>
+<h2 id="the-descriptor-describe-writes">The descriptor
+<code>describe</code> writes</h2>
+<p><code>plugin-hostd-probe describe [--table &lt;file&gt;] [--fields-from &lt;dump.tsv&gt;] [--contract-dir &lt;dir&gt;] clap:&lt;path&gt;#&lt;id&gt; | lv2:&lt;uri&gt;</code>
+writes the <code>scanned</code> descriptor on stdout, exit 0; 2 when
+nothing is written (usage, a table it cannot read, a refused dump), 3
+when the dump cannot be made. Without <code>--fields-from</code> it runs
+<code>omx-clap-scan --fields</code> under the probe runner's limits, in
+a child of its own (<code>run</code>'s isolation); with it, it reads a
+recorded dump, which is what its own tests do.</p>
+<p>What the tables leave to <code>describe</code>:</p>
+<ul>
+<li>each scope is one entry: a CLAP <code>param:</code> scope a control,
+a CLAP port scope a port, an LV2 <code>port:</code> scope a control when
+a row makes it one (<code>lv2:ControlPort</code>) and a port when a row
+gives it a port kind; <code>id</code> and <code>name</code> follow the
+entry;</li>
+<li>an LV2 control's kind is <code>travel</code> (its
+<code>lv2:ControlPort</code> row) unless another record of the port
+gives a more specific one (<code>toggle</code>, <code>choice</code>,
+<code>trigger</code>), whatever order the dump lists the port's records
+in;</li>
+<li>an LV2 travel that states both <code>lv2:integer</code> (stepped)
+and <code>pprops:logarithmic</code> (log) is <code>log</code>, whatever
+order the dump lists them in;</li>
+<li>an LV2 output control is <code>readonly</code>; an LV2 port that
+reports latency (<code>lv2:latency</code>) is no control;</li>
+<li>consecutive LV2 audio ports of one direction, role and group are one
+port, its <code>channels</code> their count, its layout
+<code>mono</code> or <code>stereo</code> by that count;</li>
+<li>a CLAP port that is not main is <code>aux</code>; a control's
+<code>unit</code> is <code>unknown</code> when no row sets it, its
+<code>scale</code> <code>unknown</code> on CLAP and <code>linear</code>
+on LV2 (where a scale not stated is linear); its <code>meaning</code> is
+<code>unknown</code> when no row sets it; a control with points is a
+<code>choice</code>, its <code>ids</code> taken from its labels and its
+default the id of the default's point, a <code>toggle</code> defaults to
+the nearer of its two positions, true from 0.5 up;</li>
+<li>a scanned parameter's kind follows omx-contract's one rule (its
+<code>docs/descriptors.md</code>, "A scanned CLAP parameter's kind"),
+which <code>share/omx-contract/clap-kind-vectors.json</code> holds and
+<code>tests/describe_clap_kind_vectors_test.py</code> runs
+<code>describe</code> through, vector by vector: a parameter flagged an
+enumeration (<code>CLAP_PARAM_IS_ENUM</code>) or with value texts is a
+<code>choice</code>, whatever its range; else one whose merged scale is
+stepped (the contract entry's word when it has one, else
+<code>CLAP_PARAM_IS_STEPPED</code>), from 0 to 1, with a step of 1 (the
+contract entry's <code>step</code> when it states one; stepped means
+whole positions, so 1 is implied) is a <code>toggle</code>, CLAP stating
+a boolean in no other way, and a panel that draws it as a switch is
+right to; else a <code>travel</code> with the merged scale word. The
+same words read the same on LV2, where a port's own
+<code>lv2:toggled</code> or <code>pprops:trigger</code> record gives its
+kind before the rule is asked;</li>
+<li>a CLAP parameter's contract entry
+(<code>org.openmixer.param-contract/1</code>) gives its
+<code>symbol</code>, its unit (a contract unit <code>none</code> is the
+plugin stating none: <code>unknown</code>), its scale, and its
+<code>step</code> when the step is not 0 (0 is a continuous travel,
+written as no step);</li>
+<li>a CLAP <code>meter:</code> scope is one item of
+<code>meters[]</code> (omx-contract's <code>docs/descriptors.md</code>),
+in the plugin's order: a gain reduction's unit is <code>dB</code>, a
+level's <code>dBFS</code> (<code>clap.meters/1</code>'s kinds), and its
+<code>scale</code> is <code>unknown</code>, as an unstated CLAP scale
+is. A meter of a kind the descriptor has no word for
+(<code>CLAP_METER_KIND_OTHER</code>) is no item: its kind is carried in
+the bag (<code>meter:&lt;index&gt;/clap_meter_info.kind</code>) and
+nothing else of it is written. A meter of more than one channel answers
+to <code>&lt;symbol&gt;_&lt;channel&gt;</code> from 0, and a plugin
+whose meters give one output symbol twice, or one a parameter's
+<code>symbol</code> answers to, is refused naming the symbol, as
+omx-clap-core refuses it;</li>
+<li>a CLAP control's meaning from its declared panel's role: the role
+tables are the <code>roleMeanings</code> items of the contract directory
+(omx-contract's <code>docs/contract-dir.md</code>, "A package's role
+meanings"), read from <code>--contract-dir &lt;dir&gt;</code>, else
+<code>$OMX_CONTRACT_PATH</code>, else the directory plugin-hostd was
+built for, under its major: every package's <code>MANIFEST.json</code>
+and each <code>.json</code> file it lists, each checked against its
+hash. A role declared twice (<code>contract.role.duplicate</code>), a
+file that does not match its hash, a role whose <code>param_id</code> no
+parameter has, and two roles giving one parameter two meanings are
+refused. With no role table installed every meaning stays
+<code>unknown</code>; a role that plays none (<code>unknown</code>)
+leaves it so. The tests read the fixture directory
+<code>tests/fixtures/contract-dir</code>, never the machine's;</li>
+<li>an LV2 port's group path is its <code>pg:group</code> label with one
+<code>pg:subGroupOf</code> record per group above it, nearest first (the
+scanner follows the chain, <code>lv2:name</code> else
+<code>rdfs:label</code> of each group); the path is read outermost
+first, and a <code>pg:subGroupOf</code> with no <code>pg:group</code>
+before it is refused;</li>
+<li>the bag holds a field's one value as it is, two or more as a
+list;</li>
+<li>a plugin no feature of which maps is an <code>audio-effect</code>;
+an LV2 plugin's <code>id</code> and <code>uri</code> are the URI asked
+for;</li>
+<li>the links a scanned descriptor needs (<code>source.from</code>): a
+CLAP descriptor's own, <code>&lt;file&gt;#clap_entry</code>; each LV2
+control's, <code>&lt;data file&gt;#&lt;symbol&gt;</code>, from the row
+of <code>clap_entry</code> and of <code>rdfs:seeAlso</code>; a character
+a link cannot hold becomes <code>_</code>; <code>instrument</code> is
+written when the features hold it, <code>polyphonic</code> when it
+states more than one voice; <code>latency</code> is always written,
+<code>reports</code> false when no row sets it.</li>
+<li>a word of a table that <code>describe</code> does not write is
+refused with the table: a new word is code here first.</li>
+</ul>
+<h2 id="the-pages-describe---pages-writes">The pages
+<code>describe --pages</code> writes</h2>
+<p><code>plugin-hostd-probe describe --pages [--table &lt;file&gt;] [--fields-from &lt;dump.tsv&gt;] clap:&lt;path&gt;#&lt;id&gt; | lv2:&lt;uri&gt;</code>
+writes the pages a host lists a plugin's controls in, one JSON document
+on stdout; the same exit codes as <code>describe</code>, since it runs
+the same descriptor first and refuses as <code>describe</code>
+refuses.</p>
+<p>A page is a run of <code>controls</code> (above), in their declared
+order, of one <code>group</code>; the controls that state no group of
+their own are one further group, <code>null</code>, not left off. A
+group's controls are cut into pages of 8, the size
+<code>remote_pages</code>/<code>remote_page_get</code> already cut an
+LV2 bundle's own groups into
+(<code>panel.md#drawing-a-panel-the-three- verbs-together</code>): a
+group's first page its first 8 controls in declared order, its second
+the next 8, and so on. Pages are written in the order their group first
+appears among the controls, a group's own pages consecutive and in that
+order. Every control is on exactly one page, and the pages of one
+descriptor are the same on every run: this holds whether or not a plugin
+groups its own controls, since the controls that state none are cut into
+pages the same way, by the same declared order.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;pages&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span><span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Filter&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">5</span><span class="ot">]</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span><span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;params&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">3</span><span class="ot">,</span> <span class="dv">7</span><span class="ot">]</span><span class="fu">}</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>group</code>: the page's controls' own <code>group</code>
+array, or <code>null</code> for the controls that state none;</li>
+<li><code>params</code>: the <code>id</code> of each control on the page
+(<code>controls[].id</code>), in declared order.</li>
+</ul>
+</body>
+</html>

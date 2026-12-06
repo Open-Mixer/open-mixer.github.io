@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>groupings</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="how-plugins-are-grouped">How plugins are grouped</h1>
+<p>The same plugins can be packed into processes in different ways. Each
+way trades CPU and memory against safety: how much else stops when one
+plugin crashes. This page names the pieces, draws the six arrangements
+the benchmark measures, and says what each benchmark row measures. The
+exact rules are in the <a href="guide.html">guide</a>; the benchmark
+itself is <a href="../bench/README.html">bench/README.md</a>.</p>
+<h2 id="the-words">The words</h2>
+<p><img src="img/grouping-nesting.svg"
+alt="A dashed grey JACK graph holds a teal worker, which holds an amber chain, which holds three plugins in series" /></p>
+<p>The pieces always nest in the same order, and every drawing on this
+page uses the same colours: the JACK graph dashed grey, a process blue,
+a worker teal, a chain amber, a pool violet, a worker of an isolated
+plugin red, a plugin a white chip.</p>
+<ul>
+<li><strong>JACK graph.</strong> The audio server that moves sound
+between programs, one block of samples at a time, at one sample rate
+(48000, 96000) and one block size, the quantum (64, 128, 256 frames).
+Every program on it is a JACK client with ports of its own, and every
+block JACK wakes the clients in the order of the links. A block that is
+not done in time is an xrun, an audible click.</li>
+<li><strong>Plugin.</strong> One effect or instrument: a compressor, a
+delay, a synth. It is a library in the CLAP or LV2 format, not a
+program, so it runs only inside a host.</li>
+<li><strong>Process.</strong> A running program with memory of its own.
+A plugin that crashes kills its process, and every other plugin in that
+process with it. More processes give more isolation, and cost more
+memory and more switching between them every block.</li>
+<li><strong>Worker.</strong> A process plugin-hostd starts to run
+plugins: omx-clap-host for CLAP, and for LV2 through its adapter, or
+mod-host for LV2 when <code>lv2_worker</code> names it (<a
+href="guide.html#who-runs-an-lv2-plugin">Who runs an LV2 plugin</a>).
+The daemon only takes commands and starts and restarts workers; audio
+never passes through it. The placement of each <code>add</code>, a
+<code>chain</code> or a <code>plan</code> says which plugins a worker
+holds.</li>
+<li><strong>Chain.</strong> Plugins in series inside one worker,
+declared by <code>chain</code> or by a segment of a <code>plan</code>. A
+worker that runs a chain in one JACK client (omx-clap-host) passes the
+sound from one plugin to the next in memory; one that does not
+(mod-host) keeps a client per plugin. One crash stops the whole
+chain.</li>
+<li><strong>Pool.</strong> A shared worker named by the placement
+<code>pool:&lt;name&gt;</code>. It takes plugins that may share a worker
+wherever they sit in the signal path, so each does not need a worker of
+its own. A full pool, <code>pool_max</code> instances (8 by default),
+opens a sibling, <code>&lt;name&gt;#2</code>.</li>
+</ul>
+<p>Two more words matter. A <strong>host</strong> is the program that
+loads the plugins; the benchmark compares four (below). A
+<strong>pin</strong> is what plugin-hostd holds for each plugin: the
+SHA-256 of its files, its parameter layout and, once the qualification
+has checked the plugin for crashes and real-time safety, a verdict (<a
+href="guide.html#pins">Pins</a>). While pins are checked, only a plugin
+whose pin says <code>verdict=in-process</code> may share a worker.
+<code>verdict=isolated</code> keeps it alone, and so does a pin with no
+verdict yet. <code>verdict=refused</code> is not loaded at all.</p>
+<h2 id="the-four-hosts">The four hosts</h2>
+<table>
+<thead>
+<tr class="header">
+<th>In the bench</th>
+<th>Host</th>
+<th>What it is</th>
+<th>Formats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H1</td>
+<td>omx-clap-host</td>
+<td>OpenMixer's host: one process holding every plugin, driven over the
+mod-host protocol.</td>
+<td>CLAP, and LV2 through its adapter</td>
+</tr>
+<tr class="even">
+<td>H2</td>
+<td>plugin-hostd</td>
+<td>The daemon: plugins in workers it supervises, alone or grouped in
+chains, plans and pools. Its workers are omx-clap-host.</td>
+<td>CLAP and LV2</td>
+</tr>
+<tr class="odd">
+<td>H3</td>
+<td>mod-host</td>
+<td>The MOD project's host: one process holding every plugin.</td>
+<td>LV2</td>
+</tr>
+<tr class="even">
+<td>H4</td>
+<td>jalv</td>
+<td>A minimal host: one process per plugin, always.</td>
+<td>LV2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-six-arrangements">The six arrangements</h2>
+<p>The first four drawings run the same three plugins, omx-comp,
+omx-delay and omx-drive, between the test signal (a sine, or chords for
+an instrument) and the output. The plan and the pool are drawn on the
+eight plugins of the <code>grp8</code> scenario, since a plan needs
+isolated plugins to cut it.</p>
+<h3 id="individual">Individual</h3>
+<p>H2 with placement <code>own</code>; H4 (jalv), always.</p>
+<p>Every plugin gets a process of its own, and the sound goes out
+through JACK and back in between each plugin. Under plugin-hostd the
+processes are workers and the daemon stands beside them; jalv runs one
+process per plugin with nothing above them.</p>
+<p><img src="img/grouping-individual.svg"
+alt="Three teal workers, each holding one plugin, linked in series through JACK; the plugin-hostd daemon sits outside the graph and only sends commands" /></p>
+<ul>
+<li>Processes: one per plugin (3), plus the daemon under plugin-hostd.
+JACK clients: 3.</li>
+<li>A crash: stops one plugin. plugin-hostd starts its worker again and
+puts back the links it made; a jalv that dies stays dead.</li>
+<li>The trade-off: the safest and the most expensive. Three programs in
+memory, and JACK switches between three processes every block.</li>
+</ul>
+<h3 id="shared-process">Shared process</h3>
+<p>H1 (omx-clap-host) and H3 (mod-host).</p>
+<p>One host program holds every plugin. Each plugin is still a JACK
+client of its own inside that process, and the host links them in series
+through JACK.</p>
+<p><img src="img/grouping-shared.svg"
+alt="One blue host process holding three plugins, each a JACK client, linked in series through JACK" /></p>
+<ul>
+<li>Processes: 1. JACK clients: 3.</li>
+<li>A crash: stops all three, and nothing starts the host again. The
+<code>kill1</code> scenario ends <code>failed</code> with the note
+<code>host process lost</code> for H1, H3 and H4.</li>
+<li>The trade-off: the cheapest in memory and in switching. One faulty
+plugin takes the whole host down.</li>
+</ul>
+<h3 id="chain">Chain</h3>
+<p>H2, <code>chain 1 &lt;instances&gt;</code>.</p>
+<p>plugin-hostd first adds each plugin in a worker of its own, then
+<code>chain</code> moves them all into one worker: each member's state
+is saved, it is removed from its worker and replayed in the chain's. The
+daemon stays outside the sound path and only gives orders.</p>
+<p><img src="img/grouping-chain.svg"
+alt="The plugin-hostd daemon above one teal worker holding an amber chain of three plugins in series" /></p>
+<ul>
+<li>Processes: one worker, plus the daemon. JACK clients: 1 for a CLAP
+chain under omx-clap-host.</li>
+<li>A crash: stops the chain. The daemon starts the worker again, the
+member that crashed it is quarantined to a worker of its own, and the
+chain goes on without it until <code>quarantine_clear</code>.</li>
+<li>The trade-off: as cheap as a shared process, run by a supervisor
+that restarts it.</li>
+</ul>
+<h3 id="chain-added-in-place">Chain, added in place</h3>
+<p>H2, each plugin added with
+<code>add &lt;uri&gt; &lt;instance&gt; chain:1</code>.</p>
+<p>The same result as a chain, built another way: each plugin is added
+straight into the chain's worker and never gets a worker of its own
+first. This row measures what it costs to build the chain, not only to
+run it. A plugin the chain refuses (a width its head does not take) is
+added <code>own</code> instead, as Zynthian adds it, and the row's note
+says how many.</p>
+<p><img src="img/grouping-chain-add.svg"
+alt="Three add commands ending in chain:1 lead to one teal worker holding an amber chain of three plugins" /></p>
+<ul>
+<li>Processes: one worker, plus the daemon, plus one per plugin added
+<code>own</code>. Workers started and dropped on the way: 0.</li>
+<li>A crash: as for a chain.</li>
+<li>The trade-off: a chain's running cost, with no worker started and
+stopped while the strip is built.</li>
+</ul>
+<h3 id="plan">Plan</h3>
+<p>H2, <code>grouping on</code>, pins checked, a verdict per plugin,
+then <code>plan 1 &lt;instances&gt;</code>.</p>
+<p>plugin-hostd's planner reads each plugin's pin and cost, and its
+running history on this machine, and decides which runs of consecutive
+plugins share a worker. A run of two or more becomes a chain of place
+<code>chain:1.&lt;k&gt;</code>, <code>k</code> counting the segments
+from 0. A plugin that shares with no neighbour, an isolated one among
+them, is placed <code>own</code>. <code>plan_get</code> says why each
+plugin was left alone (<a
+href="../contract.d/plugin-hostd/grouping/grouping.json">the domain
+plugin-hostd/grouping</a> lists the reasons). With the setting
+<code>grouping</code> off, the default, the plan is only answered and
+nothing moves.</p>
+<p><code>grp8</code> runs comp, drive, delay, drive, comp, comp, drive,
+delay, with every drive pinned isolated and the rest in-process. By the
+rules above that is seven segments: the two comps that sit next to each
+other share a worker, each drive is alone, and three plugins are alone
+because both their neighbours are isolated drives.</p>
+<p><img src="img/grouping-plan.svg"
+alt="The eight plugins of grp8 in seven workers: three red isolated drives, one teal worker holding a chain of two comps, and three teal workers each holding one plugin with no neighbour to share with" /></p>
+<ul>
+<li>Processes: one worker per segment (7 for <code>grp8</code>), plus
+the daemon.</li>
+<li>A crash: stops the segment it happens in. An isolated plugin takes
+down only itself.</li>
+<li>The trade-off: the isolation the pins ask for, and sharing
+everywhere else. A plan that comes back as one segment is a
+<code>failed</code> row, since nothing was left for the pins to cut and
+it would repeat the chain row.</li>
+</ul>
+<h3 id="pool">Pool</h3>
+<p>H2, the same plan, then <code>pool:fx</code>.</p>
+<p>Start from the plan. Every plugin the plan left in a worker of its
+own but whose pin lets it share is removed and added again with the
+placement <code>pool:fx</code>, so they all move into one shared worker.
+The isolated plugins stay alone. The row fails unless the daemon forms
+the pool from exactly the plugins moved into it.</p>
+<p><img src="img/grouping-pool.svg"
+alt="The same eight plugins in five workers: one violet pool worker holding 0 comp, 2 delay and 7 delay, one teal worker holding the chain of 4 comp and 5 comp, and three red isolated drives" /></p>
+<ul>
+<li>Processes: 5 workers for <code>grp8</code> instead of 7 for the plan
+and 8 one per plugin, plus the daemon.</li>
+<li>A crash: in the pool, stops every plugin it holds; in an isolated
+worker, only that plugin.</li>
+<li>The trade-off: the fewest processes that still respect every pin.
+The signal still flows through JACK in the strip's order; the pool only
+changes which worker holds each plugin. One strip is one chain, so the
+pool holds that strip's leftovers.</li>
+</ul>
+<p><code>grp16</code> repeats the same five-plugin cycle over 16
+plugins: 13 segments in the plan (three chains of two comps, six
+isolated drives, four plugins alone) and 10 workers once those four
+share the pool.</p>
+<h2 id="placement-one-add-command-owner-ruling-2026-11-30">Placement:
+one add command, owner ruling 2026-11-30</h2>
+<p>Status: RULED by the owner 2026-11-30, accepted as proposed, and
+implemented (plugin-hostd#354, #355). This section is law for how a
+plugin is placed; the arrangements above stay what they are, and become
+the values of one placement. On the wire the add is
+<code>add &lt;uri&gt; &lt;instance&gt; to &lt;rack&gt; [place=&lt;mode&gt;]</code>,
+answered
+<code>resp &lt;instance&gt; &lt;placement&gt; &lt;reasons&gt;</code>; a
+safety refusal is
+<code>resp -546 &lt;mode&gt; own &lt;reason&gt;</code>;
+<code>rack_set &lt;rack&gt; placement=&lt;mode&gt;</code> is the rack's
+default and <code>rack_get &lt;rack&gt;</code> gives each member as
+<code>&lt;instance&gt;/&lt;request&gt;/&lt;placed&gt;</code>, the
+request being what persists. A rack's chain is the chain of the rack's
+number. The issues: plugin-hostd-protocol#216 (the words),
+plugin-hostd#354 (the command), plugin-hostd#355 (the thread pool of a
+chain), zynthian-ui#187 (the plugin card).</p>
+<p><strong>The ruling.</strong> Today a placement takes five verbs
+(<code>add</code> with
+<code>own | pool:&lt;name&gt; | chain:&lt;chain&gt; | default</code>,
+<code>chain</code>, <code>plan</code>, <code>policy_set</code> and the
+pool). plugin-hostd gets ONE add command with an optional placement:</p>
+<pre><code>add &lt;plugin&gt; to &lt;rack&gt; [place=auto|own|chain|pool[:&lt;name&gt;]]</code></pre>
+<ul>
+<li><strong><code>auto</code> is the default.</strong> plugin-hostd
+decides from the qualification store: the plugin's cost, its pin and its
+isolation verdict, as the planner does today.</li>
+<li><strong>Every reply names the placement chosen and its
+reason</strong>, under <code>auto</code> too, for example
+<code>placed own: pinned, needs isolation (verdict &lt;date&gt;)</code>.</li>
+<li><strong>A conflict decided by performance:</strong> the person's
+choice wins, and the reply notes the measured cost.</li>
+<li><strong>A conflict decided by safety</strong> (the verdict requires
+isolation, or the plugin is not qualified for shared workers): REFUSED
+by name, for example
+<code>REFUSED placement chain: plugin requires own (qualification verdict)</code>.
+Never silently overridden, never quietly placed somewhere else.</li>
+<li><strong>Persistence.</strong> An explicit placement persists in the
+rack. <code>auto</code> is decided again at every load, so a new verdict
+or a new cost moves it. A rack has a default <code>placement=</code>,
+and a plugin may override it.</li>
+<li><strong>Moving a running plugin:</strong>
+<code>place &lt;instance&gt; &lt;mode&gt;</code>. It restarts that
+plugin, a short audio gap; the reply says so, and a UI warns before it
+sends the move.</li>
+<li><strong>The old verbs.</strong> <code>own</code>,
+<code>chain</code>, <code>plan</code> and <code>pool</code> stay ONE
+release as aliases of add and place, then are removed (the rename rule:
+a renamed word is kept one release).</li>
+<li><strong>Contract words.</strong> The <code>placement</code> enum and
+the reason words are contract words in plugin-hostd-protocol; a
+controller reads them from there and retypes none.</li>
+<li><strong>Controllers.</strong> Zynthian's plugin card gets "Advanced
+→ Placement": Auto (recommended) / Alone / In chain / Shared pool,
+showing plugin-hostd's reason line. The console's isolated trips keep
+sending <code>auto</code>.</li>
+</ul>
+<p><strong>The thread pool of a chain (a separate issue,
+plugin-hostd#355).</strong> Before it only a worker that held one
+plugin, <code>own</code>, whose pin grants it, got the CLAP thread pool
+(<code>worker_start</code> in src/supervisor.c: a worker of a pool or a
+chain kept the option away). The ruling grants it to chain workers too,
+and so it is now: a chain's worker is started with the pool when a
+member's pin grants it and no member's pin says <code>pool=off</code>
+(<a href="placement.html#the-clap-thread-pool">placement.md</a>). On a
+Pi 5, 48 voices at 256 frames, the pool takes the mean process time from
+2086 µs to 537 µs; a chain costs 62 MB and 167 k context switches where
+the same plugins <code>own</code> cost 169 MB and 2.32 M (the benchmark
+index of 2026-11-29, rows 1, 4 and 7). With the pool a rack keeps the
+cheap chain and still uses the Pi's cores.</p>
+<h2 id="the-comparison">The comparison</h2>
+<p>The benchmark compares five rows. Four hosts make five because
+omx-clap-host is measured on both of its formats, and plugin-hostd both
+one plugin per worker and grouped. In the documents
+<code>bench/run.sh</code> writes, each of these is one row per scenario,
+mode, sample rate, block size and load.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Host</th>
+<th>Arrangement</th>
+<th>Scenarios</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. jalv</td>
+<td>H4</td>
+<td>individual</td>
+<td><code>cvc3</code> to <code>cvc48</code> and <code>cvl3</code> to
+<code>cvl48</code>, both with the LV2 builds</td>
+</tr>
+<tr class="even">
+<td>2. mod-host</td>
+<td>H3</td>
+<td>shared process</td>
+<td><code>cvc3</code> to <code>cvc48</code> and <code>cvl3</code> to
+<code>cvl48</code>, both with the LV2 builds</td>
+</tr>
+<tr class="odd">
+<td>3. omx-clap-host, CLAP</td>
+<td>H1</td>
+<td>shared process</td>
+<td><code>cvc3</code> to <code>cvc48</code></td>
+</tr>
+<tr class="even">
+<td>4. omx-clap-host, LV2 adapter</td>
+<td>H1</td>
+<td>shared process</td>
+<td><code>cvl3</code> to <code>cvl48</code></td>
+</tr>
+<tr class="odd">
+<td>5. plugin-hostd, single and grouped</td>
+<td>H2</td>
+<td>individual, chain, chain added in place; plan and pool</td>
+<td><code>cvc</code> (CLAP) and <code>cvl</code> (LV2 through the
+adapter); <code>grp8</code>, <code>grp16</code> (CLAP)</td>
+</tr>
+</tbody>
+</table>
+<p>jalv and mod-host run LV2 only, so under the CLAP scenarios they take
+the LV2 builds of the same plugins and the row's note says so. Every
+<code>cvcN</code> has its <code>cvlN</code>: under H1 and H2 the pair is
+the same host, the same plugins and the same DSP code in two wrappers,
+the clean read of the format.</p>
+<p>The two families, from the <code>modes</code> table of <a
+href="../bench/scenarios.json">bench/scenarios.json</a>:</p>
+<ul>
+<li><strong>Chains vs processes.</strong> <code>cvc3</code> to
+<code>cvc48</code> (CLAP) and <code>cvl3</code> to <code>cvl48</code>
+(LV2): 3, 8, 16, 24, 32 and 48 plugins cycling omx-comp, omx-delay and
+omx-drive. Rows: plugin-hostd individual, chain and chain added in
+place; omx-clap-host and mod-host shared; jalv individual. It asks how
+much grouping saves, and how the hosts compare on the same plugins.</li>
+<li><strong>Grouping vs processes.</strong> <code>grp8</code> and
+<code>grp16</code>: 8 and 16 CLAP plugins cycling omx-comp, omx-drive,
+omx-delay, omx-drive, omx-comp, every drive pinned isolated, under
+plugin-hostd only. Rows: individual, chain, plan and pool. It asks
+whether the planner keeps the isolation the pins ask for while costing
+close to a full chain.</li>
+</ul>
+<p>The individual and chain rows run with <code>require_pins 0</code>;
+the plan and pool rows with pins on, the daemon's own pin store holding
+the verdicts and no package pins. Other scenarios (<code>cvp</code>,
+mixed CLAP and LV2; <code>tp10</code>, third-party LV2 effects) are
+listed in <a
+href="../bench/README.html#scenarios">bench/README.md</a>.</p>
+<h2 id="what-each-row-measures">What each row measures</h2>
+<p>The first four figures are the ones to compare first; the rest
+explain them. The field names are those of the <code>omx-bench/1</code>
+document (<a href="../bench/README.html#reading-the-numbers">Reading the
+numbers</a>).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Figure</th>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dsp %</td>
+<td><code>dsp_load_avg</code>, <code>dsp_load_max</code></td>
+<td>JACK's DSP load as the server computes it, read once a second over
+the window: how much of each block's time goes to processing. Higher
+means less room before clicks.</td>
+</tr>
+<tr class="even">
+<td>rss MB</td>
+<td><code>rss_mb_total</code></td>
+<td>resident memory of all the row's processes together, at the end of
+the window</td>
+</tr>
+<tr class="odd">
+<td>add ms</td>
+<td><code>add_ms</code></td>
+<td>from the first <code>add</code> to the last reply; for a chain and a
+chain added in place, until the chain runs; for jalv, until the last
+client is in the graph. How long building the strip takes.</td>
+</tr>
+<tr class="even">
+<td>xruns</td>
+<td><code>xruns</code></td>
+<td>blocks that came too late in the window: JACK's xrun callbacks,
+counted by a client of the run's own server, and the server's own log;
+the larger of the two</td>
+</tr>
+<tr class="odd">
+<td>latency</td>
+<td><code>latency_frames</code></td>
+<td>the capture latency JACK reports at <code>system:playback_1</code>,
+the longest of its range: the delay from the source to the output as the
+clients on the path declare it, in frames. Divide by the sample rate for
+time: 256 frames at 48000 Hz is 5.3 ms. It is declared, not a measured
+round trip; a host that declares none adds none.</td>
+</tr>
+<tr class="even">
+<td>processes, JACK clients</td>
+<td><code>processes</code>, <code>jack_clients</code></td>
+<td>how many programs the row runs (the host and every descendant; under
+plugin-hostd the daemon and its workers, not the scan and store-sync
+children it forks at an add), and how many clients it put on the JACK
+graph. This is where the arrangements differ most visibly.</td>
+</tr>
+<tr class="odd">
+<td>rss, pss MB</td>
+<td><code>rss_mb</code>, <code>rss_mb_total</code>,
+<code>pss_mb_total</code></td>
+<td>rss counts a shared library once in every process that maps it, so
+many processes look larger than they are; pss shares those pages out
+between the processes, the honest figure for real memory</td>
+</tr>
+<tr class="even">
+<td>cpu %</td>
+<td><code>cpu_pct</code></td>
+<td>user and system time of the row's processes over the window, in
+percent of one core, beside JACK's own DSP load</td>
+</tr>
+<tr class="odd">
+<td>context switches</td>
+<td><code>ctx_switches</code>, <code>ctx_involuntary</code>,
+<code>ctx_jackd</code>, <code>ctx_jackd_involuntary</code></td>
+<td>how often the row's threads were switched out, and how many of those
+switches were involuntary; then the same for the JACK server, since a
+graph of more clients costs it switches too</td>
+</tr>
+<tr class="even">
+<td>recover ms</td>
+<td><code>recover_ms</code></td>
+<td>in the <code>kill1</code> scenario: from <code>kill -9</code> of the
+process that holds the plugin until its client is back and wired as
+before. Only plugin-hostd recovers; the other hosts lose their
+process.</td>
+</tr>
+<tr class="odd">
+<td>output level</td>
+<td><code>output</code></td>
+<td>one second of the strip's output recorded with
+<code>jack_rec</code>, its level in dB. A silent row is not a pass, and
+under H1 and H2 a row whose level differs by more than 1 dB from the
+same plugins run one per worker is marked unstable.</td>
+</tr>
+</tbody>
+</table>
+<p>Every row runs at each sample rate and block size of the run (48000
+and 96000 Hz, 128 and 256 frames by default), and the scenarios above
+run twice: on a quiet machine, and beside a stress load, one busy loop
+pinned to each core the host may use and a process that keeps touching
+256 MiB. Each row runs three times by default, with the hosts
+interleaved (A B C A B C), and the document keeps the median and the
+spread. A row whose DSP load repeats span more than 10 % of their median
+(and more than 0.3 points) is run once more on its own, and if it still
+does, it is marked unstable and no ratio is made from it. The same holds
+for the other checks of <a
+href="../bench/README.html#the-soundness-gate">the soundness gate</a>:
+twins, stress, scaling, machine state and output.</p>
+<p>The private JACK server of a run uses the dummy driver unless
+<code>--alsa hw:X</code> names an audio interface, and it never touches
+a JACK server already running on the machine.</p>
+</body>
+</html>

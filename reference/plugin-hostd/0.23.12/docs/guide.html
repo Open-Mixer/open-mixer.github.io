@@ -1,0 +1,3577 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>guide</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="plugin-hostd-the-guide">plugin-hostd: the guide</h1>
+<p>plugin-hostd runs your LV2 and CLAP audio plugins, each in a worker
+process of its own, and puts back any worker that dies. A plugin that
+crashes takes down its own worker and nothing else. It is for anyone who
+runs plugins live on Linux, on a mixing console, a stage rig or a
+Raspberry Pi, and cannot let one bad plugin stop the show.</p>
+<ul>
+<li>A crash stays small: only the plugin's worker is lost, and it is
+respawned with the links the daemon made itself.</li>
+<li>Nothing to change in your controller: it speaks mod-host's socket
+protocol, same ports, same replies.</li>
+<li>LV2 through omx-clap-host's adapter and CLAP through omx-clap-host,
+side by side. A plugin the host cannot run is refused with a code that
+says why, never handed to another host.</li>
+<li>Audio never passes through the daemon; every worker is a JACK
+client, as in mod-host.</li>
+<li>A plugin that keeps crashing is singled out and given up on without
+touching its neighbours.</li>
+</ul>
+<p>Three things it adds, each optional and taken or left on its own:</p>
+<ul>
+<li>Plugin hosting: the LV2 and CLAP plugins hosted in workers, with a
+qualification on the device saying which are safe to load and how.</li>
+<li>Grouping: a controller's chain stays as it is; when several of its
+plugins may share one process, by their records, they run in one worker,
+and the others alone.</li>
+<li>Panels: a plugin's control pages and its MOD GUI drawn from its one
+description, with omx-panel; a plugin's own GUI is kept.</li>
+</ul>
+<h2 id="install">Install</h2>
+<p>Fedora 45 (x86_64, aarch64):</p>
+<pre><code>sudo dnf install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm
+sudo dnf install plugin-hostd-full</code></pre>
+<p>Debian trixie (amd64, arm64), also Raspberry Pi OS and Zynthian:</p>
+<pre><code>curl -fsSL -o /tmp/openmixer-release.deb https://www.openmixer.org/deb/openmixer-release.deb
+sudo apt install /tmp/openmixer-release.deb
+sudo apt update
+sudo apt install plugin-hostd-full</code></pre>
+<p>plugin-hostd-full is the whole plugin host stack: the daemon,
+omx-clap-host, the OpenMixer plugins, plugin-qualify and the
+qualification records of your machine's class, with omx-panel. On a
+machine with no screen, leave the panel out:
+<code>sudo apt install --no-install-recommends plugin-hostd-full</code>,
+or
+<code>sudo dnf install --setopt=install_weak_deps=False plugin-hostd-full</code>.
+<code>plugin-hostd omx-clap-host</code> alone is the smallest
+install.</p>
+<p>omx-clap-host runs CLAP and LV2 plugins. mod-host, which Debian does
+not package, runs LV2 plugins only when you choose it.</p>
+<h2 id="status">Status</h2>
+<p>What the continuous integration runs on every push:</p>
+<ul>
+<li>The daemon against stand-in workers that die on cue: placement,
+forwarding, the ledger, replay, attribution and the bound on a respawn
+storm. No JACK and no plugin are needed for this.</li>
+<li>The generated protocol files, the guide's tables and man page
+checked against <code>protocol.h</code>, and every guard broken on
+purpose to see its test go red.</li>
+<li>The daemon with a real CLAP worker (omx-clap-host) over PipeWire's
+JACK and over JACK2's <code>jackd</code>, including meters reaching the
+controller.</li>
+<li>RPMs (Fedora 45, x86_64 and aarch64) and DEBs (trixie, amd64 and
+arm64) built and installed in a clean environment.</li>
+</ul>
+<p>The LV2 worker (mod-host) is not run in CI; those steps stay in the
+Makefile for a machine that has mod-host and an LV2 bundle.</p>
+<h2 id="try-it">Try it</h2>
+<p>Start the daemon, with pin checking off for a first try (it says when
+both ports accept):</p>
+<pre><code>echo &#39;require_pins 0&#39; &gt; plugin-hostd.conf
+plugin-hostd -n -p 5555 -c plugin-hostd.conf</code></pre>
+<p>In another terminal, add an LV2 plugin, set its gain and ask where it
+runs (messages end in a NUL byte, which <code>printf</code> adds):</p>
+<pre><code>send() { printf &#39;%s\0&#39; &quot;$1&quot; | nc -w3 127.0.0.1 5555 | tr &#39;\0&#39; &#39;\n&#39;; }
+send &quot;add http://plugin.org.uk/swh-plugins/amp 0&quot;      # resp 0
+send &quot;param_set 0 gain 6&quot;                              # resp 0
+send &quot;param_get 0 gain&quot;                                # resp 0 6.0000
+send &quot;worker_list&quot;                                     # resp 1 w1:&lt;pid&gt;:lv2:up:1:qualified:own:0</code></pre>
+<p>The plugin now runs as JACK client <code>effect_0</code> in its own
+process. Link it in your graph as you would a mod-host plugin.
+<code>man plugin-hostd</code> has the options; the full protocol is
+below.</p>
+<p>Using it from your own host (Zynthian, a Raspberry Pi, any Debian):
+<a href="own-host.html">docs/own-host.md</a>, ten commands from nothing
+to a plugin running.</p>
+<p>How plugins are grouped into workers, chains, plans and pools, drawn,
+with what the benchmark measures of each: <a
+href="groupings.html">docs/groupings.md</a>.</p>
+<p>Under Zynthian on a Raspberry Pi 5: <a
+href="https://openmixer.org/docs/zynthian">https://openmixer.org/docs/zynthian</a>
+says what it changes, how to install and use it and where it stands; the
+measurements are at <a
+href="https://openmixer.org/benchmarks">https://openmixer.org/benchmarks</a>,
+and how they were taken, with the design of pins, chains and grouping,
+in the technical notes at <a
+href="https://openmixer.org/notes">https://openmixer.org/notes</a>.</p>
+<p>Building from source: see <a href="../BUILDING.html">BUILDING.md</a>.
+More about OpenMixer at <a
+href="https://www.openmixer.org">https://www.openmixer.org</a>.</p>
+<h2 id="protocol">Protocol</h2>
+<p>The protocol is the plugin-hostd protocol, a superset of mod-host's
+text protocol: any mod-host client works unchanged. It is declared once,
+in <a
+href="https://github.com/Open-Mixer/plugin-hostd-protocol">plugin-hostd-protocol</a>,
+the library the daemon answers its controllers with; the wire protocol
+for a reader of another host, mod-host's verbs on plugin-hostd and the
+verbs mod-host does not have, is its <a
+href="https://github.com/Open-Mixer/plugin-hostd-protocol/blob/main/doc/protocol.md">doc/protocol.md</a>.</p>
+<p>What it declares is installed with that library's development package
+(<code>plugin-hostd-protocol-devel</code>,
+<code>libplugin-hostd-protocol-dev</code>): the header
+<code>&lt;plugin-hostd/protocol.h&gt;</code> with the placement syntax,
+the error codes, the feedback events, the settings and the verbs
+(<code>pkg-config --cflags plugin-hostd-protocol</code>); the one verb
+table, its grammar, and the protocol and mod-host's as JSON
+(<code>pkg-config --variable=table</code>, <code>grammar</code>,
+<code>protocoljson</code> and <code>modhostjson</code> of
+<code>plugin-hostd-protocol</code>). The verbs the daemon adds are its
+package of omx-contract's contract directory
+(<code>plugin-hostd-protocol-contract</code>). A refusal number
+omx-clap-host answers too carries omx-clap-core's
+<code>reply.host.*</code> code (package <code>omx-clap-contract</code>),
+the others plugin-hostd's <code>reply.plugin-hostd.*</code>: one name
+per number. The tables here and the man page's key list are generated
+from that header; this tree keeps no copy of it.</p>
+<p>This tree's development package installs what it declares beside the
+protocol: the schemas <code>probe-output.schema.json</code> for the
+probe's document and <code>preset.schema.json</code> for the
+org.openmixer.preset file (<code>protocoldir</code> in the pkg-config
+file of <code>plugin-hostd</code> is that directory).
+<code>&lt;plugin-db/pin.h&gt;</code> is plugin-db's, which that
+pkg-config file requires.</p>
+<h2 id="sessions-hello-tags-error-words-sequence-numbers">Sessions:
+hello, tags, error words, sequence numbers</h2>
+<p>A controller that never sends <code>hello</code> is answered as
+mod-host answers it. The daemon answers <code>hello</code> itself, once
+per controller connection, and grants the three extensions of protocol
+version 1 (the daemon is the controller's one endpoint: its workers are
+always spoken to in mod-host's way, and no worker is sent a
+<code>hello</code> or a tagged line):</p>
+<pre><code>hello 1 tags errors seq   -&gt;  resp 0 1 tags errors seq</code></pre>
+<ul>
+<li><code>tags</code>: a request may start with
+<code>@&lt;tag&gt;</code> (letters, digits, <code>-</code>,
+<code>_</code>, <code>.</code>); its answer starts with the same tag.
+<code>@t1 param_get 0 gain</code> is answered
+<code>@t1 resp 0 0.2500</code>.</li>
+<li><code>errors</code>: a refusal that is a number alone is followed by
+its stable word:
+<code>resp -3 reply.host.instance-non-exists</code>.</li>
+<li><code>seq</code>: every line on the feedback port starts with
+<code>#&lt;n&gt; </code>, 1 for the first after the <code>hello</code>
+that granted it, one more for each, so a gap is a line missed. A line
+the daemon could not send keeps its number.</li>
+</ul>
+<p>An extension asked for that the daemon does not know is not granted
+and is no error; each <code>hello</code> replaces the one before it
+(<code>hello 1</code> alone is mod-host mode again), a version that is
+not a whole number of 1 or more is refused with -902, and a new
+controller starts with nothing granted. The bulk verbs
+<code>param_get_many</code> and <code>param_set_many</code> need no
+<code>hello</code>: the worker that holds the instance answers them, and
+a <code>param_set_many</code> is replayed after a respawn as
+<code>param_set</code> is.</p>
+<h2 id="running">Running</h2>
+<pre><code>plugin-hostd -n -p &lt;port&gt; [-f &lt;port&gt;] [-c plugin-hostd.conf]</code></pre>
+<!-- BEGIN GENERATED protocol:readiness -->
+
+<p>It prints <code>plugin-hostd ready!</code> once both ports
+accept.</p>
+<!-- END GENERATED protocol:readiness -->
+
+<p>No worker exists until the first <code>add</code>. <code>quit</code>
+or SIGTERM stops every worker and the daemon; after a SIGKILL the
+workers notice the parent gone (<code>PR_SET_PDEATHSIG</code>) and
+exit.</p>
+<p>A worker the daemon stops itself (one that does not answer within
+<code>rpc_timeout_ms</code>, an add within <code>add_timeout_ms</code>,
+or whose plugin a pin refuses) is sent SIGTERM so it closes its JACK
+client, and SIGKILL if it is still there two seconds later. The daemon
+does not wait for it: the other workers are served meanwhile, the
+stopped one shows as <code>backoff</code> while it leaves, and it is
+respawned only once it is gone.</p>
+<p>Both ports listen on 127.0.0.1, so only programs on the same machine
+reach them. To control the daemon from another machine, start it with
+<code>--bind-address &lt;address&gt;</code> or set
+<code>bind_address</code> in the settings; <code>0.0.0.0</code> is every
+address of the machine. A controller is not authenticated and can load a
+plugin from any path, so do that only on a network whose hosts you
+trust. A daemon that cannot listen on the address does not start. The
+workers it starts listen on 127.0.0.1 whatever this says, and only the
+daemon talks to them.</p>
+<p>The settings live in a file, <code>-c</code>,
+<code>$PLUGIN_HOSTD_CONF</code> or
+<code>~/.config/plugin-hostd.conf</code>, one <code>key value</code> per
+line:</p>
+<!-- BEGIN GENERATED protocol:config -->
+
+<table>
+<thead>
+<tr class="header">
+<th>key</th>
+<th>default</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mod_host</code></td>
+<td><code>mod-host</code></td>
+<td>worker for lv2 (a name on PATH or a path)</td>
+</tr>
+<tr class="even">
+<td><code>clap_host</code></td>
+<td><code>omx-clap-host</code></td>
+<td>worker for clap</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_worker</code></td>
+<td><code>omx-clap-host</code></td>
+<td>who runs an LV2 plugin: omx-clap-host (the clap_host program,
+through its LV2 adapter, a plugin it cannot run refused with a code),
+mod-host (the mod_host program, only when named here or by
+lv2_worker_set); a plugin the one in force refuses is never handed to
+the other; lv2_worker_set overrides it for one plugin</td>
+</tr>
+<tr class="even">
+<td><code>lv2_path</code></td>
+<td><code>$LV2_PATH</code>, else
+<code>/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2:/usr/lib/aarch64-linux-gnu/lv2:/usr/lib/arm-linux-gnueabihf/lv2:/usr/local/lib/lv2:/usr/local/lib/x86_64-linux-gnu/lv2:/usr/local/lib/aarch64-linux-gnu/lv2:/usr/local/lib/arm-linux-gnueabihf/lv2:/usr/lib64/lv2:/usr/local/lib64/lv2</code></td>
+<td>where bundles are searched</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_extra</code></td>
+<td>``</td>
+<td>the site's own bundle folders, searched after lv2_path: the one
+declaration of them, which plugin-qualify and omx-panel read too</td>
+</tr>
+<tr class="even">
+<td><code>clap_path</code></td>
+<td><code>~/.clap:/usr/lib/clap:/usr/local/lib/clap:/usr/lib64/clap:/usr/local/lib64/clap</code></td>
+<td>where .clap files are searched by whoever searches (plugin-qualify,
+omx-panel); an add names its file, so the daemon loads none by search;
+$CLAP_PATH is searched before it</td>
+</tr>
+<tr class="odd">
+<td><code>state_root</code></td>
+<td><code>$XDG_RUNTIME_DIR</code>, else <code>/tmp</code></td>
+<td>the daemon's checkpoints and worker logs</td>
+</tr>
+<tr class="even">
+<td><code>pin_mode</code></td>
+<td><code>first-use</code></td>
+<td>strict or first-use, while require_pins is 1: first-use records the
+pin of a plugin on its first add, strict admits only a plugin the
+qualification store, a controller or pins_dir pinned</td>
+</tr>
+<tr class="odd">
+<td><code>grouping</code></td>
+<td><code>off</code></td>
+<td>off or on: whether plan applies its plan (a run of consecutive
+members that may share a worker is declared as a chain), or only answers
+it; the default stays off until the benchmark has published a win</td>
+</tr>
+<tr class="even">
+<td><code>bind_address</code></td>
+<td><code>127.0.0.1</code></td>
+<td>the IPv4 address the command and feedback ports listen on: this
+machine alone by default; 0.0.0.0 is every address of the machine, and a
+controller is not authenticated, so widen it only on a network whose
+hosts are trusted; --bind-address overrides it</td>
+</tr>
+<tr class="odd">
+<td><code>placement</code></td>
+<td><code>spread</code></td>
+<td>spread or none (docs/placement.md): spread pins each new worker to
+the audio core with the least load, the sum of the qualification costs
+of the workers already on it, or their number while one of them has a
+member of unknown cost, the lowest core of a tie, and keeps the daemon,
+its threads and the scans it forks on the reserved cores; a worker keeps
+its core across respawns, and one whose format worker_env gave a cpu
+list is not placed; none pins nothing; --placement overrides it</td>
+</tr>
+<tr class="even">
+<td><code>audio_cores</code></td>
+<td>``</td>
+<td>the cpus the placement spreads the workers over, a cpu list inside
+the daemon's own affinity ("1-3"); empty is that affinity less its
+lowest cpu; the reserved cores are the rest of it</td>
+</tr>
+<tr class="odd">
+<td><code>pin_store</code></td>
+<td>``</td>
+<td>the file first-use pins are kept in; empty is
+$XDG_STATE_HOME/plugin-hostd/pins, else
+$HOME/.local/state/plugin-hostd/pins</td>
+</tr>
+<tr class="even">
+<td><code>pins_dir</code></td>
+<td><code>/usr/share/plugin-hostd/pins.d</code></td>
+<td>the read-only pins of packages: every file in it whose name ends in
+.pins, read at start in name order, under the qualification store and
+pin_set, except that a pin of verdict=refused there holds over them
+until the user's pin_accept; empty is none</td>
+</tr>
+<tr class="odd">
+<td><code>descriptor_dir</code></td>
+<td><code>$OMX_DESCRIPTOR_DIR</code>, else ``</td>
+<td>the scanned descriptors, one file per plugin binary
+(<id>@<version>-<hash>.json, the hash the binary's SHA-256), written by
+the scan of an add and read by descriptor_get; empty is
+$XDG_STATE_HOME/omx/descriptors, else /var/lib/omx/descriptors run as
+root (a system service), else $HOME/.local/state/omx/descriptors; its
+variable is for tests only</td>
+</tr>
+<tr class="even">
+<td><code>probe</code></td>
+<td><code>plugin-hostd-probe</code></td>
+<td>the scanner an add runs, as <probe> describe <target>, in a child of
+its own once per plugin binary; its stdout is the descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>history_file</code></td>
+<td>``</td>
+<td>the running history: what each plugin did on this machine, kept per
+plugin, binary and host class; empty is
+$XDG_STATE_HOME/plugin-hostd/history, else
+$HOME/.local/state/plugin-hostd/history; local to this machine, mode
+0600, written by the daemon alone, and deleted by history_clear</td>
+</tr>
+<tr class="even">
+<td><code>host_class</code></td>
+<td>``</td>
+<td>the host class the history is kept under, as arch/cores/clock
+(x86_64/5-8/2.5-3.5GHz); empty is the class of this machine, as the
+probe writes it; no white space</td>
+</tr>
+<tr class="odd">
+<td><code>ask_unknown</code></td>
+<td><code>auto</code></td>
+<td>auto, 1 or 0: whether an add of a plugin no layer of the
+descriptions store holds asks for its qualification and description
+(plugin-qualify-sync, then omx-panel describe and the generators, as
+children at idle priority, once per key while the daemon runs); auto
+asks when plugin-qualify-sync is on the path and does nothing when it is
+absent, 1 always asks, 0 never does; the add's last word, ask or no-ask,
+overrides it for that add</td>
+</tr>
+<tr class="even">
+<td><code>ready_timeout_ms</code></td>
+<td>5000 ms</td>
+<td>a worker that does not accept in this long is a failed spawn</td>
+</tr>
+<tr class="odd">
+<td><code>rpc_timeout_ms</code></td>
+<td>5000 ms</td>
+<td>a silent worker gets SIGTERM after this long, SIGKILL 2 s later</td>
+</tr>
+<tr class="even">
+<td><code>add_timeout_ms</code></td>
+<td>30000 ms</td>
+<td>an add, and its replay on a respawn, may take this long to
+instantiate the plugin before the worker counts as silent
+(rpc_timeout_ms is every other command's limit); the daemon answers
+nothing else meanwhile</td>
+</tr>
+<tr class="odd">
+<td><code>backoff_base_ms</code></td>
+<td>250 ms</td>
+<td>respawn backoff, doubling per death in the window</td>
+</tr>
+<tr class="even">
+<td><code>backoff_max_ms</code></td>
+<td>5000 ms</td>
+<td>the most a respawn backoff grows to</td>
+</tr>
+<tr class="odd">
+<td><code>storm_deaths</code></td>
+<td>5 deaths</td>
+<td>deaths inside the window that end respawning of a placement</td>
+</tr>
+<tr class="even">
+<td><code>storm_window_ms</code></td>
+<td>60000 ms</td>
+<td>the window storm_deaths are counted in</td>
+</tr>
+<tr class="odd">
+<td><code>suspect_window_ms</code></td>
+<td>500 ms</td>
+<td>a worker that dies this soon after a reply drops the verb it
+answered; 0 turns it off</td>
+</tr>
+<tr class="even">
+<td><code>checkpoint_ms</code></td>
+<td>5000 ms</td>
+<td>a quiet interval with a changed ledger writes a checkpoint</td>
+</tr>
+<tr class="odd">
+<td><code>chain_form_timeout_ms</code></td>
+<td>10000 ms</td>
+<td>a chain or a plan's segment that has not formed in this long is said
+with chain_stalled; 0 turns it off</td>
+</tr>
+<tr class="even">
+<td><code>idle_ms</code></td>
+<td>25 ms</td>
+<td>the period of the idle tick: reap, respawn, checkpoint</td>
+</tr>
+<tr class="odd">
+<td><code>pool_max</code></td>
+<td>8 instances</td>
+<td>instances in a pool before a sibling opens</td>
+</tr>
+<tr class="even">
+<td><code>history_window_s</code></td>
+<td>60 s</td>
+<td>the length of one history window: a worker's CPU and memory are read
+and folded into the history of its plugins once per window, and a window
+the plugin was up less than half of is not counted; 0 keeps no
+history</td>
+</tr>
+<tr class="odd">
+<td><code>history_save_s</code></td>
+<td>300 s</td>
+<td>the history is written at most once this often when it changed, and
+at quit</td>
+</tr>
+<tr class="even">
+<td><code>history_regroup_s</code></td>
+<td>600 s</td>
+<td>a plan whose group was split by a death that named no culprit is
+made again after this many seconds without another death of its members,
+and the members that share are gathered in a worker again; 0 never makes
+it again by itself</td>
+</tr>
+<tr class="odd">
+<td><code>ram_budget_mb</code></td>
+<td>0 MiB</td>
+<td>the memory this host gives its plugins, which estimate answers
+beside what they hold; 0 for no budget set</td>
+</tr>
+<tr class="even">
+<td><code>group_max</code></td>
+<td>8 instances</td>
+<td>most members of one segment of a plan; 0 sets no limit</td>
+</tr>
+<tr class="odd">
+<td><code>group_cost_max</code></td>
+<td>60 percent of a core</td>
+<td>most the costs of the members of one segment of a plan add to, each
+a member's coreFractionP95 of its qualification record at group_rate and
+group_quantum; a member over it alone stays alone; 0 sets no limit</td>
+</tr>
+<tr class="even">
+<td><code>group_rate</code></td>
+<td>48000 Hz</td>
+<td>the sample rate the cost of a member is read at</td>
+</tr>
+<tr class="odd">
+<td><code>group_quantum</code></td>
+<td>128 frames</td>
+<td>the quantum the cost of a member is read at</td>
+</tr>
+<tr class="even">
+<td><code>require_pins</code></td>
+<td>1</td>
+<td>1: add admits only a plugin that has a pin (see pin_mode), its files
+hashed before any worker sees it, and a plugin of a format whose pin
+holds only in a world of its own gets a worker of its own, its world the
+plugin's files (a default that resolves to a pool is placed own); 0: no
+pin is checked</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED protocol:config -->
+
+<p>Where plugins are searched is written once, in
+<code>include/plugin-hostd/search_paths.h</code>. The LV2 default is
+Zynthian's own <code>LV2_PATH</code> order (<code>/usr/lib/lv2</code>,
+<code>/usr/lib/&lt;multiarch&gt;/lv2</code>,
+<code>/usr/local/lib/lv2</code>,
+<code>/usr/local/lib/&lt;multiarch&gt;/lv2</code>) and then the lib64
+folders; the CLAP rule is CLAP's own, <code>$CLAP_PATH</code>, then
+<code>~/.clap</code>, then <code>/usr/lib/clap</code>. A site adds its
+own folders in <code>lv2_extra</code> (a Zynthian image:
+<code>/zynthian/zynthian-plugins/lv2</code> and the like), searched
+after <code>lv2_path</code>. A setting is taken from the settings file,
+else from its variable (<code>LV2_PATH</code>; <code>CLAP_PATH</code>,
+searched before the CLAP default), else from the default: the file
+wins.</p>
+<p><code>plugin-hostd --search-path [-c &lt;file&gt;]</code> prints what
+the daemon searches with those settings, from the code it searches with,
+and exits: one
+<code>&lt;key&gt; TAB &lt;source&gt; TAB &lt;value&gt;</code> line each
+for <code>lv2_path</code> and <code>clap_path</code> (source
+<code>file</code>, <code>env</code> or <code>default</code>) and
+<code>lv2_extra</code> (<code>file</code>, or <code>default</code> for
+none), then <code>lv2</code> and <code>clap</code> with the source
+<code>effective</code>, the lists as searched (<code>lv2_path</code>
+then <code>lv2_extra</code>, <code>~</code> expanded under
+<code>$HOME</code>). plugin-qualify scans those lists and keeps none of
+its own (plugin-qualify#9). A list whose source is <code>env</code> or
+<code>default</code> is what a daemon started from the same environment
+searches; one written in the file is what every daemon reading that file
+searches. The benchmark and the scripts of <code>tools/zynthian/</code>
+use <code>tools/search-paths.py lv2|clap [--existing] [--env]</code>,
+the defaults and the variables without the file.</p>
+<!-- BEGIN GENERATED protocol:constants -->
+
+<table>
+<thead>
+<tr class="header">
+<th>name</th>
+<th>value</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>protocol_version</code></td>
+<td>1 version</td>
+<td>the protocol version hello sends and answers on the socket; the
+table's version key is the same number</td>
+</tr>
+<tr class="even">
+<td><code>default_command_port</code></td>
+<td>5555 port</td>
+<td>the command port without -p; the feedback port is the next one,
+unless -n is given</td>
+</tr>
+<tr class="odd">
+<td><code>connect_retry_ms</code></td>
+<td>5000 ms</td>
+<td>how long the idle tick asks again for a connect a respawned worker
+could not make yet</td>
+</tr>
+<tr class="even">
+<td><code>line_max</code></td>
+<td>4096 bytes</td>
+<td>the protocol socket's buffer: the longest pin_set line the daemon
+takes</td>
+</tr>
+<tr class="odd">
+<td><code>line_words_max</code></td>
+<td>64 words</td>
+<td>the words of one command line the daemon reads, the verb included; a
+word past them is not read</td>
+</tr>
+<tr class="even">
+<td><code>chain_members_min</code></td>
+<td>1 instances</td>
+<td>the fewest members of a chain: a chain of one is valid, so one
+isolated plugin is a chain like any other</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED protocol:constants -->
+
+<h2 id="placement">Placement</h2>
+<!-- BEGIN GENERATED protocol:placement -->
+
+<p>The placement of an <code>add</code> is
+<code>own | pool:&lt;name&gt; | chain:&lt;chain&gt; | default</code>.
+<code>own</code> is a worker for that instance alone;
+<code>pool:&lt;name&gt;</code> is the pool's worker, opened on first use
+and capped by <code>pool_config</code>, and a full pool opens
+<code>&lt;name&gt;#2</code>, <code>&lt;name&gt;#3</code>, and so on;
+<code>default</code> is the policy of <code>policy_set</code>. A pool
+name matches <code>^[A-Za-z0-9_-]{1,32}$</code>.</p>
+<!-- END GENERATED protocol:placement -->
+
+<p><code>&lt;uri&gt;</code> is <code>lv2:&lt;uri&gt;</code> or a bare
+URI for an LV2 plugin, <code>clap:&lt;path&gt;#&lt;id&gt;</code> for a
+CLAP one. The instance number is the controller's and reaches the worker
+unchanged. A worker holds one format. An own LV2 worker sees one bundle:
+<code>LV2_PATH</code> is a directory of the daemon's holding a link to
+the bundle whose <code>manifest.ttl</code> names the URI.</p>
+<p>A token after the instance that is not a placement is the fork's
+optional jack client name, passed on. An instance that crashed in a pool
+is placed <code>own</code> whatever the hint until
+<code>quarantine_clear</code>.</p>
+<h2 id="grouped-workers-against-one-process-per-plugin">Grouped workers
+against one process per plugin</h2>
+<p>A chain runs its plugins in one worker; the other way is one process
+per plugin (<a href="groupings.html">docs/groupings.md</a> draws both).
+One measurement of the two, with 16 plugins, with the numbers of the
+page at <a
+href="https://www.openmixer.org/docs/grouped-vs-processes">https://www.openmixer.org/docs/grouped-vs-processes</a>:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>grouped</th>
+<th>one process per plugin</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>resident memory (RSS), 48 kHz</td>
+<td>125.4 MB</td>
+<td>1764.6 MB</td>
+<td>14x smaller grouped</td>
+</tr>
+<tr class="even">
+<td>proportional memory (PSS), 48 kHz</td>
+<td>42.9 MB</td>
+<td>118.2 MB</td>
+<td>2.8x smaller grouped</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>RSS counts a shared library once for every process that maps it, so
+a design with many processes looks larger than it is. PSS divides shared
+pages between the processes that use them, so it is the honest figure.
+Do not read the RSS ratio as the saving in real memory.</li>
+<li>CPU: 1.2 to 1.9x less when grouped, across 3, 8 and 16 plugins at 48
+and 96 kHz.</li>
+<li>Context switches: up to about 14x fewer when grouped, 13.9x at 48
+kHz and 14.8x at 96 kHz with 16 plugins.</li>
+<li>Xruns over the 12 runs of each mode: 10 grouped against 41 with one
+process per plugin. Each run is one window of 10 seconds and the xruns
+in it are few and unevenly spread, so the 10 against 41 is suggestive
+and not proof.</li>
+</ul>
+<p>How: a Raspberry Pi 5 with 4 cores, CPU governor on performance
+during the runs, plugin-hostd 0.12.0 with omx-clap-host 0.22.1 as the
+worker, N omx plugins in series, 256 frames, on a private JACK
+server.</p>
+<p>Not measured: only 256 frames; only plugin-hostd, with omx plugins;
+the grouping planner is not part of the result and no default has been
+changed because of the numbers; DSP load and xruns are those of the JACK
+dummy driver, so no claim about real audio hardware is made.</p>
+<h2 id="verbs-the-daemon-adds">Verbs the daemon adds</h2>
+<!-- BEGIN GENERATED protocol:verbs -->
+
+<table>
+<thead>
+<tr class="header">
+<th>verb</th>
+<th>arguments</th>
+<th>reply</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add</code></td>
+<td><code>&lt;uri&gt; &lt;instance&gt; [to &lt;rack&gt;] [place=auto | own | chain | pool[:&lt;name&gt;]] [client_name] [ask | no-ask]</code></td>
+<td><code>resp &lt;instance&gt; [&lt;placement&gt; &lt;reasons&gt;]</code></td>
+<td>mod-host's add with a placement (the owner's ruling of 2026-11-30):
+to <rack> adds the instance at the end of the rack, a number the
+controller chooses, in signal order; place=<mode> says where it runs:
+auto (the default, or the rack's placement=) decides from the
+qualification store, its pin, isolation verdict and cost, at every add,
+so a new verdict or cost moves it the next time the rack is loaded; own
+a worker of its own; chain the rack's one chain worker (place
+chain:<rack>); pool the rack's pool (pool:rack<rack>), pool:<name> a
+named one. A line that names a rack or a place= is answered with the
+placement chosen and its reasons, words of
+PLUGIN_HOSTD_PROTOCOL_PLACEMENT_REASONS joined by ',', a value after ':'
+(needs-isolation:<date>, measured-cost:<cost>), under auto too. A mode
+the person names wins over a performance conflict, and the reasons note
+the measured cost; one the qualification forbids (a safety conflict: the
+verdict requires isolation, or the plugin is not qualified for a shared
+worker) is refused with -546, never placed elsewhere; chain with no rack
+is -501. The placement words own | pool:<name> | chain:<chain> | default
+in place of place= are aliases for one release (PHD_PLACEMENT_ALIASES),
+answered resp <instance> alone; a token after the instance that is not a
+placement is the jack client name; a last word ask or no-ask asks, or
+does not ask, for that add, for the qualification and the description of
+a plugin no layer of the descriptions store holds, whatever ask_unknown
+says</td>
+</tr>
+<tr class="even">
+<td><code>worker_list</code></td>
+<td>none</td>
+<td><code>resp &lt;n&gt; &lt;worker&gt;:&lt;pid&gt;:&lt;format&gt;:&lt;state&gt;:&lt;core&gt;:&lt;pool&gt;:&lt;place&gt;:&lt;i&gt;,&lt;i&gt;,...</code></td>
+<td>the workers, one record each</td>
+</tr>
+<tr class="odd">
+<td><code>instance_info</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0 &lt;worker&gt; &lt;pid&gt; &lt;state&gt; &lt;crashes&gt; &lt;quarantined&gt;</code></td>
+<td>where an instance lives and what it has cost; an instance no worker
+holds, held bypassed while the check of its plugin runs or because it
+refused it (R-112), is answered with the worker -, the pid 0 and a state
+of PHD_INSTANCE_STATES, never -503</td>
+</tr>
+<tr class="even">
+<td><code>supervisor_reset</code></td>
+<td><code>[&lt;worker&gt; | all]</code></td>
+<td><code>resp 0</code></td>
+<td>re-arm the storm bound and the backoff of a given-up placement</td>
+</tr>
+<tr class="odd">
+<td><code>quarantine_clear</code></td>
+<td><code>&lt;instance&gt; | all</code></td>
+<td><code>resp 0</code></td>
+<td>let a quarantined instance go back where its placement says</td>
+</tr>
+<tr class="even">
+<td><code>policy_set</code></td>
+<td><code>&lt;format | *&gt; own | pool:&lt;name&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>the placement of an add that says default</td>
+</tr>
+<tr class="odd">
+<td><code>pool_config</code></td>
+<td><code>&lt;name&gt; &lt;max_instances&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>the instances a pool holds before a sibling opens</td>
+</tr>
+<tr class="even">
+<td><code>worker_env</code></td>
+<td><code>&lt;format | *&gt; &lt;cpu-list|-&gt; &lt;nice|-&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>the cpu list and the nice value of the workers of a format, at spawn
+and on the ones running</td>
+</tr>
+<tr class="odd">
+<td><code>pin_set</code></td>
+<td><code>&lt;uri&gt; &lt;path&gt;=&lt;sha256&gt;[,&lt;path&gt;=&lt;sha256&gt;...] &lt;scheme&gt;:&lt;sha256&gt; [verdict=&lt;verdict&gt;] [pool=&lt;pool&gt;]</code></td>
+<td><code>resp 0</code></td>
+<td>the pin of one plugin: the SHA-256 of every file the host loads for
+it, a path relative to the bundle (the directory of a single-file
+format's file), its layout fingerprint and, when they are known, the
+verdict of its qualification and whether its worker gets the CLAP thread
+pool; it replaces an earlier pin of the uri; -516 for a plugin whose
+pins_dir pin carries verdict=refused, which only the user's pin_accept
+overrides. The pin store and a pins_dir file hold the same line, with or
+without the verb</td>
+</tr>
+<tr class="even">
+<td><code>pin_clear</code></td>
+<td><code>&lt;uri&gt; | all</code></td>
+<td><code>resp 0</code></td>
+<td>forget the pin of one plugin, or of every one; a pins_dir pin is
+read-only and holds again</td>
+</tr>
+<tr class="odd">
+<td><code>pin_reload</code></td>
+<td>none</td>
+<td><code>resp 0</code></td>
+<td>read the qualification store and the pins_dir files again and put
+the pins in at once, without a restart; the daemon also does this by
+itself when one of them changes. Running instances keep running: one the
+new pins refuse is logged and its id in worker_list is followed by !.
+The pin_set pins of the controller are kept. -902 under pin_mode
+off</td>
+</tr>
+<tr class="even">
+<td><code>pin_changed</code></td>
+<td><code>[&lt;uri&gt;] [files | layout]</code></td>
+<td><code>resp 0</code></td>
+<td>a notice that the pins changed: the same as pin_reload, with or
+without the pin_changed event's words after it; more words than those
+are -902</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_worker_set</code></td>
+<td><code>&lt;uri&gt; &lt;mod-host | omx-clap-host | -&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>the worker of one LV2 plugin, for its adds from now on: it overrides
+the lv2_worker setting, - takes the override back; -902 for a word that
+is none of these. Like policy_set it is the controller's, not in the
+ledger, gone with the daemon</td>
+</tr>
+<tr class="even">
+<td><code>pin_accept</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>pin_mode first-use only: take the plugin's files as they are now as
+its pin, after a pin_changed event; the layout is learned again by the
+next add and the verdict is dropped. Of a plugin whose pin carries
+verdict=refused (pins_dir or the qualification store) it is the user's
+choice to load it anyway: kept beside the pin store, it runs alone in a
+worker of its own, pin_clear takes the choice back; -508 when the plugin
+has no pin, -509 when its files cannot be collected, -902 under pin_mode
+strict</td>
+</tr>
+<tr class="odd">
+<td><code>pin_layout</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0 &lt;scheme&gt;:&lt;sha256&gt;</code></td>
+<td>sent by the daemon to a worker of a format that checks layouts,
+after it accepted the add of a plugin whose layout pin is still unknown:
+the layout the worker found after init, which the daemon records in the
+pin</td>
+</tr>
+<tr class="even">
+<td><code>pin_expect</code></td>
+<td><code>&lt;instance&gt; &lt;scheme&gt;:&lt;sha256&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>sent by the daemon to a worker of a format that checks layouts, just
+before the instance's add: the layout pin that add checks after init and
+before activate; any other reply than resp 0 refuses the add with that
+code, and the add is never forwarded</td>
+</tr>
+<tr class="odd">
+<td><code>chain</code></td>
+<td><code>&lt;chain&gt; &lt;instance&gt; [&lt;instance&gt; ...]</code></td>
+<td><code>resp 0</code></td>
+<td>an alias for one release (PHD_PLACEMENT_ALIASES): the instances, in
+this order, are one chain, run in one worker of place chain:<chain>:
+each member's state is saved, it is removed from the worker it was in
+and replayed in the chain's. A chain already declared takes the new
+order, and a member left out of it goes back to a worker of its own;
+while its worker is up that worker is kept: a new member joins it (its
+add, the order, its state, its ledger, its connections) and no other
+member is restarted, unless the new member's format narrows the worker's
+world, which forms the chain again. Members of clap and lv2-clap form
+one chain. A worker that runs chains in one client (clap, lv2-clap) is
+sent this line, with the members it holds, after the adds of its replay;
+one that does not (mod-host) never is. A worker that refuses the line
+would not run the members as one: the chain is forgotten and each member
+runs in a worker of its own, the line answers -501, and the event
+chain_refused carries the worker's own code, also when the refusal comes
+later, on a respawn. Every instance verb still names one member by its
+own number. A member that crashes the worker is quarantined to a worker
+of its own and the chain goes on without it; quarantine_clear puts it
+back. -518 for an instance no add made, -519 for one named twice, -520
+for one in another chain, -521 for members no one worker program runs
+together, -501 for a plugin that may not share a worker while
+require_pins is on (a CLAP plugin whose first-use pin is not in-process;
+an LV2 member whose bundle is not found, since a chain's worker sees a
+world narrowed to the union of its members' bundles), -902 for a chain
+or an instance that is not a number, or fewer than chain_members_min (1)
+instances</td>
+</tr>
+<tr class="even">
+<td><code>chain_clear</code></td>
+<td><code>&lt;chain&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>forget the chain: each member goes to a worker of its own; -522 for
+a chain no chain declared</td>
+</tr>
+<tr class="odd">
+<td><code>chain_get</code></td>
+<td><code>&lt;chain&gt;</code></td>
+<td><code>resp 0 &lt;worker&gt; &lt;instance&gt;,... &lt;instance&gt;,...</code></td>
+<td>read a chain back: its worker (- when it has none), its members in
+the declared order, and the members its worker runs now in their order
+(- for none); a quarantined member is declared and not running; -522 for
+a chain no chain declared, -902 for a chain that is not a number</td>
+</tr>
+<tr class="even">
+<td><code>plan</code></td>
+<td><code>&lt;chain&gt; &lt;instance&gt; [&lt;instance&gt; ...]</code></td>
+<td><code>resp 0 &lt;instance&gt;,...;&lt;instance&gt;,...;... &lt;core&gt;,...;&lt;core&gt;,...;...</code></td>
+<td>an alias for one release (PHD_PLACEMENT_ALIASES): the instances, in
+signal order, are planned (the grouping-planner design note): the daemon
+decides, from the pin and the cost of each, which runs of consecutive
+members share a worker. A run of two or more is declared as a chain of
+place chain:<chain>.<k>, k counting segments from 0; a member that
+shares with no neighbour is placed own. The reply names the segments in
+order, the members of one joined by commas and the segments by
+semicolons, then the cores: the segments again with each member replaced
+by the audio core of the worker that runs it now, - for one the setting
+placement did not pin (docs/placement.md). A chain planned again keeps
+the running worker of every segment that did not change, and the daemon
+plans it again by itself when a member is quarantined and,
+history_regroup_s after a death that split its group, to gather it. The
+plan numbers are its own, apart from chain's. While the setting grouping
+is off the plan is answered and kept for plan_get and nothing moves. A
+segment that cannot be formed refuses the whole plan with its own code,
+moves nothing and is told by plan_get as plan-refused:<code>. A segment
+its worker refuses, which is known only once it has moved, refuses the
+plan with -501 too, and then every segment ends and each member runs in
+a worker of its own. -518 for an instance no add made, -519 for one
+named twice, -520 for one in a chain or in the plan of another chain,
+-501 for a segment no world can be built for or its worker refuses, -902
+for a chain or an instance that is not a number, or fewer than
+chain_members_min (1) instances</td>
+</tr>
+<tr class="odd">
+<td><code>plan_get</code></td>
+<td><code>&lt;chain&gt;</code></td>
+<td><code>resp 0 &lt;instance&gt;,...;&lt;instance&gt;,...;... &lt;instance&gt;:&lt;reason&gt;,... &lt;core&gt;,...;&lt;core&gt;,...;...</code></td>
+<td>read the last plan of a chain back: its segments as plan answered
+them, then the members that have a reason, instance:reason joined by
+commas (- for none); the reasons are the words of
+PLUGIN_HOSTD_GROUPING_REASONS (domain plugin-hostd/grouping), then the
+cores of the members as plan answers them; -532 for a chain no plan
+planned, -902 for a chain that is not a number</td>
+</tr>
+<tr class="even">
+<td><code>plan_clear</code></td>
+<td><code>&lt;chain&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>forget the plan: each member goes to a worker of its own; -532 for a
+chain no plan planned</td>
+</tr>
+<tr class="odd">
+<td><code>place</code></td>
+<td><code>&lt;instance&gt; auto | own | chain | pool[:&lt;name&gt;]</code></td>
+<td><code>resp 0 &lt;placement&gt; &lt;reasons&gt; &lt;restart&gt;</code></td>
+<td>move a running plugin to the placement the mode gives, decided as
+add decides it, its state, ledger and links replayed where it lands. The
+reply names the placement, its reasons as add gives them, then restart
+when the plugin was restarted to move, a short gap in its audio, which a
+controller warns of before it sends the line, or unchanged when it
+already ran there. The mode is kept as the member's request in its rack
+(rack_get). -546 for a mode the qualification forbids, and nothing
+moves; -501 for chain of an instance in no rack; -1 for an instance no
+add made; -902 for a line that is not an instance and a mode</td>
+</tr>
+<tr class="even">
+<td><code>rack_set</code></td>
+<td><code>&lt;rack&gt; placement=&lt;mode&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>the rack's default placement, the mode of every later add to the
+rack that names no place= (reason rack-default); a member's own place=
+overrides it. A rack no line named has the default auto. -902 for a rack
+that is not a number or a mode that is not one</td>
+</tr>
+<tr class="odd">
+<td><code>rack_get</code></td>
+<td><code>&lt;rack&gt;</code></td>
+<td><code>resp 0 &lt;placement&gt; &lt;instance&gt;/&lt;request&gt;/&lt;placed&gt;,...</code></td>
+<td>read a rack back: its default placement, then its members in signal
+order, each <instance>/<request>/<placed>, joined by ',' (- for none):
+the mode the add or place asked for, which is what persists in the rack
+(an explicit mode as it is, auto as auto, decided again when the rack is
+loaded), and the placement it runs in now. -902 for a rack that is not a
+number</td>
+</tr>
+<tr class="even">
+<td><code>descriptor_get</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td><code>resp 0 "&lt;path&gt;"</code></td>
+<td>the scanned descriptor of the plugin, answered from descriptor_dir:
+the file named for its binary as it is now (<id>@<version>-<hash>.json),
+written by the scan the plugin's add ran. -529 when there is none, -530
+while its scan runs, -531 when its last scan wrote nothing, -528 when
+the directory could not be written</td>
+</tr>
+<tr class="odd">
+<td><code>panel_get</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td><code>resp 0 "&lt;path&gt;"</code></td>
+<td>the panel the plugin publishes (org.openmixer.panel-description/1),
+answered from descriptor_dir: the file
+panels/<id>@<version>-<hash>.json, named as its descriptor, which the
+same scan writes once the descriptor is in place, {"plugin": {"format",
+"id"}, "panel": &lt;the panel object omx-clap-scan --json prints for the
+plugin, null when it serves none&gt;, "meters": [&lt;the clap.meters/1
+meters the panel's displays index, each a row of descriptor_get's
+meters[], same ids&gt;]} (the keys of PHD_PANEL_FILE_KEYS; meters is
+optional, absent from a file written before it); an LV2 plugin's panel
+is null and its meters empty. The codes are descriptor_get's: -529 when
+there is none, -530 while its scan runs, -531 when its last scan wrote
+nothing, -528 when the directory could not be written</td>
+</tr>
+<tr class="even">
+<td><code>description_get</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td><code>resp 0 &lt;sha256&gt; &lt;format&gt; &lt;uri&gt; &lt;layer&gt;</code></td>
+<td>the key a client reads the plugin's description by in the
+descriptions store (omx-panel docs/descriptions-store.md): the SHA-256
+of its binary, its format (lv2 or clap), its uri and the layer that
+holds it (user, system or base, the first that does in that order, a
+stale entry absent); -529 when no layer holds it, -530 while its ask
+runs. The daemon answers the key, never the description: the client
+reads it from the store</td>
+</tr>
+<tr class="odd">
+<td><code>history_get</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td><code>resp 0 &lt;history&gt;</code></td>
+<td>what the daemon kept of the plugin on this host class, for the
+binary its pin holds now (the running history: the windows it ran alone
+and in a group, its crashes, restarts and quarantines): one word of
+comma-joined digest=<sha256>, class=<host class>, crashed=&lt;0|1&gt;,
+raises_xruns=&lt;0|1&gt; and then every key=value of the record (domain
+plugin-hostd/history, contract.d/plugin-hostd/history/history.json); -
+when the plugin has no pin or no record, unavailable while the history
+file is blocked or history_window_s is 0, -902 for a line that is not
+one word</td>
+</tr>
+<tr class="even">
+<td><code>history_clear</code></td>
+<td><code>&lt;uri&gt; | all</code></td>
+<td><code>resp 0</code></td>
+<td>delete the history of one plugin (every binary and host class of
+it), or all of it, from memory and from the file at once; -902 while the
+history is blocked or off, or for a line that is not one word</td>
+</tr>
+<tr class="odd">
+<td><code>estimate</code></td>
+<td><code>&lt;rate&gt; &lt;quantum&gt; &lt;uri&gt; [&lt;uri&gt; ...]</code></td>
+<td><code>resp 0 &lt;latency_frames&gt; &lt;cpu_percent&gt; &lt;ram_bytes&gt; &lt;workers&gt; &lt;unknown_count&gt; &lt;member&gt;:&lt;code&gt;,... &lt;ram_used_bytes&gt; &lt;ram_added_bytes&gt; &lt;ram_budget_bytes&gt; &lt;ram_unknown_count&gt; &lt;verdict&gt; &lt;reason&gt;</code></td>
+<td>what a chain of these plugins, in signal order and named as add
+names them, would cost at that rate and quantum, read from the
+qualification records; no plugin is loaded and nothing moves.
+latency_frames adds up each member's measured latency of the grid point,
+else its declared one; cpu_percent adds up each member's median
+nanoseconds per sample times the rate, percent of one core's cycle (a
+member's cost per block over the block's duration); ram_bytes adds up
+the Pss of the worker each member ran alone in, the history's
+pss_mb_solo of the binary its pin holds on this host class, - unless
+every member has one, since no qualification record carries a RAM
+figure; workers is how many workers plan would place the members in (an
+isolated one alone); unknown_count is how many members have no figure at
+that rate and quantum, and the latency and the CPU add up only the
+others. The last word names each of them as its position in the line,
+from 0, and its code, -533 for no record, -534 for no point of the grid
+at that rate and quantum, -535 for a uri that names no plugin installed
+here, joined by commas, - for none. Several records of one plugin
+(several versions) give the largest figure. Then the memory:
+ram_used_bytes, what the workers hold now (- when one cannot be read),
+ram_added_bytes, what the members would add, ram_budget_bytes, the
+host's ram_budget_mb in bytes (- when none is set), and
+ram_unknown_count, how many members have no such figure. Last the host's
+insert verdict on the last uri, the candidate, added to the chain the
+others make: a word of PHD_ESTIMATE_VERDICTS and the word of
+PHD_ESTIMATE_REASONS that gave it, the first that holds in this order:
+the candidate's -535 refuses, its -533 or -534 is not measured; the CPU
+over PHD_ESTIMATE_CPU_CEILING, used and added over the budget, another
+member's code, a memory figure missing each warns; else recommend,
+within. -902 for a rate or a quantum that is not a whole number above 0,
+or no uri</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>&lt;state&gt;</code> is <code>up</code> (accepting commands),
+<code>starting</code> (spawned, not yet accepting), <code>backoff</code>
+(dead, waiting to be respawned), <code>given-up</code> (the storm bound
+is spent for its placement).</p>
+<!-- END GENERATED protocol:verbs -->
+
+<p>A record's place holds a colon (<code>pool:p</code>), so a
+<code>worker_list</code> record is read from both ends: six fields on
+the left, the instance list on the right, the place in between. The
+fifth is the audio core the setting <code>placement</code> pinned the
+worker to, <code>-</code> for none (<a
+href="placement.html">docs/placement.md</a>). The sixth is the worker's
+thread pool: <code>on</code> for a worker started with
+<code>--thread-pool=on</code>, which a CLAP or lv2-clap worker is when
+it holds a plugin whose pin carries <code>pool=cores</code> alone, or as
+a member of a chain no member of which carries <code>pool=off</code>
+(plugin-hostd#355); <code>qualified</code> for every other, a pool's
+worker always (the worker's default, which grants the pool to no
+plugin).</p>
+<p><code>panel_get</code> gives a host that draws a plugin's panel
+itself (Zynthian's engine, a console) the panel the plugin publishes, as
+the scan of its add read it: sections, controls with their widget and
+visibility rule, roles, displays and placement defaults. A renderer
+takes the panel for the structure, <code>param_info</code> for each
+control's unit and scale, and <code>remote_page_get</code> for the pages
+of 8: <a href="panel.html">docs/panel.md</a>.</p>
+<h2 id="verbs-a-worker-answers-by-instance">Verbs a worker answers, by
+instance</h2>
+<p>What a host knows of a strip and of a plugin's controls. For a CLAP
+instance the daemon routes them like mod-host's instance verbs and
+passes the worker's reply through; the worker answers them from the
+plugin (<code>clap.track-info</code>, <code>clap.remote-controls</code>,
+<code>clap.params</code>), except <code>param_info</code>: omx-clap-host
+answers it from the param contract
+(<code>org.openmixer.param-contract/1</code>), and <code>-511</code> for
+a parameter the worker holds no checked contract for (and
+<code>-103</code> for a symbol that is no parameter). <code>-511</code>
+is the stable answer to read as "no contract; fall back to the layout
+from <code>omx-clap-scan</code>"; the daemon passes it through and drops
+nothing. For an LV2 instance on mod-host the daemon answers them itself,
+never forwarding them, so mod-host learns none of them:
+<code>track_info</code> is kept and answered <code>resp 0</code>, and
+the other two come from the bundle's Turtle, read when they are asked
+(the manifest and the files it names with <code>rdfs:seeAlso</code>).
+<code>remote_pages</code> and <code>remote_page_get</code> make a page
+of each <code>pg:group</code>'s control inputs in port order (the
+group's <code>lv2:name</code>, else its <code>rdfs:label</code>; a
+further page, "Name 2", for each 8 past the first), one page named
+Controls for the control inputs in no group, the pages in the order
+their group first appears; outputs and <code>pprops:notOnGUI</code>
+ports are on no page, a slot is the port's symbol, and the section is
+empty. <code>param_info</code> answers a control port from its own
+statements: its <code>units:unit</code> as its standard unit id, a const
+of omx-contract's <code>PARAM_UNITS</code> (plugin-db's
+<code>LV2_UNIT_IDS</code>; <code>none</code> for a port that states
+none), <code>stepped</code> for an integer, toggled or enumeration port,
+<code>log</code> for a <code>pprops:logarithmic</code> port whose bounds
+are positive and <code>linear</code> otherwise, its
+<code>lv2:minimum</code>, <code>lv2:maximum</code> and
+<code>lv2:default</code> (a toggled port's are 0, 1 and 0 when it states
+none), a step of 1 for a stepped port and 0 for the others, and its
+symbol. <code>-511</code> stays the answer for a port with a unit the
+table has no word for (a unit of the plugin's own) or no range, and
+<code>-103</code> for a symbol that is no control port. A bundle the
+daemon cannot find or read has no pages, and <code>param_info</code>
+asks mod-host as it did. When a CLAP plugin changes its pages, its
+worker writes <code>remote_pages_changed &lt;instance&gt;</code> on its
+feedback port and the daemon relays it.</p>
+<h2 id="the-descriptions-store">The descriptions store</h2>
+<p>The groups an LV2 plugin is paged by can also come from omx-panel's
+descriptions store (omx-panel <code>docs/descriptions-store.md</code>):
+<code>panel.sqlite</code>, a base shipped built, a system layer and a
+user layer, read through <code>libomx-panel-store</code>. At an add the
+daemon reads the entry of the plugin's key, the digest of its binary
+(the pin's, elf-load/1), its format and its uri (the LV2 URI, the CLAP
+id), with its source as installed: the bundle's Turtle, or a CLAP
+plugin's scanned descriptor. An entry whose verdict is
+<code>grouped</code> gives the pages its groups (the group's name the
+page's), in place of every <code>pg:group</code> the bundle declares;
+any other verdict, an entry made stale by a changed Turtle, no entry, or
+no store installed (no base), and the plugin pages by its declared
+groups as above. The daemon infers no group. A daemon run as root reads
+the system layer and the base, any other the user layer over them.</p>
+<p><code>description_get &lt;uri&gt;</code> answers the key a client
+reads the description by:
+<code>resp 0 &lt;sha256&gt; &lt;format&gt; &lt;uri&gt; &lt;layer&gt;</code>,
+the layer that holds it (<code>user</code>, <code>system</code> or
+<code>base</code>); <code>-529</code> when no layer holds it,
+<code>-530</code> while its ask runs.</p>
+<p>The ask. A plugin no layer holds is asked for, for that plugin only
+and once per key while the daemon runs: once the scan of its add has
+ended, the daemon runs, one after the other, as children of its own at
+nice 19, <code>SCHED_IDLE</code> and the idle I/O class, confined as the
+scan is:</p>
+<ol type="1">
+<li><code>plugin-qualify-sync --plugin &lt;target&gt; --under-load</code>
+(and <code>--system</code> as root), plugin-qualify's single-plugin
+call: its figures are marked measured under load, since the engine plays
+meanwhile;</li>
+<li><code>omx-panel describe --plugin &lt;target&gt; --descriptor &lt;the descriptor the scan wrote&gt; --sha256 &lt;hex&gt; --store</code>,
+which derives the entry and writes the layer of its uid;</li>
+<li>for an LV2 plugin, <code>omx-complement-sync</code>,
+<code>omx-modgui-sync</code> and <code>omx-lv2ui-sync</code>, each with
+<code>--only &lt;bundle&gt;</code>.</li>
+</ol>
+<p>A program that is not installed is skipped; with
+<code>plugin-qualify-sync</code> absent no child runs at all and the add
+answers as before. Meanwhile the plugin loads as it does without a
+store. When the ask ends, the daemon reads the entry again: the next
+<code>remote_pages</code> answer from it, and
+<code>description_changed &lt;uri&gt;</code> on the feedback port tells
+the clients. A key whose ask ended without an entry is not asked for
+again until the daemon restarts or its binary changes. The last word of
+an <code>add</code>, <code>ask</code> or <code>no-ask</code>, asks or
+does not, for that add; with neither the daemon asks as the setting
+<code>ask_unknown</code> says: <code>auto</code>, the default, asks when
+<code>plugin-qualify-sync</code> is installed and quietly does nothing
+when it is not; <code>1</code> asks as the word <code>ask</code> does,
+so with <code>plugin-qualify-sync</code> absent it logs the reason once;
+<code>0</code> asks nothing. No systemd unit is involved. The children's
+output is in
+<code>&lt;state_root&gt;/plugin-hostd/&lt;pid&gt;/ask-&lt;format&gt;-&lt;sha256&gt;.log</code>.</p>
+<p>Notes are played the same way, by a controller that is not a jack
+client (a web console, a test, a MIDI surface on the network):
+<code>note_input</code> says whether an instance takes notes, and
+<code>note_on</code>, <code>note_off</code> and
+<code>all_notes_off</code> reach its worker unchanged once the daemon
+has checked their words. A worker answers them from the plugin's note
+input. mod-host takes no notes on its socket, so for an LV2 instance on
+mod-host the daemon answers all four <code>-514</code>, and the plugin
+is played through its jack MIDI input with <code>connect</code>.
+omx-clap-host does not answer them yet
+(Open-Mixer/omx-clap-core#122).</p>
+<p><code>preset_list</code> and <code>preset_get</code> list a plugin's
+presets the way <code>remote_pages</code> and
+<code>remote_page_get</code> list its pages; the key
+<code>preset_get</code> gives is the one <code>preset_load</code> takes.
+mod-host cannot list presets, so for an LV2 instance on mod-host the
+daemon answers both <code>-515</code>. omx-clap-host lists them with
+<code>preset_list</code> and <code>preset_get</code>.</p>
+<p>The property verbs name a plugin's file and text properties
+(<code>org.openmixer.properties/1</code>). For an LV2 instance on
+mod-host the daemon presents the properties omx-clap-host's LV2 adapter
+presents, read from the bundle's Turtle: each
+<code>patch:writable</code> <code>lv2:Parameter</code> whose
+<code>rdfs:range</code> is <code>atom:Path</code> (kind
+<code>path</code>) or <code>atom:String</code> (kind
+<code>string</code>), in the order of their URIs; its
+<code>lv2:symbol</code>, else the URI's text after the last
+<code>#</code> (else the last <code>/</code>) with every character
+outside <code>[A-Za-z0-9_]</code> as <code>_</code> and a leading digit
+prefixed <code>_</code>; its <code>rdfs:label</code>, else its URI;
+<code>rw</code> when it is also <code>patch:readable</code>, else
+<code>w</code>. <code>property_list</code> and
+<code>property_info</code> are answered from that, and mod-host never
+hears them. <code>property_set</code> becomes mod-host's
+<code>patch_set &lt;instance&gt; &lt;uri&gt; "&lt;value&gt;"</code>.
+mod-host's reader has no escape for a backslash, so a value holding a
+quote or a backslash is <code>-108</code> and mod-host hears nothing, as
+are a value that is not UTF-8 and a relative path for a
+<code>path</code>; a ring with no room for the set is <code>-109</code>.
+The ledger keeps that <code>patch_set</code> line, the latest per
+property, and a respawned mod-host gets each after the state.
+<code>property_get</code> becomes mod-host's <code>patch_get</code>: the
+plugin answers with a <code>patch:Set</code>, which mod-host writes on
+its feedback port as
+<code>patch_set &lt;instance&gt; &lt;uri&gt; &lt;type&gt; &lt;value&gt;</code>
+(relayed as written), and its value is the reply; a plugin that writes
+none within a second is <code>-902</code>. A bundle the daemon cannot
+find or read has no properties.</p>
+<p>A plugin with a window or a surface of its own tells its host when
+the user takes hold of one of its knobs and lets go, moves values by
+itself, and suggests a remote page. Its worker writes
+<code>param_gesture</code>, mod-host's <code>param_set</code> and
+<code>remote_page_suggest</code> on its feedback port, and the daemon
+relays them as written, in order (events below). If the worker dies, or
+the instance is removed, while a gesture is held, the daemon ends the
+gesture itself, so no control stays held at the controller.
+omx-clap-host writes these lines from Open-Mixer/omx-clap-core#87
+on.</p>
+<!-- BEGIN GENERATED protocol:instance-verbs -->
+
+<table>
+<thead>
+<tr class="header">
+<th>verb</th>
+<th>arguments</th>
+<th>reply</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>track_info</code></td>
+<td><code>&lt;instance&gt; &lt;name&gt; &lt;#RRGGBB | -&gt; [bus | return | master]</code></td>
+<td><code>resp 0</code></td>
+<td>the strip's name ("" for none), colour and kind, absent for an input
+channel; a worker whose plugin format has a track-info extension passes
+them on; any other word is -902, and so is a name of 256 bytes or more,
+one that is not UTF-8 as RFC 3629 spells it (an overlong form, a
+surrogate, a code point past U+10FFFF, a lead byte without its tails) or
+one that holds a control character of Unicode's class Cc: U+0000 to
+U+001F, U+007F or U+0080 to U+009F</td>
+</tr>
+<tr class="even">
+<td><code>node_label</code></td>
+<td><code>&lt;instance&gt; [&lt;label word&gt; ...]</code></td>
+<td><code>resp 0</code></td>
+<td>label the node for graph clients: the worker that holds the instance
+sets its pretty-name to the labelled form of PHD_NODE_METADATA, the
+label the words joined by one space; no words clears it, back to the
+plain form. -545 for a label over PHD_NODE_LABEL_MAX bytes or not UTF-8;
+the ledger keeps the latest, so a respawned worker is labelled again
+(plugin-hostd#35)</td>
+</tr>
+<tr class="odd">
+<td><code>remote_pages</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp &lt;count&gt;</code></td>
+<td>the plugin's remote-control pages, from clap.remote-controls; 0 for
+an instance of a format whose worker has none</td>
+</tr>
+<tr class="even">
+<td><code>remote_page_get</code></td>
+<td><code>&lt;instance&gt; &lt;page&gt;</code></td>
+<td><code>resp 0 &lt;page_id&gt; &lt;section&gt; &lt;page_name&gt; &lt;s1&gt; &lt;s2&gt; &lt;s3&gt; &lt;s4&gt; &lt;s5&gt; &lt;s6&gt; &lt;s7&gt; &lt;s8&gt;</code></td>
+<td>one page, 0 to count - 1: each slot the symbol param_set takes, -
+for an empty one; -902 for a page that is not one</td>
+</tr>
+<tr class="odd">
+<td><code>property_list</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp &lt;count&gt;</code></td>
+<td>the plugin's file and text properties (org.openmixer.properties/1):
+how many; 0 for an instance of a worker that has none</td>
+</tr>
+<tr class="even">
+<td><code>property_info</code></td>
+<td><code>&lt;instance&gt; &lt;index&gt;</code></td>
+<td><code>resp 0 &lt;symbol&gt; &lt;kind&gt; &lt;access&gt; &lt;name&gt;</code></td>
+<td>one property, 0 to count - 1: its symbol, its kind (path or string),
+its access (rw, w or r) and its name; (-106) for an index that is not
+one</td>
+</tr>
+<tr class="odd">
+<td><code>property_get</code></td>
+<td><code>&lt;instance&gt; &lt;symbol&gt;</code></td>
+<td><code>resp 0 &lt;value&gt;</code></td>
+<td>the value the plugin holds now, one quoted-escaped word; (-107) for
+a property that is not readable</td>
+</tr>
+<tr class="even">
+<td><code>property_set</code></td>
+<td><code>&lt;instance&gt; &lt;symbol&gt; &lt;value&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>set a property to a quoted-escaped value, which reaches the plugin
+at its next block; the ledger keeps the latest per symbol and replays
+each to a respawned worker. (-107) for one not writable, (-108) for a
+value too large, not UTF-8 or a path that is not absolute, (-109) to
+send again</td>
+</tr>
+<tr class="odd">
+<td><code>param_info</code></td>
+<td><code>&lt;instance&gt; &lt;symbol&gt;</code></td>
+<td><code>resp 0 &lt;unit&gt; &lt;scale&gt; &lt;min&gt; &lt;max&gt; &lt;default&gt; &lt;step&gt; &lt;stable_symbol&gt;</code></td>
+<td>what a parameter's value means: its unit, its scale, and the symbol
+it keeps across hosts and versions; -103 for a symbol that is not a
+parameter, the plugin's own bypass and :bypass included; -511 for a
+parameter whose unit and scale the worker holds no checked contract
+for</td>
+</tr>
+<tr class="even">
+<td><code>preset_list</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp &lt;count&gt;</code></td>
+<td>the plugin's presets, the ones its preset discovery or its bundle
+lists; (-515) for an instance of a worker that cannot list them</td>
+</tr>
+<tr class="odd">
+<td><code>preset_get</code></td>
+<td><code>&lt;instance&gt; &lt;index&gt;</code></td>
+<td><code>resp 0 &lt;load_key&gt; &lt;name&gt;</code></td>
+<td>one preset, 0 to count - 1: the key preset_load takes for it, and
+its name; -902 for an index that is not one</td>
+</tr>
+<tr class="even">
+<td><code>note_input</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0 &lt;port | -&gt;</code></td>
+<td>whether the instance takes notes: the name of its note input on its
+worker's jack client, - for a plugin that takes none; (-514) for an
+instance of a worker that cannot say</td>
+</tr>
+<tr class="odd">
+<td><code>note_on</code></td>
+<td><code>&lt;instance&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>play a key: channel 0 to 15, key 0 to 127, velocity 1 to 127, a MIDI
+note on at the start of the worker's next cycle; (-513) for a plugin
+that takes no notes, (-514) for an instance of a worker that takes none
+on its socket, -902 for a word out of its range</td>
+</tr>
+<tr class="even">
+<td><code>note_off</code></td>
+<td><code>&lt;instance&gt; &lt;channel&gt; &lt;key&gt; &lt;velocity&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>release a key, velocity 0 to 127, a MIDI note off; answered as
+note_on is</td>
+</tr>
+<tr class="odd">
+<td><code>all_notes_off</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>release every key of every channel, MIDI's all notes off (controller
+123) on each; answered as note_on is</td>
+</tr>
+<tr class="even">
+<td><code>show_external_ui</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>put the plugin's own window on the display, as jalv and mod-host
+show one: the worker that holds the instance answers, and its resp comes
+back as it wrote it (omx-clap-host: -404 and a hosting.window code when
+no window shows); -902 for an instance whose worker has no window
+(mod-host's), and -902 hosting.window.no-display from a daemon with no
+display session. The ledger keeps the latest of this verb and
+hide_external_ui as one setting: a window shown is shown again after a
+respawn, after the state</td>
+</tr>
+<tr class="odd">
+<td><code>hide_external_ui</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td><code>resp 0</code></td>
+<td>take the plugin's own window off the display, kept for the next
+show_external_ui; answered as show_external_ui is, resp 0 also when no
+window is shown; in the ledger it takes back the show, so a respawn
+shows nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The ledger keeps the latest <code>track_info</code>,
+<code>node_label</code>, <code>show_external_ui</code>,
+<code>hide_external_ui</code> of an instance and replays it after the
+add; the others are never replayed. A <code>&lt;scale&gt;</code> is
+<code>linear</code> (the value is linear in position), <code>log</code>
+(the value is geometric in position; both bounds are positive),
+<code>stepped</code> (the whole numbers from min to max, step 1). A
+string word is at most 255 bytes of UTF-8 with no control character.</p>
+<!-- END GENERATED protocol:instance-verbs -->
+
+<p>What each host profile owes every verb a controller sends: mod-host's
+commands, the two that Zynthian's mod-ui still names, and the verbs the
+daemon adds. A verb has a row here before the daemon serves it. The
+daemon relays a worker's verb, an instance verb to the worker that holds
+the instance and any other to every worker, and passes its answer back:
+a required verb (presets and bundles for the CLAP worker and Zynthian)
+answers -902 only while the worker does. MIDI learn and CV addressing
+are policy of the surfaces: the host answers them only as the mechanism,
+and they stay optional. The preset verbs and the preset file are <a
+href="presets.html">docs/presets.md</a>.</p>
+<!-- BEGIN GENERATED protocol:host-verbs -->
+
+<table>
+<thead>
+<tr class="header">
+<th>verb</th>
+<th>sent by</th>
+<th>lv2-worker</th>
+<th>clap-worker</th>
+<th>console</th>
+<th>zynthian</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>remove</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>bypass</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>connect</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>param_set</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>state_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>state_save</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>state_tmpdir</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>feature_enable</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>bundle_add</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>bundle_remove</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>preset_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>preset_save</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>preset_show</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>transport</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>transport_sync</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>cpu_load</code></td>
+<td>mod-ui</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>midi_learn</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>midi_map</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>midi_unmap</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>cv_map</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>cv_unmap</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>monitor_midi_program</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>monitor_output</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>output_data_ready</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>patch_get</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>patch_set</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>cc_map</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>cc_value_set</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>cc_unmap</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>hmi_map</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>hmi_unmap</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>show_external_ui</code></td>
+<td>mod-ui</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>set_midi_program_change_pedalboard_bank_channel</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="odd">
+<td><code>set_midi_program_change_pedalboard_snapshot_channel</code></td>
+<td>mod-ui</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+<td>absent</td>
+</tr>
+<tr class="even">
+<td><code>disconnect</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>set_bpm</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>set_bpb</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>quit</code></td>
+<td>mod-host</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>param_get</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>param_monitor</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>licensee</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>monitor</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>load</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>save</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>help</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>track_info</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>remote_pages</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>remote_page_get</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>param_info</code></td>
+<td>mod-host</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>property_list</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>property_info</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>property_get</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>property_set</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>preset_list</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>preset_get</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>note_input</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>note_on</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>note_off</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>all_notes_off</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="odd">
+<td><code>hide_external_ui</code></td>
+<td>daemon</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+<tr class="even">
+<td><code>worker_list</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>instance_info</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>supervisor_reset</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>quarantine_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>policy_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pool_config</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>worker_env</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>pin_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_accept</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>pin_reload</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>pin_changed</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>lv2_worker_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>chain</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>chain_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>chain_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>plan</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>plan_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>plan_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>place</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>rack_set</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>rack_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>descriptor_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>panel_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>description_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>history_get</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>history_clear</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="odd">
+<td><code>estimate</code></td>
+<td>daemon</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+<td>required</td>
+</tr>
+<tr class="even">
+<td><code>node_label</code></td>
+<td>daemon</td>
+<td>absent</td>
+<td>optional</td>
+<td>optional</td>
+<td>optional</td>
+</tr>
+</tbody>
+</table>
+<p>The profiles: <code>lv2-worker</code>, an LV2 plugin's worker:
+mod-host, or omx-clap-host's LV2 adapter; <code>clap-worker</code>, a
+CLAP plugin's worker, omx-clap-host; <code>console</code>, the openmixer
+console as a controller of the daemon; <code>zynthian</code>, Zynthian's
+mod-ui and its plugind engine as a controller of the daemon.
+<code>required</code> is answered as its grammar says;
+<code>optional</code> is answered, or refused with -902, and never
+misread; <code>absent</code> is refused on purpose, and no client of the
+profile may need it.</p>
+<!-- END GENERATED protocol:host-verbs -->
+
+<p>Error codes the daemon adds to mod-host's:</p>
+<!-- BEGIN GENERATED protocol:errors -->
+
+<table>
+<thead>
+<tr class="header">
+<th>code</th>
+<th>name</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>-501</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_INVALID_RESP</code></td>
+<td>placement invalid: not a placement, or not valid here, as a
+pool:<name> for a plugin of a format whose pin holds only in a world of
+the plugin's own, while require_pins is on</td>
+</tr>
+<tr class="even">
+<td><code>-502</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_BACKEND_RESP</code></td>
+<td>no worker program for the scheme</td>
+</tr>
+<tr class="odd">
+<td><code>-503</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_WORKER_SPAWN_RESP</code></td>
+<td>the worker is not up: the spawn failed, or it is in backoff; ask
+again after instance_restored</td>
+</tr>
+<tr class="even">
+<td><code>-504</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_REPLAY_RESP</code></td>
+<td>the name of a refused replay, never a reply: a replayed add that its
+pin or the worker refuses is announced by the instance_replay_refused
+event with the refusal's own code, and written to stderr with this one
+and the step that refused it</td>
+</tr>
+<tr class="odd">
+<td><code>-505</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_GAVE_UP_RESP</code></td>
+<td>the storm bound is spent for that placement</td>
+</tr>
+<tr class="even">
+<td><code>-506</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_SUCH_WORKER_RESP</code></td>
+<td>no such worker</td>
+</tr>
+<tr class="odd">
+<td><code>-507</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_VERB_DROPPED_RESP</code></td>
+<td>the worker died on this very command and the daemon dropped it: it
+is not replayed, and the instance_verb_dropped event names it; or it
+died on, or did not answer in rpc_timeout_ms, the pin_expect of an add,
+which is then never forwarded</td>
+</tr>
+<tr class="even">
+<td><code>-508</code></td>
+<td><code>OMX_REPLY_HOST_PIN_ABSENT_RESP</code></td>
+<td>pin_mode strict and the plugin has no pin, or its layout pin is in a
+scheme this version does not know: add is refused and no worker sees
+it</td>
+</tr>
+<tr class="odd">
+<td><code>-509</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP</code></td>
+<td>a pinned file is missing or its SHA-256 differs, or the plugin's
+manifest names a file the pin does not hold: add is refused and no
+worker sees it</td>
+</tr>
+<tr class="even">
+<td><code>-510</code></td>
+<td><code>OMX_REPLY_HOST_PIN_LAYOUT_MISMATCH_RESP</code></td>
+<td>the worker found the parameter layout after init differs from the
+layout pin: the instance is destroyed before activate</td>
+</tr>
+<tr class="odd">
+<td><code>-511</code></td>
+<td><code>OMX_REPLY_HOST_NO_PARAM_CONTRACT_RESP</code></td>
+<td>the host holds no checked unit and scale for this parameter: fall
+back to qualification</td>
+</tr>
+<tr class="even">
+<td><code>-512</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_LV2_ADAPTER_REFUSED_RESP</code></td>
+<td>the lv2-clap worker's LV2 adapter cannot run this plugin (MIDI it
+does not feed, a required feature it lacks, a layout it does not take):
+the worker answered the add -102, the lv2_adapter_refused event carries
+the hosting.* code of that reply; the plugin is never handed to another
+host; a plugin no bundle of the worker's world holds is no refusal: the
+worker's -101 is answered</td>
+</tr>
+<tr class="odd">
+<td><code>-513</code></td>
+<td><code>OMX_REPLY_HOST_NO_NOTE_INPUT_RESP</code></td>
+<td>the instance's plugin takes no notes (an effect): its worker answers
+note_on, note_off and all_notes_off with this code</td>
+</tr>
+<tr class="even">
+<td><code>-514</code></td>
+<td><code>OMX_REPLY_HOST_NOTES_BY_JACK_RESP</code></td>
+<td>the instance's worker takes no notes on its socket (mod-host): the
+daemon answers the note verbs and note_input with this code, and the
+plugin is played through its jack MIDI input with connect</td>
+</tr>
+<tr class="odd">
+<td><code>-515</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_PRESET_LIST_RESP</code></td>
+<td>the instance's worker cannot list the plugin's presets (mod-host):
+the daemon answers preset_list and preset_get with this code;
+preset_load still takes a preset the controller knows</td>
+</tr>
+<tr class="even">
+<td><code>-516</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PIN_REFUSED_RESP</code></td>
+<td>the plugin's pin carries verdict=refused: its files are the ones
+that failed qualification, so add is refused and no worker sees it, and
+a replayed add is refused the same way; files that differ from the pin
+answer (-509) first. A pins_dir pin of that verdict is not overridden by
+the host's pins: pin_set of its plugin answers this code. Only the
+user's pin_accept under pin_mode first-use loads it, alone</td>
+</tr>
+<tr class="odd">
+<td><code>-517</code></td>
+<td><code>OMX_REPLY_HOST_NOTE_QUEUE_FULL_RESP</code></td>
+<td>the instance's worker has no room for this note_on, note_off or
+all_notes_off before its next block: the line was not taken and nothing
+of it is kept; the controller may send it again</td>
+</tr>
+<tr class="even">
+<td><code>-518</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CHAIN_UNKNOWN_INSTANCE_RESP</code></td>
+<td>a member of chain is an instance no add made: the chain is not
+declared</td>
+</tr>
+<tr class="odd">
+<td><code>-519</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CHAIN_DUPLICATE_RESP</code></td>
+<td>an instance is named twice in one chain: the chain is not
+declared</td>
+</tr>
+<tr class="even">
+<td><code>-520</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CHAIN_INSTANCE_BUSY_RESP</code></td>
+<td>a member of chain is already in another chain: the chain is not
+declared; chain_clear of the other chain frees it</td>
+</tr>
+<tr class="odd">
+<td><code>-521</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CHAIN_MIXED_FORMAT_RESP</code></td>
+<td>the members of chain are not all run by one worker program, or are
+of two rows of one program and a row does not run chains in one client,
+so no one worker runs them: the chain is not declared</td>
+</tr>
+<tr class="even">
+<td><code>-522</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_SUCH_CHAIN_RESP</code></td>
+<td>chain_clear or chain_get of a chain no chain declared</td>
+</tr>
+<tr class="odd">
+<td><code>-523</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PRESET_NOT_OFFERED_RESP</code></td>
+<td>the worker: preset_load or preset_show of a stable name the plugin
+does not offer, or of a plugin with no preset system and no state</td>
+</tr>
+<tr class="even">
+<td><code>-524</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PRESET_INVALID_RESP</code></td>
+<td>preset_save with a file path that is not absolute or with no name,
+or preset_load or preset_show of a file that cannot be read, is no JSON,
+is of a format version other than org.openmixer.preset/1 and
+org.openmixer.preset/2, or breaks the format (docs/presets.md): the
+daemon answers it and no worker sees the file</td>
+</tr>
+<tr class="odd">
+<td><code>-525</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PRESET_NEEDS_STATE_RESP</code></td>
+<td>the worker: a preset file that carries state for a worker that
+cannot take state yet</td>
+</tr>
+<tr class="even">
+<td><code>-526</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PRESET_PLUGIN_CHANGED_RESP</code></td>
+<td>the worker: the preset file's plugin id, version or fingerprint is
+not the instance's; nothing of it is applied</td>
+</tr>
+<tr class="odd">
+<td><code>-527</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_LOAD_REFUSED_RESP</code></td>
+<td>the worker: the plugin refused the preset or the state its file
+carries</td>
+</tr>
+<tr class="even">
+<td><code>-544</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PRESET_NOT_APPLIED_RESP</code></td>
+<td>the worker: the plugin took the preset and had not run once since
+when the host's wait for that ran out</td>
+</tr>
+<tr class="odd">
+<td><code>-528</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_DIR_NOT_WRITABLE_RESP</code></td>
+<td>descriptor_dir cannot be made or written: the daemon does not start,
+and says which key and which path on stderr with this code; a directory
+that turns read-only later makes the scan of an add write nothing, and
+descriptor_get and panel_get of that plugin answer this code</td>
+</tr>
+<tr class="even">
+<td><code>-529</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_DESCRIPTOR_ABSENT_RESP</code></td>
+<td>descriptor_get (panel_get) of a plugin that has no descriptor
+(panel) in descriptor_dir for its binary as it is now, and none being
+written: no add since it changed, or a binary that cannot be found;
+description_get of a plugin no layer of the descriptions store holds,
+and whose ask is not running</td>
+</tr>
+<tr class="odd">
+<td><code>-530</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_DESCRIPTOR_PENDING_RESP</code></td>
+<td>descriptor_get (panel_get) of a plugin whose scan, started by its
+add, has not written its descriptor (panel) yet, or description_get of a
+plugin whose ask, started by its add, still runs: ask again</td>
+</tr>
+<tr class="even">
+<td><code>-531</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_DESCRIPTOR_SCAN_FAILED_RESP</code></td>
+<td>descriptor_get (panel_get) of a plugin whose last scan wrote no
+descriptor (panel): the scanner refused the plugin, made no dump or no
+panel, or is not installed; the add it ran for stands, and stderr and
+the scan's log say why. The next add scans again</td>
+</tr>
+<tr class="odd">
+<td><code>-532</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_SUCH_PLAN_RESP</code></td>
+<td>plan_get or plan_clear of a chain no plan planned</td>
+</tr>
+<tr class="even">
+<td><code>-533</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_RECORD_RESP</code></td>
+<td>a member of estimate that no qualification record names: never a
+reply, the code of the member in the reply's list</td>
+</tr>
+<tr class="odd">
+<td><code>-534</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_NO_CELL_RESP</code></td>
+<td>a member of estimate whose qualification records hold no point of
+the grid at that rate and quantum with a cost and a latency: never a
+reply, the code of the member in the reply's list</td>
+</tr>
+<tr class="even">
+<td><code>-535</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_UNKNOWN_PLUGIN_RESP</code></td>
+<td>a member of estimate whose uri names no plugin installed here (its
+format cannot tell the plugin's binary, or the binary is not there):
+never a reply, the code of the member in the reply's list</td>
+</tr>
+<tr class="odd">
+<td><code>-536</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CURVE_KIND_UNKNOWN_RESP</code></td>
+<td>curve_bind of a family with no closed form for the display's kind,
+or curve_points of a binding whose values pick a band shape or a head
+filter slope with no closed form: no curve is drawn</td>
+</tr>
+<tr class="even">
+<td><code>-537</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CURVE_TERM_MISSING_RESP</code></td>
+<td>curve_points of a display with no binding, or of a binding that
+lacks a term the model needs (a band's frequency, shape or Q, a
+threshold, a ratio, a gate's range): no curve is drawn from a guess</td>
+</tr>
+<tr class="odd">
+<td><code>-538</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CURVE_UNIT_REFUSED_RESP</code></td>
+<td>curve_bind of a term in a unit its role does not take: nothing of
+the line is kept</td>
+</tr>
+<tr class="even">
+<td><code>-539</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CURVE_POINTS_RANGE_RESP</code></td>
+<td>curve_points of fewer than 2 points or more than a curve carries,
+three anchors a drawn band counted, or of a band index past what
+fits</td>
+</tr>
+<tr class="odd">
+<td><code>-540</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_DURABLE_WRITE_FAILED_RESP</code></td>
+<td>the daemon's writer thread could not write the file the verb changes
+(history_clear, pin_clear, pin_accept): the change is not on disk, and
+stderr names the path and the error</td>
+</tr>
+<tr class="even">
+<td><code>-541</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_WRITER_QUEUE_FULL_RESP</code></td>
+<td>the daemon's writer queue holds its most writes or bytes: the write
+the verb needs is refused and nothing of the verb changed; the
+controller may send it again</td>
+</tr>
+<tr class="odd">
+<td><code>-542</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_CURVE_VALUE_NOT_FINITE_RESP</code></td>
+<td>curve_points of a binding whose value, as the instance holds it, is
+not finite, or of an instance that runs at no rate: no curve is
+drawn</td>
+</tr>
+<tr class="even">
+<td><code>-543</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_OUTPUT_NOT_MONITORED_RESP</code></td>
+<td>monitor_output_off of an output this connection did not monitor: a
+monitor ends with the connection that set it, and only that connection
+ends it earlier</td>
+</tr>
+<tr class="odd">
+<td><code>-545</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_LABEL_INVALID_RESP</code></td>
+<td>node_label of a label longer than PHD_NODE_LABEL_MAX bytes or not
+UTF-8: the node keeps the label it had</td>
+</tr>
+<tr class="even">
+<td><code>-546</code></td>
+<td><code>OMX_REPLY_PLUGIN_HOSTD_PLACEMENT_REFUSED_RESP</code></td>
+<td>a placement a plugin's qualification forbids (a safety conflict):
+the verdict requires isolation, or the plugin is not qualified for a
+shared worker, and the add or the place named chain or pool. Answered
+resp <code> <mode> <required> <reason>, the mode asked for, the
+placement the qualification requires and the reason word that requires
+it; nothing is added and nothing moves</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED protocol:errors -->
+
+<p>A worker's own refusal is returned as it said it. An <code>add</code>
+that killed its worker answers mod-host's <code>-102</code>.</p>
+<p><code>worker_env</code> offers no real-time priority: a worker's
+audio thread is set by the jack client library (under a SCHED_FIFO 60
+driver it ran at 55, unasked), and a FIFO priority given to the whole
+process puts the plugin's own threads above it, where a busy thread
+starves the graph.</p>
+<p>A daemon without privilege cannot give a worker a nice lower than the
+worker has (a new worker has the daemon's own). The verb still answers
+<code>resp 0</code>, the worker keeps its nice, and the daemon logs
+<code>worker_env: worker &lt;pid&gt; keeps nice &lt;n&gt;, the nice &lt;m&gt; was not applied</code>
+on stderr.</p>
+<p>Like mod-host, the daemon serves one controller at a time, and
+<code>remove</code> of an instance it does not hold answers
+<code>resp 0</code>. With <code>-n</code> and no <code>-f</code> there
+is no feedback port (mod-host's own rule), and a controller need not
+open one; without <code>-n</code>, or with <code>-f</code>, the daemon
+waits for the controller to open both. A command that finds its worker
+gone answers <code>PHD_ERR_WORKER_SPAWN</code>: the worker is not up,
+ask again after <code>instance_restored</code>. A command that kills its
+worker answers <code>PHD_ERR_VERB_DROPPED</code>.</p>
+<p>Events on the feedback port, one NUL-terminated line each:</p>
+<!-- BEGIN GENERATED protocol:events -->
+
+<table>
+<thead>
+<tr class="header">
+<th>event</th>
+<th>fields</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>worker_died</code></td>
+<td><code>&lt;worker&gt; &lt;pid&gt; &lt;exit:N | signal:N&gt; &lt;instance&gt;,...</code></td>
+<td>a worker died; the instances it held, or - for none</td>
+</tr>
+<tr class="even">
+<td><code>instance_verb_dropped</code></td>
+<td><code>&lt;instance&gt; &lt;the command as sent&gt;</code></td>
+<td>the command a worker died on, dropped from the ledger; or the add it
+died on, the add as the worker was given it, which names the plugin, or
+the pin_expect of that add</td>
+</tr>
+<tr class="odd">
+<td><code>instance_verb_dropped</code></td>
+<td><code>&lt;instance&gt; suspect:&lt;ms&gt; &lt;the command as sent&gt;</code></td>
+<td>the last verb a worker answered when it died inside
+suspect_window_ms, <ms> the age of the reply</td>
+</tr>
+<tr class="even">
+<td><code>worker_backoff</code></td>
+<td><code>&lt;worker&gt; &lt;ms&gt;</code></td>
+<td>the respawn waits this long</td>
+</tr>
+<tr class="odd">
+<td><code>worker_respawned</code></td>
+<td><code>&lt;worker&gt; &lt;pid&gt; &lt;replayed_count&gt; &lt;ms&gt;</code></td>
+<td>a worker is back and its ledger replayed</td>
+</tr>
+<tr class="even">
+<td><code>instance_restored</code></td>
+<td><code>&lt;instance&gt; &lt;worker&gt;</code></td>
+<td>an instance is back in a worker</td>
+</tr>
+<tr class="odd">
+<td><code>instance_replay_refused</code></td>
+<td><code>&lt;instance&gt; &lt;code&gt;</code></td>
+<td>a replayed add was refused, by its pin or by the worker, <code> the
+refusal's own: no worker holds the instance until the next replay</td>
+</tr>
+<tr class="even">
+<td><code>instance_quarantined</code></td>
+<td><code>&lt;instance&gt; &lt;worker&gt;</code></td>
+<td>the culprit of a pool or a chain death, placed own until cleared; a
+chain goes on without it</td>
+</tr>
+<tr class="odd">
+<td><code>chain_formed</code></td>
+<td><code>&lt;chain&gt; &lt;worker&gt; &lt;instance&gt;,...</code></td>
+<td>a chain's worker is up with these members, in this order, after its
+declaration, a respawn or a member's quarantine; - for none. <chain> is
+the number chain declared, or <plan>.<k> for segment k of a plan</td>
+</tr>
+<tr class="even">
+<td><code>chain_refused</code></td>
+<td><code>&lt;chain&gt; &lt;code&gt;</code></td>
+<td>a chain's worker would not run the members as one chain, <code> its
+own answer, and its stderr says why: the chain is forgotten and each
+member runs in a worker of its own. <chain> as chain_formed names
+it</td>
+</tr>
+<tr class="odd">
+<td><code>chain_stalled</code></td>
+<td><code>&lt;chain&gt; &lt;instance | -&gt; &lt;step&gt; &lt;code&gt;</code></td>
+<td>a chain, or a plan's segment, has not formed within
+chain_form_timeout_ms of its declaration: the member and the step that
+held it (spawn, add, pin, state, memory) and the code it answered, 0 for
+none, - for no one member; said once each time it is declared or
+gathered again, and the daemon goes on trying</td>
+</tr>
+<tr class="even">
+<td><code>plan_reason</code></td>
+<td><code>&lt;chain&gt; &lt;instance&gt;:&lt;reason&gt;,...</code></td>
+<td>a plan of the chain changed: the reasons plan_get answers now, after
+the segments, - for none</td>
+</tr>
+<tr class="odd">
+<td><code>qualify_requested</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td>a plugin with no verdict was added under require_pins with pin_mode
+first-use: its insert is bypassed, no worker holds it, and one request
+for its quick qualification is in the spool (qualify); said at most once
+for a plugin until a verdict lands</td>
+</tr>
+<tr class="even">
+<td><code>supervisor_gave_up</code></td>
+<td><code>&lt;worker&gt; &lt;deaths&gt; &lt;window_ms&gt;</code></td>
+<td>the storm bound is spent; respawning ends</td>
+</tr>
+<tr class="odd">
+<td><code>pin_changed</code></td>
+<td><code>&lt;uri&gt; files | layout</code></td>
+<td>an add or a replay of a plugin was refused because its files, or the
+layout the worker found, differ from its pin; the pin is as it was until
+pin_accept or pin_set</td>
+</tr>
+<tr class="even">
+<td><code>description_changed</code></td>
+<td><code>&lt;uri&gt;</code></td>
+<td>the ask of a plugin no layer of the descriptions store held has
+ended, and the daemon read the store's entry of it again: the next
+remote_page_get and panel_get answer from it, and description_get names
+its key; read them again</td>
+</tr>
+<tr class="odd">
+<td><code>lv2_adapter_refused</code></td>
+<td><code>&lt;uri&gt; &lt;reason&gt; omx-clap-host</code></td>
+<td>the LV2 adapter of the lv2-clap worker refused a plugin: <reason> is
+the hosting.* code after -102 on the worker's reply to that add (- when
+it named none); the last word is the lv2_worker in force, omx-clap-host,
+and the add is answered (-512)</td>
+</tr>
+<tr class="even">
+<td><code>remote_pages_changed</code></td>
+<td><code>&lt;instance&gt;</code></td>
+<td>relayed from a worker: the plugin changed its remote pages; read
+them again</td>
+</tr>
+<tr class="odd">
+<td><code>remote_page_suggest</code></td>
+<td><code>&lt;instance&gt; &lt;page_id&gt;</code></td>
+<td>relayed from a worker: the plugin suggests the remote page of that
+id (a page_id of remote_page_get); a surface may follow it</td>
+</tr>
+<tr class="even">
+<td><code>param_gesture</code></td>
+<td><code>&lt;instance&gt; &lt;symbol&gt; begin | end</code></td>
+<td>relayed from a worker: the user took hold of a control of the
+plugin's own, or let it go; a controller writes no automation of that
+parameter in between. The values the plugin moves meanwhile, or at any
+time by itself, are mod-host's param_set feedback lines, relayed as
+written. A gesture whose worker died, or whose instance was removed,
+before its end is ended by the daemon, before the worker_died event</td>
+</tr>
+<tr class="odd">
+<td><code>xruns</code></td>
+<td><code>&lt;count&gt;</code></td>
+<td>relayed from a worker, and read by the daemon: the JACK xruns the
+worker has counted since it started, written when the count changes and
+at most once a second; a worker that never writes it counted none. The
+daemon takes the first count of a worker as its baseline and, at the
+close of each history window, adds the window to xrun_windows_solo or
+xrun_windows_grouped of every member of the worker when the count rose
+in it; a line that is not the word and one whole number is not a
+count</td>
+</tr>
+<tr class="even">
+<td><code>abi_clobber</code></td>
+<td><code>&lt;instance&gt; &lt;mask&gt; &lt;registers&gt; &lt;call&gt; &lt;block&gt;</code></td>
+<td>relayed from an omx-clap-host worker, and read by the daemon: the
+plugin returned from a call with a callee-saved register changed, said
+once per instance. The worker put the registers back, so its own frame
+is whole; the other members' state in the same process is not covered,
+so the daemon quarantines the instance (instance_quarantined, and the
+history keeps it alone from then on) and, when it shares its worker or
+is in a chain, moves it to a worker of its own with its state saved; one
+already alone is only marked</td>
+</tr>
+<tr class="odd">
+<td><code>param_set</code></td>
+<td><code>&lt;instance&gt; &lt;symbol&gt; &lt;value&gt;</code></td>
+<td>relayed from a worker: parameter feedback, a value the plugin moved
+by itself (its automation, an LFO, a preset load, a MIDI map, the user's
+knob of the plugin's own), as mod-host writes it; a controller updates
+its control to it. A worker never writes it for a value a controller's
+param_set gave it, and a worker that writes none changes nothing: the
+daemon adds no line of its own</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED protocol:events -->
+
+<h2 id="the-workers-own-feedback">The workers' own feedback</h2>
+<p>What a worker reports on its feedback port (the
+<code>output_set</code> of a monitored output, the
+<code>param_set</code> of a parameter the plugin moved,
+<code>data_finish</code>, the log lines) reaches the controller on the
+daemon's feedback port, among the events above:</p>
+<!-- BEGIN GENERATED protocol:relay -->
+
+<p>Every worker is started as
+<code>&lt;program&gt; -n -p &lt;command port&gt; -f &lt;feedback port&gt;</code>.</p>
+<ul>
+<li>every line a worker writes on its feedback port goes out on the
+daemon's feedback port as the worker wrote it: output_set, param_set,
+data_finish and the rest of mod-host's feedback, and a line the daemon
+does not know.</li>
+<li>the instance number in a relayed line is already the controller's:
+add hands it to the worker unchanged, so nothing in a line is
+rewritten.</li>
+<li>a worker's lines go out in the order it wrote them, and what a
+worker wrote before it died goes out before its worker_died event; an
+instance lives in one worker at a time, so its lines keep their order
+across a respawn; the lines of different workers interleave.</li>
+<li>monitor_output is in the ledger, one line per output, until
+monitor_output_off or the end of the connection that set it takes the
+line out, and param_monitor as it was sent; a respawn replays them after
+the add, so a respawned instance reports the same outputs, each once,
+starting again from its first value.</li>
+<li>output_data_ready names no instance and goes to every worker; each
+worker's data_finish is relayed.</li>
+<li>show_external_ui and hide_external_ui go to the worker that holds
+the instance and its resp comes back unchanged; the window is the
+worker's, on the display session of the daemon's environment
+(WAYLAND_DISPLAY, else DISPLAY), which every worker inherits; a daemon
+with neither refuses both with -902 hosting.window.no-display and sends
+the worker nothing; the ledger keeps the latest of the two per instance,
+so a respawn shows again a window that was shown.</li>
+<li>with no feedback port, or no controller on it, a line is dropped, as
+mod-host drops it; the daemon reads every worker's feedback all the
+time, so no worker waits on it.</li>
+</ul>
+<!-- END GENERATED protocol:relay -->
+
+<p>A synced delay or an arpeggiator comes back at the right tempo after
+a crash. What the daemon keeps of the commands every worker shares:</p>
+<!-- BEGIN GENERATED protocol:host-settings -->
+
+<ul>
+<li>the tempo, the metre and the transport a controller sets (mod-host's
+set_bpm, set_bpb, transport and transport_sync) are kept, the latest
+line of each as it was sent, in the order they were last sent.</li>
+<li>a worker is handed them before anything else: a respawned one before
+its first add, and a worker started later, of a new placement, as well;
+a worker's refusal of one is written to stderr and is no failure.</li>
+<li>a line whose words are not that command's grammar is passed on and
+not kept.</li>
+</ul>
+<!-- END GENERATED protocol:host-settings -->
+
+<h2 id="probing-a-plugin">Probing a plugin</h2>
+<p><code>plugin-hostd-probe run</code> loads a plugin in a child process
+under limits and writes down what happened, as facts only: no verdict.
+The child is clap-qualify for a CLAP plugin. For an LV2 plugin, named
+<code>lv2:&lt;uri&gt;</code>, the child is plugin-qualify's
+<code>lv2_measure</code>, found at run time in
+<code>/usr/libexec/plugin-qualify</code> (plugin-qualify is not a
+dependency of this package). The runner never loads plugin code
+itself.</p>
+<pre><code>plugin-hostd-probe run --out probe.json --log probe.stderr.log /usr/lib64/clap/plate.clap org.example.plate
+plugin-hostd-probe run --out probe.json lv2:http://example.org/plate</code></pre>
+<p>A CLAP instrument is timed holding notes down: as many as the voice
+capacity it declares, or, when it declares none, the count
+<code>--probe-notes N</code> gives; <code>--hold N</code> holds that
+count whatever it declares. Both are passed to clap-qualify. Each rate's
+grid point carries the cost clap-qualify timed at that rate, in
+nanoseconds per sample, and for an instrument <code>voices</code>, the
+notes it held and why that many (<code>declared</code> or
+<code>probe</code>). A rate it did not time has no cost. An instrument
+has no input for the impulse, so its latency is measured from a note
+(<code>method: note-onset</code>), with <code>heard: false</code> at a
+rate where the note did not sound.</p>
+<p>clap-qualify runs under plugin-qualify's interposer,
+<code>rt_interpose.so</code> beside the child. A bare
+<code>--child</code> is found as execvp finds it; name the child by path
+when PATH is unset or holds a directory of its name. The measured child
+gets the interposer and nothing else: an <code>LD_PRELOAD</code> the
+runner was started with is dropped for the measurement, named in
+<code>run.tools.droppedPreload</code> and in the <code>rt-safety</code>
+step, and put back in the runner's environment after the child. The
+first grid point carries what process() did under it, and an
+instrument's note sweep carries what process() did while notes played.
+<code>run.tools.interposer</code> names it once the child says it
+counted under it. With no interposer beside the child, or one that did
+not load, no count is written: rtSafety says
+<code>interposer: false</code>, and the <code>rt-safety</code> and
+<code>note-sweep</code> steps are <code>probe.not-attempted</code> and
+say why.</p>
+<p>An LV2 plugin is measured the way plugin-qualify's LV2 hosting pass
+measures it, in two children under the same limits and the same wall
+clock. The first child (<code>lv2_measure --pin</code>) pins the
+bundle's files without instantiating the plugin. The second measures at
+the highest of <code>--rates</code>, in blocks of
+<code>--quantum</code>, with 30 instantiate and destroy cycles and 3
+swept rt-safety runs. It runs under plugin-qualify's interposer
+(<code>rt_interpose.so</code> beside the child, found and with any other
+preload dropped as for clap-qualify) and the noise stimulus. The
+document's binary is the plugin's library, with every pinned file of the
+bundle listed. The rate's grid point carries what run() did under the
+interposer and, for a plugin with a MIDI input, its note sweep (what
+run() did while notes played), and <code>behaviour</code> carries the
+lifecycles, the threads and the features the plugin requires. The
+point's latency is the impulse's onset, or for an instrument the onset
+of a note; when the response never came (a note that did not sound), the
+point has no measured figure, and keeps the latency the plugin declares
+on its port as
+<code>{"declaredFrames": N, "method": "declared-port"}</code>. A plugin
+no bundle holds exits 3 with no document. A plugin of which nothing
+could be pinned exits 2 with no document, because the document has no
+binary to name. Its refusal is a code on stderr:
+<code>&lt;plugin&gt;: &lt;code&gt;: &lt;why&gt;</code>,
+<code>probe.unpinnable</code> for a bundle the pin cannot cover. Version
+1 runs the quick measurement only: the deep lifecycle pass and the soak
+stay plugin-qualify's until the probe protocol says which plugins get
+them and for how long.</p>
+<p>The runner kills the whole process tree of the child at its wall
+clock, and again when the child is done, so a process a plugin started
+in a session of its own does not outlive the run. It applies these
+limits on every Linux: the wall clock, the CPU time, the memory, the
+open files, the file size, no core dump, the real-time priority it was
+granted and the wall budget as its real-time CPU time, the memory it may
+lock, no new privileges, the child dying with the runner, and the cpus
+the child may use (<code>--cpus</code>). <code>--list-limits</code>
+prints them as a run on this machine would apply them.</p>
+<p>The measured child runs as the host runs the plugin: SCHED_FIFO at
+the highest priority the runner may give it (all of it with
+<code>CAP_SYS_NICE</code>, else the <code>RLIMIT_RTPRIO</code> hard
+limit the runner was started with, else none), with its memory locked by
+the runner's lock preload
+(<code>&lt;libexecdir&gt;/plugin-hostd/probe-lock.so</code>,
+<code>/usr/libexec</code> in the packages, beside the interposer) when
+its <code>RLIMIT_MEMLOCK</code> covers the memory limit. The runner
+itself and an LV2 plugin's pin pass stay SCHED_OTHER.
+<code>run.realtime</code> says what the kernel reported for the child
+after the exec (class, priority, the priority requested, who granted it,
+and why none), <code>capabilityBound</code> (whether the child, as the
+kernel reports it, holds no capability in its permitted or effective
+set, so it cannot raise <code>RLIMIT_RTPRIO</code>,
+<code>RLIMIT_RTTIME</code> or <code>RLIMIT_MEMLOCK</code> again: the
+probe drops every capability and the bounding set, which a runner
+without <code>CAP_SETPCAP</code> cannot, and then it says
+<code>false</code>), <code>offer.realtime</code> is that class, and
+<code>run.memoryLock</code> says whether the lock held. A service that
+runs the probe passes the grant with <code>LimitRTPRIO=</code> and
+<code>LimitMEMLOCK=</code> (<a
+href="own-host.html#measuring-plugins-at-real-time-priority">docs/own-host.md</a>).
+A limit the set asks for and this version does not apply (the number of
+tasks, namespaces, Landlock, seccomp) is listed in the document under
+<code>limits.unavailable</code> with its code, and
+<code>--require tasks</code> makes the run refuse instead.</p>
+<p>The memory limit (<code>--data-bytes</code>) is
+<code>memory.max</code> of a cgroup the measured child runs in, so the
+kernel counts what the plugin really holds and kills its whole tree at
+the limit; that run ends <code>probe.memory-limit</code>, with the limit
+in the step's detail and the document written as for any other outcome.
+The cgroup goes under the runner's own cgroup when that hands the memory
+controller down, else beside it, else, when the runner is alone in a
+delegated cgroup, under it once the runner has stepped into a leaf; it
+is removed after the run. A machine that gives none of these bounds the
+child with <code>RLIMIT_DATA</code>, and <code>limits.unavailable</code>
+says so: <code>memory</code> with <code>probe.limit.cgroup-absent</code>
+(no cgroup v2 hierarchy) or
+<code>probe.limit.controller-not-delegated</code>. Children other than
+the measured one always run under <code>RLIMIT_DATA</code>.</p>
+<p>A plugin's footprint, when the child took one, is the point's
+<code>memory</code>: how far the resident set grew from before the
+plugin loaded, in KB, after instantiate, after activate, at rest after
+processing, with notes held, and what a second instance added. A figure
+the child could not take is absent, and <code>unmeasuredReason</code>
+says why when none could be.</p>
+<p>A crash, a hang and a timeout are outcomes in the document, never a
+missing document: the steps the child finished before dying stay in it.
+The exit status says whether there is one: 0 a complete run, 1 a
+document with some step that ended otherwise, 2 no document, 3 no such
+plugin. The document is described by
+<code>probe-output.schema.json</code>, generated from the codes in
+<code>protocol.h</code>, and installed with the protocol.</p>
+<h2 id="pins">Pins</h2>
+<p>Why: a plugin is checked before the console trusts it. We measure one
+build of it for crashes, real-time safety and its parameters. The pin
+makes sure the bytes that load are the bytes that were checked, so an
+update or a swapped file cannot slip in unchecked. The layout pin also
+protects the controls: presets, surfaces and the REST rows are mapped to
+the plugin's parameters, and a changed layout would send values to the
+wrong ones. It also leaves a record you can audit: the exact plugin
+build that processed the audio.</p>
+<p>With <code>require_pins</code> on, the default, <code>add</code>
+admits only a plugin that has a pin: the digest of every file the host
+loads for it, and its parameter layout fingerprint. The digest is
+plugin-db's (<code>pin.h</code>, its README "The digest of a file"): of
+an ELF file (a <code>.clap</code>, an LV2 binary) the SHA-256 of the
+segments the loader maps (<code>elf-load/1</code>: the
+<code>PT_LOAD</code> segments, the section header fields and the GNU
+build id read as zeros), of every other file (a <code>.ttl</code>) the
+SHA-256 of all its bytes (<code>file/1</code>). So a rebuild that
+changes only the debug info, the build id or the
+<code>.gnu_debuglink</code> CRC keeps the pin, and with it the verdict;
+a byte of code or data does not. A pin line recorded before the schemes
+holds the <code>file/1</code> digest of an ELF file: when that is the
+digest of the very file installed, the pin holds (the daemon says so on
+stderr, naming both digests), and a pin of the store keeps the file's
+<code>elf-load/1</code> digest from then on (the store is written again:
+its migration, never a new measurement); a pins_dir file is never
+written, and its old digest holds for that file and no other. Before any
+worker is spawned or sees the <code>add</code>, the daemon hashes each
+pinned file over one open descriptor: for a CLAP the files beside the
+<code>.clap</code> that <code>clap:&lt;path&gt;#&lt;id&gt;</code> names,
+the <code>.clap</code> itself among them; for an LV2 the files of the
+bundle whose <code>manifest.ttl</code> names the URI, the manifest among
+them, and every file the manifest names with <code>lv2:binary</code> or
+<code>rdfs:seeAlso</code> for the plugin must be held by the pin. No
+pin, or a layout pin in a scheme this version does not know, answers
+<code>PHD_ERR_PIN_ABSENT</code>; a file missing, changed or not held
+answers <code>PHD_ERR_PIN_BINARY_MISMATCH</code>. The worker opens the
+files again by path, so once it answers the <code>add</code> the daemon
+checks that each pinned path is still the file it hashed (device, inode,
+size and change time) and that the worker maps the plugin's binary as
+that very inode (<code>/proc/&lt;pid&gt;/maps</code>); a file swapped in
+between answers <code>PHD_ERR_PIN_BINARY_MISMATCH</code> too, and the
+worker that loaded it is stopped. For a CLAP the daemon then sends the
+worker <code>pin_expect &lt;instance&gt; &lt;layout pin&gt;</code> and
+the <code>add</code> unchanged, and the worker answers
+<code>PHD_ERR_PIN_LAYOUT_MISMATCH</code> when the layout after
+<code>init</code> is not the pinned one; a worker that refuses
+<code>pin_expect</code> gets no <code>add</code>, and its refusal is the
+reply, and one that dies on it or does not answer it is dropped with
+<code>PHD_ERR_VERB_DROPPED</code>, the
+<code>instance_verb_dropped</code> event naming the
+<code>pin_expect</code>. An LV2 worker gets no pin verb: its layout is
+its bundle's TTL, which the hash covers, in a world of that one bundle;
+so a pinned LV2 plugin gets a worker of its own, a <code>default</code>
+that resolves to a pool is placed <code>own</code> and an explicit
+<code>pool:&lt;name&gt;</code> answers
+<code>PHD_ERR_PLACEMENT_INVALID</code>.</p>
+<p>Where the pin comes from is <code>pin_mode</code>.
+<code>strict</code> takes it from <code>pin_set</code>, from the
+qualification store's record of the plugin's files or from a
+<code>pins_dir</code> pin, and a plugin with no pin is refused.
+<code>first-use</code>, the default, records it: the first
+<code>add</code> of a plugin with no pin hashes its files and keeps the
+pin in the pin store (<code>$XDG_STATE_HOME/plugin-hostd/pins</code>). A
+plugin with no verdict is not instantiated in any worker (R-112): the
+<code>add</code> answers, the instance exists and its insert passes dry,
+no worker holds it and none loads its code, until its pin carries a
+verdict or the user chooses with <code>pin_accept</code>. The daemon
+writes one request for its quick check into the qualify spool
+(<code>qualify/</code> in the directory of the pin store: one
+<code>*.request</code> file per plugin, written whole by a temporary
+file renamed over its name, the lines <code>uri &lt;uri&gt;</code> and
+<code>file &lt;path&gt; &lt;sha256&gt;</code> for each file hashed) and
+says <code>qualify_requested &lt;uri&gt;</code> once the file is on
+disk, at most once for a plugin until a verdict lands. The daemon runs
+no check: the service that watches the spool does (plugin-qualify-spool,
+which qualifies the plugin as plugin-qualify-sync does), and its verdict
+arrives as a record of the plugin's files in the qualification store,
+never as a pin file. A verdict other than <code>refused</code>, read at
+the next tick or <code>pin_reload</code>, answers the request and makes
+the insert live in the worker its verdict places it in, with no restart;
+<code>refused</code> answers it too and the insert stays bypassed, its
+<code>add</code> answering <code>-516</code>, until
+<code>pin_accept</code>, which makes it live alone. An instance that is
+live when its verdict later turns <code>refused</code> keeps
+playing.</p>
+<!-- BEGIN GENERATED protocol:held-instance -->
+
+<p>While an instance is held, <code>instance_info</code> answers its
+true state, <code>resp 0 - 0 no-verdict 0 0</code> while its check runs
+and <code>resp 0 - 0 refused 0 0</code> once the check refused it (the
+protocol's <code>instance_states</code>), never a dead worker's
+<code>-503</code>: a controller that connects after
+<code>qualify_requested</code> asks and reads it.</p>
+<!-- END GENERATED protocol:held-instance -->
+
+<p>A verdict never overwrites the user's choice
+(<code>&lt;pin_store&gt;.accepted</code>, the daemon's alone). The
+layout is asked of the worker after the add (<code>pin_layout</code>)
+and recorded too. First use learns only files whose path as listed,
+<code>..</code> taken by its text and the file's own links not followed,
+is inside a directory of the declared search path:
+<code>clap_path</code> for CLAP, <code>lv2_path</code> (with
+<code>lv2_extra</code>) for LV2. A bundle in the search path whose
+binary is a link out of it (Debian's <code>calf.lv2/calf.so</code>) is
+learned, the pin holds the digest of the file the link resolves to and
+the log names both paths; a link put outside the search path that points
+into it is not. A plugin anywhere else stays unpinned and its
+<code>add</code> answers <code>-508</code> (<code>PIN_ABSENT</code>), so
+a controller cannot have any path it names trusted; such a plugin needs
+a <code>pin_set</code>, a store record of its files or a directory added
+to the search path. A host that pins by itself sets
+<code>pin_mode strict</code>. The pin store, a <code>pins_dir</code>
+file and <code>pin_set</code> carry one line format,
+<code>pin_set &lt;uri&gt; &lt;files&gt; &lt;layout&gt; [verdict=&lt;word&gt;]</code>
+with the verb optional in a file. In <code>first-use</code> only a pin
+with <code>verdict=in-process</code>, which the store gives a plugin
+plugin-qualify judged fit to share, lets a plugin share a worker. A pin
+with <code>verdict=refused</code> names files that failed qualification.
+Their <code>add</code> answers <code>-516</code>
+(<code>PIN_REFUSED</code>), no worker sees it, and a replay is refused
+with the same code, until the user chooses to load the plugin anyway
+(<code>pin_accept</code>, below). A pin that changes to
+<code>refused</code> while the instance runs takes effect at its next
+replay. Files that differ from the pin answer <code>-509</code> first,
+because the verdict was given for the pinned files only.</p>
+<p>The pins of what qualified come from the qualification store, which
+the daemon reads through libplugin-qualification-db as it reads the
+costs (the system's store as root, the user's otherwise), so a default
+install chains what qualified with no configuration and no pin file. On
+an <code>add</code> the daemon hashes the files the format loads for the
+plugin, and a record of the plugin (its format, its CLAP id or LV2 URI)
+whose file list is exactly those files and digests is its pin: the
+record's layout, and the verdict and pool word its rows give under the
+host profile <code>omx-clap-host</code> (its verdict, then its isolated
+step, then the history adjustment the store records for this machine's
+history class, the <code>host_class</code> setting or the class of the
+machine, then its pool step). Of several such records the worst verdict
+stands. A record of other bytes pins nothing. The store's pin holds over
+a pin the daemon learned; a controller's <code>pin_set</code> holds over
+it, and a <code>pins_dir</code> refusal over everything but the user's
+choice. A store that cannot be opened is said once on stderr by its
+<code>qualification-db.*</code> name and pins nothing; a store that is
+not there pins nothing. There is no pin file: a settings line
+<code>pin_file</code> is refused by name
+(<code>bad setting 'pin_file'</code>) and the daemon does not start.</p>
+<p>The pins are read again while the daemon runs, so a plugin upgrade
+never needs a restart (#255). The daemon asks the qualification store
+whether a layer is another file than the one it opened, and stats the
+<code>pins_dir</code> files, at every idle tick and before every
+<code>add</code>, and reads them again when one changed (a rewrite in
+place or a rename over it); <code>pin_reload</code> does the same at
+once. A <code>pin_set</code> of a controller is not in any file and is
+kept. Running instances keep running: one whose files the new pins
+refuse is logged on stderr, and its id in <code>worker_list</code> is
+followed by <code>!</code> until a pin holds it again. A plugin that
+changed since it was pinned is refused (-509, or -510 from the worker),
+the <code>pin_changed &lt;uri&gt; files|layout</code> event names what
+changed, and <code>pin_accept &lt;uri&gt;</code> takes the new pin.</p>
+<p>Pins that ship with packages live in a read-only layer of their own,
+under the host's. At start the daemon reads every <code>*.pins</code>
+file of <code>pins_dir</code>
+(<code>/usr/share/plugin-hostd/pins.d</code> by default; empty is none),
+in byte order of their names, in the same line format. A package drops
+its own file there, so its plugins and their pins are replaced in one
+transaction and removed together; plugin-hostd owns the directory and
+another package may co-own it. The daemon never writes it. A pin from
+this layer is trusted as it is, in both pin modes. The rules:</p>
+<ul>
+<li>A pins.d pin with <code>verdict=refused</code> holds until the user
+chooses otherwise. The pin store, the qualification store and
+<code>pin_set</code> never override it: <code>pin_set</code> of its uri
+answers <code>-516</code> (<code>PIN_REFUSED</code>), and a line of the
+pin store for it is kept but has no effect, which stderr says at
+start.</li>
+<li>A failed qualification is our advice, not a wall: the user decides.
+Under <code>pin_mode first-use</code>,
+<code>pin_accept &lt;uri&gt;</code> of a plugin whose pin carries
+<code>verdict=refused</code>, from a pins.d file or the qualification
+store, or none (the plugin is bypassed, R-112), records the user's
+choice, kept beside the pin store in
+<code>&lt;pin_store&gt;.accepted</code>, one uri per line, and takes the
+plugin's files as they are now as its pin, in the store with no verdict:
+the user's choice, not a pass. The plugin then runs alone in a worker of
+its own, as any plugin not qualified for a shared one does, and an
+explicit <code>pool:&lt;name&gt;</code> answers <code>-501</code>. The
+choice holds across a restart and over a store record that a
+qualification writes again with the refusal, covers the files it was
+made for (files that change answer <code>-509</code> until
+<code>pin_accept</code> again), and <code>pin_clear</code> of the uri
+(or <code>all</code>) takes it back. Under <code>pin_mode strict</code>
+it counts for nothing: strict admits what passed qualification and
+nothing else, and <code>pin_accept</code> answers <code>-902</code>
+there.</li>
+<li>Any other pins.d pin is under the host's layer. A pin of the same
+uri in the pin store, the qualification store or from
+<code>pin_set</code> holds over it, and <code>pin_accept</code> of a
+plugin whose files differ from its package pin records the new files in
+the store, which then hold. <code>pin_clear</code> forgets the host's
+pin only: the package pin holds again.</li>
+<li>When two pins.d files hold the same uri, a refusal wins; otherwise
+the file last in name order wins. Two lines of one file follow the same
+rule, the later line in place of the later file.</li>
+<li>A line outside the grammar, or longer than a pin line can be, is
+skipped and named on stderr; the rest of the file is read. A file that
+cannot be read is named on stderr and skipped. A directory that is
+missing or empty holds no pins and is no error.</li>
+</ul>
+<p>What cannot be pinned:</p>
+<!-- BEGIN GENERATED protocol:pin-limits -->
+
+<ul>
+<li>a path is pinned percent-encoded (%XX): ',', '=', whitespace, '%', a
+quote, a backslash and a control byte are escaped, so any file name is
+one word; a path holding one of them as it is, or a stray %, is refused
+by pin_set as a token outside its grammar.</li>
+<li>a pin_set line is at most line_max, 4096 bytes, the protocol
+socket's buffer; a longer one is refused as outside the grammar.</li>
+<li>a manifest that uses @base makes add answer
+OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP (-509): the daemon does
+not resolve it, so it cannot know the file the host would load. A file
+the manifest names by a percent-encoded IRI is pinned as written, one
+word, and opened decoded; a name with a stray % is refused the same
+way.</li>
+</ul>
+<!-- END GENERATED protocol:pin-limits -->
+
+<p>Pins are the controller's policy, like <code>policy_set</code>: not
+in the ledger, gone with the daemon, set again by a controller that
+reconnects. A replayed <code>add</code> is checked again, so a file
+swapped while a worker was down is refused on respawn: the daemon emits
+<code>instance_replay_refused &lt;instance&gt; &lt;code&gt;</code> with
+the refusal's own code (the pin's, or the worker's when it refuses the
+replayed <code>pin_expect</code> or <code>add</code>), writes
+<code>PHD_ERR_REPLAY</code>, the step and that code to stderr, and the
+worker does not hold that instance until a later replay passes. The
+hashing and the layout serialisation are plugin-db's
+<code>&lt;plugin-db/pin.h&gt;</code>, for the hosts that check a
+layout.</p>
+<h2 id="the-running-history">The running history</h2>
+<p>The daemon keeps what each plugin did on this machine, per plugin,
+per binary and per host class: the file named by
+<code>history_file</code>, else
+<code>$XDG_STATE_HOME/plugin-hostd/history</code>, else
+<code>$HOME/.local/state/plugin-hostd/history</code>. It is local: it
+holds URIs, digests and counters, no audio, no path, no user, session or
+preset name, the daemon sends it nowhere and no verb writes it from
+outside; <code>history_clear &lt;uri | all&gt;</code> deletes it. Only
+the daemon writes it, mode 0600 in a directory of mode 0700, to a
+temporary file that is renamed over it, at most once per
+<code>history_save_s</code> and at quit. <code>history_window_s</code> 0
+keeps none.</p>
+<p>The first line is <code># plugin-hostd history/1</code>, then one
+line per key,
+<code>history &lt;uri&gt; &lt;binary digest&gt; &lt;host class&gt; key=value ...</code>.
+The binary digest is the digest of the first file the plugin's pin holds
+(plugin-db's: elf-load/1 of an ELF file), so a plugin with no pin has no
+history and a changed plugin starts a record of its own, the old one
+kept and not read. The host class is <code>arch/cores/clock</code> as
+the probe writes it (<code>x86_64/5-8/2.5-3.5GHz</code>), or the
+<code>host_class</code> setting. The keys are the words of
+<code>PLUGIN_HOSTD_HISTORY_KEYS</code> in <a
+href="../contract.d/plugin-hostd/history/history.json">the domain
+plugin-hostd/history</a>: <code>first</code>, <code>last</code>,
+<code>windows_solo</code>, <code>windows_grouped</code>,
+<code>cpu_p95_solo</code>, <code>cpu_max_solo</code>,
+<code>pss_mb_solo</code>, <code>xrun_windows_solo</code>,
+<code>xrun_windows_grouped</code>, <code>crashes_solo</code>,
+<code>crashes_grouped</code>, <code>restarts_grouped</code>,
+<code>quarantines</code>, <code>last_crash</code>,
+<code>last_crash_grouped</code>.</p>
+<p>A window is <code>history_window_s</code> seconds of one worker: its
+utime plus stime from <code>/proc/&lt;pid&gt;/stat</code> as percent of
+one core, and the <code>Pss</code> of its <code>smaps_rollup</code>. A
+worker of its own gives a window to the plugin it holds; a worker of two
+or more gives one to each member, counted in
+<code>windows_grouped</code> and nowhere else, because a group's CPU
+cannot be split among its members. <code>cpu_p95_solo</code> is an
+estimate that needs no list of windows: each window above it moves it up
+by 0.95 of 2 percent of itself and each one not above moves it down by
+0.05 of that. A window in which the members of the worker changed is
+dropped, and a worker that died is counted if it had been up for half
+the window. A crash is counted when the daemon names a culprit
+(<code>crashes_solo</code> in a worker of its own,
+<code>crashes_grouped</code> in a group), the members that went down
+with it and were not the culprit get <code>restarts_grouped</code>, and
+a quarantine counts in <code>quarantines</code>. A worker writes
+<code>xruns &lt;count&gt;</code> on its feedback port, the JACK xruns it
+has counted since it started, when the count changes. The daemon takes
+the first count of a process as its baseline, never as xruns of the
+window it arrives in, and at the close of a window adds one to
+<code>xrun_windows_solo</code> or <code>xrun_windows_grouped</code> of
+every member of the worker when the count rose in it, however many xruns
+it rose by. A worker that wrote no count counted none; a restarted
+worker counts from zero and its first count is a baseline again; a line
+that is not the word and one whole number is not a count.</p>
+<p>A line this version cannot read, or with a key it does not know, is
+kept as it is by every save and is not read. A file that cannot be read,
+or whose first line is another version, is neither read nor overwritten:
+stderr says why, and <code>history_get</code> answers
+<code>unavailable</code> until the file is repaired or removed.</p>
+<p><code>history_get &lt;uri&gt;</code> answers the record of the binary
+the pin holds now, on this host class, as one word:
+<code>digest=</code>, <code>class=</code>, <code>crashed=1</code> when a
+crash is within 30 days, <code>raises_xruns=1</code> when the share of
+xrun windows in a group exceeds the share alone by 5 points (from 30
+windows in a group), and then every key. <code>-</code> is no
+record.</p>
+<p>The planner reads that summary. A plugin the history marks
+<code>crashed</code>, or the daemon has quarantined, is left alone by
+the next plan with the reason <code>history-crashed</code>; one marked
+<code>raises_xruns</code> with <code>history-xruns</code>. Both are
+judged after the pin's rules (a history makes a plan more careful than
+the pin, never less) and before the cost. A plugin's cost is the larger
+of its qualification record's and its <code>cpu_p95_solo</code> (percent
+of one core, from the windows it ran alone). A plugin with no history is
+judged by its pin and its cost alone. With the history blocked or
+<code>history_window_s</code> 0 the plan is the pins' and the costs',
+and every member with nothing harder to say says
+<code>history-unavailable</code>.</p>
+<p>A plan is made again by the daemon, never in the middle of a cycle of
+a worker, when a member of it is quarantined or its quarantine is
+cleared, and <code>history_regroup_s</code> seconds after a death that
+named no culprit and split a group, if no member of the plan has died
+since: the segments that did not change keep their workers, a group that
+was split is gathered, and the member the history marks goes alone. The
+new reasons come as a <code>plan_reason</code> event and in
+<code>plan_get</code>.</p>
+<p><code>estimate &lt;rate&gt; &lt;quantum&gt; &lt;uri&gt; [&lt;uri&gt; ...]</code>
+answers what a chain of those plugins would cost before any of them is
+added: a chain editor asks it before an insert. It loads nothing and
+moves nothing. The figures come from the qualification store (read
+through libplugin-qualification-db: the system store as root, else the
+user's; no directory of record files, no fallback to one), the grid
+point at that rate and quantum: the latency is the measured frames, else
+the declared ones, added up; the CPU is the cost median in nanoseconds
+per sample times the rate, added up, as percent of one core's cycle. No
+per-worker overhead is added: none is measured. The RAM is the history's
+<code>pss_mb_solo</code> of each member, in bytes, and <code>-</code>
+unless every member has one. The workers are the segments
+<code>plan</code> would make of the members, so an isolated plugin
+counts a worker of its own. A member with no figure at that rate and
+quantum is counted and named by its position in the line, from 0, with
+<code>-533</code> (no record names it), <code>-534</code> (no point of
+the grid at that rate and quantum with a cost and a latency) or
+<code>-535</code> (the uri names no plugin installed here, which
+<code>plan</code> would place nowhere); the latency and the CPU add up
+only the others, so a client says "not measured" for those members and
+never reads their figure as 0.</p>
+<p>Four more words answer whether the chain fits in memory.
+<code>ram_used_bytes</code> is what the plugins running now hold, the
+Pss of every worker, <code>-</code> when one cannot be read.
+<code>ram_added_bytes</code> is what the members would add, from the
+memory of the qualification records at that rate and quantum: what
+instances of one plugin share is counted once in a segment, since a
+segment is one process, and again in another segment, which loads it
+again. <code>ram_budget_bytes</code> is the host's
+<code>ram_budget_mb</code>, <code>-</code> when none is set.
+<code>ram_unknown_count</code> is how many members have no figure: they
+add nothing to the sum and are not 0, and when no member has one
+<code>ram_added_bytes</code> is <code>-</code>.</p>
+<p>The last two words are the host's insert verdict on the last uri, the
+candidate, added to the chain the others make: a verdict word and the
+reason word that gave it, the words of plugin-hostd-protocol's domain
+<code>estimate</code> (<code>PHD_ESTIMATE_VERDICTS</code>,
+<code>PHD_ESTIMATE_REASONS</code>). The host judges; a chain editor
+shows the two words and computes no verdict of its own. The first reason
+that holds, in this order, gives the verdict:</p>
+<table>
+<thead>
+<tr class="header">
+<th>what the host finds</th>
+<th>verdict</th>
+<th>reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the candidate's code is <code>-535</code></td>
+<td><code>refuse</code></td>
+<td><code>unknown-plugin</code></td>
+</tr>
+<tr class="even">
+<td>the candidate's code is <code>-533</code></td>
+<td><code>not-measured</code></td>
+<td><code>no-record</code></td>
+</tr>
+<tr class="odd">
+<td>the candidate's code is <code>-534</code></td>
+<td><code>not-measured</code></td>
+<td><code>no-cell</code></td>
+</tr>
+<tr class="even">
+<td>the CPU figure (not the word the reply rounds it to: 60.004 is over)
+is over <code>PHD_ESTIMATE_CPU_CEILING</code> (60 percent, the domain
+estimate's scalar ESTIMATE_CPU_CEILING), the real-time admission ceiling
+of one core</td>
+<td><code>warn</code></td>
+<td><code>cpu-over-budget</code></td>
+</tr>
+<tr class="odd">
+<td>a budget is set, and what is held now plus what the members add is
+over it</td>
+<td><code>warn</code></td>
+<td><code>ram-over-budget</code></td>
+</tr>
+<tr class="even">
+<td>another member has a code</td>
+<td><code>warn</code></td>
+<td>that code's word: <code>unknown-plugin</code>,
+<code>no-record</code> or <code>no-cell</code></td>
+</tr>
+<tr class="odd">
+<td>a member has no memory figure, or what is held now cannot be
+read</td>
+<td><code>warn</code></td>
+<td><code>ram-unknown</code></td>
+</tr>
+<tr class="even">
+<td>none of these</td>
+<td><code>recommend</code></td>
+<td><code>within</code></td>
+</tr>
+</tbody>
+</table>
+<p>A warning never refuses: the add judges the write as it always
+does.</p>
+<pre><code>estimate 48000 128 clap:/usr/lib64/clap/a.clap#org.example.a clap:/usr/lib64/clap/a.clap#org.example.b
+resp 0 64 9.60 - 1 1 1:-534 0 104857600 2147483648 1 not-measured no-cell</code></pre>
+<h2 id="what-a-worker-must-do">What a worker must do</h2>
+<ul>
+<li>answer mod-host's protocol on
+<code>-n -p &lt;port&gt; -f &lt;port&gt;</code>, the feedback port
+opened by the daemon right after the command port;</li>
+</ul>
+<!-- BEGIN GENERATED protocol:worker-ready -->
+
+<ul>
+<li>print a line ending <code>ready!</code> on stdout once its socket
+accepts;</li>
+</ul>
+<!-- END GENERATED protocol:worker-ready -->
+
+<ul>
+<li>write, for <code>state_save &lt;dir&gt;</code>, files whose names
+begin <code>effect_&lt;instance&gt;</code> and read them back on
+<code>state_load &lt;dir&gt;</code>, skipping an instance with no
+file.</li>
+</ul>
+<p><code>mod-host</code> and <code>omx-clap-host</code> do.</p>
+<h2 id="formats">Formats</h2>
+<p>The daemon holds its plugin formats in one table,
+<code>src/formats.c</code>, and nothing else in the daemon, the protocol
+or the pins names a format. A row says how a uri reaches the format
+(<code>prefix</code>, <code>strip_prefix</code>, <code>fallback</code>),
+which program serves it (<code>worker</code>), where its plugins are
+searched and how a worker's world is narrowed to one plugin
+(<code>search</code>, <code>world_env</code>,
+<code>narrow_world</code>), which files a pin holds
+(<code>pin_collect</code>), whether the worker checks the layout
+(<code>layout_check</code>), whether a pinned plugin must run in a
+worker of its own (<code>pinned_own_only</code>) and who answers the
+instance verbs (<code>native_instance_verbs</code>, else
+<code>param_info</code>). Adding a format is a row and its worker;
+<code>formats_register</code> refuses a row with a capability missing
+and says which. a test registers a third format in the test and takes it
+through <code>add</code>, <code>param_set</code>, <code>pin_set</code>
+and <code>remove</code>.</p>
+<h2 id="who-runs-an-lv2-plugin">Who runs an LV2 plugin</h2>
+<p><code>lv2_worker</code> chooses the program that runs LV2 plugins:
+<code>omx-clap-host</code> (the default: the <code>clap_host</code>
+program, through its LV2 adapter, a plugin it cannot run refused with a
+code) or <code>mod-host</code> (the <code>mod_host</code> program). It
+is the user's choice, and the daemon never makes it for them: a plugin
+the chosen program refuses is answered with its code and is never handed
+to the other. What our host cannot run is a defect to fix, not a reason
+to run something else. mod-host runs a plugin only when one of these
+names it, and the packages only suggest it: without it the daemon says
+once at its start that it is not installed, and an add that asks for it
+answers <code>-502</code> (<code>NO_BACKEND</code>).
+<code>lv2_worker_set &lt;uri&gt; &lt;mod-host|omx-clap-host|-&gt;</code>
+overrides it for one plugin from then on, and <code>-</code> takes the
+override back. The word <code>auto</code>, which ran a refused plugin on
+mod-host, is gone: the daemon does not start with it and
+<code>lv2_worker_set</code> answers it <code>-902</code>. The two
+programs are two rows of the table, <code>lv2</code> and
+<code>lv2-clap</code>, so <code>policy_set</code>,
+<code>worker_env</code> and <code>worker_list</code> name them like any
+format. The adapter row differs from the mod-host row in these ways,
+each held by a test:</p>
+<table>
+<thead>
+<tr class="header">
+<th>capability</th>
+<th><code>lv2</code> (mod-host)</th>
+<th><code>lv2-clap</code> (omx-clap-host)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>worker</code></td>
+<td><code>mod_host</code></td>
+<td><code>clap_host</code>, given the uri with its <code>lv2:</code>
+prefix</td>
+</tr>
+<tr class="even">
+<td><code>native_instance_verbs</code></td>
+<td>no: the daemon answers <code>track_info</code>,
+<code>remote_pages</code>, <code>remote_page_get</code> and
+<code>param_info</code></td>
+<td>yes: the worker answers them from the plugin, and
+<code>track_info</code> is replayed to it after a respawn</td>
+</tr>
+<tr class="odd">
+<td><code>layout_check</code></td>
+<td>no</td>
+<td>no: an LV2 pin holds the layout of the plugin's ports, not of the
+CLAP parameters the adapter presents, so <code>pin_expect</code> would
+refuse every pin <code>plugin-qualify</code> wrote</td>
+</tr>
+<tr class="even">
+<td><code>world_scope</code></td>
+<td>one bundle, narrowed: <code>LV2_PATH</code> holds a link to the
+plugin's bundle</td>
+<td>the same: the adapter opens bundles through the LV2 world</td>
+</tr>
+<tr class="odd">
+<td><code>pin_pool</code></td>
+<td>no: a pinned plugin is placed <code>own</code></td>
+<td>the same, for the same reason</td>
+</tr>
+</tbody>
+</table>
+<p>An adapter handles a subset of LV2. When it refuses a plugin, the
+worker answers the add <code>resp -102 &lt;hosting code&gt;</code> (for
+instance <code>hosting.features.midi-in-fed-empty</code>,
+<code>hosting.features.missing</code>,
+<code>hosting.topology.wider-than-strip</code> or
+<code>hosting.no-realisation</code>). The add then answers
+<code>-512</code> (<code>LV2_ADAPTER_REFUSED</code>) and the
+<code>lv2_adapter_refused</code> event carries that code, read from the
+reply to that add and never from the worker's log, which a pool worker
+shares with other plugins (<code>-</code> when the reply named none).
+Nothing is remembered: every add of the plugin asks the adapter again
+and answers its own code, so a fixed adapter takes the plugin at once.
+No other host is given it.</p>
+<p>Some plugins abort in instantiate: drumkv1, samplv1 and synthv1 do on
+mod-host, through Qt, when no display is set. Such a plugin takes down
+only its own worker. The add answers <code>-102</code>, and an
+<code>instance_verb_dropped</code> event names the add with its uri.</p>
+<p>A plugin that no bundle of the worker's world holds is not a refusal:
+the worker answers <code>resp -101</code> with no code, and the add
+answers that <code>-101</code>, with no event. An
+<code>omx-clap-host</code> that is not installed answers every LV2 add
+<code>-502</code> (<code>NO_BACKEND</code>); mod-host is never started
+in its place.</p>
+</body>
+</html>

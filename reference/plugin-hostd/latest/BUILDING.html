@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BUILDING</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="building-plugin-hostd">Building plugin-hostd</h1>
+<pre><code>make [PROTOCOL_DIR=&lt;plugin-hostd-protocol checkout&gt;]</code></pre>
+<p>The protocol is <code>libplugin-hostd-protocol.so.0</code>, the
+plugin-hostd protocol as a library of its own
+(Open-Mixer/plugin-hostd-protocol, 0.4.5 or later, before 0.5), with the
+declared protocol beside it
+(<code>&lt;plugin-hostd/protocol.h&gt;</code> and the headers it
+includes, the protocol's JSON and mod-host's, the verb table), from
+<code>pkg-config plugin-hostd-protocol</code> when it is installed (its
+<code>make install</code>, or the plugin-hostd-protocol-devel and
+libplugin-hostd-protocol-dev packages), otherwise from
+<code>PROTOCOL_DIR</code>, a plugin-hostd-protocol tree where the
+library is built if missing. The scenario corpus and runner of
+<code>make test-jack</code> and the protocol page the verb table is read
+from come with it: the <code>scenarios</code>, <code>runner</code> and
+<code>protocoldoc</code> variables of its pkg-config file, or
+<code>tests/</code> and <code>doc/protocol.md</code> of
+<code>PROTOCOL_DIR</code>. The daemon needs libc and that library and
+nothing else.</p>
+<p>JSON is read with the system cJSON, from
+<code>pkg-config libcjson</code> (<code>cjson-devel</code>,
+<code>libcjson-dev</code>).</p>
+<p>The probe runner and the page generator also read omx-contract's C
+headers, <code>&lt;omxcontract/omx_contract_limits.h&gt;</code> and
+<code>&lt;omxcontract/omx_vocabulary.h&gt;</code>, and the daemon and
+the runner spell their JSON string literals through its one writer,
+<code>&lt;omxcontract/omx_json_write.h&gt;</code>, from
+<code>pkg-config omx-contract</code> (<code>omx-contract-devel</code>,
+<code>libomx-contract-dev</code>, 3.9.0 or later;
+<code>CONTRACT_CFLAGS=-I&lt;dir&gt;</code> for one that is not
+installed). The contract directory has no schema-major level: a package
+is <code>&lt;contractdir&gt;/&lt;package&gt;/</code>, and a document
+states its format (<code>x-omx-contract</code>). The runner's default
+rates are omx-dsp's <code>ORACLE_FLOOR_RATES</code> (its
+<code>omxdsp/omxdsp_definitions.h</code>), and the generator refuses to
+build or run when the protocol's parameter scales are not the contract's
+<code>PARAM_SCALES</code>.</p>
+<p>The words a probe run writes (<code>PROBE_REASONS</code>,
+<code>PROBE_OUTCOMES</code>, <code>PROBE_STEPS</code>,
+<code>PROBE_SIGNALS</code>) are the domain <code>probe</code>, which is
+plugin-hostd-protocol's (<code>contract.d/probe/probe.json</code> there,
+shipped by <code>plugin-hostd-protocol-contract</code>; read the same
+way, refused by name with 78 when absent;
+<code>make test-probe-domain</code>,
+<code>make test-probe-owner</code>). The protocol header's lists give
+the probe the ids of reasons, outcomes and steps, and the words are the
+domain's, which the test holds to the header's, word for word.
+<code>PROBE_SIGNALS</code> is marked <code>x-c-codes</code>: the signal
+codes of <code>src/probe_words.h</code> come from
+<code>&lt;plugin-hostd/probe_codes.h&gt;</code>, the render protocol
+installs with its headers.</p>
+<p>The scopes of a field dump that <code>describe</code> reads
+(<code>SCAN_FIELD_SCOPES</code>) are omx-clap-core's scan domain
+(<code>contract.d/scan/scan.json</code> there, shipped by
+<code>omx-clap-contract</code>; no version is asked of it), read once at
+the start of <code>describe</code> through <code>scan_words_open</code>
+(<code>src/scan_words.c</code>); the parser keeps what each scope is,
+never its name, and a domain that is absent or short of a scope ends the
+start with 78.</p>
+<p>The machine words (<code>MACHINE_CORE_BANDS</code>,
+<code>MACHINE_CLOCK_BANDS</code>, <code>MACHINE_FAMILIES</code>) are
+this tree's own domain, <code>contract.d/machine/machine.json</code>;
+the three items are marked <code>x-c-codes</code>, so the band counts
+and the family ids of <code>src/machine.h</code> come from the committed
+render <code>include/plugin-hostd/machine_codes.h</code>
+(<code>make check-machine-codes</code> fails when it is not the render),
+and the qualification words
+(<code>QUALIFICATION_MEASUREMENT_LATENCY_METHODS</code>,
+<code>QUALIFICATION_MEASUREMENT_VOICE_BASES</code>,
+<code>QUALIFICATION_RESOURCE_THREAD_SCHEDULING</code>, and the rest of
+the <code>QUALIFICATION_*</code> items) are this tree's third domain,
+<code>contract.d/qualification/qualification.json</code>, shipped by
+<code>plugin-hostd-contract</code>
+(<code>make test-qualification-domain-owned</code>); this tree renders
+nothing of it. Both are read through one function,
+<code>domain_words_open</code> (<code>src/domain_words.c</code>), over
+omx-contract's C loader (<code>libomx-domain</code>,
+<code>pkg-config libomx-domain</code>, <code>omx-contract-devel</code> /
+<code>libomx-domain-devel</code>; no version is asked of either domain).
+The probe runner opens both once at start-up and ends it with status 78
+and the loader's code, naming the domain, when one is absent or invalid.
+The probe and the schema generator read <code>OMX_CONTRACT_PATH</code>
+(a ':' list, the first directory holding the domain wins: their test
+entry, which the Makefile points at this checkout's
+<code>contract.d</code> followed by the installed contract directory);
+the daemon reads the installed contract directory only, where
+<code>plugin-hostd-contract</code> installs the machine, probe and
+qualification domains. The tests of this tree read the checkout's own
+<code>contract.d</code> through <code>OMX_CONTRACT_PATH</code>.
+<code>protocol/probe-output.schema.in</code> names each shared word list
+as a <code>@PROBE_&lt;ITEM&gt;@</code>,
+<code>@MACHINE_&lt;ITEM&gt;@</code> or
+<code>@QUALIFICATION_&lt;ITEM&gt;@</code> token and holds no list of its
+own. <code>make test-vocabulary</code> holds every enum of the generated
+schema to its source, word for word and in order;
+<code>make test-machine-domain</code> and
+<code>make test-qualification-domain</code> hold the probe's and the
+generator's words to a changed copy of each domain and its refusals by
+name; <code>make test-contract</code> checks the contract's own items,
+against the installed contract and against a copy of its header with the
+values changed.</p>
+<h2 id="building-without-omx-clap-core">Building without
+omx-clap-core</h2>
+<p>Nothing of omx-clap-core is needed to build the packages, only to run
+their checks: <code>omx-clap-host-tests</code> is a
+<code>BuildRequires</code> inside <code>%if %{with check}</code> in the
+spec and a <code>Build-Depends</code> marked
+<code>&lt;!nocheck&gt;</code> in <code>debian/control</code>.</p>
+<pre><code>rpmbuild -ba --without check packaging/plugin-hostd.spec
+dpkg-buildpackage -us -uc -b -Pnocheck</code></pre>
+<p>(<code>dnf builddep --without check</code> and
+<code>apt-get build-dep --build-profiles=nocheck</code> install the
+matching set.) <code>make check-no-pins</code> fails if a build
+dependency on omx-clap-core appears outside the check stage.</p>
+<h2 id="regenerating-the-protocol-tables">Regenerating the protocol
+tables</h2>
+<p>The tables in docs/guide.md marked
+<code>BEGIN GENERATED protocol:...</code>, the key list of the man page
+and the probe output's schema are generated from
+<code>&lt;plugin-hostd/protocol.h&gt;</code>, plugin-hostd-protocol's:
+<code>make gen</code> rewrites them and
+<code>make check-generated</code> fails on any drift. The protocol's
+JSON, mod-host's, the verb table and the protocol page are
+plugin-hostd-protocol's, generated and checked there;
+<code>make check-no-protocol-copy</code> fails when a copy of any of
+them, or of its headers, is back in this tree.</p>
+<h2 id="the-daemons-verbs">The daemon's verbs</h2>
+<p>The verbs the daemon adds to mod-host's protocol, and the codes they
+answer, are declared in plugin-hostd-protocol's domain
+<code>plugin-hostd-protocol</code> of omx-contract's contract directory
+(<code>contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json</code>,
+shipped by <code>plugin-hostd-protocol-contract</code>), and rendered
+there into the headers <code>protocol.h</code> includes. A refusal
+number omx-clap-host answers too (mod-host's <code>-3</code> and
+<code>-902</code>, and the pin, parameter and note numbers) is named
+once, by omx-clap-core's <code>reply.host.*</code> codes:
+<code>make test-verbs-declared</code> reads the daemon's verbs from that
+domain and omx-clap's from its domains <code>omx-clap</code> and
+<code>host</code> of the contract directory
+(<code>omx-clap-contract</code>), or the first directory of
+<code>OMX_CONTRACT_PATH</code> that holds each; its verbs,
+HOST_REPLY_CODES, HOST_TRACK_KINDS and HOST_EVENTS are read from those
+domains only (one in the package is refused, one missing from the
+domains fails).</p>
+<p>The words of this tree's domains <code>plugin-hostd/grouping</code>
+and <code>plugin-hostd/history</code>
+(<code>contract.d/plugin-hostd/</code>) are rendered by
+<code>omx-contract render</code> into
+<code>include/plugin-hostd/plugin_hostd_vocabulary.h</code>, which is
+committed: <code>make render-verbs</code> rewrites it and records the
+omx-contract version that rendered it beside it
+(<code>plugin_hostd_vocabulary.h.rendered-with</code>), and
+<code>make check-rendered</code> fails on any drift. The package builds
+run <code>make check-rendered RENDERED_COMPARE=recorded</code>: with
+another omx-contract installed than the recorded one, the header is not
+compared and the check says so, so a release tag builds the same after
+the channel serves a newer omx-contract. <code>make install</code>
+installs the domains of <code>contract.d/plugin-hostd/</code> (the
+format tables <code>clap</code> and <code>lv2</code>,
+<code>grouping</code>, <code>history</code>) and
+<code>make install-contract</code> the package <code>plugin-hostd</code>
+of the contract directory (a <code>MANIFEST.json</code> with no file).
+The noarch package <code>plugin-hostd-contract</code> carries those
+files, and <code>plugin-hostd</code> and <code>plugin-hostd-devel</code>
+(<code>plugin-hostd-dev</code>) require it at the same version.</p>
+<h2 id="tests">Tests</h2>
+<pre><code>make test</code></pre>
+<p>runs the daemon against <code>tests/fake-host</code>, a worker that
+speaks the same protocol and dies, hangs or refuses on cue: placement,
+forwarding, the ledger, replay to the byte, attribution, quarantine, the
+storm bound, <code>worker_env</code>, pins, and the verb table against
+mod-host's README. No jack, no plugin.</p>
+<p>The verbs are read from their declarations, never spelled: mod-host's
+from the command formats of <code>mod-host.h</code>, the daemon's own
+from plugin-hostd-protocol's domain <code>plugin-hostd-protocol</code>
+through the rendered header. <code>tests/verbs_contract.py</code> fails
+on a C string that starts with one, and
+<code>tests/perturbation.py</code> renames a verb in a scratch copy of
+that domain's document and of <code>mod-host.h</code> and requires the
+rebuilt daemon to answer the new name and not the old.</p>
+<pre><code>make test-jack OMX_CLAP_HOST=&lt;omx-clap-host&gt; [MOD_HOST=&lt;mod-host&gt; LV2_DIR=&lt;lv2 path&gt; LV2_URI=&lt;a stereo effect&gt; LV2_BUNDLE=&lt;its bundle dir&gt; LV2_PARAM=&lt;a control taking 0.25&gt;]</code></pre>
+<p>runs <code>tests/jack_e2e.sh</code>: the real workers behind the
+daemon, over jack inside a PipeWire of its own (private user, net and
+pid namespace, torn down on exit), with <code>tests/stress.clap</code>
+(a passthrough that crashes on a parameter write, spins, keeps state).
+It kills workers and reads the graph and the audio level of a
+neighbouring chain across the kill. Given omx-clap-host's meter fixtures
+(<code>FAKE_COMPRESSOR_CLAP=/usr/libexec/omx-clap-host/tests/fake_compressor.clap JACK_METER_SOURCE=/usr/libexec/omx-clap-host/tests/jack_meter_source</code>,
+installed by the omx-clap-host-tests package, which the spec and
+<code>debian/control</code> name as a build dependency of the check
+stage only, by name), it also reads the meters of a CLAP compressor as
+<code>output_set</code> on the daemon's feedback port, before and after
+its worker is killed.</p>
+<p>Given <code>MOD_HOST</code> and a bundle, it also runs mod-host's
+scenario corpus against the daemon with an LV2 worker, and kills an LV2
+worker to read the graph and a parameter back. The CI job does this with
+the mod-host package of the OpenMixer channel and this repository's
+fixture bundle: build
+<code>tests/plugin-hostd-fixture.lv2/plugin-hostd-fixture.so</code> and
+give
+<code>MOD_HOST=/usr/bin/mod-host LV2_DIR=$PWD/tests LV2_URI=urn:plugin-hostd:test:stereo LV2_BUNDLE=plugin-hostd-fixture.lv2 LV2_PARAM=gain</code>.
+The world is the whole <code>tests/</code> directory on purpose: lilv
+warns about every entry that is no bundle before mod-host says ready,
+and a worker must start behind that (#105).</p>
+<pre><code>make test-jack2 OMX_CLAP_HOST=&lt;omx-clap-host&gt; [...]</code></pre>
+<p>is <code>test-jack</code> against JACK2's <code>jackd</code>
+(<code>-d dummy</code>) instead of pipewire's own jack implementation:
+the server Zynthian runs. <code>JACK_SERVER=jackd</code> makes
+<code>tests/jack_e2e.sh</code> start a private <code>jackd</code> inside
+the same namespace, wait for it with <code>jack_lsp</code>, and export
+<code>JACK_DEFAULT_SERVER</code> to it, before running the same
+<code>tests/jack_e2e.py</code>. <code>JACK_SERVER=pipewire</code>, the
+default, is <code>test-jack</code> unchanged.</p>
+<pre><code>make test-clap-host [OMX_CLAP_HOST=&lt;omx-clap-host&gt;] [OMX_CLAP_HOST_TESTS=&lt;its fixtures&gt;]</code></pre>
+<p>runs the tests of omx-clap-host behind this daemon that came from
+omx-clap-core, which tests against nothing above it (omx-clap-core#277):
+<code>tests/clap-host/hostd_pin_e2e.sh</code>
+(<code>test-clap-host-pin</code>: <code>require_pins 1</code>,
+<code>pin_set</code> with the true layout <code>clap_layout_pin</code>
+computes and with another, an unpinned plugin and a wrong binary digest)
+and <code>tests/clap-host/hostd_chain_e2e.sh</code>
+(<code>test-clap-host-chain</code>: a chain of three is one node, its
+middle member aborts, is quarantined into a worker of its own and the
+other two rejoin in order, bit for bit). Each runs over jack in a
+PipeWire of its own against the installed omx-clap-host (default the one
+on <code>PATH</code>) and the fixtures omx-clap-host-tests installs
+(default <code>/usr/libexec/omx-clap-host/tests</code>): never an
+omx-clap-core checkout. A fixture that is not there stops the run by
+name (exit 2).</p>
+<pre><code>make test-lv2-adapter OMX_CLAP_HOST_SRC=&lt;omx-clap-core checkout&gt; [MOD_HOST=&lt;mod-host&gt;]</code></pre>
+<p>runs <code>tests/lv2_adapter_e2e.py</code> in the same private
+namespace: the daemon in front of a real omx-clap-host and a real
+mod-host (the one on <code>PATH</code> unless <code>MOD_HOST</code>
+names another). It builds <code>omx-clap-host</code> and its LV2 fixture
+bundle in the checkout against this tree's headers, and
+<code>tests/lv2_fixture.c</code> into
+<code>tests/plugin-hostd-fixture.lv2</code>. It checks that
+<code>lv2_worker omx-clap-host</code> runs an LV2 plugin through the
+adapter; that a plugin the adapter refuses answers <code>-512</code>,
+with the event naming the <code>hosting.*</code> code from the reply to
+that add, also in a pool worker whose log several plugins share; that a
+refused plugin answers <code>-512</code> on every add and mod-host is
+never started for it; and that a plugin no bundle holds for the adapter,
+which it answers <code>-101</code>, is not found, with no event. It also
+checks that a tempo set before a kill is handed to the respawned
+omx-clap-host, and that the note verbs reach it and come back as it
+answered them, and are answered <code>-514</code> by the daemon for a
+plugin on mod-host. Where omx-clap-host does not take them yet (a tempo,
+Open-Mixer/omx-clap-core#88; the notes, Open-Mixer/omx-clap-core#122)
+the case prints <code>PENDING</code> with the issue and checks what the
+worker answers today. Without <code>OMX_CLAP_HOST_SRC</code> the target
+prints <code>skip test-lv2-adapter</code> and does nothing else.</p>
+<p><code>make test-probe</code> runs the probe runner over
+<code>tests/probe-child</code> and <code>tests/lv2-probe-child</code>,
+stand-ins that print the lines of plugin-qualify's prober and
+<code>lv2_measure</code>. With
+<code>PLUGIN_QUALIFY_BUILD=&lt;plugin-qualify checkout&gt;/native/build</code>
+(<code>make -C native all</code> there) it also runs the real ones over
+plugin-qualify's instrument fixtures: a CLAP synth timed holding
+<code>--probe-notes</code> at every rate of omx-dsp's
+<code>ORACLE_FLOOR_RATES</code>, and an LV2 synth that allocates on a
+note beside its clean twin. Without it those tests print
+<code>skip</code>.</p>
+<p><code>make sabotage</code> (<code>tests/sabotage.py</code>) breaks
+the daemon on purpose, one guard at a time, and requires the named test
+to go red. The arms run side by side, <code>SABOTAGE_JOBS</code> at a
+time (default: the cores the process may use, at most 8), each in a
+directory of its own with its own range of test ports, and print in the
+order of the table; <code>SABOTAGE_JOBS=1</code> runs them one after the
+other. <code>SABOTAGE_KIND=&lt;kind&gt;</code> and
+<code>SABOTAGE_ONLY=&lt;words&gt;</code> run some of them.</p>
+<h2 id="the-last-verb-is-a-suspect">The last verb is a suspect</h2>
+<p>A plugin that aborts in a callback dies after it answered
+<code>resp 0</code>, so the verb that killed it is in the ledger and the
+respawn would play it again until the storm bound ends it. For
+<code>suspect_window_ms</code> after a reply (a setting, above: the test
+plugins die 30 ms after it, and the daemon sees the death 40 to 100 ms
+later) the last verb the ledger kept, of the instances of a worker, is a
+suspect. A worker that dies inside the window, of a crash or an exit and
+not of a SIGKILL or SIGTERM from outside, has that verb taken out of the
+ledger: the value it replaced comes back, or the parameter goes to the
+plugin's own, and the event
+<code>instance_verb_dropped &lt;instance&gt; suspect:&lt;ms&gt; &lt;command&gt;</code>
+names it, <code>&lt;ms&gt;</code> being the age of the reply when the
+death was seen. The instance that sent it is blamed like the one whose
+command was in flight: its crash is counted, and in a pool it is
+quarantined and leaves the pool alone. A death outside the window
+replays everything, as before.</p>
+<h2 id="moving-a-data-table-to-its-owner-domain">Moving a data table to
+its owner domain</h2>
+<p>The history keys (V18) and the two format tables (V19) took the same
+steps, in one commit each, no copy of the old place left:</p>
+<ol type="1">
+<li>The item moves to
+<code>contract.d/&lt;owner&gt;/&lt;name&gt;/&lt;name&gt;.json</code>,
+the domain named by the item's prefix
+(<code>PLUGIN_HOSTD_CLAP_MAP</code> is in
+<code>plugin-hostd/clap</code>): a header (<code>$id</code>
+<code>https://openmixer.org/contract/&lt;owner&gt;/&lt;name&gt;</code>,
+<code>info.version</code>, <code>x-owner</code>,
+<code>x-stability</code>) over the item, its old <code>kind</code> as
+<code>x-kind</code> (<code>words</code>, or <code>sheet</code> for a
+table whose <code>x-value</code> is the old value verbatim), its
+<code>doc</code> as <code>description</code>, <code>since</code> as
+<code>x-since</code>, and <code>x-file</code> the data path it came
+from. <code>git rm</code> the data file;
+<code>omx-contract validate --installed</code> and
+<code>fmt --check</code> over the staged domain must stay green.</li>
+<li>Install it: add the domain to <code>VOCABULARY_DOMAINS</code> (its
+words render the vocabulary header, which must stay byte identical) or,
+for a table nothing renders, to <code>FORMAT_DOMAINS</code>;
+<code>install_vocabulary_domains</code> installs both.</li>
+<li>Move every reader in the same commit: <code>git grep</code> the old
+path and the item name over <code>src</code>, <code>tests</code>,
+<code>docs</code>, <code>doc</code>, <code>packaging</code>,
+<code>debian</code> and <code>.github</code>; the tests reach the new
+file through one helper (<code>tests/format_tables.py</code>,
+<code>tests/domain_render.py</code>), never a path of their own. The
+spec, <code>debian/control</code> and the package-list checks of
+<code>ci.yml</code> name the new install path, and the spec and
+<code>debian/changelog</code> carry a line under the release.</li>
+<li>A call-level test holds it: the content equals the old file's (its
+sha256, frozen at the commit before), the install lands at the domain
+path and nowhere under the old one, the old file is gone, and the reader
+refuses the old shape (<code>tests/history_domain.py</code>,
+<code>tests/format_domains.py</code>). Break the new document in a
+scratch copy and see the test red.</li>
+<li>Prove the consumer on a copy of the stage box: the repo that reads
+it runs its own target against your installed domains.</li>
+</ol>
+</body>
+</html>

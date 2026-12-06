@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>plugin-hostd-probe.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PLUGIN-HOSTD-PROBE</h1>
+<p class="date">December 2026</p>
+</header>
+<h1>NAME</h1>
+<p>plugin-hostd-probe - run a plugin prober under limits and write what
+happened</p>
+<h1>SYNOPSIS</h1>
+<p><strong>plugin-hostd-probe run</strong> [<em>options</em>]
+<em>plugin.clap</em> [<em>clap id</em>]<br />
+<strong>plugin-hostd-probe run</strong> [<em>options</em>]
+<strong>lv2:</strong><em>uri</em><br />
+<strong>plugin-hostd-probe describe</strong> [<em>options</em>]
+<strong>clap:</strong><em>path</em><strong>#</strong><em>id</em> |
+<strong>lv2:</strong><em>uri</em><br />
+<strong>plugin-hostd-probe panel</strong> [<em>options</em>]
+<strong>clap:</strong><em>path</em><strong>#</strong><em>id</em> |
+<strong>lv2:</strong><em>uri</em></p>
+<h1>DESCRIPTION</h1>
+<p><strong>plugin-hostd-probe</strong> starts a program that loads a
+plugin (clap-qualify for a CLAP, plugin-qualify's lv2_measure for an LV2
+named <strong>lv2:</strong><em>uri</em><strong>,</strong> the pin pass
+and then the measurement at the highest rate; both run under
+plugin-qualify's interposer, rt_interpose.so beside the child) in its
+own process group, with the portable limits applied before the exec, and
+writes the facts of the run as a JSON document: the steps the child
+reached, how each ended and the limits that were applied. It gives no
+verdict. The runner never loads plugin code itself. On the deadline, on
+a cancel or when the child is done it kills the whole process tree,
+including a process the plugin started and orphaned.</p>
+<p>A bare <strong>--child</strong> is found as execvp finds it; name the
+child by path when PATH is unset or holds a directory of its name. The
+measured child gets the interposer and nothing else: an LD_PRELOAD the
+runner was started with is dropped for the measurement, named in
+run.tools.droppedPreload and in the rt-safety step, and put back in the
+runner's environment after the child.</p>
+<p>The measured child runs as the host runs the plugin: SCHED_FIFO at
+the highest priority the runner may give it, and with its memory locked.
+The runner chooses the priority before any child: all of SCHED_FIFO with
+CAP_SYS_NICE, else the RLIMIT_RTPRIO hard limit it was started with,
+else none (rtkit is not asked). The measured child takes it last before
+its exec, so every thread the prober starts inherits it; the runner and
+the pin pass of an LV2 plugin stay SCHED_OTHER. The sandbox bounds
+instead of forbidding: RLIMIT_RTPRIO is the granted priority (0 without
+one) and RLIMIT_RTTIME the wall budget, past which the kernel kills a
+real-time thread that never blocks. The memory is locked by the lock
+preload, <em>&lt;libexecdir&gt;/plugin-hostd/probe-lock.so</em>,
+preloaded beside the interposer: mlockall of every current and future
+page, within the RLIMIT_MEMLOCK hard limit, and only when that covers
+the memory limit. The document says what the kernel reported for the
+child after the exec in <strong>run.realtime</strong> (class, priority,
+the priority requested, who granted it, and why none), never what was
+asked for, and whether the lock held in <strong>run.memoryLock</strong>.
+A measurement without real time is still a valid one, and says why. A
+service that runs the probe grants it with <strong>LimitRTPRIO=</strong>
+and <strong>LimitMEMLOCK=</strong> (or
+<strong>AmbientCapabilities=CAP_SYS_NICE</strong>), and without
+<strong>RestrictRealtime=</strong>.</p>
+<p><strong>--protocol</strong><em> file</em> measures under the standard
+protocol, <em>/usr/share/plugin-hostd/probe-protocol.json</em>: its
+grid's rates and its block count replace the runner's defaults, so
+<strong>--rates</strong> and <strong>--blocks</strong> beside it are
+refused, and <strong>--quantum</strong> must be one of its grid's
+quanta. A document of another name or version is refused, exit 2, with
+no output. The grid is omx-dsp's ORACLE_FLOOR_RATES with omx-contract's
+STANDARD_QUANTA, written in when plugin-hostd is built.</p>
+<p>The document follows <em>plugin-hostd/probe-output.schema.json</em>.
+Nothing a plugin prints can enter it.</p>
+<h1>DESCRIBE</h1>
+<p><strong>describe</strong> writes what a plugin states about itself as
+a scanned descriptor (omx-contract's descriptors), on standard output.
+It runs omx-clap-scan --fields on the plugin, under the same limits and
+in a process group of its own, and reads each field of the dump through
+the format's table, which plugin-hostd-devel installs in omx-contract's
+contract directory (the domains plugin-hostd/clap and plugin-hostd/lv2,
+plugin-hostd/&lt;format&gt;/&lt;format&gt;.json): each field becomes a
+descriptor word, goes verbatim into the descriptor's extensions, or is
+dropped by the decision the table names. A field the table has no row
+for is refused. Its options:</p>
+<dl>
+<dt><strong>--table</strong><em> file</em></dt>
+<dd>
+<p>The format's table, in place of the installed one.</p>
+</dd>
+<dt><strong>--fields-from</strong><em> file</em></dt>
+<dd>
+<p>A recorded dump, in place of running omx-clap-scan.</p>
+</dd>
+<dt><strong>--child</strong><em> program</em></dt>
+<dd>
+<p>The program that writes the dump. Default omx-clap-scan.</p>
+</dd>
+<dt><strong>--log</strong><em> file</em><strong>, <strong>--wall-s
+</strong></strong><em>n</em></dt>
+<dd>
+<p>The child's standard error, and its wall clock in seconds (default
+60).</p>
+</dd>
+<dt><strong>--pages</strong></dt>
+<dd>
+<p>Write the pages of the descriptor's controls in place of the
+descriptor: each control of one group, in declared order, cut into pages
+of 8 (plugin-hostd's docs/formats.md#the-pages-describe-pages-writes),
+the controls that state no group of their own one further group. The
+same options and exit codes as without it.</p>
+</dd>
+</dl>
+<p>It exits 0 with a descriptor, 2 with none (usage, a table it cannot
+read, a dump it refuses, named on standard error), and 3 when the child
+made no dump.</p>
+<h1>PANEL</h1>
+<p><strong>panel</strong> writes the panel a CLAP plugin publishes
+(org.openmixer.panel-description/1) on standard output, as the document
+<strong>{"plugin": {"format", id }, panel : ...}</strong> of
+plugin-hostd's docs/panel.md. It runs omx-clap-scan --json on the
+plugin's file, under the same limits, and copies the
+<strong>panel</strong> object the scan prints for the plugin's id byte
+for byte: null for a plugin that serves no description, a table the scan
+refused for its count as the scan wrote it. An LV2 plugin's panel is
+null and nothing is run. Its options are <strong>--child</strong>,
+<strong>--log</strong> and <strong>--wall-s</strong> as for
+<strong>describe</strong>, and <strong>--json-from</strong><em>
+file</em><strong>,</strong> a recorded scan in place of running
+omx-clap-scan. It exits 0 with the document; 2 with none (usage, a scan
+that is no JSON, lists no such plugin or states no panel for it, as a
+scanner before omx-clap-scan 0.20.0 does), named on standard error; and
+3 when the child made no scan.</p>
+<h1>OPTIONS</h1>
+<dl>
+<dt><strong>--child</strong><em> program</em></dt>
+<dd>
+<p>The program that loads the plugin. Default clap-qualify, and
+/usr/libexec/plugin-qualify/lv2_measure for an LV2.</p>
+</dd>
+<dt><strong>--rates</strong><em> R,R,...</em></dt>
+<dd>
+<p>Sample rates to run at. Default: omx-dsp's ORACLE_FLOOR_RATES, the
+rates every kernel oracle runs at, as the runner's usage prints
+them.</p>
+</dd>
+<dt><strong>--quantum</strong><em> n</em></dt>
+<dd>
+<p>Block size in frames. Default 512.</p>
+</dd>
+<dt><strong>--blocks</strong><em> n</em></dt>
+<dd>
+<p>Blocks to process per rate.</p>
+</dd>
+<dt><strong>--offer</strong><em> EXT,...</em></dt>
+<dd>
+<p>Host extensions to offer on top of the child's own.</p>
+</dd>
+<dt><strong>--probe-notes</strong><em> n</em></dt>
+<dd>
+<p>The notes a CLAP instrument that declares no voice capacity is timed
+holding. Passed to clap-qualify; without it such an instrument has no
+cost.</p>
+</dd>
+<dt><strong>--hold</strong><em> n</em></dt>
+<dd>
+<p>The notes a CLAP instrument is timed holding, whatever voice capacity
+it declares. Passed to clap-qualify.</p>
+</dd>
+<dt><strong>--out</strong><em> file</em></dt>
+<dd>
+<p>Where to write the document, atomically. Default standard output.</p>
+</dd>
+<dt><strong>--log</strong><em> file</em></dt>
+<dd>
+<p>Where to write the child's standard error. Default discarded.</p>
+</dd>
+<dt><strong>--reason</strong><em> why</em></dt>
+<dd>
+<p>One of add, rescan, binary-changed, on-request, auto-measure,
+reference, ci.</p>
+</dd>
+<dt><strong>--wall-s</strong><em> n</em><strong>, <strong>--cpu-s
+</strong></strong><em>n</em><strong>, <strong>--data-bytes
+</strong></strong><em>n</em><strong>, <strong>--files
+</strong></strong><em>n</em><strong>, <strong>--file-bytes
+</strong></strong><em>n</em><strong>, <strong>--grace-ms
+</strong></strong><em>n</em></dt>
+<dd>
+<p>The limits: wall clock and CPU seconds, data segment size, open
+files, file size, and the grace between the terminate and the kill.</p>
+</dd>
+<dt><strong>--cpus</strong><em> list</em></dt>
+<dd>
+<p>Pin the child to these cpus, for example "0-3,8".</p>
+</dd>
+<dt><strong>--require</strong><em> limit</em></dt>
+<dd>
+<p>Refuse to run unless the limit is applied. May be repeated. A limit
+that is asked for and not applied by this version is listed in the
+document, never skipped in silence.</p>
+</dd>
+<dt><strong>--lock-preload</strong><em> file</em></dt>
+<dd>
+<p>The library that locks the measured child's memory. Default
+&lt;libexecdir&gt;/plugin-hostd/probe-lock.so, as the build was given
+PREFIX (/usr/libexec in the packages); the usage names it.</p>
+</dd>
+<dt><strong>--list-limits</strong></dt>
+<dd>
+<p>Print the limits a run would apply on this machine, one per line
+(name, mechanism, value), the ones not applied, the real-time grant and
+whether the memory would be locked, and exit; no plugin is named and no
+child is started.</p>
+</dd>
+</dl>
+<h1>EXIT STATUS</h1>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>A document was written, the run is complete and every step ended ok
+or was not attempted.</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>A document was written and some step ended otherwise.</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>No document: usage, a required limit unavailable, or the output not
+writable.</p>
+</dd>
+<dt><strong>3</strong></dt>
+<dd>
+<p>No such plugin.</p>
+</dd>
+</dl>
+<h1>SEE ALSO</h1>
+<p><strong>plugin-hostd</strong>(1)</p>
+</body>
+</html>

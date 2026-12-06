@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>threat-model</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Pau Aliagas -->
+
+<h1 id="threat-model">Threat model</h1>
+<h2 id="what-it-is-and-where-it-runs">What it is and where it runs</h2>
+<p>plugin-hostd is a supervisor. It speaks mod-host's line protocol on a
+TCP command port (default 5555) and a feedback port (the command port
+plus one), and runs every plugin in a worker process it starts:
+<code>omx-clap-host</code> for CLAP and, by default, LV2, or
+<code>mod-host</code> when <code>lv2_worker mod-host</code> is set. The
+daemon itself never <code>dlopen</code>s plugin code; audio and MIDI
+never pass through it, every worker is a JACK client
+(<code>README.md</code>, <code>doc/plugin-hostd.1</code>).</p>
+<ul>
+<li>Sockets: IPv4 TCP, both ports bound to <code>bind_address</code>,
+default <code>127.0.0.1</code> (<code>src/main.c</code>,
+<code>src/relay.c</code>, <code>src/conf.c</code>). One controller is
+served at a time. Workers listen on ephemeral ports on
+<code>127.0.0.1</code> (<code>proc_spawn</code> in
+<code>src/proc.c</code>).</li>
+<li>User: whatever user starts it. This tree ships no systemd unit and
+creates no service user (<code>packaging/</code>, <code>debian/</code>);
+a run as root is possible and changes the default directories to
+<code>/var/lib/omx/...</code>.</li>
+<li>Threads: the command loop, the relay thread
+(<code>src/relay.c</code>) and the writer thread
+(<code>src/writer.c</code>). The daemon sets no real-time priority; it
+only sets CPU affinity (<code>src/supervisor.c</code>,
+<code>src/proc.c</code>). A worker's audio thread gets its priority from
+the JACK client library.</li>
+<li>Isolation: one process per plugin, per pool or per chain, so a crash
+takes down its worker only. Workers run as the daemon's user with its
+environment, with <code>PR_SET_PDEATHSIG</code>. Before the exec
+(<code>proc_confine</code> in <code>src/proc.c</code>) each worker, the
+descriptor scan (<code>plugin-hostd-probe describe|panel</code>, a child
+of its own, <code>src/descriptors.c</code>), and each program of the
+descriptions store's ask (<code>plugin-qualify-sync --plugin</code>,
+<code>omx-panel describe --store</code>, the LV2 generators with
+<code>--only</code>: children of their own at nice 19,
+<code>SCHED_IDLE</code> and the idle I/O class,
+<code>src/descriptions.c</code>), gets <code>PR_SET_NO_NEW_PRIVS</code>,
+a stdin of <code>/dev/null</code>, closes every descriptor past 0, 1 and
+2 (so no plugin holds the command socket, a controller's, another
+worker's or the daemon's own stdin), and a seccomp filter that answers
+<code>EPERM</code> to <code>ptrace</code>,
+<code>process_vm_readv</code>/<code>writev</code>, <code>mount</code>,
+<code>umount2</code>, <code>pivot_root</code>, <code>kexec_*</code>,
+module loading, <code>reboot</code>,
+<code>swapon</code>/<code>swapoff</code>, <code>acct</code>,
+<code>open_by_handle_at</code>, <code>bpf</code>,
+<code>userfaultfd</code>, <code>iopl</code>/<code>ioperm</code>, and to
+any system call of another architecture. None of it touches scheduling,
+memory locking or the audio path. There is no namespace, cgroup or
+rlimit around a worker. Only <code>plugin-hostd-probe run</code> bounds
+its measured child (rlimits, memory cgroup, no new privileges,
+capabilities dropped; <code>src/probe.c</code>,
+<code>src/probe_cgroup.c</code>, <code>docs/guide.md</code>).</li>
+</ul>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Who can write it</th>
+<th>Trusted?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Commands on the command port (<code>add</code>,
+<code>pin_set</code>, <code>pin_accept</code>, <code>pin_clear</code>,
+<code>worker_env</code>, <code>preset_load/save</code>, ...)</td>
+<td>any process that can reach the port: local users by default, any
+host once <code>bind_address</code> is widened</td>
+<td>untrusted, not authenticated</td>
+</tr>
+<tr class="even">
+<td>Worker feedback lines (relayed to the controller)</td>
+<td>the worker, which runs plugin code</td>
+<td>untrusted</td>
+</tr>
+<tr class="odd">
+<td>Plugin binaries (<code>.clap</code>, LV2 <code>.so</code>)</td>
+<td>plugin author, packager, any user who can write the path named in
+<code>add</code></td>
+<td>untrusted code; run in a worker, never in the daemon</td>
+</tr>
+<tr class="even">
+<td>LV2 <code>manifest.ttl</code> and the files it names</td>
+<td>plugin author / packager</td>
+<td>untrusted; read by the daemon to collect pinned files</td>
+</tr>
+<tr class="odd">
+<td>Descriptor and panel JSON from <code>plugin-hostd-probe</code>
+stdout</td>
+<td>produced by scanning the plugin</td>
+<td>partly plugin-derived; parsed by the daemon with cJSON</td>
+</tr>
+<tr class="even">
+<td>Preset files (<code>org.openmixer.preset</code>) named by
+<code>preset_load</code> / <code>preset_show</code></td>
+<td>whoever can write the path the controller names</td>
+<td>untrusted; passed to the worker</td>
+</tr>
+<tr class="odd">
+<td>Settings file (<code>-c</code>, <code>$PLUGIN_HOSTD_CONF</code>,
+<code>~/.config/plugin-hostd.conf</code>)</td>
+<td>local user</td>
+<td>trusted: <code>mod_host</code>, <code>clap_host</code> and
+<code>probe</code> name programs the daemon executes</td>
+</tr>
+<tr class="even">
+<td>The descriptions store (<code>panel.sqlite</code>: the base, the
+system layer, the user layer)</td>
+<td>omx-panel's writers, a person's edits</td>
+<td>read through <code>libomx-panel-store</code>, opened read-only; its
+groups name ports by symbol, and a symbol no port has is ignored</td>
+</tr>
+<tr class="odd">
+<td><code>PATH</code></td>
+<td>the daemon's environment</td>
+<td>trusted: the ask runs <code>plugin-qualify-sync</code>,
+<code>omx-panel</code> and the LV2 generators found on it</td>
+</tr>
+<tr class="even">
+<td>Pin store, <code>&lt;pin_store&gt;.accepted</code>, history
+file</td>
+<td>local user (and the daemon)</td>
+<td>trusted</td>
+</tr>
+<tr class="odd">
+<td><code>pins_dir</code>
+(<code>/usr/share/plugin-hostd/pins.d/*.pins</code>)</td>
+<td>packager</td>
+<td>trusted as it is</td>
+</tr>
+<tr class="even">
+<td>Qualification store (read through libplugin-qualification-db, the
+system store as root, else the user's)</td>
+<td>plugin-qualify, local user</td>
+<td>trusted; opened read-only by the library, which refuses a store of
+another schema</td>
+</tr>
+<tr class="odd">
+<td>Environment: <code>PATH</code>, <code>HOME</code>,
+<code>XDG_*</code>, <code>LV2_PATH</code>, <code>CLAP_PATH</code>,
+<code>OMX_DESCRIPTOR_DIR</code>,
+<code>DISPLAY</code>/<code>WAYLAND_DISPLAY</code></td>
+<td>local user</td>
+<td>trusted; inherited by every worker</td>
+</tr>
+<tr class="even">
+<td>Audio and MIDI</td>
+<td>any JACK client</td>
+<td>never read by the daemon; reach the plugin inside its worker</td>
+</tr>
+</tbody>
+</table>
+<p>A loaded plugin is arbitrary code running as the daemon's user inside
+its worker. The code assumes nothing about it beyond what a pin says:
+with <code>require_pins 1</code> (the default) the bytes it loads are
+the bytes that were hashed, and with a <code>verdict=in-process</code>
+pin it may share a worker. A pin records which files were checked; it
+does not make a plugin safe, and under <code>pin_mode first-use</code>
+(the default) the first <code>add</code> of a plugin inside the declared
+search path records its pin without any qualification.</p>
+<h2 id="trust-boundary">Trust boundary</h2>
+<p>The boundary is the command port. Whoever can connect to it can load
+a plugin from any path, set, accept and clear pins
+(<code>pin_set</code>, <code>pin_accept</code>, <code>pin_clear</code>),
+and so run code as the daemon's user; there is no authentication, so the
+default loopback bind is the only access control. Plugins, their bundles
+and what workers write back are on the far side of the boundary. The
+settings file, the pin store and the environment are on the near side:
+they belong to the user the daemon runs as.</p>
+<h2 id="what-the-code-assumes-and-enforces">What the code assumes and
+enforces</h2>
+<ul>
+<li>Command lines: at most <code>line_max</code>, 4096 bytes, the
+protocol socket's buffer (<code>SOCKET_MSG_BUFFER_SIZE</code> in
+<code>src/main.c</code>); words bounded by
+<code>PHD_LINE_WORDS_MAX</code> (<code>src/verbs.c</code>). A verb
+parsed by the daemon is checked against its declared arity; anything
+else is refused with <code>-902</code> or passed to the worker to
+refuse. Tagged (<code>@</code>) lines never reach a worker. The reply
+queue is capped (<code>OUTBOX_MAX</code> 256,
+<code>src/verbs.c</code>).</li>
+<li>Sessions: extensions granted by <code>hello</code> and monitors are
+reset when a controller disconnects (<code>session_reset</code> in
+<code>src/session.c</code>, <code>src/main.c</code>).</li>
+<li>Worker feedback: a line longer than 1 MiB (<code>LINE_LIMIT</code>,
+<code>src/relay.c</code>) is dropped and its buffer stays bounded.</li>
+<li>Pins (<code>src/pins.c</code>): <code>pins_check</code> runs before
+any worker sees an <code>add</code>. Every file the format names must be
+held by the pin, and each pinned file is opened once, checked to be a
+regular file, and hashed on that descriptor (<code>hash_file</code>;
+plugin-db's digest: elf-load/1, the loaded segments, of an ELF file,
+file/1 of every other). What the elf-load/1 digest leaves out (section
+headers, sections that are not loaded, the build id) is never mapped, so
+the code a worker runs is all hashed; a pin of before (file/1 of an ELF
+file) holds only for the very file it was taken of. Missing pin:
+<code>-508</code>; changed, missing or unheld file: <code>-509</code>;
+<code>verdict=refused</code>: <code>-516</code> unless the user's
+<code>pin_accept</code>. Pin paths are relative, without <code>..</code>
+or empty components, and percent-escaped (<code>path_valid</code>,
+<code>full_path</code>). A <code>pin_set</code> line that does not fit
+<code>line_max</code> is refused. The device, inode, size and change
+time of each hashed descriptor are kept; once the worker answers the
+<code>add</code> (and each replayed <code>add</code>), every pinned path
+must still be that file, unchanged, and the worker's
+<code>/proc/&lt;pid&gt;/maps</code> must map the plugin's binary as that
+very inode (<code>pins_loaded</code>). Otherwise the add answers
+<code>-509</code>, a <code>pin_changed</code> event is sent, and the
+worker, which ran what it loaded, is stopped; any other instance it held
+is replayed in a new one.</li>
+<li>First use (<code>record</code> in <code>src/pins.c</code>): a pin is
+learned only for files whose path as listed (<code>..</code> taken by
+its text, the file's own symbolic links not followed) is inside a
+directory of the format's declared search path (<code>clap_path</code>,
+or <code>lv2_path</code> with <code>lv2_extra</code>); anything else, a
+link placed outside the search path that points into it included, stays
+unpinned and its <code>add</code> answers <code>-508</code> before any
+worker sees it. Whoever can write into a declared directory still gets a
+first-use pin for what they put there, a link out of it included: the
+pin holds the digest of the file the link resolves to, the log names
+both paths, and a later change of that file is refused
+(<code>-509</code>).</li>
+<li>LV2 manifests (<code>src/lv2.c</code>): read only when a regular
+file of at most 4 MiB (<code>MANIFEST_MAX</code>); a name that climbs
+out of the bundle or is absolute is never matched by a pin; a manifest
+using <code>@base</code> is refused with <code>-509</code>.</li>
+<li>Pinned LV2 plugins get a worker of their own whose LV2 world is
+narrowed to the plugin's bundle (<code>src/lv2.c</code>,
+<code>src/supervisor.c</code>); this limits what the worker loads, not
+what the plugin can do.</li>
+<li>Settings: values longer than their field are refused;
+<code>bind_address</code> must parse as IPv4 (<code>src/conf.c</code>).
+<code>descriptor_dir</code> is created mode 0700 and an unwritable one
+stops the daemon (<code>-528</code>). Descriptor temp files are created
+<code>O_EXCL</code> mode 0600 (<code>src/descriptors.c</code>); the
+history file is mode 0600.</li>
+<li>Windows: <code>show_external_ui</code> is refused with
+<code>-902</code> when the daemon has neither
+<code>WAYLAND_DISPLAY</code> nor <code>DISPLAY</code>.</li>
+</ul>
+<p>Not enforced:</p>
+<ul>
+<li>The worker opens the pinned files again, by path, after the daemon
+hashed them, and the check of what it loaded runs after its
+<code>add</code>: a swapped binary's load-time code (constructors, the
+CLAP entry's <code>init</code>) has already run in that worker by the
+time the worker is stopped. Loading from the descriptor the daemon
+hashed would close this, and needs the workers (omx-clap-host, mod-host)
+to take one. A swap inside a directory above the pin's root that is
+restored before the check is caught for the binary (by the mapping) but
+not for a file the worker reads without mapping it.</li>
+<li><code>state_root</code> defaults to <code>$XDG_RUNTIME_DIR</code>,
+else <code>/tmp</code>. The daemon <code>mkdir</code>s
+<code>plugin-hostd/&lt;pid&gt;</code> there mode 0755 without checking
+the result or the owner, and writes worker and scan logs with
+<code>O_TRUNC</code> and no <code>O_NOFOLLOW</code>
+(<code>proc_spawn</code> in <code>src/proc.c</code>,
+<code>src/supervisor.c</code>, <code>src/descriptors.c</code>).</li>
+<li>The probe's stdout is read into memory without a size cap before
+parsing (<code>src/descriptors.c</code>).</li>
+<li>Worker ports on <code>127.0.0.1</code> accept any local process;
+only the daemon is meant to connect.</li>
+<li>A worker still sees the daemon user's whole file system and network,
+and the filter is a denylist. Next steps that would need a measurement
+on each machine class before they ship: a mount namespace with the
+plugin paths and the JACK socket only, an allowlist filter, and an
+rlimit or cgroup on memory.</li>
+<li>With <code>require_pins 0</code> no file is checked at all.</li>
+</ul>
+<h2 id="fuzz-coverage">Fuzz coverage</h2>
+<p>The harnesses are described in <code>fuzz/README.md</code> and run in
+CI on every push and pull request
+(<code>.github/workflows/fuzz.yml</code>), under ASan and UBSan.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Untrusted input</th>
+<th>Harness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Commands on the command port</td>
+<td><code>fuzz/fuzz_command.c</code>: <code>verbs_receive</code> and the
+dispatcher in <code>src/verbs.c</code>, the pin line grammar in
+<code>src/pin_words.c</code></td>
+</tr>
+<tr class="even">
+<td>Worker feedback lines</td>
+<td><code>fuzz/fuzz_reply.c</code>: the feedback reader of
+<code>src/relay.c</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>fuzz_command</code> replaces everything below the dispatcher
+with <code>fuzz/recorder.c</code>, so the supervisor, the pin checks and
+the format code are not driven by it.</p>
+<p>Gaps (no fuzz target):</p>
+<ul>
+<li>LV2 Turtle reading in <code>src/lv2.c</code> (the hand-written
+scanner behind the pin's file list and the world narrowing).</li>
+<li>Pin file and pin store parsing beyond the <code>pin_set</code>
+grammar (<code>file_read</code>, <code>line_read</code> in
+<code>src/pins.c</code>).</li>
+<li>Descriptor and panel JSON from the probe
+(<code>src/descriptors.c</code>, <code>src/describe.c</code>) and
+qualification records (<code>src/qualcost.c</code>); these are parsed by
+cJSON, itself not fuzzed here.</li>
+<li>Preset files: no reader for them was found under <code>src/</code>;
+the path is passed to the worker, and their checks live there.</li>
+<li>CLAP descriptors are read by the worker and the scanner, not by the
+daemon; this tree does not fuzz them.</li>
+<li>The settings file (<code>src/conf.c</code>) and the history file
+(<code>src/history.c</code>).</li>
+</ul>
+<h2 id="reporting">Reporting</h2>
+<p>Report a vulnerability privately through GitHub: the repository's
+Security tab, "Report a vulnerability". The policy is the organisation's
+<code>SECURITY.md</code>.</p>
+</body>
+</html>
