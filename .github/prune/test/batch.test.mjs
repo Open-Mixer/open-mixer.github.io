@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The scheduled prune (#35): a small batch of packages per run, oldest first, and the newest builds never deleted.
 import { test } from 'node:test';
+import { scratch } from './scratch.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,7 @@ const primary = [
   ...['1', '2'].map((v, i) => rpm('kept', v, 5001 + i)),
 ].join('\n');
 
-function tree(dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-'))) {
+function tree(dir = scratch('batch-')) {
   const rd = path.join(dir, 'rpm/fedora/45/noarch/repodata');
   fs.mkdirSync(rd, { recursive: true });
   fs.writeFileSync(path.join(rd, 'repomd.xml'), '<repomd><data type="primary"><location href="repodata/primary.xml"/></data></repomd>');
@@ -111,7 +111,7 @@ test('newestDeleted: a duplicate file of a kept build may go, the last file of i
 
 test('cli: a batch package held by a staying dependent does not count; the next oldest joins', () => {
   const app = (v, t) => rpm('app', v, t).replace('<format>', `<format><rpm:requires><rpm:entry name="lib" flags="EQ" epoch="0" ver="${v}" rel="1.fc45"/></rpm:requires>`);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-held-'));
+  const dir = scratch('batch-held-');
   const rd = path.join(dir, 'rpm/fedora/45/noarch/repodata');
   fs.mkdirSync(rd, { recursive: true });
   fs.writeFileSync(path.join(rd, 'repomd.xml'), '<repomd><data type="primary"><location href="repodata/primary.xml"/></data></repomd>');
