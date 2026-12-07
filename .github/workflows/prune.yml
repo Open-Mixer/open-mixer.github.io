@@ -104,7 +104,7 @@ concurrency:
 jobs:
   plan:
     name: Plan
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     outputs:
       sha: ${{ steps.plan.outputs.sha }}
@@ -222,7 +222,7 @@ jobs:
     # format the plan has no cell of
     needs: [plan, verify-dnf, verify-apt]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     container:
       image: fedora:45
@@ -334,7 +334,7 @@ jobs:
     # the push: after the rpm half, and only on the checks the rpm half needed too (#40)
     needs: [plan, rpm, verify-dnf, verify-apt]
     if: ${{ needs.rpm.result == 'success' && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.apply == 'true' && github.ref == 'refs/heads/main' && (needs.verify-dnf.result == 'success' || (needs.verify-dnf.result == 'skipped' && needs.plan.outputs.rpm-count == '0')) && (needs.verify-apt.result == 'success' || (needs.verify-apt.result == 'skipped' && needs.plan.outputs.deb-count == '0')) }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     container:
       image: debian:bookworm
@@ -490,7 +490,7 @@ jobs:
     # the plan's check, before any push (#40): it changes nothing, so a dry run is checked too
     needs: [plan]
     if: needs.plan.outputs.rpm-count != '0'
-    runs-on: ${{ matrix.cell.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.cell.arch == 'aarch64' && 'ubuntu-24.04-arm' || github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
       image: ${{ matrix.cell.image }}
@@ -581,7 +581,7 @@ jobs:
     name: Kept DEBs install (${{ matrix.cell.suite }} ${{ matrix.cell.arch }})
     needs: [plan]
     if: needs.plan.outputs.deb-count != '0'
-    runs-on: ${{ matrix.cell.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.cell.arch == 'arm64' && 'ubuntu-24.04-arm' || github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     container:
       image: ${{ matrix.cell.image }}
