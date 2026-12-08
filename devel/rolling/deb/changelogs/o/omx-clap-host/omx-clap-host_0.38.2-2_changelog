@@ -1,0 +1,40 @@
+omx-clap-host (0.38.2-2) unstable; urgency=medium
+
+  * tests: include omx_contract.h, which carries the limits
+    omx_contract_limits.h held until omx-contract 0.26
+  * ump tests: the tests package lists its UMP fixtures, and the
+    note-port-back arm matches note_port_register
+  * ump_seq_send -f <scenario>: the virtual MIDI 2.0 device plays a scenario
+    file of packets
+  * omx-clap-host, --ump-input=alsa: a chain's member hears its head's
+    packets, as it hears its head's midi_in (#300)
+  * UMP input: every public macro and omx_clap_mpe_in documented, no version
+    floor on alsa, no always-false port test
+  * The relaxed stage bench copies fault_trap.h with the other headers (#319)
+  * Fuzz seed corpus: the omx-fault fixtures, as gen-corpus writes them (#319)
+  * The trap-linked macro carries its doc comment, in both branches (#319)
+  * CHANGELOG: the fault trap and omx-fault.lv2 (#319)
+  * The in-process stage's fault trap, confined to the instance's own guard
+    region (#319)
+  * omx-fault.lv2: its header names the trap it controls, not a path outside
+    this tree (#319)
+  * omx-fault.lv2: a -20 dB stereo pad whose run() faults on demand (#319)
+  * fuzz: the seed corpus regenerated from the property fixture's new TTL
+  * patch_get answers the value the plugin holds, asked of it
+    (plugin-hostd#396)
+  * omx-clap-host: an instrument heading a chain hears its own input ports
+    (#310)
+  * tests: an instrument heading a chain hears what reaches its declared
+    input (#310)
+  * lv2-compatibility: Dexed's patch is proven on the build Zynthian's recipe
+    makes
+  * lv2-compatibility: two plugins that fail in every host, Dexed and Gx Tape
+    Stereo
+  * tests: ump_log_check.py skips the unmappable counts on "-"; JACK2_LIBDIR
+    is links to jack2's two libraries
+  * omx-clap-host: MIDI 2.0 input from the ALSA sequencer or PipeWire's JACK
+    UMP port (plugin-hostd#363)
+  * note input: MIDI 2.0 UMP through the one translation layer
+    (plugin-hostd#363)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Tue, 08 Dec 2026 18:30:43 +0000
