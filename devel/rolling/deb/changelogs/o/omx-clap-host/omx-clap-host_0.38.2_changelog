@@ -1,0 +1,37 @@
+omx-clap-host (0.38.2) unstable; urgency=medium
+
+  * tests: the width and note-port arms break the guards the instrument head
+    left (#300)
+  * release: omx-clap-core 0.38.2 (0.38.1 to 0.38.2), a patch
+  * bench: the Pi chain bench speaks through the protocol's own client (#300)
+  * bench: sfizz and Pianoteq in one chain on the Zynthian Pi (#300)
+  * omx-clap-host: an instrument with a declared audio input is a chain
+    source too (#300)
+  * lv2: an lv2:InstrumentPlugin has the CLAP feature instrument (#300)
+  * omx-clap-host: an instrument heads a chain, and the chain's notes reach
+    every instrument in it (#300)
+  * chain: a source's output is summed with what reaches it, a layer (#300)
+  * chain: a member of no main input is a source, and may head a chain (#300)
+  * --capabilities says how many members a chain holds, chain_members=64
+  * lv2: an instance's worker thread sleeps until a request is scheduled, no
+    1 ms poll
+  * ci: the field-dump checks read omx-contract at v0.25.0; release 0.38.1
+  * release: omx-clap-core 0.38.0 (0.37.0 to 0.38.0), a minor
+  * param queue: a modulation or a gesture is a record of its own kind, no
+    tag array (#287)
+  * effects: find a parameter by its contract symbol through
+    omx_clap_host_param_by_symbol, not the instance's rows (#285)
+  * param contract: an instance keeps each symbol at its own length (#285)
+  * hosted_stage: the output clamp only reads a leg already inside its
+    ceiling (#283)
+  * clap_stage: the ring helpers before the bypass delay's own doc comment,
+    which they had taken (#279)
+  * clap_stage: document the ring's read helper for the public header docs
+    (#279)
+  * clap_stage: the bypass dry-path delay copies blocks, not samples (#279)
+  * docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+    trixie (amd64, arm64)
+  * thread pool: measured again on the Pi with v0.36.0, the old method under
+    the old governor and ten minutes a cell at 256 frames
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Thu, 03 Dec 2026 17:04:51 +0000
