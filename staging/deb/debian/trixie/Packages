@@ -66,6 +66,74 @@ Description: one shared source of truth for every OpenMixer knob, range, default
  .
  Its documentation is on openmixer.org.
 
+Package: libomx-contract-dev
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 123
+Depends: omx-contract-data (= 0.26.0)
+Recommends: omx-contract (= 0.26.0)
+Filename: ./all/libomx-contract-dev_0.26.0_all.deb
+Size: 27044
+MD5sum: 592f5b76e64f51f36afc51a41cd171ca
+SHA1: fef08b23cabdcc2c77d4f9d53e56103d912fa15f
+SHA256: 9f4f478550491acc740411ef5db6f9dae5c46a96775541adfbb3862f3cd9cfbc
+SHA512: af537c45ba65f4728252abf01ba9d6a8c4a858bc844110f8a1016ca405032d6c75d53fd379621f472e5cd5861de1915d8ca7daae34255967cf568002c01539fb
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: one shared source of truth for every OpenMixer knob, range, default
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. That is why the console, the DSP library and the plugins agree
+ on what a knob does and how far it turns. The declarations are plain JSON with
+ a JSON Schema, so tools in any language can read them, and they are rendered
+ as C headers for the code that is built from them.
+ .
+ This package holds the c render under /usr/include/omxcontract,
+ omx-contract.pc and install-contract-dir.sh, which an owner's build
+ installs its definitions with. The data it builds against is
+ omx-contract-data, which it depends on. A consumer names it with no
+ version: it builds against the release installed beside it.
+ .
+ Its documentation is on openmixer.org.
+
+Package: libomx-contract-dev
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 127
+Depends: omx-contract-data (= 0.27.0)
+Recommends: omx-contract (= 0.27.0)
+Filename: ./all/libomx-contract-dev_0.27.0_all.deb
+Size: 28404
+MD5sum: 85a5fc24ae9ca2aab0a5db9340f096a2
+SHA1: 404cfcfe4e694675f3f9b4f6e48fb04540dd48c2
+SHA256: f1e8253e8816c3ad2e8a56061490b956745e5457c08989f011811e14347557f3
+SHA512: 3ee3313f8fe4e00e2e0d1cee81b16db9b5f3215c730d93e8eaccbd9470ad337996a239774d672916b16c1d5b88c15c079c45e58b20967fe0db967a9b7e7f6d4d
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: one shared source of truth for every OpenMixer knob, range, default
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. That is why the console, the DSP library and the plugins agree
+ on what a knob does and how far it turns. The declarations are plain JSON with
+ a JSON Schema, so tools in any language can read them, and they are rendered
+ as C headers for the code that is built from them.
+ .
+ This package holds the c render under /usr/include/omxcontract,
+ omx-contract.pc and install-contract-dir.sh, which an owner's build
+ installs its definitions with. The data it builds against is
+ omx-contract-data, which it depends on. A consumer names it with no
+ version: it builds against the release installed beside it.
+ .
+ Its documentation is on openmixer.org.
+
 Package: nodejs-plugin-hostd-protocol
 Architecture: all
 Version: 0.22.3
@@ -526,6 +594,68 @@ Description: OpenMixer declarations read at run time: contract directory, schema
  .
  Its documentation is on openmixer.org.
 
+Package: omx-contract-data
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 319
+Filename: ./all/omx-contract-data_0.26.0_all.deb
+Size: 45132
+MD5sum: 8f677e118840afd1386f3826e4854032
+SHA1: 73824e783baf2ced546f31d238edd9e9c13ddc35
+SHA256: dbfda23fab11bdf7e73dcb5f5b20ba1972e55bda899af7ea590fd93b0b07824a
+SHA512: 2719d75b31c29970723f015f7259676ddc990949fe077f0e815acc5a3ca6b28c7c7efded6bae24afe3436a6212f34245fea1b1a4d4b942867df3cc4e3584ece8
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: OpenMixer declarations read at run time: contract directory, schema
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the files a program reads at run time: omx-contract's
+ own package of the contract directory
+ (/usr/share/omx-contract/contract.d/omx-contract/, where every owner
+ installs its definitions beside it), the JSON Schema, the resolved json
+ render, the vocabulary's schema fragment and the resource hints' Turtle,
+ under /usr/share/omx-contract. A package that reads them at run time
+ depends on this one, never on the development package.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-contract-data
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 331
+Filename: ./all/omx-contract-data_0.27.0_all.deb
+Size: 46756
+MD5sum: 24ef54cf584c133f852302ba03bc8028
+SHA1: beb398a0a481fc53f14829cc8b3403f711fec0ef
+SHA256: 0b4e88c88550d6b5b6c0dc6e64b1f929befed328714518270478d0d8a458ec36
+SHA512: 6d113c5cbadd6d51055141dc0a3b1947d79b731584a3fbba2c7ae27214fbf26b51a2c0a779b6135c94aeeeaafed1961a18224a3b0ad90bfaff5d781fe91fe516
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: OpenMixer declarations read at run time: contract directory, schema
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the files a program reads at run time: omx-contract's
+ own package of the contract directory
+ (/usr/share/omx-contract/contract.d/omx-contract/, where every owner
+ installs its definitions beside it), the JSON Schema, the resolved json
+ render, the vocabulary's schema fragment and the resource hints' Turtle,
+ under /usr/share/omx-contract. A package that reads them at run time
+ depends on this one, never on the development package.
+ .
+ Its documentation is on openmixer.org.
+
 Package: omx-contract-l10n-ca
 Architecture: all
 Version: 0.25.0
@@ -565,6 +695,52 @@ MD5sum: d10716bce7ba2c4c45d26dca0b97020a
 SHA1: 58599097c950aca2f7ecff170347a602b57b4f33
 SHA256: 3c1409da60262a3b6b16ca1b33f10f300a50a4630182ad8671627b4c98e24fa3
 SHA512: d0681b539fa5892d1fdc4b9a24d3f6d790d2c4ccb3304fe3f3a3f00d8bfcbf81208ed4976945e69b09ec987ba66a53fa482aa236214ae141ec3964fd2bf39e96
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Catalan sentences of the OpenMixer declarations' codes and words
+ The Catalan catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/ca.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-ca
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 65
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-ca_0.26.0_all.deb
+Size: 17112
+MD5sum: c37177ea11f1f5c9aff3c50db8b15ab9
+SHA1: cb899a37fea8de61acea4c7dd67b620deed17636
+SHA256: 12865d5cd28de9991c28a9600d9627c1c275885a1ed8568f6a60653fee344b14
+SHA512: c892850ae3127b759f1ff45d847eb7414fdc720193bf112726bc8256af7573e20202382979f3166880367628f0e873e752a33d97bb0a1e3c875156c163c6aad4
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Catalan sentences of the OpenMixer declarations' codes and words
+ The Catalan catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/ca.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-ca
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 68
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-ca_0.27.0_all.deb
+Size: 18080
+MD5sum: 1607dd5a3c2290f0a695ce7eace6d685
+SHA1: 87b345cc1a005ec6bba5cf2d303215779cf5c8e8
+SHA256: a70dc90c84179c172201b83150de344b114aa6c4efd8b8c4200495f55efef5fa
+SHA512: 813eb1a24e9ec569caf6fdf0e6127807847dc8c1534777dd18fe09522f10f6571acc1630f19cc2c0f117fb279fe2806d075a1a7af153683ecc8190768b81572f
 Homepage: https://github.com/Open-Mixer/omx-contract
 Description: Catalan sentences of the OpenMixer declarations' codes and words
  The Catalan catalog of omx-contract's codes and words
@@ -618,6 +794,52 @@ Description: German sentences of the OpenMixer declarations' codes and words
  on a host in that language, and the English source sentence for any key the
  catalog lacks.
 
+Package: omx-contract-l10n-de
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 72
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-de_0.26.0_all.deb
+Size: 19324
+MD5sum: bae00b3d6e0ddfcb4acf488ce3b24f8d
+SHA1: 95b7abbb2b4e92c3d31030a2e4246ca383ec5ae5
+SHA256: d4c03aec80af0a752288ad5b249326fe71658acb7d18aa3d141b82fd84a64954
+SHA512: e90ac5eb224cfd285c901500f2dbd059f3c9e7e58bd84a5b41c8c22d018636aaaab2f689cb82f8129ab5946396e6bad555aeae745628a686708eb88c64c95ada
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: German sentences of the OpenMixer declarations' codes and words
+ The German catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/de.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-de
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 74
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-de_0.27.0_all.deb
+Size: 20356
+MD5sum: baae0f4b189c33003e6b3eb3ba65b1fb
+SHA1: 1358b52c8c726bdc1774025bdbfbe019e9bc44dd
+SHA256: 66f70b5fac29ec3a0f5d44ee8f9b19e6bbedeb573355c3ade1c307e2fbf31f7f
+SHA512: 1866c135669e9704cf439cb36b32001636dd6816248c96b3d04b2764ba0634d6b060b105218cdcff57bed2103e02f877e414c6b4ad999a446d32b7bb351a184d
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: German sentences of the OpenMixer declarations' codes and words
+ The German catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/de.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
 Package: omx-contract-l10n-es
 Architecture: all
 Version: 0.25.0
@@ -657,6 +879,52 @@ MD5sum: 4d435f58987672b56950cca0d06b3c31
 SHA1: 25566c4d5123ef356d7533fa950fb70486c3f75a
 SHA256: 001ea0a89141354c8c00540cc0e10318355192ac8989c350a2b74d0434ac453b
 SHA512: bf091e99d4d58c8c384efa3180a2e7e002bd5369e3ec5ca5c557bfafa79126ebf87e9ba19f262d0a8ae55e66e55de558a9ec42b82d57588373e81c0533571f4f
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Spanish sentences of the OpenMixer declarations' codes and words
+ The Spanish catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/es.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-es
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 70
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-es_0.26.0_all.deb
+Size: 18812
+MD5sum: 7565e867557da80ef7836f48fb45ac54
+SHA1: 017dd18d9a83fa36dead684df2c5cabfe54254c3
+SHA256: bf0b4c76d83bb27b1e2c51e97669d53458680249b27058ce7a00f0f2d0134b70
+SHA512: 87eec7b555ab1d7b86b99b8d2691982f2c0e7eef988290ceb0da2e839a8354bd0077b0727e14a691207a6045b72370bb8463c3124674bb86ae5dfb4be6656bed
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Spanish sentences of the OpenMixer declarations' codes and words
+ The Spanish catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/es.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-es
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 73
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-es_0.27.0_all.deb
+Size: 19792
+MD5sum: 5445704c9585b840e8d429597007fec1
+SHA1: 93995b34a9b53a749a30b985432f0eed64c2c2bd
+SHA256: 0929eaff9cb747375578ac6d00984c38937acc6cd6a3b817e19ca1c3fb8fc9a9
+SHA512: 802c9360a7b611c70f84c4678d2db8a8ad4ab90d13dd1c9ed13fb3fb7f92964597c0f598a9bc2b2f1fecc0cad31255fc463ffd90dbdb2aba1db7856563e5a1c8
 Homepage: https://github.com/Open-Mixer/omx-contract
 Description: Spanish sentences of the OpenMixer declarations' codes and words
  The Spanish catalog of omx-contract's codes and words
@@ -710,6 +978,52 @@ Description: French sentences of the OpenMixer declarations' codes and words
  on a host in that language, and the English source sentence for any key the
  catalog lacks.
 
+Package: omx-contract-l10n-fr
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 71
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-fr_0.26.0_all.deb
+Size: 19020
+MD5sum: bda6fdcd453276797c14b1793d4da91b
+SHA1: 85202e44d09a318eae5457197cd11624113f7816
+SHA256: 8f2824e8f91e2716ba8a7ec0b8e804c5df5c18f6feb63dfa62dea904f2d87089
+SHA512: 1cab2b683eee1907d1f670acef2a9229ac1bbeeff91f9d44a74ee229b55eb133e857c02f914b67e7d35bf4a9cf24fa5877a2cf2a781d80b4a98cbc531174dc05
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: French sentences of the OpenMixer declarations' codes and words
+ The French catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/fr.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-fr
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 73
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-fr_0.27.0_all.deb
+Size: 20048
+MD5sum: 81870d3f74144e9534e116d77afd0f26
+SHA1: ffee491488fc42305448352361deb6cfd469f5fc
+SHA256: a620924bbe1e95ab928d5fe1f22d2f56d191bbbae19fb85f1e905b95bbe9159a
+SHA512: 5c913c09648672dda433826791a2616d9b62ee8583ae0c06e6529b8ef96679f5a20e9db4096fbf303187065330224cbeb830dde25faf4aa398bef15afb2a2a03
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: French sentences of the OpenMixer declarations' codes and words
+ The French catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/fr.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
 Package: omx-contract-l10n-it
 Architecture: all
 Version: 0.25.0
@@ -749,6 +1063,52 @@ MD5sum: c067c305ebec49e793d32300cba3b621
 SHA1: 9c5fcd341c44c5cc0a7af69f40fa7d1e865a08f8
 SHA256: 85b8c6dac67283ee1a80a6ef049dbf2dbf25a9ffb3f724bb74789f6136d30249
 SHA512: d65a777fc94ed752eefca709af36faf688af7ccc3532b3696b58cde316b140c530662165f7904f2595130e0dadb4a2282c40c6476798506cb5f131bb3992d5e5
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Italian sentences of the OpenMixer declarations' codes and words
+ The Italian catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/it.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-it
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 71
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-it_0.26.0_all.deb
+Size: 18844
+MD5sum: 579e206fe408fe5a1bf18c24aa229fd5
+SHA1: e5ae246f46721df3769031b18c24e02ddcdd9b19
+SHA256: 0f1ffbaa33cbfe5684935ad8919312e77524970cea41e46308f26ab9ab745322
+SHA512: aeb0f2ec6a70fe2c28d4609437485f696296d2a5dd593c9457a18f6720a95b80bf471ef6d0526cc488ba6012ad6ffa0a83ca1241a8b4aa2773d85ec6e37440fc
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Italian sentences of the OpenMixer declarations' codes and words
+ The Italian catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/it.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-it
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 73
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-it_0.27.0_all.deb
+Size: 19792
+MD5sum: d4ce208d05962d286337760db8388634
+SHA1: 728c28c9762d865aaf2fb81f83d5c42612a522f7
+SHA256: c1b3b68b6848909e9e75a96ba5e421fe08fdc7373dce5cdf1fa1b8361f27b4df
+SHA512: b22a032999db87687a489b26d678e1a34f913f92ece0974c04d90168476e54411925b916317f456015670bfb89813fc114c2b546e191584eb21755148e701b9c
 Homepage: https://github.com/Open-Mixer/omx-contract
 Description: Italian sentences of the OpenMixer declarations' codes and words
  The Italian catalog of omx-contract's codes and words
@@ -802,6 +1162,52 @@ Description: Portuguese sentences of the OpenMixer declarations' codes and words
  on a host in that language, and the English source sentence for any key the
  catalog lacks.
 
+Package: omx-contract-l10n-pt
+Architecture: all
+Version: 0.26.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 70
+Depends: omx-contract-data (= 0.26.0)
+Filename: ./all/omx-contract-l10n-pt_0.26.0_all.deb
+Size: 18748
+MD5sum: 5d38666388a6b9032d7a82d619a05f9b
+SHA1: d91a4d491a888a6773b812cd63842de719529a95
+SHA256: 60df4fb911a5e660a83d3f42a0eb694939735c7ce8591783d0b45975b24333fb
+SHA512: 30c3ab17ff6df275b9839c3fcf85f22f479b95483249b93c43c108003f51fd61db1efd3ea7502bb203ec7073ff0c7c173c4444516763ba79316fa45f4cc863d2
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Portuguese sentences of the OpenMixer declarations' codes and words
+ The Portuguese catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/pt.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
+Package: omx-contract-l10n-pt
+Architecture: all
+Version: 0.27.0
+Multi-Arch: foreign
+Priority: optional
+Section: localization
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 72
+Depends: omx-contract-data (= 0.27.0)
+Filename: ./all/omx-contract-l10n-pt_0.27.0_all.deb
+Size: 19712
+MD5sum: 269e9fb7e886c5b16fa284bad65f88b5
+SHA1: 3623bd669e979caa62489f0a3e400553e297f4cc
+SHA256: dbd616c225562c0c05ef3d6015981ee2a0e985f2373197306406b722751da59a
+SHA512: f52c94dd4fe56ce6b5e2b68d823612cdd735d1db143d93d2e0e5f916f0483a9b002abe89c29630c8d4770d3e2a580642d7811d03ca7ff1112669535f4887a379
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: Portuguese sentences of the OpenMixer declarations' codes and words
+ The Portuguese catalog of omx-contract's codes and words
+ (/usr/share/omx-contract/catalogs/pt.json): a surface shows these sentences
+ on a host in that language, and the English source sentence for any key the
+ catalog lacks.
+
 Package: omx-contract
 Architecture: all
 Version: 0.25.0
@@ -846,6 +1252,64 @@ MD5sum: 6ccda6284110e4dbdd8a99621ad419d3
 SHA1: 548b6dd35087b16181e3a7b11b669928aba6ab00
 SHA256: 57acc5a4fe1fc3ecce4e8a9c9d28c0effbf5f11b761fe0df063f7fa05821ed32
 SHA512: e5b8a75a21dec6107de660dfc6d3ea20cd29f2ede6aa5abdc85f88f04add591297ca9247a35cb5f33f42deb7b314aea93d8e72678f9bb3d45d3e82707e6d71f7
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: command that checks and renders the OpenMixer declarations
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the omx-contract command, which validates, formats and
+ renders the declarations, and reads the contract directory the packages
+ install their definitions into as one checked set. It carries the npm
+ packages it runs on (ajv and its dependencies), so it needs node and
+ nothing else.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-contract
+Architecture: all
+Version: 0.26.0
+Priority: optional
+Section: devel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 2539
+Depends: nodejs, omx-contract-data (= 0.26.0)
+Recommends: pkgconf | pkg-config
+Filename: ./all/omx-contract_0.26.0_all.deb
+Size: 371284
+MD5sum: 00144f1dd5f5b18cbbe296a4a1231fdb
+SHA1: 7f6285c270f948ab7121122854a4c87a3c249aea
+SHA256: 222af3ba73e39c8e41272b68dd6db400723721abc7aa4edd6171c53e2b76a161
+SHA512: 231a376ca6b557b5c8194e4852070d3f09850615a710f89a009f18a4a6c7356927a2f510b8a5bc5c8473e5ba814c902bd85a59616b0bffd2ab9f4712e9991038
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: command that checks and renders the OpenMixer declarations
+ A fader range, a default, a plugin parameter, a supported sample rate: in
+ OpenMixer each of these is written down once, in omx-contract, and everything
+ else reads it. The declarations are plain JSON with a JSON Schema.
+ .
+ This package holds the omx-contract command, which validates, formats and
+ renders the declarations, and reads the contract directory the packages
+ install their definitions into as one checked set. It carries the npm
+ packages it runs on (ajv and its dependencies), so it needs node and
+ nothing else.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-contract
+Architecture: all
+Version: 0.27.0
+Priority: optional
+Section: devel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 2558
+Depends: nodejs, omx-contract-data (= 0.27.0)
+Recommends: pkgconf | pkg-config
+Filename: ./all/omx-contract_0.27.0_all.deb
+Size: 374176
+MD5sum: c42d76eab2e448635a1a658c7f8b17bf
+SHA1: 3f98abb7ef9b1b3288b7903ee154c35db12f6c92
+SHA256: 92c1a3603fd394b21d1f2a91091bb1630778f5b75f06f31b69350646d0121140
+SHA512: f13e5f9a6dc42c4684505fbdcf8149b0ee6656878323f49518f04c40f6bb153563c49f7bff14c629c6e6632739e63a189310e775f7606e9f6d87ce330807d4d7
 Homepage: https://github.com/Open-Mixer/omx-contract
 Description: command that checks and renders the OpenMixer declarations
  A fader range, a default, a plugin parameter, a supported sample rate: in
@@ -995,6 +1459,56 @@ Description: panel domain: the words a panel description speaks
 
 Package: omx-panel-contract
 Architecture: all
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 317
+Filename: ./all/omx-panel-contract_0.17.7-2_all.deb
+Size: 55436
+MD5sum: 9ca658a9a10bc2db0232d612bffc5351
+SHA1: aa8200b8451783faeb5031400c8e0f2256613b3d
+SHA256: 68fcfaa76f8ca4d6e27ad33f860939988e6ceaab53e51dbe9e33f827926d12f3
+SHA512: 322bf19588bc1102d064b6b0da6dbc1de7ba951ea5c6f9e072eddac56c8b072af525cb049c02b2910c70183d30a00b2759461f9ad03bd44a245b55ad63d6e7ec
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panel domain: the words a panel description speaks
+ The panel domain (contract.d/panel): the families, widgets, display kinds,
+ display sources and placements a panel description speaks, with their
+ translations, and the gestures domain (contract.d/gestures): the gesture
+ words, timings, thresholds, table and codes every surface moves a panel's
+ controls with, installed into the contract directory where omx-contract's
+ loader reads them, and the panel domain's codes header omxdomain/panel_codes.h.
+ A program that reads these words depends on this package.
+
+Package: omx-panel-contract
+Architecture: all
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 317
+Filename: ./all/omx-panel-contract_0.17.7-3_all.deb
+Size: 55552
+MD5sum: fc0830ce0e55cc6a34788c9ec1a2f13c
+SHA1: e2dadb7b9c51b58b521890c031b36ca5901e8f47
+SHA256: 0bf24f76daa2155c14c2e2cf842544607b9b977cd8f2aefbb2ed6bc434af62e7
+SHA512: 4014ae973374d261900e45760f0fc20c141d8ff20b96c9b2d1f8ac14fa964c5d188b0749c07816ccc7463e813ebfa3e07e7e6d6530616bbdda332fe9ce8645f4
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panel domain: the words a panel description speaks
+ The panel domain (contract.d/panel): the families, widgets, display kinds,
+ display sources and placements a panel description speaks, with their
+ translations, and the gestures domain (contract.d/gestures): the gesture
+ words, timings, thresholds, table and codes every surface moves a panel's
+ controls with, installed into the contract directory where omx-contract's
+ loader reads them, and the panel domain's codes header omxdomain/panel_codes.h.
+ A program that reads these words depends on this package.
+
+Package: omx-panel-contract
+Architecture: all
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -1008,6 +1522,31 @@ MD5sum: 20d017f8c34581817d0f332c6aeef30a
 SHA1: 78569d22b540c3906a9133d4815943e3fb78b205
 SHA256: 5ffa07dc19ec04ccde5b89ff363a01ad4d63a369a2e7ecc75116a0f52fa9c30b
 SHA512: 4dadfca792660fe4776c81a7a170bb616cc621b0c184b255144aea625d432b2527f6d35481b8fbca95d39ea2e7f248efd8ef9c15aacadc99168098d6c291099d
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panel domain: the words a panel description speaks
+ The panel domain (contract.d/panel): the families, widgets, display kinds,
+ display sources and placements a panel description speaks, with their
+ translations, and the gestures domain (contract.d/gestures): the gesture
+ words, timings, thresholds, table and codes every surface moves a panel's
+ controls with, installed into the contract directory where omx-contract's
+ loader reads them, and the panel domain's codes header omxdomain/panel_codes.h.
+ A program that reads these words depends on this package.
+
+Package: omx-panel-contract
+Architecture: all
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 301
+Filename: ./all/omx-panel-contract_0.18.0_all.deb
+Size: 39488
+MD5sum: 96d764ecb84b6908696ad0ba309527fc
+SHA1: 7989a3e25d99eb30a6962ad92507965b505fbd64
+SHA256: d69b2c937f470bda0d8597b7dcead95eaea54991f3a46b7169236189ed2b6670
+SHA512: 696bddaad2e69d63fde8acf1b85acdf2c2b473be9f3241b9e0108e9664b8442fd95b31dbfc2d65b0f9ca5057d9fa4292d4cc52d8111f1e6afb2d011b4e628c8f
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: panel domain: the words a panel description speaks
  The panel domain (contract.d/panel): the families, widgets, display kinds,
@@ -1042,6 +1581,50 @@ Description: descriptions store of panel descriptions, the base
 
 Package: omx-panel-descriptions
 Architecture: all
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 854
+Filename: ./all/omx-panel-descriptions_0.17.7-2_all.deb
+Size: 71704
+MD5sum: 0f57128e72c062ee68f8c83cd28665fe
+SHA1: 11505d08815308d2d1ec15df639e0bc409eb1a94
+SHA256: 05d36ba24ff98f59f0cec8ecaa463af5e647bb5cd441eaf1ace2be077fd9af62
+SHA512: bd93d6ba8c2de19ec1ae0b3b2c6546adc57c5bf1af42f56eb2cf62f63214397916c370b47e21ff1d54e28a3674c455d67d568deba2cfc4810d61d5dbaec8b418
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the base
+ The base of the descriptions store, /usr/share/omx/panel/panel.sqlite: each
+ reference plugin's panel description and port groups, derived once, keyed by
+ its binary's SHA-256, read below the system and user layers. One file serves
+ every architecture.
+
+Package: omx-panel-descriptions
+Architecture: all
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 854
+Filename: ./all/omx-panel-descriptions_0.17.7-3_all.deb
+Size: 71908
+MD5sum: 8b1804109a4e953fc0d1c829a4b9d213
+SHA1: d7a7f3feb52f01e81d3c581fbeb57f6c866141f4
+SHA256: dc8ed6de39ee8885659ee7ec753cca4a87464a345ccd3c961c9c420737953d2c
+SHA512: 157e713be7a6945668e9f087122189aaa56f3a201094eb3d26b8b791484b66cfff7cd71c8d99b78719930280f3cad9284123deac0f75289aef2f222f6a649edf
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the base
+ The base of the descriptions store, /usr/share/omx/panel/panel.sqlite: each
+ reference plugin's panel description and port groups, derived once, keyed by
+ its binary's SHA-256, read below the system and user layers. One file serves
+ every architecture.
+
+Package: omx-panel-descriptions
+Architecture: all
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -1055,6 +1638,28 @@ MD5sum: 7a702e9d946b82cc5474b9f624880e21
 SHA1: c3dbbd2426df281430637d8e6f994b4829d2d179
 SHA256: 101cf9971e83bd51e7eebfb4f652d5e059b716e153f65c7faf7f7258d6e6fb62
 SHA512: f50855e4276d82a0b52ca12dd1f905851079449c827f55248d4aac8fc059759a37c4f39154d31248b347e937344f8864d49902b25df1c87b46eebfb73242359a
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the base
+ The base of the descriptions store, /usr/share/omx/panel/panel.sqlite: each
+ reference plugin's panel description and port groups, derived once, keyed by
+ its binary's SHA-256, read below the system and user layers. One file serves
+ every architecture.
+
+Package: omx-panel-descriptions
+Architecture: all
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 838
+Filename: ./all/omx-panel-descriptions_0.18.0_all.deb
+Size: 55872
+MD5sum: 9705593d32b0321445b856a1f537b2b5
+SHA1: 23e805f3ea4a51d0c5d042c227ae0420188220a2
+SHA256: a1397f577c10005feb84ffb14dafdcda8e7f8d84b36383115e948b70979c469f
+SHA512: ba560aa799d6c69aa2ff7fbbeffec368f3bfa6363241fc76b52a206ed206aec85b0610dd47f63a6826a6fb5b028116e3dd9ed9be77b1cd7f6b538227a03f3a6b
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, the base
  The base of the descriptions store, /usr/share/omx/panel/panel.sqlite: each
@@ -1085,6 +1690,48 @@ Description: ca catalog of omx-panel's codes
 
 Package: omx-panel-l10n-ca
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-ca_0.17.7-2_all.deb
+Size: 21836
+MD5sum: 6b05f2b543ed5a12c90de8a5cbfdc14b
+SHA1: e3dd5220766a4142157add8d2f2eab70cc2df8c3
+SHA256: 288c9a2c5e6e880d74884e5136cbf18b31725a0579fc8c4970172c724586c19b
+SHA512: be64801b341c380ae93c48442967657c02974c463795d610a9da5305c394be83fde15ce28288f2a7d55407dd8793ad82c6583220600511e4818de5bf7690164b
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: ca catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language ca, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-ca
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-ca_0.17.7-3_all.deb
+Size: 21948
+MD5sum: 81376138c26a478d433c73f1cb2e0d0e
+SHA1: bfb2581c083ff35028a1bfa62f39b10b0e5ad7e7
+SHA256: d15e767afce363dd582e1dd58109550f0b0dbbee0228e015cbab2c347d5a3ded
+SHA512: b9c28fee8bb124395e8d93626ebde1f602b89f0b9cab2099e505972a8b6eb1e998e7bd9e0b9b9cbefea6043915ab86958ef8d107e0d68cf821a9c8f357949b1e
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: ca catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language ca, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-ca
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1098,6 +1745,27 @@ MD5sum: 8e88c27f1e03ec615abd03e1d557c066
 SHA1: 2d781d53e2a609ebf8086127150d4e0a85cff4cb
 SHA256: d882bccb2fd9ce3c4d156e5549587c1186dcdef4fa1dd3c879d04c7a1c749d7a
 SHA512: 255d24e5e214aa3467a289ab9effcd5083594ded8a152185c60e6d7e8af7c9edb8c04f855114e316290d28b3653db652a74271b1bbf597cbd6dd249943bf30e2
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: ca catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language ca, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-ca
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 26
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-ca_0.18.0_all.deb
+Size: 5960
+MD5sum: 2abf449c6ca5344224bde93a07398a13
+SHA1: d21e974d8eddfaa7e9b19f4168f86822f6b37305
+SHA256: 340288d2b19e9ff145a11593ab59fa4af9def2cc1ac7b8bb76d6fdd717709a7f
+SHA512: b34fae1b3ca9467043220f04529fbbce0f9537af45ceb7942e5cb147c4d9330a2e905c312a890fa0de75b2b102b4a30da45701c4ce7d02293ffa2c92c3e18e80
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: ca catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language ca, read by every surface
@@ -1127,6 +1795,48 @@ Description: de catalog of omx-panel's codes
 
 Package: omx-panel-l10n-de
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-de_0.17.7-2_all.deb
+Size: 23480
+MD5sum: 37e2ca55576b754880a8a6c2a2330fbb
+SHA1: 2137c838d926f1b3356e48dfc57c098b4129ea67
+SHA256: 29b9f60779db1736fbb95b92b78c0dfb32559b71d2efb25b8f3f43c8c9dd48f9
+SHA512: 7923dc3413a630cf6f10b2513c0ac9e94cabd49a22f34192a46ee32ebb6808a1821d89425cb4a56d74d0e2f3f3413c353bacc132de9eadcf31954575dc395915
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: de catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language de, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-de
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-de_0.17.7-3_all.deb
+Size: 23588
+MD5sum: 7e636e0a5eba9ec6f9da4c0c0a969153
+SHA1: 2898a142207d350099e066233d5f244c506342e0
+SHA256: 0fb38a93c42f02b61b90c2f4ecbfa6b3e9e4354bcbb06982f634811a9aeeabd1
+SHA512: 64098d6479c43c889061a5d15d7e9e7ca7ba23712cb0ff83c1200ddb432df9acc0fe25fa2e2bece08a6a9262480bf17ade176bf9d09f3d555e48e067c82b9440
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: de catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language de, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-de
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1140,6 +1850,27 @@ MD5sum: 63947e7a8c47e70e89862484f3751198
 SHA1: a358db648112d8e807a28c2c8d4969df49f3d792
 SHA256: f589ab398fb020645bcc558e9a9d6362379b7748d7b689c7398c4e20d89f8a7e
 SHA512: 226ec6e4518f7f1b486d1338b4ae7725cdb9a1d73c3717c0532327e821c2398936fbb3bfd185e370d003dcf14971e57364a82d7cd37bfd314dfe6545e90ae56b
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: de catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language de, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-de
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-de_0.18.0_all.deb
+Size: 7580
+MD5sum: 4f8fd58d41ae2f60307fd395141573c0
+SHA1: 100a64cdd50bc52a053c55eff31c20294d18ccc4
+SHA256: 257814fdc2f0b01a600784a3d258af9cb9734de0b11bab4ef8cfa354f3d03270
+SHA512: f3a243f429ab08781c39ba52598e66b4d393753b218a3ab59e5413d8325b958816a5276283caa8ac186caf3f74917e257eb4d0f1818f154e625a9f2a1b25b76f
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: de catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language de, read by every surface
@@ -1169,6 +1900,48 @@ Description: es catalog of omx-panel's codes
 
 Package: omx-panel-l10n-es
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-es_0.17.7-2_all.deb
+Size: 23240
+MD5sum: ac18cfba274752001fbc03914e3d3f5f
+SHA1: dfdd6a023aa607fa36b36082203cf5541ede9af5
+SHA256: 02ad3df985964a93520859901aec082b5c2936bb31c6c68436558e79dede27b7
+SHA512: 8f0e48d102f2e44c89b01380395ead7b5ea5f545915cf9d9bebf947c3f8108dd16600f2e6a64be218d7b6db254087fd5db23bbe04caca5643aa11f8b5bd7fc2c
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: es catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language es, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-es
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-es_0.17.7-3_all.deb
+Size: 23364
+MD5sum: a1cfe79c291e93ec75be8e402dc1fcd2
+SHA1: 53f34408c0618e7d8e418bba14312c5ed8fd8e3d
+SHA256: d2c789220480e642cf12cd6ab3530d1715d8cb14d132dd11a74dac85e703d5e0
+SHA512: 4ea0b36d81a9fae90b5056d7be2db199f297c90436256ea605ae707aec4ef146b0655b48bc6c137d8965e709bafe12b10e09ba9f562ac58ab5cb42b006497b9d
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: es catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language es, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-es
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1182,6 +1955,27 @@ MD5sum: a7abbba93138fbb9f76a5b9d5faf8cf5
 SHA1: d822a8fba674bfaaed95b4e1da265e0878ce61b0
 SHA256: 7232f7ea0fa1572ce0656c9cc1a4d9bd539050cc35e091cd3a0d95e1a0e83ee5
 SHA512: 446a996607c9d0f16b98c99797ef7b098e07365738065ccfadb7bf2c8f4f727c7696c84117aec15eaedd62140af416ec17020d8878fb92888d6b2d8641233468
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: es catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language es, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-es
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-es_0.18.0_all.deb
+Size: 7344
+MD5sum: 13e7cc01c1d1eedb9af62b4319ffba9c
+SHA1: ac404a0c978f653c262626b7c76613ad2c17b035
+SHA256: 98628ed8efa78c674f9b17249d63ded121d2cd6b140c7408acf4036a7a463ea9
+SHA512: 98f240a3c1d2e807ed59615b19d17d081814cc423f7afee50fadb91777bd74252c49219e2fd2e18d1724d1fad8b9b5447d257907ae51c659e36b268448e4d339
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: es catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language es, read by every surface
@@ -1211,6 +2005,48 @@ Description: fr catalog of omx-panel's codes
 
 Package: omx-panel-l10n-fr
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-fr_0.17.7-2_all.deb
+Size: 23352
+MD5sum: bc7dee43a193b96954de54b42a3c62bb
+SHA1: 3cb7f68e3f0c69614483c6f1905b3cf773d524c2
+SHA256: 83cd69b6cb439a7e20d7cfd3dd9e791fd1c46a97a925e7df4659787bfb9ab18d
+SHA512: 64b13ad8d3beffa8d18dace26b46ee01bfb0a104de8b1ac8f566d16ca5aa39d5bcfc7507842733a249a671da2e325f87a018a242e7969e57c0900970fa451ca1
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: fr catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language fr, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-fr
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-fr_0.17.7-3_all.deb
+Size: 23476
+MD5sum: 8a1397ed589294e80d0aaecd727f9a44
+SHA1: 69bce60bee3cd482353a706310ea05b8b747a682
+SHA256: 5e2d80e54cd31e42c15ec2f5d5e7e11a645e0729f62928f4b80c566761451926
+SHA512: c38fd82caea3895824e68dec97753a42ae5497403d7feec3c47f010da69c975aa29b97f71d9e2586c6fd235c5adc5bca1742739b5f66f124f0df4ebcd34ac0fa
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: fr catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language fr, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-fr
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1224,6 +2060,27 @@ MD5sum: 475f6e8ca360fe6dddc63179448ed654
 SHA1: ff93ff7c09c9526848cf184dc6c57f77edd14538
 SHA256: 582216057dadf8dce96a3e9de73426160f46a5e55491a1989241cf8e54383eab
 SHA512: 2d0142e386d586994baf33861bb6d8b1159401be6289284369d8f2a3e509acf89796c2a449ed780a1d4d71470071fb0e372b843dc86900c453035798ad293e7b
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: fr catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language fr, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-fr
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-fr_0.18.0_all.deb
+Size: 7460
+MD5sum: b5f511f60f8dacc15320e0ea3122e4df
+SHA1: ef88e4d197246babf37a493c29be14cbc48abaf4
+SHA256: 98636dd884fcc9b541734b616059af5b006b4e1efe0e1965f3ddc7d4a1748bcf
+SHA512: f88999dcee4272602d6501c2271e900333e4b517d3603ed0679c151bb8038ddd719af7f713634fde5e79b81edce4c22b4d44e04f363573d5fcdbdf9933c92c27
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: fr catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language fr, read by every surface
@@ -1253,6 +2110,48 @@ Description: it catalog of omx-panel's codes
 
 Package: omx-panel-l10n-it
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-it_0.17.7-2_all.deb
+Size: 23304
+MD5sum: 4d95843da0ac7a78ac98460e6e23e19f
+SHA1: f031ad4fee7d174a8ade468bb61f36e1c202933c
+SHA256: ef373958f6ea4b826cab8763037c40f8f15dd9bfa4bce3e499ea6b954dbea93c
+SHA512: bf1d55bcfc8d38d0fd94a3a81d1a0ddf02d72297c69c173e7bd9323806d4b6b6f738388eb8e2e8517e76ba3c86ac3fb559a9b6d7f696c4ee3df533ffa7873cf8
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: it catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language it, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-it
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-it_0.17.7-3_all.deb
+Size: 23420
+MD5sum: d09a5a24b6138c910a3017bd155a1e97
+SHA1: 5a5cbbd6431286a449c249b1e421114625882345
+SHA256: 571d89f38ee913a81eecc3a39005ee8903d6f941b37a1f7b08b9e05fe2682a44
+SHA512: 36e78265dfbe8fbd3232bb8c06e0f8cb045b58955bcc1573cb10f307937f4d9a640d611d435c9cdf0ff245941530a7804bb166ffee404105a633b2e455375790
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: it catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language it, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-it
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1266,6 +2165,27 @@ MD5sum: 95c7354ad86eb2c5278536f091c331b5
 SHA1: 7b8210994597985ff16cc1199f7e2ce092cd7376
 SHA256: 294ea960f278861214cb18dd67e70bb20b3009ace3c39974a13eb0d781f16d11
 SHA512: f68b051b9ee00061eea3c3eeec636d8edbb60d1fda974a10904f68997864f338b66a7592c94430f6feef6b47df23f34df1b08aeaa2a20de16c144298bd791b73
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: it catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language it, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-it
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-it_0.18.0_all.deb
+Size: 7396
+MD5sum: b3aaabcd1961282959a96d4a88a47a61
+SHA1: 86c6db8e6fde529836bc03b0632846158c225fc3
+SHA256: d5fa4adb2f588134d8fd5e45335adf68c4c96fdbf6f0e0028a08527a5d114c13
+SHA512: 9c6fae4ba4c52e54ad4fb70a37718ce9a94ea1d00cc03ef838298296af158ca4a7957d9854a1fca2000400448b97d6cabc1011e726d1d538ae050bcd68604bbf
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: it catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language it, read by every surface
@@ -1295,6 +2215,48 @@ Description: pt catalog of omx-panel's codes
 
 Package: omx-panel-l10n-pt
 Architecture: all
+Version: 0.17.7-2
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-2)
+Filename: ./all/omx-panel-l10n-pt_0.17.7-2_all.deb
+Size: 23236
+MD5sum: ed6d5cb79771700921560938d26ce12b
+SHA1: ab219c8dc4a0cb0a8bde364501c6dc784a2924a3
+SHA256: 588c6986446482bf0bd92149967fe192c364661a49bdfc154869d54284b97fb5
+SHA512: 4f68931bb9caa1c32e83201a1a36c2a1639e508d00d68ce7ad59e06306f3aadbd96fbcb2188d3cf96adabf9395e730914d6a64c47a637b54b8eccb21cb65b4b9
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: pt catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language pt, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-pt
+Architecture: all
+Version: 0.17.7-3
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: omx-panel (= 0.17.7-3)
+Filename: ./all/omx-panel-l10n-pt_0.17.7-3_all.deb
+Size: 23352
+MD5sum: 481447ec771c58bc25e2f3e25c5260c8
+SHA1: 53da3ecde3c8ab4a8794a2095dd56a0b7ac413cf
+SHA256: 838f75c4ffcc4f5e403b507755d6a667ab0d3af81113961c53c88e2cd448146a
+SHA512: 07b71bca2e38994c1b62f3904a2bd7884533b8613e39505218234e27b19ba720cbc1c1ac209f11ca2435251795ee54b1e9e723b56dddda5603963d2545f2caf5
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: pt catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language pt, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-pt
+Architecture: all
 Version: 0.17.7
 Priority: optional
 Section: localization
@@ -1308,6 +2270,27 @@ MD5sum: 94e17ea44f2b083f7583f10db3227857
 SHA1: a965a41536cecb719b8eeef41c8158e18b08ded3
 SHA256: c5c0eb4c757462d49b006db06d8a1bf7e5bf4f3630f50800e25e656b10b1f266
 SHA512: 4886c765d007c23a5c8ae94ddea5b5e10aaf6befe605fbd3410b4fbc1474743e6cca83f94ed39f14951fc4da83c6a4cba3c4bb82047d61d0bfdefaf5c18ad109
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: pt catalog of omx-panel's codes
+ The sentences of omx-panel's codes in the language pt, read by every surface
+ that shows them on a host in that locale; without it a surface shows the
+ English source sentence.
+
+Package: omx-panel-l10n-pt
+Architecture: all
+Version: 0.18.0
+Priority: optional
+Section: localization
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: omx-panel (= 0.18.0)
+Filename: ./all/omx-panel-l10n-pt_0.18.0_all.deb
+Size: 7332
+MD5sum: c76c9bfb3c6192c3fa3e8840bc0b4146
+SHA1: 24bc97919a91c57fe37842b4fa90f07021777444
+SHA256: 3c01e3d7282ba1e70a20b39c2a6e40b13177b2f041c56cb8002889504657ee95
+SHA512: e3c11a2486c7927d473d25a2eb1582c28297eb477cb4452e24e595f63fbfec34e0b67df194b8ac14af9c47fa5a93d38cfb5ddf16e31638cc955b72301a166d48
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: pt catalog of omx-panel's codes
  The sentences of omx-panel's codes in the language pt, read by every surface
@@ -1344,6 +2327,62 @@ Description: panels for LV2 and CLAP plugins, generated from what each plugin de
 
 Package: omx-panel
 Architecture: all
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 3348
+Depends: nodejs (>= 18), omx-contract-data (>= 0.27.0), omx-dsp-wasm (>= 0.35.1), omx-contract (>= 0.27.0), omx-panel-contract (= 0.17.7-2), plugin-db-contract (>= 0.5.4), python3-lilv, liblilv-0-0
+Recommends: plugin-hostd
+Filename: ./all/omx-panel_0.17.7-2_all.deb
+Size: 680808
+MD5sum: 66c636033d872927af2c12eaeb3e1d31
+SHA1: 4bef765278c757876c8f87e81e862206dbcb4687
+SHA256: 47e88068e61615c0c509329084e8aabdbbd21a5a057bf963244bbdac34f24750
+SHA512: 487c299d29d2b0658aea61ae117dc65df77d644e5655c5248875424de9f6812b0cc23eb777d0206df02d6b7c814212e97a43afe68f2da7976b146683fb658273
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panels for LV2 and CLAP plugins, generated from what each plugin declares
+ omx-panel makes panels for LV2 and CLAP plugins from what each plugin
+ declares. It lays a panel out from a plugin's descriptor (sections, controls,
+ roles, the pages of eight a controller shows), writes a MOD GUI for MOD and
+ Zynthian in the omx look, imports a plugin's own MOD GUI into a skin package,
+ and carries the skin package schema, its validator and the directory skin
+ packages are installed into. The omx-panel command runs each; the tools are
+ under /usr/share/omx-panel for a build that calls them.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-panel
+Architecture: all
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 3348
+Depends: nodejs (>= 18), omx-contract-data (>= 0.27.0), omx-dsp-wasm (>= 0.35.1), omx-contract (>= 0.27.0), omx-panel-contract (= 0.17.7-3), plugin-db-contract (>= 0.5.4), python3-lilv, liblilv-0-0
+Recommends: plugin-hostd
+Filename: ./all/omx-panel_0.17.7-3_all.deb
+Size: 680936
+MD5sum: 81a11b1de9c52ffcb0345a681ac39851
+SHA1: 7e14b45d42f6ea70ec487229b9d7fdcdaaf7f5c2
+SHA256: a0fe234992fbc7fe8b2da6950d53d61570762e42d427b4e9056581f85deb5c23
+SHA512: 297cb21415bac72c5f0d0f5fea0b95cc4431678b469752d7a7751bf8396519e92a891faed71be312c4616b2e806b82bc0ea22b4c7f33e48967c516845d8da431
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panels for LV2 and CLAP plugins, generated from what each plugin declares
+ omx-panel makes panels for LV2 and CLAP plugins from what each plugin
+ declares. It lays a panel out from a plugin's descriptor (sections, controls,
+ roles, the pages of eight a controller shows), writes a MOD GUI for MOD and
+ Zynthian in the omx look, imports a plugin's own MOD GUI into a skin package,
+ and carries the skin package schema, its validator and the directory skin
+ packages are installed into. The omx-panel command runs each; the tools are
+ under /usr/share/omx-panel for a build that calls them.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-panel
+Architecture: all
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -1358,6 +2397,34 @@ MD5sum: 33206fafd5df4a16cc935d7f2e97b268
 SHA1: 745ffd6b54b3418d5361522a176ee2a5a7a82842
 SHA256: 8ed247c3b3bbc624ac859f6757686bdec42719d47991fdc96bbc645cdf375fd7
 SHA512: b8469338b775248bb6b1ca5ef4a67b113307b4a8f2045643c3e75f2282d45549c5507a5d7572d2187f58111577df6289d750b33a6a4743e97e7178b7cd4d05ca
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: panels for LV2 and CLAP plugins, generated from what each plugin declares
+ omx-panel makes panels for LV2 and CLAP plugins from what each plugin
+ declares. It lays a panel out from a plugin's descriptor (sections, controls,
+ roles, the pages of eight a controller shows), writes a MOD GUI for MOD and
+ Zynthian in the omx look, imports a plugin's own MOD GUI into a skin package,
+ and carries the skin package schema, its validator and the directory skin
+ packages are installed into. The omx-panel command runs each; the tools are
+ under /usr/share/omx-panel for a build that calls them.
+ .
+ Its documentation is on openmixer.org.
+
+Package: omx-panel
+Architecture: all
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 3332
+Depends: nodejs (>= 18), omx-contract-data (>= 0.27.0), omx-dsp-wasm (>= 0.35.1), omx-contract (>= 0.27.0), omx-panel-contract (= 0.18.0), plugin-db-contract (>= 0.5.4), python3-lilv, liblilv-0-0
+Recommends: plugin-hostd
+Filename: ./all/omx-panel_0.18.0_all.deb
+Size: 666080
+MD5sum: d1492e094392e639f65ed54303281a21
+SHA1: 036ab08a9ae3b830e32a4125be93a86790a7a61b
+SHA256: 870d6531a506da7b922ea885a1c6807e26fa3d5bf48f052ea4b43cac4c5fe0e7
+SHA512: e9b1de99142b1613933948618d9d9f95093c79fa8cb57f71ba0b916e554d9543f49c9c539259fd5ee0dd81a84d6c60cada24bbba7fc3a6736cb11ee5d0fc29aa
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: panels for LV2 and CLAP plugins, generated from what each plugin declares
  omx-panel makes panels for LV2 and CLAP plugins from what each plugin
@@ -2734,6 +3801,111 @@ Description: ca catalog of plugin-qualify's codes
  surface that shows them on a host in that locale; without it a surface shows
  the English source sentence.
 
+Package: plugin-qualify-l10n-ca
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-ca_0.23.7_all.deb
+Size: 12760
+MD5sum: 352be74e09fa47863f7282378450d395
+SHA1: 91d9e963ebc03884625ec486d9f820011ebcc618
+SHA256: de45c91bcf00ccb2938ee174431fca3e4ebfe35f348e3c71ef120bfb4afa81cc
+SHA512: 1ea0c5ce2d4547ccda662c6713bb4a4c8aa3840704321c1c526b6ae0adba3b24363d00c33ed0c80d277bb7e70af9fc0b1d332cfad2a5413ad53f22a17a7d7d5c
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: ca catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language ca, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-ca
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-ca_0.23.8_all.deb
+Size: 13212
+MD5sum: c5f52a369c30a7eded910fe83b1da62e
+SHA1: 772c0e9508a24db1421c4e1c00ee00b4019ddf78
+SHA256: a34883ac11f11cb30c0460156e2ca810642ab118c0f5998bc9931e58b54a3ba6
+SHA512: 9809fa9b0052fd496b33e16a3a8a88d0cef181047241a300333005b1ed1cea05f9cb10a524f1dd85655236dbeaf851385a06d13d1a54d670aef3d933bb9e606f
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: ca catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language ca, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-ca
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-ca_0.23.9_all.deb
+Size: 13588
+MD5sum: a3184775533a9d31d734175f2c405a26
+SHA1: b6f12a799b601aed9c39205a936dffe0ba318d5c
+SHA256: e58b0ff78d24886c14ba12b67023c45ff25007405b5716c44e61280c89117911
+SHA512: c02bf5b5faff88d74718ec3005d720549662635161f782088624e23966fcf5316c2412aa9ee241f00be7b0041af60c6d119860bd1da651590e00c1eb1c61581c
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: ca catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language ca, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-ca
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-ca_0.24.0_all.deb
+Size: 13860
+MD5sum: 0f1222e9ea6af47159fa9e1ceaa1b47a
+SHA1: 206005f439fecd27c68b223eac27f20d9da54a62
+SHA256: 7ac53226e4a55c76b5b2e2f25aa696ce5fa58d46887e9cca5965c795cb921847
+SHA512: a1cd21f2aeb8ab61a279f3e6a97cff5063264b97f1583799204b98ff86bce3ea2d170465ae14b3ad0dfc38dba64b1e89c803f51e559ad47a32223cc4640c25a4
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: ca catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language ca, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-ca
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-ca_0.25.0_all.deb
+Size: 13928
+MD5sum: cee163cf7cf32a39ea27f5e0f56ec7a7
+SHA1: e090dd0d71defe8f2a92a2cac86e95babe354b29
+SHA256: d0889f4e970a7a31f282c72c7135d428a0446a692ed008e84e20028cb5c44d09
+SHA512: b61785d47e703061f285c460c20f9924c27cb2079c9062b2be0c750cd13e97f1d4ed578133e6a9972ef0a68b39fa1e85aca69ca1a3fdffa665f44b9eaa4287e5
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: ca catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language ca, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
 Package: plugin-qualify-l10n-de
 Architecture: all
 Version: 0.23.4
@@ -2770,6 +3942,111 @@ MD5sum: be07e92f26ee329945382d6574580a89
 SHA1: 40da28d7c2103ed8b4c276b5f968f88a46af666c
 SHA256: 8c214646dd2bd4d584439c14e70506dc1d98867305478986ff066f0c089b349c
 SHA512: 6341eae4a6242e39fdca1212eb3475c6f13c30bb5c8cf0de995c2fe92ca72296b331f9f98731aeb0f39e48c61c47b557a59047f9fadb2718af73a6fce8b2a855
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: de catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language de, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-de
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-de_0.23.7_all.deb
+Size: 12976
+MD5sum: 2c698fd0a9eac6c0ff04425c2eed17e4
+SHA1: c00829642e55b0c14b20eb532b80ceca0155ba02
+SHA256: 6fc2c46f5d7abb79e6818c7b83af9a0252947b531d0a463f4bf7561efebe4e3f
+SHA512: 6f612918c124366ca4af17ad5db52dd999c00cd5dc0ed1cb16cd0c4ed5f668cb26a1883ec4393134565f2ddbf202d0271ff6acf270e9fc637619f2ae28d630e6
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: de catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language de, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-de
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-de_0.23.8_all.deb
+Size: 13424
+MD5sum: da3ae680848a0829c50b22f5ffbaabdf
+SHA1: 3eaeb8f5a41ca841c836185e4e78b2a2a9293a7a
+SHA256: df4766a407030c8da2e8d6390e8df5a7f8205b0a73c7ff6bfc59824105d3537e
+SHA512: ac836c8b2e414f36ca563c88f36114d05fcdbd25921012b98ea568ba8df1a0618697baa7987542f50cc33a044f1ac61b1c6d14dc69ca5ac4328361208c5240cb
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: de catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language de, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-de
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-de_0.23.9_all.deb
+Size: 13808
+MD5sum: 26e1e7fd6f59a2b7f93d1061d0a27a50
+SHA1: d742a1ffba1af1cbae949839d3dc2a1f15bcda3c
+SHA256: c4fa4b11f98742f54b355b3f0dbb13409bb1dabc46906e7ffe443d6ef0dbb511
+SHA512: 976c4daef4d8115ccc4e82df8f467f258ed7117bda1a895ef850229f0c5c64a69f1d155ffa40959f9babd746f6a19b20a721b94a878106431fdd2d020476caea
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: de catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language de, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-de
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-de_0.24.0_all.deb
+Size: 14076
+MD5sum: 8bf4f8614712c50a16372ea41743be8d
+SHA1: 1456d4fa25aaed295b0e6a51ade9d6a3855a9315
+SHA256: c71c587af05be0baaf169b9d2bda4ffd5382b2576a29bdbc978511c6a9ae5680
+SHA512: 3a1d86b966f2c2741d367f3afc5812e2b62baa822a387c07ebb113c644137c18923b251bc06e3815b3f358354f53c22be18d1e8f0d9185847ec8ee414c859d26
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: de catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language de, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-de
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-de_0.25.0_all.deb
+Size: 14144
+MD5sum: e1fb1d4c18811f866a91638cd5703190
+SHA1: 71206758265faecf1f1df4b852c116685b68d2a2
+SHA256: 76b4b08f46f52470c1f3149475fe2df27fbaaf6e3813681c778373adcdbd3b93
+SHA512: b78741474812c7f0294297ad953809f9abf4f28dd10f214449d41a6c28a16be34b74f0f5cce3a8066ec0bbcafe02d9b6386a231e49fcaf4ceb57778d5638e147
 Homepage: https://github.com/Open-Mixer/plugin-qualify
 Description: de catalog of plugin-qualify's codes
  The sentences of plugin-qualify's codes in the language de, read by every
@@ -2818,6 +4095,111 @@ Description: es catalog of plugin-qualify's codes
  surface that shows them on a host in that locale; without it a surface shows
  the English source sentence.
 
+Package: plugin-qualify-l10n-es
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-es_0.23.7_all.deb
+Size: 12740
+MD5sum: 5eab860e50be9c499081bebaccc320ba
+SHA1: 2fdc70535f976f3fb8519701677c0e5dab26cfbd
+SHA256: 061fd551151d1a3537d00ae4f2ca16dc68d6fb17a881a3a98a901f0ffcaa68a9
+SHA512: 9d570571335fb3783969335dd18f5215124ed44fd95cd6d45db18b9a125545ef2cb9ca29260a6afc82467f68efb4299d2e3bd0816df9d5cc6d54f4a0fb1a0e3b
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: es catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language es, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-es
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-es_0.23.8_all.deb
+Size: 13200
+MD5sum: 4689587dc7fd0a6157b500dd49ecb927
+SHA1: c0ed2ddcafdf8707ecd312366f432fd77504b3a0
+SHA256: 53e1e53c7e4d3d10240b9f47983af404beb954ee2e6e083c2bd59bb1e2503959
+SHA512: 44b5dafd735f89925bcec5b3fd45964fe031e13d011f293838a740e3e0d99cdb6b455319318a7cf6eee4474afe1ad9fbf5e29ff85900f11e5b2f26b5ac91f4b8
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: es catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language es, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-es
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-es_0.23.9_all.deb
+Size: 13568
+MD5sum: 9a00d5479c16697c068077b7fbd95d2d
+SHA1: a7b9c5fef3da56b09fe4e35bb31ebeb265d321ef
+SHA256: c5d742147d805feaba53bbc3129e179887e240163c831390bc3a898422cc56d5
+SHA512: acb5445d823ff6f3e6c1d3962aa78fd927b77c917be21119a619c414655ea80604d56aa44aeb6904f432be4a657f80e602b49b24831d40f1c2e6aca6fb3ed03e
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: es catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language es, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-es
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-es_0.24.0_all.deb
+Size: 13828
+MD5sum: e4df2cb773d67d735ed13be8929f980b
+SHA1: edc27669803812d1f740cc256828cedda03f5958
+SHA256: 04b7d706fd2992180272a632a8e6701e343ac46d6279529335b33bb0b480938a
+SHA512: ae5bf660d795aae351b31c2f0baa52ace28aa127e615559cd657fec084d69fd123d3c01d329c97abc44caeb07a271ab458c742120826838fcac76ddd546f7696
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: es catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language es, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-es
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-es_0.25.0_all.deb
+Size: 13900
+MD5sum: 9eb2f93f4d2c275dade4885964ce226f
+SHA1: 6173cae8736bc51ef3450ba9a1aa37b6fb9b0103
+SHA256: 991b607d5b3ec64c8cc5848159bb5222355ecad20a8d1f35da8afe526e0b7231
+SHA512: 6f69b45e62920aa27cd5ee9d8678eb28c4c72e22b3b669ef8c297aa9762de3dff0608d26d40b46ba5012f9c65f5b1779b674b6e58fda3d47207c35f0ca7541e9
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: es catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language es, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
 Package: plugin-qualify-l10n-fr
 Architecture: all
 Version: 0.23.4
@@ -2854,6 +4236,111 @@ MD5sum: 6ffe3488d46396d5900039b148660f28
 SHA1: aae7884a37914e562550c3660f49c94c3c5fa619
 SHA256: aba0b33bad0a7b5e96d7002bfc23228b0ea7755ce9992c717d22721dafd3fcbc
 SHA512: 43ff3e67bb8f2a18a35fabda5b2cea4c87f090cb1cac3fb80dab20b692e9ccd285d6d01f98ecdf448cef7b65cd6c5949d86f9a9382402b2a3a909d30cdc05acb
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: fr catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language fr, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-fr
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-fr_0.23.7_all.deb
+Size: 12908
+MD5sum: 1f1ad1ae65e6fd7bf3431ee009293b7c
+SHA1: c93e50a996363cb316afbe3a8e584a427d6fd45e
+SHA256: 68d09daa50f508ee922b23d45ec85cc9754a65f1c6fc49bf67437ae20cbdd26c
+SHA512: 0500359681c16d54d7d819ec309460e21d7088321fb459fd38ee169bd647525b9f626d26ba3eedc6eea00ca98bed9029456e297ed40115587c8e5da4cb64892b
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: fr catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language fr, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-fr
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-fr_0.23.8_all.deb
+Size: 13368
+MD5sum: 7bf3fd6c0f4de253f4a738a637ecd396
+SHA1: 79ff78811b04459a82149410e04f8d5a8686e447
+SHA256: 3bad5c604076c1169c62bdd3d63ee33c1a74a92cfeaab8e5fb0b730552703c52
+SHA512: c296e5c07405617c6d14bc2a4b16223771fd3cd7c20a039c6e2ecd943110ec14e19b8181855da8875bcc90a1b82ebc106688b9d7b00c6225c5f6a961707ff1d1
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: fr catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language fr, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-fr
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-fr_0.23.9_all.deb
+Size: 13736
+MD5sum: 19d52abbeb21e5872f03ffdbea28a854
+SHA1: 6276adcc2b472cb59d04fdc3d5f4ba85f766eade
+SHA256: 87e390041433bd99dea9006b6ca858e175023380dab1ed971832d09861e528e0
+SHA512: 6a3b7a56c9d90c296a91c13c8bf3d96cfabf873d82f76cb9db0707826eb4cb8866a38c9bd933b54004129fb55085e6f9ab783cb621443cee91685fe12bc767d3
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: fr catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language fr, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-fr
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-fr_0.24.0_all.deb
+Size: 14000
+MD5sum: fa3ed9f515d31ec731b117995332542b
+SHA1: 35320e284928b19517d0b91f224849c69639c0b0
+SHA256: c023aad8d6c46c41252c634aaa78fa7a8e034e5fc99f60bd4e460acf329cf459
+SHA512: 694fce1612030bac5079a847fa56ee25b086d5320607a51d7399f8501f88e0c7a4c475f20ac8070327c4c6a717defb32509ebee195356c4eab6cd3d746cc8d16
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: fr catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language fr, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-fr
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-fr_0.25.0_all.deb
+Size: 14080
+MD5sum: d884d77a6a00332b25b97d3fee2007a6
+SHA1: e833552c23a5df16c590e4bbeef8c6527cc0bcf0
+SHA256: 6e07c5371ff1b6abdf05979f4dc017142f405a4f7a6e7352b3c62fee09e89338
+SHA512: 000279022d482421932c759e32e79fc1ef043aa825f6a601de38d3c6565df0304220e9c100f724fae8682dc7f7551ddad4f31acf087705ec81b2fc410eb435b8
 Homepage: https://github.com/Open-Mixer/plugin-qualify
 Description: fr catalog of plugin-qualify's codes
  The sentences of plugin-qualify's codes in the language fr, read by every
@@ -2902,6 +4389,111 @@ Description: it catalog of plugin-qualify's codes
  surface that shows them on a host in that locale; without it a surface shows
  the English source sentence.
 
+Package: plugin-qualify-l10n-it
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-it_0.23.7_all.deb
+Size: 12736
+MD5sum: 00eb9018f040e56fa5a93a34861186b8
+SHA1: cce28389f0fb2fa771def993f9a227454a52a106
+SHA256: 92f11ae6f2c648445f5ebcd706f1e4532a90b3f22630132e01d6cbed680845b9
+SHA512: 4dc95c2d45ccb055db100fc686812abddff2732f9b5ab20a52d7da963c396883b523d50d9bc82fd6d76d94acb64068e63c2f7daac60caeb0200f0c8fa1a342cb
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: it catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language it, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-it
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-it_0.23.8_all.deb
+Size: 13200
+MD5sum: c2db9b720febef19408448b958130c5e
+SHA1: 84049b3daf455b1a51662bd08b48228ffe94dbde
+SHA256: 6f9b30a3e78bb369ca4d867d9e13a2fdd030bca76cf779e1b1e6b3274d3f1f6a
+SHA512: b230cc8b79c0d1d63962a3c2c02c5380b241c0f5c78ae688243c10656bc8bf1a984818a012388f00fb078a823db29c3feb2bb21ac3ff0dbf7aff66e702303561
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: it catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language it, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-it
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-it_0.23.9_all.deb
+Size: 13568
+MD5sum: 6160c0bbd19327e5f227341c9b1bd653
+SHA1: 0b3ef441f63c2b2d971f9459bbc0157540292fb2
+SHA256: 0e1db9c12efa1715b85ce1a7bbb2aeee395707fd79a23fc39fda8e8db57794ea
+SHA512: 5a86bbf79f2743d90be1fc80210e9dcb6acf7d378c2537aaa337db21fcb6ffa8ff79d6a1791cdd4795f23c4a642614f9f5477f9ea46125a99bc66259fcc98d49
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: it catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language it, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-it
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-it_0.24.0_all.deb
+Size: 13836
+MD5sum: 6d973d0188a437a81ee11f2af13f3dde
+SHA1: 2a81dc668d25d71445e47adfd73011fdc1126ccf
+SHA256: 11739058b7ee1ce6db6caad40f5378889a4965c6f3a6e979956881fa1fdf8b80
+SHA512: 1054d51cc8cfa613f048de9f3a432d599f4aa816883dcd4feaa51f5a8313be079045c777957921bbefcbc5c012821bae75abf305b9c506e905a0fb21a8a1bb7f
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: it catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language it, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-it
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-it_0.25.0_all.deb
+Size: 13908
+MD5sum: ed1a06e47f6af3c792ce7b206550daf7
+SHA1: 5dc2ed1d923af3d8470204fc4b7465c75ee61c0d
+SHA256: fa6648127f54be988371d672df44d4f9ab624597a41e0d60da4b8828edc935a2
+SHA512: d21647b93cd6207fdf4112a4975a3b3bf6a8a809a3b7f1f435cc92614bb1724370abb0a6c88590b8e322134efa752075b8813d97a77d754c5d1cb78e9f156ff6
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: it catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language it, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
 Package: plugin-qualify-l10n-pt
 Architecture: all
 Version: 0.23.4
@@ -2938,6 +4530,111 @@ MD5sum: 55079e0177bd918890e3a4d5c54a61d9
 SHA1: ba0b7a134d3855f95c5fa6af8d87b592a5a09d50
 SHA256: abe7fcbecf99aa54876ba6e97842926a6392c00430a3bf34b2e4738bf3a2e1e6
 SHA512: 35ba48473754cec803843ddf4ec8d95f6331a37f23fdcc605800a904cd190eef3cf0cdc1c09ebb7a72681e3804084922b03a7fd4bfe2ff4216acb926ad94b196
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: pt catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language pt, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-pt
+Architecture: all
+Version: 0.23.7
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 42
+Depends: plugin-qualify (= 0.23.7)
+Filename: ./all/plugin-qualify-l10n-pt_0.23.7_all.deb
+Size: 12792
+MD5sum: 1b5b355cbc04fd16ce20918fe556bfa5
+SHA1: af3d0ffea99dd51a724275b8e7500426243db49d
+SHA256: 2989bbbaaf7cf64abe9a25980f64e87ea605500f7f9d884737d61ffcd54f9a5c
+SHA512: 63d0e529307736f78adeb5c3bf08f2016c20d773cf089b4a8308998ee9cc6187568cd1013198979a6a85c49e59cf3936d0253a6a9f9876febaa596a52b013240
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: pt catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language pt, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-pt
+Architecture: all
+Version: 0.23.8
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.8)
+Filename: ./all/plugin-qualify-l10n-pt_0.23.8_all.deb
+Size: 13248
+MD5sum: 8a8769924c757b9d69b96da18815b8f2
+SHA1: e5d551485a92b889c7a01a682bbb8c9860970a96
+SHA256: 993c0e98b8ce88bdb61fb621d06436c1adf7362f74b5ef87e86f247a53e83b00
+SHA512: 25e3062001018085714af3627c0297ea947718d8339a09c5951e84c52c0ccacb47dd6b1a9022e225a35251124a69ad8d665b0f141407d0372414d6b373aa9ec4
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: pt catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language pt, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-pt
+Architecture: all
+Version: 0.23.9
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.23.9)
+Filename: ./all/plugin-qualify-l10n-pt_0.23.9_all.deb
+Size: 13616
+MD5sum: 44aecf3d5e25ca0701caf4cffbd144bb
+SHA1: 87afa3d2861c6aefda279f896594a76dfb5f6a7f
+SHA256: c4b45b72b7404315842c38b020ffea6f7320d97758f2f70c1ae20bcad9abe0e6
+SHA512: 930de136a20f46f93556451b5abb3b04e3b691d926e3ca748bfed788922ea68dbf0cebbe05eaa820c1808277c32a32bf80b9b1c6d5707ce1f0b4ed3d1cfe21b0
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: pt catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language pt, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-pt
+Architecture: all
+Version: 0.24.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.24.0)
+Filename: ./all/plugin-qualify-l10n-pt_0.24.0_all.deb
+Size: 13884
+MD5sum: 57ea771c8d0c9d51f45cf53fa9a3dc92
+SHA1: 1627c313044d8e88510f28397326bea3514694c3
+SHA256: e88d82047911e66f64cbf92b11d235ac22898cc4c4d03563ea6316d500520400
+SHA512: 237ced8a79c20017924e23c48722e94ee2e89439d596c39e31625df2ad5b263b0773de5f6b560432e5576d749c4c0578cbc820f3f6a4f391f0aa6ca28c094e90
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: pt catalog of plugin-qualify's codes
+ The sentences of plugin-qualify's codes in the language pt, read by every
+ surface that shows them on a host in that locale; without it a surface shows
+ the English source sentence.
+
+Package: plugin-qualify-l10n-pt
+Architecture: all
+Version: 0.25.0
+Priority: optional
+Section: localization
+Source: plugin-qualify
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 43
+Depends: plugin-qualify (= 0.25.0)
+Filename: ./all/plugin-qualify-l10n-pt_0.25.0_all.deb
+Size: 13960
+MD5sum: 1425b1f46a410f019378d3d40fd47ab7
+SHA1: bfe1587fff9ae3e373a68c63b334101efd0dc2b1
+SHA256: 0a9cb4bcf76c276a5499f816b0cd7695bdffba8d9e6cec4b025fded6481a5af6
+SHA512: a3a4622a40ec41ab9a3f3c0400fe1076d1427642a88667195cc9bc4189e8cfdb690708ced7c1272e78f088099f390518edee8451b25ff2290120c125e7802fd4
 Homepage: https://github.com/Open-Mixer/plugin-qualify
 Description: pt catalog of plugin-qualify's codes
  The sentences of plugin-qualify's codes in the language pt, read by every
@@ -3002,6 +4699,64 @@ Description: omx-contract's readers for Python: import omx_contract.catalog
  .
  Its documentation is on openmixer.org.
 
+Package: python3-omx-contract
+Architecture: all
+Version: 0.26.0
+Priority: optional
+Section: python
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 33
+Depends: python3:any
+Filename: ./all/python3-omx-contract_0.26.0_all.deb
+Size: 8752
+MD5sum: 0642c40b37268eb98423d1548b952312
+SHA1: fe43a1e2c72738a23f3951cd04b5520da5b40e5d
+SHA256: 46b30c07efa3568a3877c3c1e0e11138ffa111349c6df3b739af03e3b1a54eb2
+SHA512: 66bf09520c5f33dd3c03e6485fabab7112a973155eba03f7bb8c225ff9c47bac82c83111accee2122fbfa13730918979d0606715578aa9a7a4d3123aa2e2a8b5
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: omx-contract's readers for Python: import omx_contract.catalog
+ The Python package omx_contract: omx_contract.catalog reads an owner's
+ catalogs (the sentence of a code in a language, falling back to its English
+ source), omx_contract.scale is the position law of a control
+ (scale_position, scale_value). A program writes
+ `import omx_contract.catalog` instead of loading a file by its path.
+ .
+ Each submodule is the file omx-contract-data ships under
+ /usr/share/omx-contract, byte for byte; those files stay there for one
+ release.
+ .
+ Its documentation is on openmixer.org.
+
+Package: python3-omx-contract
+Architecture: all
+Version: 0.27.0
+Priority: optional
+Section: python
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 33
+Depends: python3:any
+Filename: ./all/python3-omx-contract_0.27.0_all.deb
+Size: 9056
+MD5sum: e950e9e830561c8aee49e99a0e8f63e4
+SHA1: bb2ba625a9ea934f5a0c301a84a9e818c1890bc3
+SHA256: dc9c4e2fe4d8bebdd5a631c20489c8e931989be700221c624e1066d55212203c
+SHA512: bcef3e0f4e2308326724df658ad359ac03b1eec5f3f787691aecba48e20cb2dd46e799cd444afd7d572a0a8152e80b833be69850d5174e88406cb67f8ec4231a
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: omx-contract's readers for Python: import omx_contract.catalog
+ The Python package omx_contract: omx_contract.catalog reads an owner's
+ catalogs (the sentence of a code in a language, falling back to its English
+ source), omx_contract.scale is the position law of a control
+ (scale_position, scale_value). A program writes
+ `import omx_contract.catalog` instead of loading a file by its path.
+ .
+ Each submodule is the file omx-contract-data ships under
+ /usr/share/omx-contract, byte for byte; those files stay there for one
+ release.
+ .
+ Its documentation is on openmixer.org.
+
 Package: python3-omx-panel
 Architecture: all
 Version: 0.17.6
@@ -3028,6 +4783,54 @@ Description: omx-panel's document shapes for Python
 
 Package: python3-omx-panel
 Architecture: all
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: python
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: python3
+Filename: ./all/python3-omx-panel_0.17.7-2_all.deb
+Size: 22260
+MD5sum: bae8c5ea5ba0d6ffe9dc808c9fa2843a
+SHA1: 98802285bbc56a9faad5e09cb63f0931a310de54
+SHA256: 0b8685780973c9cf83fcf75bf2961accfaf6a8aaa3794202f18668e1e1f35479
+SHA512: 445e33df7e5f498674063b71746c621502beba5561b30d4a494360f86f2f1333a0e00c631628945c0802c848a8a395ddcf1e2bf4646399a0ba9f479ced0f876a
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel's document shapes for Python
+ The Python package omx_panel: omx_panel.shapes.<name> holds the typed
+ dictionaries of the documents omx-panel owns (the gesture declaration with its
+ words, inputs and widgets, the gesture run's control, event and answer, a look
+ role, a refusal code), generated from the schemas the omx-panel package ships,
+ so a Python consumer imports the words instead of restating them.
+
+Package: python3-omx-panel
+Architecture: all
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: python
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 46
+Depends: python3
+Filename: ./all/python3-omx-panel_0.17.7-3_all.deb
+Size: 22380
+MD5sum: 591ea0d6ccc1162303433e7865bb2c7c
+SHA1: 98a03b38e3b251875082d7feaf00396cfbaee1b9
+SHA256: f34db755bb4cfee844d3d892b2d8eb85590ecb386a21e2dfd830f697538ae3c6
+SHA512: e6f5306bff59594ab3403f5c2726c8452e26d7988b59a3ff7b2f8939910576a5ba6999a158d2bad6772f3e9a5d1a6b6e7d5f1e6ef4712ed48d8294004b3994b7
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel's document shapes for Python
+ The Python package omx_panel: omx_panel.shapes.<name> holds the typed
+ dictionaries of the documents omx-panel owns (the gesture declaration with its
+ words, inputs and widgets, the gesture run's control, event and answer, a look
+ role, a refusal code), generated from the schemas the omx-panel package ships,
+ so a Python consumer imports the words instead of restating them.
+
+Package: python3-omx-panel
+Architecture: all
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -3042,6 +4845,30 @@ MD5sum: 3e60c15e4ab17dfd043aeb55db6a3325
 SHA1: 3f347c5a5cbed68c344b902a7d4ad3060cdb6456
 SHA256: 7a53c5908e6e2f18d81487d6ccd5d817ef132e3fc2e0df933f76fcda4fa79c57
 SHA512: 4f7465741f86f931c01f8f8fd5cc29072240a73b5b0d94d40f6362a7956fef56dc4c6e0ca55760544618fdad39f178c1beea00a4667972461b2bf7b8f67da13d
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel's document shapes for Python
+ The Python package omx_panel: omx_panel.shapes.<name> holds the typed
+ dictionaries of the documents omx-panel owns (the gesture declaration with its
+ words, inputs and widgets, the gesture run's control, event and answer, a look
+ role, a refusal code), generated from the schemas the omx-panel package ships,
+ so a Python consumer imports the words instead of restating them.
+
+Package: python3-omx-panel
+Architecture: all
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: python
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 30
+Depends: python3
+Filename: ./all/python3-omx-panel_0.18.0_all.deb
+Size: 6344
+MD5sum: 7d0cd7fb5a75224941153551b2611ed3
+SHA1: f8e2253fca3a34709601b6d53449ddba1b140be2
+SHA256: 890b6188194ead2b34d2505ba650be8f6b0617dc96f6158e4a395f5526b8b994
+SHA512: d657ada84def1ae41eebe018237e7537c84cbc7719220bc8520a34cdfbd1402c9084a951675382b3b1c26d034bccd64a107e110d67f221420bf82ea937fc18f0
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: omx-panel's document shapes for Python
  The Python package omx_panel: omx_panel.shapes.<name> holds the typed
@@ -3710,6 +5537,54 @@ Description: C loader of an OpenMixer contract domain: headers and ABI list
  which opens a domain and prints a word or a range. A consumer requires the
  library at a floor, the lowest release whose functions it calls.
 
+Package: libomx-domain-dev
+Architecture: amd64
+Version: 0.26.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 69
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.26.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./amd64/libomx-domain-dev_0.26.0_amd64.deb
+Size: 15224
+MD5sum: bbf00084f84125468713860d684ed5ba
+SHA1: 51eb3f835d4b43d72225a9b1dc7543a3050838fa
+SHA256: 9be0df811dc3a1e7e33c88b7451a2057567b7df45e615bfd8a922ae1a5bfe5c1
+SHA512: 33bd94b32b315ecb4ac4babc16cb18d0142f069280069e8bfedc1a5237b17c660edb74c91d750091f643b9bf440f1f429b5977594fab1a9424f14aeb9731b76d
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
+Package: libomx-domain-dev
+Architecture: amd64
+Version: 0.27.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 69
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.27.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./amd64/libomx-domain-dev_0.27.0_amd64.deb
+Size: 15528
+MD5sum: 30065f2fb98e7b0688922e6933b79237
+SHA1: 67f61ae44627bc0a0237679abe34ab2be7977d67
+SHA256: 1dd2e53b2c7e4e63f3d046b46da36d85575fe83894462569e09709c927b77067
+SHA512: e62d3dddc8f1043bdf9920a06e8964cea1104d5d70146cf896ea117267a4db86f29f2c350d0eee39891314bbefbfc29cf65148737fcb754b2706e91e258c9bdf
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
 Package: libomx-domain0
 Architecture: amd64
 Version: 0.25.0
@@ -3762,6 +5637,58 @@ Description: C loader of an OpenMixer contract domain: the library
  start-up library and is never called from an audio thread. It reads JSON
  with jansson.
 
+Package: libomx-domain0
+Architecture: amd64
+Version: 0.26.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 56
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./amd64/libomx-domain0_0.26.0_amd64.deb
+Size: 16960
+MD5sum: bc80c7dbaa830a1d8529e2009566c987
+SHA1: d4523b338aeb5ed61eb41702939fdb3d39f50538
+SHA256: 4a465edbee245efbf0689eabb8ddaf7df3f8fc16f006a97f5bb5589f539b3c91
+SHA512: c46da8c55d89989e367d2262d870576389240e1e47e9c7401044021ba8d9faf37b4ada17a6e3ebbde76a40ff29bf4de430ea443ef5ed2a4e4c056ac567193c74
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
+
+Package: libomx-domain0
+Architecture: amd64
+Version: 0.27.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 56
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./amd64/libomx-domain0_0.27.0_amd64.deb
+Size: 17268
+MD5sum: e1ed317cc12ffea40711bcd5b0e09e6c
+SHA1: 26a5ccad192e6a3b22c0d9f9b7c2328d14d035e7
+SHA256: 3eeb6f8379456cb805039fff20654d68d63efccb02a27ab8427e901a2030c9a8
+SHA512: 6c46bca0e505c40c4968436fbb952cfa60272ccad6556e0bdf8e0da6357cbe41ce94a2af50be32d37779f2cb8180645f6eb9602e26a322fdc40c0bdb0e49dd94
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
+
 Package: libomx-panel-render-dev
 Architecture: amd64
 Version: 0.17.6
@@ -3786,6 +5713,50 @@ Description: omx-panel renderer, development files
 
 Package: libomx-panel-render-dev
 Architecture: amd64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 63
+Depends: libomx-panel-render1 (= 0.17.7-2), libcjson-dev
+Filename: ./amd64/libomx-panel-render-dev_0.17.7-2_amd64.deb
+Size: 28796
+MD5sum: f673c61653d74b320b31de0a23a3d0fd
+SHA1: 5f44b2e5343252ceed15d05d2afdbab329f93b41
+SHA256: a7717921392194187c2b8b716ec70a350115af8c734e0db760bf02b318936a1d
+SHA512: 0d50fcf597ff31dc74f0fcfa9339de3e268da7adea57e77c3b63b55ba7f87b85dc0fb0be8a922c1684996f1b526c57767a829929c5a9bc8ad52db5d5456ca51f
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: amd64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 63
+Depends: libomx-panel-render1 (= 0.17.7-3), libcjson-dev
+Filename: ./amd64/libomx-panel-render-dev_0.17.7-3_amd64.deb
+Size: 28912
+MD5sum: 8ffba40fa12803f05b128c718e046239
+SHA1: ba8cacffd75d0fa63fb0f9959b8da04ca0de519c
+SHA256: 40223e543d54c8522b25cb97c208e1f7615c55f445b594ec3986f880fa87e9f4
+SHA512: 1a1a344bf4455872a9abbd07d1ddbfea929049820709ab8d57a36d19b392f18fc6a3a5c0601ca068a67e053f809bf72fb37e7c53c36557e9227d9a9988d29947
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: amd64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -3800,6 +5771,28 @@ MD5sum: a8459ac010fb5b4c4d142795a9a5a41c
 SHA1: 809cdefaba5660aa5501ccbc1f39f0c1a3312c32
 SHA256: 1947333e28b3fd0699515f3f48c1282e9befb03cab95ca432f8874f49348aed9
 SHA512: bd1b5ae0772de57d42725ba9cfa02b9d59f9ca9514de63679e4d5aac001c9b6abc50efc2e686d7f1c6058d3103fe3134d3a3d9e10398048e4117579407411742
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: amd64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-render1 (= 0.18.0), libcjson-dev
+Filename: ./amd64/libomx-panel-render-dev_0.18.0_amd64.deb
+Size: 12900
+MD5sum: e0eae758dce2526e387f888a1b596277
+SHA1: bb5cd58703c04c8cb3ec7bca54768d3ade3c99b0
+SHA256: d582c4de000779fd46aec592cb8bfd368fa4146f0b3c8e74fb37dd7d61dccc07
+SHA512: d8f56dc400c1d84eff7bc11d1e3e19ee6da72814355ab54e2e828412ad662a2593a09fa74683e1924400e3d6a36502fd7cb3d514775ff31868e9b554899fa3f2
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: omx-panel renderer, development files
  The headers omx_panel_render.h and omx_panel_gesture.h, the
@@ -3831,6 +5824,52 @@ Description: omx-panel renderer, a library that draws a panel into a pixel buffe
 
 Package: libomx-panel-render1
 Architecture: amd64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 198
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.17.7-2)
+Filename: ./amd64/libomx-panel-render1_0.17.7-2_amd64.deb
+Size: 92448
+MD5sum: e160f625e49862dedd6a8de9c495b847
+SHA1: e29773b71169e892632c7d75d5ce79e634794628
+SHA256: 2162d67d9e1776099da418f90419ac2b8bbdac8ba71b311f8f745b3c589ac25a
+SHA512: f04b6f99c7c90ef48d0eb2fdbe7be176dbdeabe8b789501e795671bd211438c1d83ccb7f3c281bb78f495f617e439099f05812160295a92592100d1064bd51e4
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: amd64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 198
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.17.7-3)
+Filename: ./amd64/libomx-panel-render1_0.17.7-3_amd64.deb
+Size: 92528
+MD5sum: bc0ac218ce7e9997de93c0eaacc92d08
+SHA1: d9129c49b0d4b8bcbdfb8807e51ee4a603de7d83
+SHA256: de96469af95460b5a75a369d4d257be29ab2159460ccb4e091be074906852516
+SHA512: b328f67cb62753a1b189d03fc876ea83c57d56afee1b538db5285809d98c3eb417055597384b7299926744d21f047f29651e003557699726ffaafe9c72d3645d
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: amd64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -3845,6 +5884,29 @@ MD5sum: 554e11462e1ea0db5410b7e0ef2f62c1
 SHA1: 3edd4b3098d73ec014eb45b9052a4ef9133169e7
 SHA256: 95f11e2365cbab12ef98f625f8ab3406d00064bfc83280bc02d3c1257cd90163
 SHA512: 7345bf5a8d94eb6a8b42cc0ae018331ef0f145f6ecccdffbd821a0a922f7856c82442bf35d2d92720bf80bdaf89dbd9d5c2145c0e5fc1493c62ae861cb431905
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: amd64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 182
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.18.0)
+Filename: ./amd64/libomx-panel-render1_0.18.0_amd64.deb
+Size: 76512
+MD5sum: 9e6e3d8ab5c358e7aecf05f709683832
+SHA1: c567054f2c8de4e61847c4677d91fee8d7481dbe
+SHA256: fe5927bc74332f2698404318e0689be18a91b0576a9970786c24b85d6a9b26c4
+SHA512: 5bd59f385c75a1ba4d22780c1f950652c6c913b3fcfd4ae7700ac22dd73155e03d624cfa90c883c5bc66035ccf0b6402b11fb46b590f3cd317c6bcd4b94b5875
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: omx-panel renderer, a library that draws a panel into a pixel buffer
  libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
@@ -3876,6 +5938,50 @@ Description: descriptions store of panel descriptions, development files
 
 Package: libomx-panel-store-dev
 Architecture: amd64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-store0 (= 0.17.7-2), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./amd64/libomx-panel-store-dev_0.17.7-2_amd64.deb
+Size: 23216
+MD5sum: 35017db366384d474ad80f4ed8adf0ba
+SHA1: 87b7189eb4caa256ddb135c0fb76f6a457efebec
+SHA256: 76f95540d1bfe9a67ba61ace7800b31d8aaff6ff16321fa9123277c253379ae6
+SHA512: 9e26fa8ab3342ccb31a60ed66a6b369810cd640e5134f0ca06a4587da747808c06562f8c8751afa6087d6ec2905d8af0d326c2238c5394f32bb92f12b5b82862
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: amd64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-store0 (= 0.17.7-3), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./amd64/libomx-panel-store-dev_0.17.7-3_amd64.deb
+Size: 23340
+MD5sum: 6d7602fa167c02cc91ab6f9d3aef560c
+SHA1: 56df0ef97c44467f75276ee0bb9806eaf0dd9886
+SHA256: 2a000533efdd43850755167fa81de8cbde973ba84ca80f74635a8e343730820f
+SHA512: e9047910cf1506ab97e4c588aa7da1021725583563212c10b3dea5be96ce586fac455240414275b59d27a70df84ece51a2105b9c884d1361901a7ec5ed36243a
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: amd64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -3890,6 +5996,28 @@ MD5sum: 70f954470cc10770eab50939c39165fa
 SHA1: 7d28913edd424edec1355d863029d674be6a336f
 SHA256: d69b70522a72ec6c465b39b4482872c01652339ba20274cd8610911cbd22ac20
 SHA512: eece944706ebff911e976114a2e34cbbc454d67bd3e864f451ed341e3e0d7cb0e9fb3d7a73a06f33efd25f0e972fe5e5648a20f50fa5d5217043a8101e741609
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: amd64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 31
+Depends: libomx-panel-store0 (= 0.18.0), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./amd64/libomx-panel-store-dev_0.18.0_amd64.deb
+Size: 7280
+MD5sum: 474a87d1e8940f497b44051a1b889566
+SHA1: 63434e0298c7c0d5a908e2690f52823b87be5fc4
+SHA256: 693a5106378aa788439acdc6b99953f64643723ff7b03a6919755a53413dcc7a
+SHA512: 31ba3a02af62873b5ecf6a3fca60ca31b31b545732ae64ad91011f2ab7e024a2a1b9bf3af09d2ddd0d99cba92f73067ce5db61ad2e85834ab372262d97472111
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, development files
  The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
@@ -3920,6 +6048,50 @@ Description: descriptions store of panel descriptions, the library
 
 Package: libomx-panel-store0
 Architecture: amd64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 86
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-2)
+Filename: ./amd64/libomx-panel-store0_0.17.7-2_amd64.deb
+Size: 38808
+MD5sum: 3fad79bf430b61ac7fe7d9d8bad211f6
+SHA1: e396e478b3aef5e5fdda5454329d5381509898ee
+SHA256: 22b113d28d79390e1762b4c9b1e4454033f6a319dc266f6ef668856dec87cc09
+SHA512: 98d8d33aa25aa127c5aca5e27e38d1f7887f2386e5fd0e2f4a7cfaa78030f5f09cd39d2b28c3391a1b3ef3cbabaf4a0e83efa16d8e7206e310ad99ec86139318
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: amd64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 86
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-3)
+Filename: ./amd64/libomx-panel-store0_0.17.7-3_amd64.deb
+Size: 38936
+MD5sum: 8459694ec44a826da9fb01bf4e89345c
+SHA1: cf180cdbf58db395006b822db904afe7b1416dc4
+SHA256: d7c63a209fa8aa4bcd5fd9548351ff4a3873c4a791850cce006b768d14ed6af2
+SHA512: 788e84739f9d87a25a59076d68baac91eda1287b3ed5805e2f94c62011bc1cfb63ca246feee7215f411499acc1e5cf0517f1d66db51c3cfc18ec4d294de296fe
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: amd64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -3934,6 +6106,28 @@ MD5sum: 3f4119756fb7bbb28aff977f8a3db297
 SHA1: 7107c682a57d0922a0212fa4ecbde4cd7b220bcb
 SHA256: 58de395803b56ef6b9a4f53740f90ba506e9b7572d63b4e9cfa0b3b0fb911e8c
 SHA512: 23aacb43200b89ed841cbc4d1b12c44037506a1de60e14afd7b204eac99d294690571142fbc4876b01548207fc6926ea0efdcd22ceedc7ea5c998e709bb15b89
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: amd64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 70
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.18.0)
+Filename: ./amd64/libomx-panel-store0_0.18.0_amd64.deb
+Size: 22836
+MD5sum: edcebcb23a0152ff3f465563c6465b48
+SHA1: 0c65b404e8eb004104b15fcc44e8d55ca972155a
+SHA256: 7139da8f07b720b68249a13a9c4c8cb703527fc45ace519fa7c171ddd327ba94
+SHA512: 60b3f98d89ec42782eaab12a99dd9074b54a0bf22a0cf123fe05746ec3b1671af87b8ebff351cc0e16153fdb68c8f556120fcbd26587e3b6d5e1fdb1b096d0d2
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, the library
  libomx-panel-store.so.0 reads and writes the descriptions store: the base,
@@ -4607,6 +6801,54 @@ Description: descriptions store of panel descriptions, the command
 
 Package: omx-panel-store
 Architecture: amd64
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 92
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-2)
+Recommends: omx-panel-descriptions
+Filename: ./amd64/omx-panel-store_0.17.7-2_amd64.deb
+Size: 42620
+MD5sum: 6bddbbe1e0d5bab6af062aa5267f5ef7
+SHA1: e875664450424e30c629d5ff79b34a504f949afa
+SHA256: c78087bdf8e5909b2c44492ebbb4684bd7e8760d1e779f3327bc3bb516c4249c
+SHA512: 21eaed093a5f6c065152259b5fab1b1eb81af0265ed33ea089cc2ce7e1d7d5b85d07b660d48791e3bd3e670aba6c74173847827f50d261b2d38f842ff94a7e00
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: amd64
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 92
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-3)
+Recommends: omx-panel-descriptions
+Filename: ./amd64/omx-panel-store_0.17.7-3_amd64.deb
+Size: 42736
+MD5sum: 16a45daa1f47418cada0d91fb4c3892d
+SHA1: 93fba0f5a725d9f1f3ab28b905506bc6bed9160c
+SHA256: 8ae2a8557d445c991910bd256c93f99066a3ea2a899929a213b82c63fbac7ff9
+SHA512: 24fcb4e9d0c593e5bff7e13458edaa6c0d0a508e2a33df8f1c037ea390f8f8508d8a7e06ebb644e978964477f5b4a96a2a8d67a9d3570e257389ab3441c3cab6
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: amd64
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -4622,6 +6864,30 @@ MD5sum: d2ad5893ab67e4083b414e549d5158eb
 SHA1: 01a387af3609b60866eb71cc0d674dc86d1d13c0
 SHA256: 2d3edbd26a848eabd5cc2f13d92a7a4738ea885e1f0f509ade129f098cf4ecf3
 SHA512: 31e0f6746329704c8dfadc45dc23acc50451a60259078a7ab74d291c33350a8e170326f2a01b1d5ba46699ec24ac14cb730b88cf95f7b4513a99992c9bbb4461
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: amd64
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 76
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.18.0)
+Recommends: omx-panel-descriptions
+Filename: ./amd64/omx-panel-store_0.18.0_amd64.deb
+Size: 26684
+MD5sum: 9dc93e215f8fb306a6d691e180f9f0d8
+SHA1: 77a7d8feed50151c14230aef046cf84910fcff80
+SHA256: c44bc113179ff1e7cd7a070d0088e6bd233e14aa944d986c92c991c9e384b5a9
+SHA512: 4bf2eff8df0cda00b68538a394000c3732e2e79955e83494363f14e98893e31df0796995fc3b562a812482a7adfa9208f584873fb776a51ee47e1523120b55e3
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, the command
  The command omx-panel-store gets, puts and removes an entry of the
@@ -5415,6 +7681,130 @@ Description: find out whether an audio plugin is safe to run live
  .
  Its documentation is on openmixer.org.
 
+Package: plugin-qualify
+Architecture: amd64
+Version: 0.23.8
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8113
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./amd64/plugin-qualify_0.23.8_amd64.deb
+Size: 983764
+MD5sum: af575c50a31cff9e1d9f09f6389ca730
+SHA1: 1d5fd93623cba50287fa8d12c117071b9570767f
+SHA256: 479796f9bcee8437801e43b2e8a354eb0d4d3c99d88062828b3f7deb430950b1
+SHA512: 3eed6ed92e0cd239a5e8efbee94954c8b07491602897b586249ae4e41036b90e9f0ce211ecdaadc700109802a306c8e9dc8faa0baff247dc98a0ad3e317ad74a
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: amd64
+Version: 0.23.9
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8173
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./amd64/plugin-qualify_0.23.9_amd64.deb
+Size: 992620
+MD5sum: a64ae31421b48cab68542b5c41045ba6
+SHA1: c7ec42ef2b8cf21dd32f7dfffe01bc94f3afb2c4
+SHA256: 31ada75067492a8939c360fccd9936a95295b2454e9420e0b9e3ac2977acaa8f
+SHA512: a0650ade2a49dc3791a6a9259e2dfe9532a845f92fd4c64fa236930ced456b9de7ae52d0d98aae4bb084700856db7a0400c091a109c880af5b5b9e234614e916
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: amd64
+Version: 0.24.0
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8353
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./amd64/plugin-qualify_0.24.0_amd64.deb
+Size: 1025516
+MD5sum: 749d6fb74af49ef7c32b534ad24cf226
+SHA1: 7a9e90504b3bb20cfb89c6f5c1c9fa82ee3a02bf
+SHA256: b7bf805ccb1c8e0e03812ddc1a70c3ff7514945e13023ef321e351db25e3462d
+SHA512: 7368a58f1c68285a3e0e9f7e97618f54fb2bfcb58283e7aa038da983e50fc44cd7709dd811ee98ee4f3ae523644dd9a6309f2809936ca786ba9e4c9c1ba19a1a
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: amd64
+Version: 0.25.0
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8359
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./amd64/plugin-qualify_0.25.0_amd64.deb
+Size: 1026616
+MD5sum: 2c3a98ac8b2f52c21c9dba08dee1a15a
+SHA1: 54b0d002748537a4853e75192d8b04181c13df71
+SHA256: 19e52d9248903fa8f5adfaa740b9ed70895cf91701528827c28ea401708dc1aa
+SHA512: b22c444dc94cd102213cfae0898401a00d166d64fe9e831c82ca5774efddadcc3edcbc771a7e0b8e1dd00068baee2f45020df913295fa2b2fe3669a430418ff2
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
 Package: diginet-tools
 Architecture: arm64
 Version: 0.1.12
@@ -5857,6 +8247,54 @@ Description: C loader of an OpenMixer contract domain: headers and ABI list
  which opens a domain and prints a word or a range. A consumer requires the
  library at a floor, the lowest release whose functions it calls.
 
+Package: libomx-domain-dev
+Architecture: arm64
+Version: 0.26.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 121
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.26.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./arm64/libomx-domain-dev_0.26.0_arm64.deb
+Size: 15276
+MD5sum: 16d3dae5d43fee71f24a544dbfaece3f
+SHA1: a1f3582f30c6d07af7e9778ba2a21452183b9f11
+SHA256: 03c802e70dd3b8c51fc3b59c15f9faa65980cfc8f68e229cfba63f059faee2b4
+SHA512: c5b64043229b708c386d66080567ed188aa3959c9d4a7df914bcc72c0a653684355b746a6128966a4222a1e86a7564dc35981c63ba272d486f16fd47dc86a995
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
+Package: libomx-domain-dev
+Architecture: arm64
+Version: 0.27.0
+Priority: optional
+Section: libdevel
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 121
+Depends: libc6 (>= 2.34), libomx-domain0 (>= 0.27.0), libjansson-dev, pkgconf | pkg-config
+Filename: ./arm64/libomx-domain-dev_0.27.0_arm64.deb
+Size: 15584
+MD5sum: 61082bfdcb0cf536d7dfc1d1b36414ae
+SHA1: 83f1c32ed8e517a15452b72ef2ca31c639f71ea4
+SHA256: 769963d05f8382575ef7ef4a91255615b80eeb7bf77c518f2f6303adcacb76cf
+SHA512: 984c0ddec2716a891fafeeec5594a70f96461604f6cef78c308ceb692eaf42f8f59b48e5657a775264f7bd01ea35542c226764ccfb885039cb6bf4d7338b8970
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: headers and ABI list
+ Everything to build a program on libomx-domain: omxcontract/omx_domain.h,
+ omxcontract/omx_contract_codes.h (the CONTRACT_CODES values the functions
+ return), libomx-domain.pc, the list of the library's exports
+ (/usr/share/omx-contract/abi/libomx-domain.abi) and the omx-domain command,
+ which opens a domain and prints a word or a range. A consumer requires the
+ library at a floor, the lowest release whose functions it calls.
+
 Package: libomx-domain0
 Architecture: arm64
 Version: 0.25.0
@@ -5909,6 +8347,58 @@ Description: C loader of an OpenMixer contract domain: the library
  start-up library and is never called from an audio thread. It reads JSON
  with jansson.
 
+Package: libomx-domain0
+Architecture: arm64
+Version: 0.26.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 84
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./arm64/libomx-domain0_0.26.0_arm64.deb
+Size: 16468
+MD5sum: 766b024a8c258057a311963b89c6207d
+SHA1: 0196a83152b710b1a3e9b88839a3118db4168376
+SHA256: 6f9b4275b509852e9dca409c758e69e981ec9a2d5d94e2e915e1cc5ab58f4a2f
+SHA512: a14a93d6dab1ae2b78310f601c90626af5018fa07998db5ffd56cfa4af35781545b251bbe2f72c752e2447e21d303be209e39850eb8c8aec6e5be59873a3bd1b
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
+
+Package: libomx-domain0
+Architecture: arm64
+Version: 0.27.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-contract
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 84
+Depends: libc6 (>= 2.33), libjansson4 (>= 2.14)
+Filename: ./arm64/libomx-domain0_0.27.0_arm64.deb
+Size: 16784
+MD5sum: 623fed406523e1e1cf66ed90888ce9e6
+SHA1: 11f4536ae4c31819da93c3331d1bfa84df4cb885
+SHA256: 480530826d526d267fd6fdc9567ae3707e536ec2f8d2211f13b2a9d27957aa0c
+SHA512: 07f0ccb8f8b38b4f4cf0c4e8a8470d3d00277f52fe3012ae3a12f0da21dc38a6a87a929d49f2be92e2e88de2eae0d1626532548909ee1b1a213ac92b97615fc3
+Homepage: https://github.com/Open-Mixer/omx-contract
+Description: C loader of an OpenMixer contract domain: the library
+ libomx-domain reads a contract domain (the installed
+ contract.d/<domain>/<domain>.json and its catalogs, which
+ omx-contract-data and the owners' packages install) at program start-up: a
+ word, a range, a sentence, looked up by function instead of compiled in. A
+ missing or invalid domain is refused with a code of CONTRACT_CODES. It is a
+ start-up library and is never called from an audio thread. It reads JSON
+ with jansson.
+
 Package: libomx-panel-render-dev
 Architecture: arm64
 Version: 0.17.6
@@ -5933,6 +8423,50 @@ Description: omx-panel renderer, development files
 
 Package: libomx-panel-render-dev
 Architecture: arm64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 63
+Depends: libomx-panel-render1 (= 0.17.7-2), libcjson-dev
+Filename: ./arm64/libomx-panel-render-dev_0.17.7-2_arm64.deb
+Size: 28792
+MD5sum: 219866e0c994b00f774f1a4844c114da
+SHA1: 2bc0bec1776e23f472d9420337aa0f9fb9764316
+SHA256: 83433dc6d7d234b99807fe3e5b0e33c40f9374d3ae3c17f2e5fc243ade76e42d
+SHA512: c36f8e32d67c6f30cf5cb214baa3efb8d21ab299494e2c7782655ac824e9f55ba5809f3907566edc0ddcbe6928447565baa5401d4c4eaff8d12c0a06b9227b49
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: arm64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 63
+Depends: libomx-panel-render1 (= 0.17.7-3), libcjson-dev
+Filename: ./arm64/libomx-panel-render-dev_0.17.7-3_arm64.deb
+Size: 28912
+MD5sum: 8ea214d18b2aaedd1656281694283663
+SHA1: d063cc215c7376d3208f4bb5cb227fd0017eccb6
+SHA256: 7df7542dc1c2167ffd3b166994e6feaedc518f709edc6844742aa641db04cbb8
+SHA512: 2ef56e47a86b3c6b1d9c80aad344713acbdea0d4e1b671a7c9341c84ca15711a9df2ed0fce9d6067a6671a91ef365ed0443914fceb6556b75b80fcf2ed83b53f
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: arm64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -5947,6 +8481,28 @@ MD5sum: dbb202d5d263c335a17ab177a9e650f6
 SHA1: cd93fec65122457ed3b18e4e94be8727bdbb0996
 SHA256: f97254c6a84c9663728e2ab6777de2d1df348668a0c65a11a491455d2a9276f1
 SHA512: 52f102aece3495fc268db5ef497786b1e2e12b4fe3de99dc0abb5219e3d9aa60afc43c7a2ff1d8059ba2a790e28f52a844ea7602b876f088b2aa35c6b90c4859
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, development files
+ The headers omx_panel_render.h and omx_panel_gesture.h, the
+ libomx-panel-render.so link and the omx-panel-render pkg-config file, to
+ build against the omx-panel renderer and its gesture reference.
+
+Package: libomx-panel-render-dev
+Architecture: arm64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-render1 (= 0.18.0), libcjson-dev
+Filename: ./arm64/libomx-panel-render-dev_0.18.0_arm64.deb
+Size: 12892
+MD5sum: 023e20fa16bac1968dd32d60368f7b31
+SHA1: 75aec7b64d7af96c58a3803d43834b2582000a4b
+SHA256: e84ae46a386fe96f256a4b968db8975630cac078da81bb7c524a3e0d9a4cc438
+SHA512: b6a1f4ec054d91c7ab49a5f65baac41302c75526857b6a1003ee650a182296c9a1f1a6cde139f66bf7f8c359b8cf1c3bd26e61955ef4399104d43402cbe08a15
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: omx-panel renderer, development files
  The headers omx_panel_render.h and omx_panel_gesture.h, the
@@ -5978,6 +8534,52 @@ Description: omx-panel renderer, a library that draws a panel into a pixel buffe
 
 Package: libomx-panel-render1
 Architecture: arm64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 223
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.17.7-2)
+Filename: ./arm64/libomx-panel-render1_0.17.7-2_arm64.deb
+Size: 83844
+MD5sum: 76203432876d7604abe29e1dd876923a
+SHA1: 8e96cd4b8d58a79755b88c1b6e71583e1d707883
+SHA256: b975e664fb73a67bcda90212b4049dca6568ad3fe345dd061206d38bc53c39f7
+SHA512: b5afe80cd8494732c978e8bba3a646401c7f98fb88dc8d1b700ebb4abba0866d8bd722dc379f70653c3c4600733a3e28dd14438f828b662b3a444cd25109f028
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: arm64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 223
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.17.7-3)
+Filename: ./arm64/libomx-panel-render1_0.17.7-3_arm64.deb
+Size: 84044
+MD5sum: f6725e7706b5bf4092e3b80cbab5ed4f
+SHA1: 27a8e424847a9ce5ed6fce46a177f580e0f3f9dd
+SHA256: c614922588a9bf68a9cdd7e8c11f23ec03919cac13fadac552c4a4aa9dc93feb
+SHA512: c1653781dc18a127ec834f840c697c620b8e9a69122542018fddb52ec50525fafef9d2ad8628299218f4549179aab464d684130368321b20b37e7604f55538ad
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: arm64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -5992,6 +8594,29 @@ MD5sum: 575bd799c7ecffc4326544ea46e4a10e
 SHA1: 77b8024612b0e7539c34a7182ebd7979f755a0d5
 SHA256: d8e4d4014998f01d5dd10768c320e135ee8c8043d841e6e3710c9823d377b9b9
 SHA512: b3649fb9947d9da028a6ee1aee7832f34418e54446f9a0c6f3c1da9e87c17442e586644b9e3d3ef205a569fe4f4a06a34bcf3135474ebcd1de05fe7f7ada2186
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: omx-panel renderer, a library that draws a panel into a pixel buffer
+ libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
+ pixel buffer and answers input with the one gesture vocabulary. A surface
+ loads it at run time (Zynthian's panel view); its look, geometry and fonts
+ are omx-panel's.
+
+Package: libomx-panel-render1
+Architecture: arm64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 207
+Depends: libc6 (>= 2.35), libcjson1 (>= 1.7.5), omx-panel (= 0.18.0)
+Filename: ./arm64/libomx-panel-render1_0.18.0_arm64.deb
+Size: 67892
+MD5sum: 3765a87b183b5c313363027631d26c72
+SHA1: 49b3902c75a0078e64234276aad8f77deab3ddb8
+SHA256: eb025e3915f0a681513c3c87f96dd28eda67855c70e48493a729547adb1e4b92
+SHA512: d146c782978858e2fdecde0e6afe10d65bedf44c522d28696cdc5de92ef8c290093bbee69cdd6bd2d7692b3a6d71fc30ab830153618c9ab28721d6c2cbe018e3
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: omx-panel renderer, a library that draws a panel into a pixel buffer
  libomx-panel-render.so.1 draws a panel description in the omx look into a CPU
@@ -6023,6 +8648,50 @@ Description: descriptions store of panel descriptions, development files
 
 Package: libomx-panel-store-dev
 Architecture: arm64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-store0 (= 0.17.7-2), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./arm64/libomx-panel-store-dev_0.17.7-2_arm64.deb
+Size: 23208
+MD5sum: 992465a8d235fa7db69dbed52b49e927
+SHA1: c7dae899d84ad3ac0e005fff0b827291b4b480df
+SHA256: 67189594284da7ec20846f57686f36f7184b4d9d16e0671e7b934fd70a38f291
+SHA512: feef145e92d73d203fcbd1cabf6781ae10dbf7f27e9fcf302201d7849fa63c869690f204d428586860c22a9cfaaa8371101a944623eccc274af92555ce68ad95
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: arm64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 47
+Depends: libomx-panel-store0 (= 0.17.7-3), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./arm64/libomx-panel-store-dev_0.17.7-3_arm64.deb
+Size: 23332
+MD5sum: cb3f0b6d2f95914d10c187886244ad27
+SHA1: 05ead09100f298ba6addb03a7bc13189008c8e05
+SHA256: 52f11e51f00097b927ec2cccfe42b98637ff09f21a3d4a6e23ea56917f4aedea
+SHA512: 1d1d9551dd7ebed60238afa1e99b4a5389b7d04651cbf7b6886f55f188d557029551b4d039332dce5252092a5d85e12fc5f753c8054c689bc818554fdd8c0d8b
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: arm64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -6037,6 +8706,28 @@ MD5sum: b56a8931857ed6dca42561857ab7a224
 SHA1: 5ba3d3ad81a4800eb8e124acc9c27843b122588d
 SHA256: c17f83acc61000345ca7b11bb4a8bd0fb7d5d8fc2031c357e7ef5befb44a505f
 SHA512: 310b2ba11b92dd54068b7d4c35e3148dd05d7bf26d5e51daa10a794f01463e6944dabbd08c86b0e8d482fd2510198899b05bdee2cb431d2f40e36bcddce54c0a
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, development files
+ The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
+ omx-panel-store pkg-config file and the store's DDL (panel.sql), to build
+ against the descriptions store.
+
+Package: libomx-panel-store-dev
+Architecture: arm64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 31
+Depends: libomx-panel-store0 (= 0.18.0), libsqlite3-dev (>= 3.38.0~), libcjson-dev, libomx-domain-dev (>= 0.27.0)
+Filename: ./arm64/libomx-panel-store-dev_0.18.0_arm64.deb
+Size: 7272
+MD5sum: efe57b4ec285d78f7a38600a8af2e533
+SHA1: d655be19d09414ef29d317456c102f13a655d871
+SHA256: 7295230b51a539cf2e84e85a4fc2f011d817d72a2a74d41c896ea26122954241
+SHA512: 3376efca378ec6968322748510b78ca648fb3e52d4b992096d6fbb4ecdee03fd374223387065045e27de6b8ba7cc8563c9a2fc090406eef19022ab7903d6704f
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, development files
  The header omx-panel/omx_panel_store.h, the libomx-panel-store.so link, the
@@ -6067,6 +8758,50 @@ Description: descriptions store of panel descriptions, the library
 
 Package: libomx-panel-store0
 Architecture: arm64
+Version: 0.17.7-2
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 95
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-2)
+Filename: ./arm64/libomx-panel-store0_0.17.7-2_arm64.deb
+Size: 37712
+MD5sum: a598e35dfa885534a09b079080a8210f
+SHA1: df7c0c97a65f2b3a4dad8c354c116137f4efdd64
+SHA256: be7af072cdbeac6bc055aea7f85d882b006bc9b999a17c3ccf4c39e0394133dc
+SHA512: 30af6d18a344a32392ebedcb583c8856536eabcffd1e0937c65542ecf99ed748580144e1859254aee5210f6b9e70c6361c1977a3894977e9bb49c03d7de846ec
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: arm64
+Version: 0.17.7-3
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 95
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-3)
+Filename: ./arm64/libomx-panel-store0_0.17.7-3_arm64.deb
+Size: 37828
+MD5sum: 776f13e811ac66218b99e52ff430089d
+SHA1: e9262a2d476f5dfe0e1afb510d7ea68d1400a0d0
+SHA256: ce421ff70f51662fa862591912f856c4597fd3a581e1ce8ab6d9fba6f32a0980
+SHA512: 224654d01a1a7e4820d2e9006170b6a524b6637f99ef34bbcd6e36e229b54f17cbe837e1325a2b3861823a84d673d9fc9fbc0d79d802d90b68a1d1ccf9a316a2
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: arm64
 Version: 0.17.7
 Multi-Arch: same
 Priority: optional
@@ -6081,6 +8816,28 @@ MD5sum: f9344e602ef2627fcc8885221eb5f2fa
 SHA1: 89468462efe6421b20aaa9e4d25d7d0bbacea045
 SHA256: 625e072b0162a5c13848051648ad608bea5a003bb1855c31e8bc299cd8bc3816
 SHA512: 160d5ae48ef30ce0a10129f7f2a45c7759f4b98ed548c3a78f9f228bb983475b6c9e5da778427ccfbaacfd1175b92f1d411f0f83bc779d537f1b269a06ad471b
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the library
+ libomx-panel-store.so.0 reads and writes the descriptions store: the base,
+ the system layer and the user layer of panel.sqlite, merged in that order of
+ precedence, its words checked against the panel domain.
+
+Package: libomx-panel-store0
+Architecture: arm64
+Version: 0.18.0
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 79
+Depends: libc6 (>= 2.33), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.18.0)
+Filename: ./arm64/libomx-panel-store0_0.18.0_arm64.deb
+Size: 21796
+MD5sum: c4c1514ff589a01076b3f05618c19ea4
+SHA1: e3be8ad718fdc91d70258225f06ea87bee0544ad
+SHA256: 015ff171596afff27796dcb4e2e069dec5d0c165b58234adba19aebf79b2364f
+SHA512: 554c1246c1300b058a2e094886dd1c00a926f5e1f7369dcd16428ff4b0428fdfd54438dbf6a3d1b47090c56e3d27322f79306756ef975e68ebe1276584328b16
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, the library
  libomx-panel-store.so.0 reads and writes the descriptions store: the base,
@@ -6754,6 +9511,54 @@ Description: descriptions store of panel descriptions, the command
 
 Package: omx-panel-store
 Architecture: arm64
+Version: 0.17.7-2
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 96
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-2)
+Recommends: omx-panel-descriptions
+Filename: ./arm64/omx-panel-store_0.17.7-2_arm64.deb
+Size: 41468
+MD5sum: 77d7f10869c2114a55088705bd8e4793
+SHA1: 93ceb555e2c55f875fa1814e2090c38115191028
+SHA256: 34cc456dbfd66e80568b085760afe1e8a001bd5ea9166b77719104a850ecf010
+SHA512: 577cefb976a4e2c781bba0f76cc0ec3adad8b4b4ecd5ea47f8739e041d73835acb4f4f167cc45f67b678b60d4b915e927aa432aec989593fe3879a21a7224371
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: arm64
+Version: 0.17.7-3
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 96
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.17.7-3)
+Recommends: omx-panel-descriptions
+Filename: ./arm64/omx-panel-store_0.17.7-3_arm64.deb
+Size: 41552
+MD5sum: 460d2e59e39cb01029f9bdd1eb2079ad
+SHA1: 676dfca04f462dfe66b4c84757d659d3b4028580
+SHA256: 88678ae364fada0454a826cc58b5744e10f4ce4d2e8dd4b864d90291bea72002
+SHA512: d9e39f0e19f44216480e28092caa1d03e8071d5d53e6e4981f530843cb74af20cd6aea4c25a19da43eda539ba53a62cd356202e18c4dbe52922ce915b8973324
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: arm64
 Version: 0.17.7
 Multi-Arch: foreign
 Priority: optional
@@ -6769,6 +9574,30 @@ MD5sum: 08ff3b7ba3f1bb192e49d5e3e361651f
 SHA1: a5483173c3eaaf3d5581611cffb4e4c33b1593c7
 SHA256: 418c90e506e0e77ccc07e44636b65b2d3080baeeb911d39af3ecd60c2530d15b
 SHA512: 7e8e507950dbe39eab971302b59ff63f55178e3b233da47d212ea9f4abedcbba8462baffed330dd66fc6e0bd10aff871693ab176f884879e1d9896d150e4f7c9
+Homepage: https://github.com/Open-Mixer/omx-panel
+Description: descriptions store of panel descriptions, the command
+ The command omx-panel-store gets, puts and removes an entry of the
+ descriptions store (the base, the system layer and the user layer of
+ panel.sqlite) and checks the layers; omx-panel's tools and the console's
+ server call it.
+
+Package: omx-panel-store
+Architecture: arm64
+Version: 0.18.0
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Source: omx-panel
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 80
+Depends: libc6 (>= 2.38), libcjson1 (>= 1.7.13), libomx-domain0 (>= 0.27.0), libsqlite3-0 (>= 3.7.15), omx-panel-contract (= 0.18.0)
+Recommends: omx-panel-descriptions
+Filename: ./arm64/omx-panel-store_0.18.0_arm64.deb
+Size: 25428
+MD5sum: 6f6c234580bbf4644b74cc3847673bc9
+SHA1: 7a13aad5cc1ac0ff5e3f84cce779154a9eb8c8fa
+SHA256: ee2da1eee0089a9d1291d94f1aae9c18eb193c9c48ca2d79a86f4ee8bb7f5d92
+SHA512: a49604044f8e35d748fa117608e02b3d2604434d5754ade37c4d2d23822c8a58e4763a7a33481a524b5b2b69ec0fc563ced1b0f64b25a28f34e33c6cae5b3859
 Homepage: https://github.com/Open-Mixer/omx-panel
 Description: descriptions store of panel descriptions, the command
  The command omx-panel-store gets, puts and removes an entry of the
@@ -7548,6 +10377,161 @@ MD5sum: 421f72a9d921336f23e7605b58a55dae
 SHA1: 4fc1a3b47a166fa72c359706f7c1b1bdae202d56
 SHA256: d586d6aa8b34b6f0b6ee4ef4b91308ab3769e5d5124712dcd59cc217d74f91cd
 SHA512: 1a3cc53775210659333a1b8660c2f27b2167a31feefc6937de6bc7b1a5bb8a3366fce39073117ee2d6b9212e2c57e889c5a5eb0f17a08d95ca8a7f73115f932f
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: arm64
+Version: 0.23.7
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8539
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.9), plugin-hostd-protocol-contract (>= 0.22.4), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.9), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.11), plugin-qualification-db-write (>= 0.1.11)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./arm64/plugin-qualify_0.23.7_arm64.deb
+Size: 977916
+MD5sum: f1b176dba4612bc0c3cec67258a0a87f
+SHA1: 8d20a67141054dd318609edc0200b50ec10a81f2
+SHA256: 3db7ced44390225cace61936d4520ac6b7e2a45b72f91378640bdd01eb66ed61
+SHA512: 13a28b0b221e395cd4e92855b9408ffe06af2b0ae1b0319bd4e15b51c3ab17b0f3f3c3f0da89bf5c1459e3133006402a786852237e7181186ee124d77e0e25bb
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: arm64
+Version: 0.23.8
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8553
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./arm64/plugin-qualify_0.23.8_arm64.deb
+Size: 980248
+MD5sum: 07072cef1da3ff73bf1443830a72bad3
+SHA1: 06c744b0181e6a61f064a4c09807d54ba2d80a8f
+SHA256: 253d3d7c0bb852691c88fe82b21ce525b3c86a64667b7a426236a780a3068cb2
+SHA512: 1c299d6573381217c2ea54c4b341641a23f18121ba9eeebbd1b0ce062cc2ddc821a65be4fab22bb356165d823ad7b71c4446fdf81b8d4461e37633979d8f7643
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: arm64
+Version: 0.23.9
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8613
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./arm64/plugin-qualify_0.23.9_arm64.deb
+Size: 988700
+MD5sum: cf663c58836192de5593bbea5de4df09
+SHA1: 6e54bca6ca8127d5cc000259c38db98566800a5d
+SHA256: aff2da9eb91932839f134332f130bb4c23325e7d3fb5b201fb1cb06352cd2a0b
+SHA512: e21aa34ba5bf4463a7fe5a205a580d166445ee2e3daef395ae8cb4e7e6851e39dcb43911c723f388a6595d1bf530a3293cdaf5310d3577042a6aff913942e1b4
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: arm64
+Version: 0.24.0
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8793
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./arm64/plugin-qualify_0.24.0_arm64.deb
+Size: 1022064
+MD5sum: 91be7d2e32ed77107ed45b4371c793d0
+SHA1: 382c8dd3038cf43db2123297b9e0f8ca23d25534
+SHA256: 03a7c0bacd290cd70b552375a7169990613b00459e9bbe195d19ee7cd3cf182f
+SHA512: 31c94d3ac59e61cf810d4d17389121ed63d1d9277337a8b627ba0811a69a2d30c27b5119758974dc93135dd06454a47f8940e358add70823672e04f61572b2ce
+Homepage: https://github.com/Open-Mixer/plugin-qualify
+Description: find out whether an audio plugin is safe to run live
+ A plugin that glitches on stage is worse than one you never installed.
+ plugin-qualify takes an LV2 or CLAP plugin and tells you whether it can be
+ trusted inside a real-time audio engine: it scans the plugin, measures its
+ latency and CPU cost at the sample rates and buffer sizes you play at, runs
+ it under a real host with memory checking, and gives one plain verdict.
+ Anything it could not measure is never a pass.
+ .
+ Use it to vet a plugin before a gig, to curate a plugin collection, or to
+ judge the same plugin against the rules of different hosts.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-qualify
+Architecture: arm64
+Version: 0.25.0
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 8799
+Depends: init-system-helpers (>= 1.52), libc6 (>= 2.38), liblilv-0-0 (>= 0.22.0~dfsg0), libssl3t64 (>= 3.0.0), nodejs (>= 18), python3, python3-jsonschema, plugin-hostd (>= 0.23.12), plugin-hostd-protocol-contract (>= 0.22.7), omx-clap-host (>= 0.38.2), libomx-clap1 (>= 0.38.2), python3-lilv, plugin-hostd-contract (>= 0.23.12), plugin-db-contract (>= 0.5.4), plugin-qualification-db (>= 0.1.14), plugin-qualification-db-write (>= 0.1.14)
+Suggests: mod-host
+Breaks: plugin-qualify-contract (<< 0.21.0~)
+Replaces: plugin-qualify-contract (<< 0.21.0~)
+Filename: ./arm64/plugin-qualify_0.25.0_arm64.deb
+Size: 1023212
+MD5sum: b703fd0a607da7df5703df6e39698705
+SHA1: 3f8bc16e6589b845f7c82a4291e4a05a04aa32e3
+SHA256: 05e3f5ce9e2f1844bef037a6040fda5336ef20f0dff2063339208433ebc2ba4c
+SHA512: 4d396a25a5bee3a6e9ded51145f2f7bceaf43c47b22ff6829484a25e53e8c3bc884b6bf5537c44ccb6ef462a66cc219d299976fe1b2bcfac388916e5127eed73
 Homepage: https://github.com/Open-Mixer/plugin-qualify
 Description: find out whether an audio plugin is safe to run live
  A plugin that glitches on stage is worse than one you never installed.
