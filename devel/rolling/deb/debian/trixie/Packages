@@ -4177,6 +4177,33 @@ Description: plugin-hostd's format tables, read at run time
 
 Package: plugin-hostd-contract
 Architecture: all
+Version: 0.23.12-4
+Priority: optional
+Section: sound
+Source: plugin-hostd
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 482
+Depends: omx-clap-contract (>= 0.38.2), plugin-db-contract (>= 0.5.4), omx-contract (>= 0.27.0), plugin-hostd-protocol-contract (>= 0.22.7)
+Filename: ./all/plugin-hostd-contract_0.23.12-4_all.deb
+Size: 52296
+MD5sum: 4854ea47d4536a5461ae631a9f498a56
+SHA1: 7b0d0a6a642a9bdaa76118502d72191006c738f8
+SHA256: b9326b95c3c7e98f3a7782dfcc742bc0a8c28dc9f08dc50b73307093b3d8b5e5
+SHA512: 57ba5d14a554d770d1d5e105f7f10f95c06fc3e00869a7f83cae7ff138cb49abb4624b7dcfb2cce89d4e9c61c240a5d09735f7e3e666e49cfdc46d9cc0afa776
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: plugin-hostd's format tables, read at run time
+ plugin-hostd's package of omx-contract's contract directory: the format
+ tables a scan maps a CLAP or LV2 plugin through (the domains
+ plugin-hostd/clap and plugin-hostd/lv2), the keys of the running history and
+ the reasons a plan gives for a plugin it leaves alone (the domains
+ plugin-hostd/history and plugin-hostd/grouping), under
+ /usr/share/omx-contract/contract.d/plugin-hostd. A program that reads
+ them at run time depends on this package, never on the development one.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd-contract
+Architecture: all
 Version: 0.23.12
 Priority: optional
 Section: sound
@@ -4319,6 +4346,31 @@ MD5sum: 1b3ccf0a0df91a12a8a5adc618eb1e23
 SHA1: 74148ae6c7a22993eeba5938393410fc74a70c2b
 SHA256: 081c40fc74cc1e0e6b2a7d47ae169cef559aaac9909a01ac0dae4b7226891cd4
 SHA512: b4b4208e552140bcea1d73d92afbda81cefb32603b4c734ae7f05c6db06196c45eb8abb45161df159c2f69348e8db95e058336e831f273a2a7c94da607695484
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: C headers to drive plugin-hostd from your own controller
+ The words of the grouping planner and the running history,
+ and the schemas of the probe output and of a preset file. The protocol a
+ controller speaks (the verbs, error codes, feedback events and settings) is
+ declared in libplugin-hostd-protocol-dev, which this package depends on:
+ pkg-config plugin-hostd gives the flags for both.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd-dev
+Architecture: all
+Version: 0.23.12-4
+Priority: optional
+Section: libdevel
+Source: plugin-hostd
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 64
+Depends: plugin-hostd-contract (= 0.23.12-4), libplugin-hostd-protocol-dev (>= 0.22.7), plugin-db-dev (>= 0.5.4)
+Filename: ./all/plugin-hostd-dev_0.23.12-4_all.deb
+Size: 13504
+MD5sum: 15f93c37f8007db277a24611168c4edc
+SHA1: d3396386f176d576b3349bc6e51ba298481bdf52
+SHA256: 1e43c52dde9048e8e3c39e8df841af328589edb100bb8cdcc6193aedc06959d1
+SHA512: 6c2af767c2a7710370fadd5cd3ffbacd486fbfb21e002291781c087b7fe117430beb8d7b8bb8f038ddf42248faa5898128ca745efc8c54ab0bc050285b34a80c
 Homepage: https://github.com/Open-Mixer/plugin-hostd
 Description: C headers to drive plugin-hostd from your own controller
  The words of the grouping planner and the running history,
@@ -11971,6 +12023,32 @@ Description: stand-in plugin worker to test a program that drives plugin-hostd
 
 Package: plugin-hostd-tests
 Architecture: amd64
+Version: 0.23.12-4
+Priority: optional
+Section: sound
+Source: plugin-hostd
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 65
+Depends: plugin-hostd (= 0.23.12-4), libc6 (>= 2.38), libplugin-hostd-protocol0 (>= 0.22.7), libssl3t64 (>= 3.0.0)
+Filename: ./amd64/plugin-hostd-tests_0.23.12-4_amd64.deb
+Size: 23080
+MD5sum: eab046d5299a4044dbf60c3fe670094e
+SHA1: 2509531d0b027bf16c1768ca6ca25d267ed5bf59
+SHA256: e3d83aff846cd99cf0ecb8fb153a50ef448416285c986c2f34cd2040cf208f1a
+SHA512: e697e0421b4ddbb28a3a1d7b1308786ef57fd0ef29ea631a92f9e6955ca9a6a9157b5ab330af6ad1d0e5b8b668e6bfdd4ae6a9b0dc625ddedc973a21f65541c2
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: stand-in plugin worker to test a program that drives plugin-hostd
+ A small worker that speaks the same protocol as mod-host and omx-clap-host
+ and can be made to die on cue, so a program that talks to plugin-hostd can
+ be tested against a real daemon without a plugin, a JACK server or any
+ audio. Run it with -L to print the layout it reports. It is installed in
+ /usr/libexec/plugin-hostd/tests, away from the directories programs run
+ from.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd-tests
+Architecture: amd64
 Version: 0.23.12
 Priority: optional
 Section: sound
@@ -12127,6 +12205,36 @@ MD5sum: f9ca72c9e25b11f9d72cd02dcaa6441f
 SHA1: a0b81ae9dec3c42afc2d1c44ae4bcc0e525a8031
 SHA256: bcd32bf0353e1f779da84382c96885355c3e77d9d4cf508a9c946bba7057714b
 SHA512: 877b668ad3b12b10e16da58a27c633e85957ab989589a484726bf166b65d21c1c410e6c493e11118ba0faa582a980dd07100dedcd8942409fcb710f4366ddc41
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: run LV2 and CLAP plugins so that one crash cannot stop the show
+ plugin-hostd keeps your effects and instruments running when one of them
+ misbehaves. It gives a controller one mod-host socket and starts each plugin,
+ or each named group of plugins, in a worker process of its own: omx-clap-host
+ for CLAP and, through its LV2 adapter, for LV2. If a plugin crashes, only its
+ worker goes down and the daemon brings it back. Audio never passes through the
+ daemon, so it adds no latency: every worker is a JACK client.
+ .
+ A format whose worker is not installed refuses its adds; the other formats
+ are unaffected. mod-host runs LV2 plugins only when you ask for it.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd
+Architecture: amd64
+Version: 0.23.12-4
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 570
+Depends: libsqlite3-0 (>= 3.37.0~), plugin-hostd-contract (= 0.23.12-4), libc6 (>= 2.38), libcjson1 (>= 1.7.5), libomx-domain0 (>= 0.27.0), libomx-panel-store0 (>= 0.18.0), libplugin-hostd-protocol0 (>= 0.22.7), libssl3t64 (>= 3.0.0)
+Recommends: omx-clap-host, libplugin-qualification-db0, plugin-qualification-records
+Suggests: mod-host
+Filename: ./amd64/plugin-hostd_0.23.12-4_amd64.deb
+Size: 206424
+MD5sum: 2814ebc1af0f8cc3e00c317939534049
+SHA1: 06735a1498ef5d89de635df8ef09386a1373853c
+SHA256: c054303afff1332b949b4c81de9c04157760685c0f2479fd7036597821d9c7cc
+SHA512: 29211dfd9cfa497ab76ff38e799dd8cd111d9e6fc0f6c1bd5361cf564ab23694a44c28f5b9df3b29e6a44778ab64b33544ce36264fe476754334d62f776a906d
 Homepage: https://github.com/Open-Mixer/plugin-hostd
 Description: run LV2 and CLAP plugins so that one crash cannot stop the show
  plugin-hostd keeps your effects and instruments running when one of them
@@ -16877,6 +16985,32 @@ Description: stand-in plugin worker to test a program that drives plugin-hostd
 
 Package: plugin-hostd-tests
 Architecture: arm64
+Version: 0.23.12-4
+Priority: optional
+Section: sound
+Source: plugin-hostd
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 85
+Depends: plugin-hostd (= 0.23.12-4), libc6 (>= 2.38), libplugin-hostd-protocol0 (>= 0.22.7), libssl3t64 (>= 3.0.0)
+Filename: ./arm64/plugin-hostd-tests_0.23.12-4_arm64.deb
+Size: 22380
+MD5sum: b1a2b8fa1f6bc6af751c5caa59263a3d
+SHA1: 4d66594c43656b54c0cdf96625132fbb1ea00008
+SHA256: b8714fad5f502f31fc0a798dc0b6841f0dc4d2e4cf999ce55e88ffd2287e16de
+SHA512: 81d14be704f5d60713ff44487582dda87b3674aa0951aebeeb90192dc5e691d83336b57e3f1a79044b871b69ddc11a1fd20e311e7d9ed7a6b30db1b7204db237
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: stand-in plugin worker to test a program that drives plugin-hostd
+ A small worker that speaks the same protocol as mod-host and omx-clap-host
+ and can be made to die on cue, so a program that talks to plugin-hostd can
+ be tested against a real daemon without a plugin, a JACK server or any
+ audio. Run it with -L to print the layout it reports. It is installed in
+ /usr/libexec/plugin-hostd/tests, away from the directories programs run
+ from.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd-tests
+Architecture: arm64
 Version: 0.23.12
 Priority: optional
 Section: sound
@@ -17033,6 +17167,36 @@ MD5sum: 0b04c770d352ce0f03abcaaf1a8b04fd
 SHA1: 1a845335047af2b7eb969fe116eb0ffd506856f1
 SHA256: 365a52fade54942a1fc1f115f2cff8bfae1c0cae74c4c7dcf219191a2c252f95
 SHA512: 57c02a0fac1dc806ee5914c244119c5c7c303ae4da7114ddceba76c9fe451b5219ff8e9ab864771bc3d6d3951132ac8b668d5f952d9702b9dc715b1f7d8acd20
+Homepage: https://github.com/Open-Mixer/plugin-hostd
+Description: run LV2 and CLAP plugins so that one crash cannot stop the show
+ plugin-hostd keeps your effects and instruments running when one of them
+ misbehaves. It gives a controller one mod-host socket and starts each plugin,
+ or each named group of plugins, in a worker process of its own: omx-clap-host
+ for CLAP and, through its LV2 adapter, for LV2. If a plugin crashes, only its
+ worker goes down and the daemon brings it back. Audio never passes through the
+ daemon, so it adds no latency: every worker is a JACK client.
+ .
+ A format whose worker is not installed refuses its adds; the other formats
+ are unaffected. mod-host runs LV2 plugins only when you ask for it.
+ .
+ Its documentation is on openmixer.org.
+
+Package: plugin-hostd
+Architecture: arm64
+Version: 0.23.12-4
+Priority: optional
+Section: sound
+Maintainer: Pau Aliagas <linuxnow@gmail.com>
+Installed-Size: 682
+Depends: libsqlite3-0 (>= 3.37.0~), plugin-hostd-contract (= 0.23.12-4), libc6 (>= 2.38), libcjson1 (>= 1.7.5), libomx-domain0 (>= 0.27.0), libomx-panel-store0 (>= 0.18.0), libplugin-hostd-protocol0 (>= 0.22.7), libssl3t64 (>= 3.0.0)
+Recommends: omx-clap-host, libplugin-qualification-db0, plugin-qualification-records
+Suggests: mod-host
+Filename: ./arm64/plugin-hostd_0.23.12-4_arm64.deb
+Size: 196652
+MD5sum: b0df445212baea6c714fa18bedb6d5dd
+SHA1: ff5df51ac73d3e1aa2d23afdb6cb648fdb93458c
+SHA256: 6abebab8ba146207cbf71f803667a752564696591d1349c0d79213f0db0378d5
+SHA512: 043d720113e9487f104141ba7ec62ba97498e149128c20430a0a8bfa037279beba8edd330017bdd8f59a0b838f3760b7c9241a8a738e446488c99e33d1a3c0d6
 Homepage: https://github.com/Open-Mixer/plugin-hostd
 Description: run LV2 and CLAP plugins so that one crash cannot stop the show
  plugin-hostd keeps your effects and instruments running when one of them
