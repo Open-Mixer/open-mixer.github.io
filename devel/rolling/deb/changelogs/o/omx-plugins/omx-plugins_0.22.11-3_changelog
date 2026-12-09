@@ -1,0 +1,224 @@
+omx-plugins (0.22.11-3) unstable; urgency=medium
+
+  * make contract-ratchet: the contract ratchet over what a change touches
+  * omx-plugin-labels.json: regenerated against omx-contract 0.27 (gen
+    --check named it stale)
+  * CI: run the ubuntu-latest jobs on our own runners (OMX_RUNNER)
+  * perturb-contract.sh follows omx-contract's omx_contract.h rename
+  * perturb-contract: the nightly is named by what it does, no path into a
+    private repository
+  * perturb-contract: every plugin's test-heavy against a moved contract
+  * packaging: omx-plugins-lv2 takes over openmixer-lv2-hrp for one release
+  * gen: CI's shipped short names are every shipped face's, omx-fbs and
+    omx-hrp included
+  * release-identical: a kept version is the one the record holds, not the
+    tree's
+  * integrity-check: a descriptor's stamp is its plugin's own version, never
+    the package's
+  * live faces: omx-fbs and omx-hrp serve their panel, its control layout and
+    their parameter contract
+  * CLAP face: control-layout and param-contract entries are read from the
+    rows in one header
+  * gen: the panel description's C rows are written by one function any face
+    can call
+  * live face: value text is parsed as written, stepped only where it is
+    applied
+  * live face: a state load asks the host to read the values again
+  * static-table-host: a stepped parameter is sent whole steps
+  * meter-words: a descriptor with no declaration declares no meter
+  * live-faces: a descriptor is held to its content, never to the omx-dsp
+    release it was read at
+  * The former organisation name is Open-Mixer in every issue link
+  * release: omx-plugins 0.22.11 (0.22.10 to 0.22.11), a patch: face: a quiet
+    block publishes no applied values (#280)
+  * face: a quiet block publishes no applied values (#280)
+  * release: omx-plugins 0.22.10 (0.22.9 to 0.22.10), a patch:
+    qualify-release: a record belongs to its binary by the pin digest,
+    plugin-db's (#277)
+  * qualify-release: a record belongs to its binary by the pin digest,
+    plugin-db's (#277)
+  * release: omx-plugins 0.22.9, a patch: omx-hrp and omx-fbs recovered (#143)
+  * omx-hrp, omx-fbs: each face its own version, declared in its FACES entry
+  * release: omx-plugins 0.22.8, a patch: each plugin has its own version
+    (#258)
+  * plugin-versions over the chain positions: omx-eq8/16/32 and omx-strip at
+    0.22.7
+  * meter ring: the audio thread reads a take's counts as one snapshot (#283)
+  * meter ring: a block published during a take's stores splits one meter's
+    holds (red) (#283)
+  * round-trip: the ledger counts omx-strip's five positions and its unused
+    Order
+  * chain positions: the live probe tries a position's other end, the
+    selftest sabotages the sort
+  * strip-bands: today's packed Order is this tree's positions, row by row
+  * omx-hrp, omx-fbs: an lv2:latency port after the report, so the plugin
+    package's bundle is the one urn:openmixer:hrp
+  * release: omx-plugins 0.22.6 (0.22.5 to 0.22.6), a patch: omx-hrp and
+    omx-fbs, an LV2 and a CLAP face each (#141, #143)
+  * omx-hrp, omx-fbs: a CLAP face each beside the LV2 one, and the job
+    measured through both
+  * generated: the labels domain is written in omx-contract 0.25's format
+  * omx-hrp, omx-fbs: the recovered LV2 faces over omx-dsp's live shells,
+    ported onto devel
+  * plugin-versions: its entry is omx-contract's isMain, as every tool's
+  * plugin-versions: a plugin's version rises when its content changes and
+    only then; one plugin's release leaves the rest byte-identical
+  * gen: a plugin's faces carry its own version, read from its own contract,
+    never the package's VERSION
+  * schema: a plugin states its own version, the base of variants none, each
+    variant in its variants.of[] entry
+  * BUILDING.md: a plugin's compile inputs are its faces' compile lines run
+    with -M, and which installed headers count
+  * BUILDING.md: each plugin has its own version, raised only when its
+    content changes
+  * packaging: the debug info names every source under
+    /usr/src/debug/omx-plugins/, and the debugsource package carries them
+  * BUILDING.md: the debug info names its sources under
+    /usr/src/debug/omx-plugins/, with no version
+  * release: omx-plugins 0.22.7, a patch: a chain's order is one position
+    parameter per element
+  * release: omx-plugins 0.22.6, a patch: rebuilt against omx-clap 0.37.0
+    (ABI 23)
+  * docs: chain-order-positions: the order display's axis is RULED, a new
+    axis word slots, no exception
+  * docs: a chain's order is its positions, and omx-strip's packed Order is
+    unused
+  * chain order by positions: one position parameter per element, no table,
+    and order declared but unused
+  * test: omx-strip's order is one position per element, and the packed order
+    is declared but unused
+  * docs: chain-order-positions: the declaration's unused list, and
+    permutable leaves the vocabulary
+  * docs: chain-order-positions: a declared-but-unused parameter is hidden
+    everywhere and drawn nowhere
+  * docs: chain-order-positions section 10 is RULED, order replaced in the
+    same change, no automatic conversion
+  * docs: chain-order-positions names the order display's open axis question,
+    as omx-panel's cross-reference does
+  * docs: a chain's order is one position parameter per element, sorted by
+    (position, declared index), no table
+  * reproducible: the check reads the physical path, so the planted build
+    directory is found through a symlink
+  * ci: the reproducible step installs redhat-rpm-config, so the RPM build
+    flags expand
+  * generated: descriptors regenerated against omx-dsp 0.34.6 and omx-panel
+    0.17.4
+  * release: omx-plugins 0.22.5 also carries content-compared generation and
+    reproducible plugins (#256) and the docs pass (#244)
+  * packaging: the package's version-release never reaches a shipped plugin's
+    bytes
+  * docs: a descriptor's link release is provenance, and gen --check compares
+    what it says without it
+  * plugins: the build directory never reaches a binary, and CI fails a
+    plugin that is not reproducible
+  * test-split: gen-content is one of make test's checks
+  * gen --check: a generated file is held to its content, never to the
+    omx-dsp release its links were read at
+  * release: a push to devel inside a wave reads the wave's devel channel and
+    its base
+  * ci: the meter-ring step installs libubsan beside gcc, asked of rpm, not
+    inferred from gcc
+  * catalogs: 959 entries made by draft-prose in pt
+  * catalogs: 959 entries made in it, 957 by draft-prose and 2 by mid-dense
+  * catalogs: 959 entries made by draft-prose in de
+  * catalogs: 959 entries made by draft-prose in fr
+  * catalogs: 959 entries made by draft-prose in ca
+  * catalogs: 959 entries made by draft-prose in es
+  * ci: the contract package's expected file list carries the labels domain
+    the spec ships
+  * ci, release: a wave line's dry run builds against staging and the wave's
+    devel channel
+  * curve-proof: a term's unit is the description's id, as omx-dsp's curve
+    words now are
+  * release: omx-plugins 0.22.5 (0.22.4 to 0.22.5), a patch: page names from
+    omx-panel's labels rule
+  * generated: every descriptor renders against the wave's omx-dsp 0.34.4
+  * Makefile: SOURCE_COMMIT reads HEAD whoever owns the checkout
+  * from-channel-check: a wave's run admits the base waves add-openmixer's
+    devel-base adds
+  * ci, release: every add-openmixer step reads the wave's base wave too
+  * ci, docs: Debian is trixie only, the deb cells name no bookworm
+  * ci: the add-openmixer steps read the wave's devel channel and its base
+  * generated: the served remote-controls pages named by omx-panel's labels
+    rule
+  * docs/images/panels/omx-delay.png: the Taps section ends under Pan, with
+    no empty row at one tap
+  * docs/plugins/plugins.json: the reference as data, for a page made
+    elsewhere
+  * docs/plugins: each page shows its panel, drawn from the declaration, and
+    its sections' controls
+  * make panel-images: every plugin's panel pictured from its declaration
+    alone
+  * README, BUILDING: what omx-plugins 0.22.4 gives a host, and how it is
+    published
+  * docs: the packages are built for Fedora 45 (x86_64, aarch64) and Debian
+    trixie (amd64, arm64)
+  * docs: no document cites an issue under the organisation's former name
+  * include <omxcontract/omx_contract.h>, the name omx-contract gives its
+    numbers header
+  * generated: every file renders 0.22.4
+  * release: omx-plugins 0.22.4 (0.22.3 to 0.22.4)
+  * round-trip: the losses ledger is the run's with every whole-step choice
+    an enumeration on CLAP
+  * contract-dir-check: its summary names <contractdir>/omx-plugins/plugins/,
+    the directory the install writes (no major level)
+  * test-split: make test-checks runs full-matrix, so the list names it
+  * generated: every file renders 0.22.3
+  * release: omx-plugins 0.22.3 (0.22.2 to 0.22.3), a patch
+  * generated: every file renders 0.22.2
+  * release: omx-plugins 0.22.2 (0.22.1 to 0.22.2), a patch
+  * test-split: release-publish-gate is listed among the fast checks make
+    test runs
+  * stamp-integrity: the stamp is integrity alone, no schema floor; the check
+    reads <contractdir>/omx-plugins
+  * generated: every face regenerated at 0.22.1 after merging #234
+  * Makefile: one selftest recipe; make completeness runs the ledger check
+    again
+  * round-trip: the losses ledger is the run's again, its definitions
+    restored from e9796951
+  * recipe-selftest: the port-hints arm's stand-in band type states unit
+    none, a PARAM_UNITS id
+  * recipe: a plugin's item in the labels domain is the artifact labels-item,
+    layer generated
+  * recipe-selftest: the wobble draft's expected REVIEW marks include
+    /category again
+  * contract.d: omx-plugin-labels carries x-omx-contract 0.24, the
+    omx-contract the wave serves
+  * generated: every plugin file renders 0.22.0, the version the release
+    commit raised
+  * release: omx-plugins 0.22.1 (0.22.0 to 0.22.1), a patch
+  * tests: workflow-full-matrix-check holds release.yml's push arch-matrix to
+    the full matrix
+  * release: the deb job builds amd64 beside arm64, the full matrix; the
+    Zynthian tarball stays arm64
+  * ci: no Debian bookworm cell (owner 2026-11-27: bookworm is dropped from
+    the matrix)
+  * from-channel-check: a wave's run admits its devel channel and staging
+  * ci: a dispatch off main in a wave reads that wave's devel channel too, as
+    it reads staging
+  * ci: a pull request into devel in a wave reads that wave's devel channel
+    above staging
+  * release: the qualification and Zynthian artifacts no longer read
+    inputs.publish (#109)
+  * release-publish-gate: release.yml is held to publish only by tagging
+    (red, #109)
+  * release: omx-plugins 0.22.0 (0.21.0 to 0.22.0), a minor
+  * CLAP face: every plugin serves its panel cut down as
+    org.openmixer.control-layout.draft/1, and omx-clap-scan's host rules draw
+    all of it
+  * stamp-integrity refuses a schema floor it cannot read; the deb names its
+    commit explicitly
+  * contract-dir self-test: the stamp refuses a stated schema floor it cannot
+    read (red)
+  * contract: each installed descriptor carries integrity, its version and
+    the source commit of the build
+  * contract-dir check: each installed descriptor carries its integrity, its
+    version and the source commit (red)
+  * round-trip: the losses ledger counts the choices that now reach CLAP
+    whole, and the probe dumps value texts up to 64 steps (omx-plugins#97)
+  * CLAP face: a choice whose points are every whole step is an enumeration,
+    its value texts the declared labels
+  * probe checks: a choice reaches CLAP as an enumeration with its labels,
+    and a host reads each parameter's kind by omx-contract's vectors (red)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Wed, 09 Dec 2026 14:44:37 +0000
