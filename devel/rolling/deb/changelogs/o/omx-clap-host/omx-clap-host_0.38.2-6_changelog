@@ -1,0 +1,91 @@
+omx-clap-host (0.38.2-6) unstable; urgency=medium
+
+  * lv2_clap_test: listing_is compares name:module in place, no snprintf
+    buffer
+  * CI: the omx-clap-devel file list names fault_trap.ci, the call graph of
+    src/fault_trap.c (#319)
+  * CI: the omx-clap-host file list names the LV2 supplement bundle
+  * contracts: lv2-supplements.py functions carry PRE and POST
+  * contracts: effects_init, effects_finish and effects_add carry PRE and POST
+  * contracts: the state-folder, LV2 instance state and effects state
+    functions carry PRE and POST
+  * lv2 fixtures: the order twins get a bundle of their own, and
+    omx-patch-fixture.lv2 validates again
+  * lv2_fault_trap_test: info starts zeroed, so the no-trap sabotage builds
+    under the package flags
+  * tests: include omx_contract.h, which carries the limits
+    omx_contract_limits.h held until omx-contract 0.26
+  * lv2_fault_trap_test: info starts zeroed, so the no-trap sabotage builds
+    under the package flags
+  * CI: run the ubuntu-latest jobs on our own runners (OMX_RUNNER)
+  * lv2: the Pianoteq-shaped proof is zynthian-sys's own bundle: a marked
+    copy, a fake Pianoteq 9, red without it, the real trial with it (#326)
+  * lv2: no per-plugin rule in the host: Pianoteq's table and its generator
+    removed; a plugin whose TTL gives no priorities takes them from a layout
+    bundle beside it, read when the plugin opens; seed corpus and
+    compatibility table follow (#326)
+  * fuzz corpus: regenerated from the patch fixture, whose numeric parameters
+    now carry their group
+  * lv2_param_order_pianoteq.h: its banner carries the copyright line the
+    licence check reads
+  * ump tests: the tests package lists its UMP fixtures, and the
+    note-port-back arm matches note_port_register
+  * lv2: control ports carry their pg:group as the module and are listed with
+    the patch parameters by one rule, Zynthian's: priorities, then control
+    ports in port order, then URIs (#326)
+  * lv2: lv2_patch_order's out-of-memory path tested: each allocation failing
+    in turn answers -1 and leaks nothing (#326)
+  * lv2: Zynthian's Pianoteq table is generated from zynthian-ui's
+    pt_ctrl_map at a pinned commit; make param-order-check fails on drift
+    (#326)
+  * lv2: numeric patch parameters carry their group and list in Zynthian's
+    order (#326)
+  * ump_seq_send -f <scenario>: the virtual MIDI 2.0 device plays a scenario
+    file of packets
+  * tests: MPE under a private JACK2 on the dummy driver, Surge XT and
+    Pianoteq included (#322)
+  * omx-clap-host: the note trace, every event a plugin with a note input is
+    handed (#322)
+  * stage: an MPE zone reaches a MIDI plugin that declares no MPE on one
+    merged channel (#322)
+  * tests: an MPE zone reaches a MIDI plugin that declares no MPE on one
+    merged channel (#322)
+  * omx-clap-host, --ump-input=alsa: a chain's member hears its head's
+    packets, as it hears its head's midi_in (#300)
+  * UMP input: every public macro and omx_clap_mpe_in documented, no version
+    floor on alsa, no always-false port test
+  * The relaxed stage bench copies fault_trap.h with the other headers (#319)
+  * Fuzz seed corpus: the omx-fault fixtures, as gen-corpus writes them (#319)
+  * The trap-linked macro carries its doc comment, in both branches (#319)
+  * CHANGELOG: the fault trap and omx-fault.lv2 (#319)
+  * The in-process stage's fault trap, confined to the instance's own guard
+    region (#319)
+  * omx-fault.lv2: its header names the trap it controls, not a path outside
+    this tree (#319)
+  * omx-fault.lv2: a -20 dB stereo pad whose run() faults on demand (#319)
+  * tests: the supplement fixture lists the #asked twin's properties too
+    (plugin-hostd#417)
+  * lv2: the folder's state map copies a file the plugin made in its own
+    directory, as lilv's map does
+  * fuzz: the seed corpus regenerated from the property fixture's new TTL
+  * LSP samplers: their sample files listed by a supplement bundle, so
+    patch_set loads them (plugin-hostd#417)
+  * A state is portable with its folder: a file under it is stored relative
+  * patch_get answers the value the plugin holds, asked of it
+    (plugin-hostd#396)
+  * omx-clap-host: an instrument heading a chain hears its own input ports
+    (#310)
+  * tests: an instrument heading a chain hears what reaches its declared
+    input (#310)
+  * lv2-compatibility: Dexed's patch is proven on the build Zynthian's recipe
+    makes
+  * lv2-compatibility: two plugins that fail in every host, Dexed and Gx Tape
+    Stereo
+  * tests: ump_log_check.py skips the unmappable counts on "-"; JACK2_LIBDIR
+    is links to jack2's two libraries
+  * omx-clap-host: MIDI 2.0 input from the ALSA sequencer or PipeWire's JACK
+    UMP port (plugin-hostd#363)
+  * note input: MIDI 2.0 UMP through the one translation layer
+    (plugin-hostd#363)
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Wed, 09 Dec 2026 13:03:44 +0000
