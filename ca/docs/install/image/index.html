@@ -1,0 +1,302 @@
+<!DOCTYPE html><html  lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenMixer — Installing from the console image</title><script type="importmap">{"imports":{"#entry":"/_nuxt/BgoAEdaB.js"}}</script><style id="nuxt-ui-colors">@layer theme {
+  :root, :host {
+  --ui-color-primary-50: var(--color-omx-50, );
+  --ui-color-primary-100: var(--color-omx-100, );
+  --ui-color-primary-200: var(--color-omx-200, );
+  --ui-color-primary-300: var(--color-omx-300, );
+  --ui-color-primary-400: var(--color-omx-400, );
+  --ui-color-primary-500: var(--color-omx-500, );
+  --ui-color-primary-600: var(--color-omx-600, );
+  --ui-color-primary-700: var(--color-omx-700, );
+  --ui-color-primary-800: var(--color-omx-800, );
+  --ui-color-primary-900: var(--color-omx-900, );
+  --ui-color-primary-950: var(--color-omx-950, );
+  --ui-color-secondary-50: var(--color-blue-50, oklch(97% 0.014 254.604));
+  --ui-color-secondary-100: var(--color-blue-100, oklch(93.2% 0.032 255.585));
+  --ui-color-secondary-200: var(--color-blue-200, oklch(88.2% 0.059 254.128));
+  --ui-color-secondary-300: var(--color-blue-300, oklch(80.9% 0.105 251.813));
+  --ui-color-secondary-400: var(--color-blue-400, oklch(70.7% 0.165 254.624));
+  --ui-color-secondary-500: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+  --ui-color-secondary-600: var(--color-blue-600, oklch(54.6% 0.245 262.881));
+  --ui-color-secondary-700: var(--color-blue-700, oklch(48.8% 0.243 264.376));
+  --ui-color-secondary-800: var(--color-blue-800, oklch(42.4% 0.199 265.638));
+  --ui-color-secondary-900: var(--color-blue-900, oklch(37.9% 0.146 265.522));
+  --ui-color-secondary-950: var(--color-blue-950, oklch(28.2% 0.091 267.935));
+  --ui-color-success-50: var(--color-green-50, oklch(98.2% 0.018 155.826));
+  --ui-color-success-100: var(--color-green-100, oklch(96.2% 0.044 156.743));
+  --ui-color-success-200: var(--color-green-200, oklch(92.5% 0.084 155.995));
+  --ui-color-success-300: var(--color-green-300, oklch(87.1% 0.15 154.449));
+  --ui-color-success-400: var(--color-green-400, oklch(79.2% 0.209 151.711));
+  --ui-color-success-500: var(--color-green-500, oklch(72.3% 0.219 149.579));
+  --ui-color-success-600: var(--color-green-600, oklch(62.7% 0.194 149.214));
+  --ui-color-success-700: var(--color-green-700, oklch(52.7% 0.154 150.069));
+  --ui-color-success-800: var(--color-green-800, oklch(44.8% 0.119 151.328));
+  --ui-color-success-900: var(--color-green-900, oklch(39.3% 0.095 152.535));
+  --ui-color-success-950: var(--color-green-950, oklch(26.6% 0.065 152.934));
+  --ui-color-info-50: var(--color-blue-50, oklch(97% 0.014 254.604));
+  --ui-color-info-100: var(--color-blue-100, oklch(93.2% 0.032 255.585));
+  --ui-color-info-200: var(--color-blue-200, oklch(88.2% 0.059 254.128));
+  --ui-color-info-300: var(--color-blue-300, oklch(80.9% 0.105 251.813));
+  --ui-color-info-400: var(--color-blue-400, oklch(70.7% 0.165 254.624));
+  --ui-color-info-500: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+  --ui-color-info-600: var(--color-blue-600, oklch(54.6% 0.245 262.881));
+  --ui-color-info-700: var(--color-blue-700, oklch(48.8% 0.243 264.376));
+  --ui-color-info-800: var(--color-blue-800, oklch(42.4% 0.199 265.638));
+  --ui-color-info-900: var(--color-blue-900, oklch(37.9% 0.146 265.522));
+  --ui-color-info-950: var(--color-blue-950, oklch(28.2% 0.091 267.935));
+  --ui-color-warning-50: var(--color-yellow-50, oklch(98.7% 0.026 102.212));
+  --ui-color-warning-100: var(--color-yellow-100, oklch(97.3% 0.071 103.193));
+  --ui-color-warning-200: var(--color-yellow-200, oklch(94.5% 0.129 101.54));
+  --ui-color-warning-300: var(--color-yellow-300, oklch(90.5% 0.182 98.111));
+  --ui-color-warning-400: var(--color-yellow-400, oklch(85.2% 0.199 91.936));
+  --ui-color-warning-500: var(--color-yellow-500, oklch(79.5% 0.184 86.047));
+  --ui-color-warning-600: var(--color-yellow-600, oklch(68.1% 0.162 75.834));
+  --ui-color-warning-700: var(--color-yellow-700, oklch(55.4% 0.135 66.442));
+  --ui-color-warning-800: var(--color-yellow-800, oklch(47.6% 0.114 61.907));
+  --ui-color-warning-900: var(--color-yellow-900, oklch(42.1% 0.095 57.708));
+  --ui-color-warning-950: var(--color-yellow-950, oklch(28.6% 0.066 53.813));
+  --ui-color-error-50: var(--color-red-50, oklch(97.1% 0.013 17.38));
+  --ui-color-error-100: var(--color-red-100, oklch(93.6% 0.032 17.717));
+  --ui-color-error-200: var(--color-red-200, oklch(88.5% 0.062 18.334));
+  --ui-color-error-300: var(--color-red-300, oklch(80.8% 0.114 19.571));
+  --ui-color-error-400: var(--color-red-400, oklch(70.4% 0.191 22.216));
+  --ui-color-error-500: var(--color-red-500, oklch(63.7% 0.237 25.331));
+  --ui-color-error-600: var(--color-red-600, oklch(57.7% 0.245 27.325));
+  --ui-color-error-700: var(--color-red-700, oklch(50.5% 0.213 27.518));
+  --ui-color-error-800: var(--color-red-800, oklch(44.4% 0.177 26.899));
+  --ui-color-error-900: var(--color-red-900, oklch(39.6% 0.141 25.723));
+  --ui-color-error-950: var(--color-red-950, oklch(25.8% 0.092 26.042));
+  --ui-color-neutral-50: var(--color-slate-50, oklch(98.4% 0.003 247.858));
+  --ui-color-neutral-100: var(--color-slate-100, oklch(96.8% 0.007 247.896));
+  --ui-color-neutral-200: var(--color-slate-200, oklch(92.9% 0.013 255.508));
+  --ui-color-neutral-300: var(--color-slate-300, oklch(86.9% 0.022 252.894));
+  --ui-color-neutral-400: var(--color-slate-400, oklch(70.4% 0.04 256.788));
+  --ui-color-neutral-500: var(--color-slate-500, oklch(55.4% 0.046 257.417));
+  --ui-color-neutral-600: var(--color-slate-600, oklch(44.6% 0.043 257.281));
+  --ui-color-neutral-700: var(--color-slate-700, oklch(37.2% 0.044 257.287));
+  --ui-color-neutral-800: var(--color-slate-800, oklch(27.9% 0.041 260.031));
+  --ui-color-neutral-900: var(--color-slate-900, oklch(20.8% 0.042 265.755));
+  --ui-color-neutral-950: var(--color-slate-950, oklch(12.9% 0.042 264.695));
+  }
+  :root, :host, .light {
+  --ui-primary: var(--ui-color-primary-500);
+  --ui-secondary: var(--ui-color-secondary-500);
+  --ui-success: var(--ui-color-success-500);
+  --ui-info: var(--ui-color-info-500);
+  --ui-warning: var(--ui-color-warning-500);
+  --ui-error: var(--ui-color-error-500);
+  }
+  .dark {
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-info: var(--ui-color-info-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+  }
+}</style><link rel="stylesheet" href="/_nuxt/entry.D2dChekw.css" crossorigin><style>@layer base {:where(.i-lucide\:menu){display:inline-block;width:1em;height:1em;background-color:currentColor;-webkit-mask-image:var(--svg);mask-image:var(--svg);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;--svg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 5h16M4 12h16M4 19h16'/%3E%3C/svg%3E")}}</style><link rel="preload" as="fetch" crossorigin="anonymous" href="/ca/docs/install/image/_payload.json?_b=cff57464-56e8-46b2-a698-7a584c2f8de8"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/BgoAEdaB.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/D2Zj6ZUv.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DFgqGmOc.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/Ca0lLa-4.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/B2GJxF0r.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/bUrZzYfI.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/bW6NxFOP.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/0h23F02S.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DK3Fl9T5.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/Bk1NKOC2.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/U3f7I54L.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/TYVoSYb9.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DbCGYIUN.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/LXuSc_2v.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DZ89kR7m.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DHCWCC6W.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/B7f_ts-K.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/QhR1_I0R.js"><script type="module" src="/_nuxt/BgoAEdaB.js" crossorigin></script><link rel="prefetch" as="script" crossorigin href="/_nuxt/C3dukebX.js"><link rel="prefetch" as="script" crossorigin href="/_nuxt/BDNMzG2s.js"><link rel="prefetch" as="script" crossorigin href="/_nuxt/DZ9z1Q1r.js"><link rel="prefetch" as="image" type="image/png" href="/_nuxt/clock-master-profile-1.bt5Lof1Q.png"><link rel="prefetch" as="image" type="image/png" href="/_nuxt/talkback-1.jmcw2SEm.png"><meta name="theme-color" content="#0b0e11" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f5f7f9" media="(prefers-color-scheme: light)"><link rel="icon" type="image/svg+xml" href="/img/openmixer-mark.svg"><link id="i18n-xd" rel="alternate" href="https://openmixer.org/docs/install/image" hreflang="x-default"><link id="i18n-alt-en" rel="alternate" href="https://openmixer.org/docs/install/image" hreflang="en"><link id="i18n-alt-ca" rel="alternate" href="https://openmixer.org/ca/docs/install/image" hreflang="ca"><link id="i18n-can" rel="canonical" href="https://openmixer.org/ca/docs/install/image"><meta id="i18n-og-url" property="og:url" content="https://openmixer.org/ca/docs/install/image"><meta id="i18n-og" property="og:locale" content="ca"><meta id="i18n-og-alt-en" property="og:locale:alternate" content="en"><script>"use strict";(()=>{const o=window,e=document.documentElement,c=["dark","light"],s=getStorageValue("localStorage","nuxt-color-mode")||"system";let r=s==="system"?f():s;const l=e.getAttribute("data-color-mode-forced");l&&(r=l),i(r),o["__NUXT_COLOR_MODE__"]={preference:s,value:r,getColorScheme:f,addColorScheme:i,removeColorScheme:d};function i(t){const a=""+t+"",n="theme";e.classList?e.classList.add(a):e.className+=" "+a,n&&e.setAttribute("data-"+n,t)}function d(t){const a=""+t+"",n="theme";e.classList?e.classList.remove(a):e.className=e.className.replace(new RegExp(a,"g"),""),n&&e.removeAttribute("data-"+n)}function u(t){return o.matchMedia("(prefers-color-scheme"+t+")")}function f(){if(o.matchMedia&&u("").media!=="not all"){for(const t of c)if(u(":"+t).matches)return t}return"dark"}})();function getStorageValue(o,e){switch(o){case"localStorage":try{return window.localStorage.getItem(e)}catch{return null}case"sessionStorage":try{return window.sessionStorage.getItem(e)}catch{return null}case"cookie":try{return getCookie(e)}catch{return null}default:return null}}function getCookie(o){const c=("; "+window.document.cookie).split("; "+o+"=");if(c.length===2){const s=c.pop();return s?s.split(";").shift():null}}</script></head><body><div id="__nuxt" class="isolate"><!--[--><!--[--><!--[--><!--[--><!--[--><div class="min-h-screen bg-field text-ink font-sans antialiased flex flex-col"><header class="sticky top-0 z-50 border-b border-edge bg-field/85 backdrop-blur-md"><div class="mx-auto flex max-w-6xl items-center gap-6 px-6 py-4"><a href="/ca" class="group flex items-center gap-3" aria-label="Inici d&#39;OpenMixer"><img src="/img/openmixer-mark.svg" alt class="h-8 w-8" width="32" height="32"><span class="font-display text-xl font-semibold tracking-tight"><span class="text-ink">open</span><span class="text-accent">mixer</span></span></a><nav class="ml-auto hidden items-center gap-1 md:flex" aria-label="Principal"><!--[--><a href="/ca/architecture" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Arquitectura</a><a href="/ca/features" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Funcions</a><a href="/ca/plugins" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Plugins</a><a href="/ca/benchmarks" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Mesuraments</a><a href="/ca/docs" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Documentació</a><a href="/ca/technical-notes" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Notes</a><a href="/ca/docs/zynthian" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Zynthian</a><a href="/ca/faq" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Preguntes</a><a href="/ca/get-it" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Instal·lar</a><a href="/ca/links" class="rounded px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink">Enllaços</a><!--]--></nav><!--[--><a href="/docs/install/image" class="hidden rounded px-2 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink md:block" hreflang="en" lang="en" aria-label="English" title="English">en</a><!--]--><!--[--><span class="ml-auto size-8 md:ml-0"></span><!--]--><button type="button" data-slot="base" aria-expanded="false" aria-label="Menú" class="rounded-md font-medium inline-flex items-center disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:opacity-75 aria-disabled:opacity-75 transition-colors text-sm gap-1.5 text-default hover:bg-elevated active:bg-elevated outline-inverted/25 focus-visible:outline-3 hover:disabled:bg-transparent dark:hover:disabled:bg-transparent hover:aria-disabled:bg-transparent dark:hover:aria-disabled:bg-transparent p-1.5 md:hidden"><!--[--><!--[--><span class="iconify i-lucide:menu shrink-0 size-5" aria-hidden="true" style="" data-slot="leadingIcon"></span><!--]--><!--[--><!----><!--]--><!--[--><!----><!--]--><!--]--></button></div><!----></header><main class="flex-1"><!--[--><article class="manual-layer-page mx-auto w-full max-w-3xl px-6 py-12" data-manual-layer="0.3.0" lang="en"><p class="manual-layer-fallback mb-6 rounded border border-edge bg-surface px-4 py-3 text-sm text-warn" data-manual-layer-fallback>Aquesta pàgina encara no està traduïda; es mostra en anglès.</p><div class="doc-body manual-layer-body"><h1 id="installing-from-the-console-image">Installing from the console image</h1>
+<p>The image is a full Fedora bootc install: flash it, answer nothing — <strong>it installs onto the first
+disk it finds and erases it</strong> — and the console is running when it reboots. This is the recommended path — see <a href="/ca/docs/install/packages">Packages</a> for the alternative
+of installing onto a Fedora you already have.</p>
+<blockquote>
+<p><strong>Status.</strong> The <code>console</code> variant boots, answers <code>/health</code> and <code>/api/plugins</code>, issues
+and anchors its own certificate, updates and rolls back between two image tags, and converges
+under the Ansible playbook — all measured on a real qcow2/VM built against a LOCAL dnf tree (the
+published repo still answers 404; five real defects were found and fixed along the way).
+<strong>Not yet measured</strong>: the ISO's unattended install completing end to end (it was mid-install when the build host itself
+rebooted), and the <code>desk</code> variant's kiosk screen (built, not re-verified after the fixes below).
+The ISO built in this run is <strong>2.3 GB</strong>; first-boot timing is not yet measured.</p>
+</blockquote>
+<h2 id="two-variants">Two variants</h2>
+<p>Every release publishes two images from the one build:</p>
+<table>
+<thead>
+<tr>
+<th>tag</th>
+<th>what it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>console</code> (<code>:44</code>)</td>
+<td>The server alone — a headless box driven from a laptop, today's rig.</td>
+</tr>
+<tr>
+<td><code>desk</code> (<code>:44-desk</code>)</td>
+<td>The server <strong>plus</strong> a kiosk session that opens the console's own web UI, full-screen, on the box's own monitor.</td>
+</tr>
+</tbody>
+</table>
+<p>Both are the same product at the same version; <code>desk</code> only adds a screen. A surface that should
+show a <em>different</em> console's desk (not this box's own server) is not part of either variant —
+point a browser or a kiosk unit at that console's address instead, and see
+<a href="/ca/docs/install/trust-the-console">Trusting the console's certificate</a> first.</p>
+<h2 id="1-download-the-iso">1. Download the ISO</h2>
+<p>Each release publishes <code>openmixer-console-fc44-&lt;version&gt;-x86_64.iso</code> and
+<code>openmixer-desk-fc44-&lt;version&gt;-x86_64.iso</code> as GitHub Release assets. The version in the
+filename is the tag — and the tag is one dnf repo snapshot, so <code>/health.version</code> on a running
+console will read that same string back once it is up (see <a href="/ca/docs/install/upgrading">Upgrading</a>).</p>
+<p>Every file comes with a <code>&lt;name&gt;.sha256</code> beside it. A GitHub release asset holds at most 2 GiB and an
+ISO is larger, so an ISO (or a qcow2) over 2 000 000 000 bytes is published as <strong>parts</strong>:
+<code>&lt;name&gt;.iso.part-00</code>, <code>&lt;name&gt;.iso.part-01</code>, and so on, with the one <code>&lt;name&gt;.iso.sha256</code> of the whole
+file. Download every part and the <code>.sha256</code>, then, in the folder that holds them:</p>
+<pre><code>cat &lt;name&gt;.iso.part-* &gt; &lt;name&gt;.iso
+sha256sum -c &lt;name&gt;.iso.sha256
+</code></pre>
+<p>The first line joins the parts in order (the numbering is why the shell's <code>*</code> sorts them right). The
+second checks the JOINED file against the published hash and must print <code>&lt;name&gt;.iso: OK</code>. Do it
+before flashing: a missing, truncated or mis-ordered part gives a different hash. <strong>Never flash a
+part</strong>, and never flash a file whose check did not say <code>OK</code>. The same applies to a qcow2
+(<code>&lt;name&gt;.qcow2.part-*</code>). A file published whole has no parts, and the same <code>sha256sum -c</code> applies to it.</p>
+<h2 id="2-write-it-to-a-usb-stick">2. Write it to a USB stick</h2>
+<p><code>dd</code> it, or use Fedora Media Writer / Balena Etcher if you would rather not type a device path by
+hand:</p>
+<pre><code>sudo dd if=openmixer-desk-fc44-&lt;version&gt;-x86_64.iso of=/dev/sdX bs=8M status=progress
+</code></pre>
+<p><strong>Double-check <code>/dev/sdX</code></strong> — <code>dd</code> overwrites the device you name with no confirmation and no
+undo. <code>lsblk</code> before you type the command, not after.</p>
+<h2 id="3-boot-it">3. Boot it</h2>
+<p>Boot the stick from your firmware's boot menu (F12, F11 or Esc on most machines). Whether the
+stick boots with Secure Boot on has not been verified yet — the ISO built and its unattended GRUB
+selection was proven headless in a VM (no Secure Boot in that path), but the disk write itself was
+interrupted by a host reboot before an install completed. If the firmware refuses it, turn Secure
+Boot off for the install and tell us.</p>
+<h2 id="4-nothing-to-answer">4. Nothing to answer</h2>
+<p>The install is unattended (the <code>console.toml</code> kickstart, embedded in the ISO). It
+answers the three questions Anaconda would otherwise ask:</p>
+<ul>
+<li><strong>Disk</strong> — the whole first disk, always. There is no disk picker; a box with more than one
+drive should have any drive it does not want wiped disconnected before this step.</li>
+<li><strong>User</strong> — <code>openmixer</code>, password <code>openmixer</code>, in the <code>wheel</code> group (so <code>sudo</code> works, and asks
+for that same password). This is a <strong>documented default</strong> and every console flashed from one
+image starts with it: see <a href="#5a-the-password">§5a</a> for changing it, and for the switch that makes
+the box ask for its own instead.</li>
+<li><strong>Timezone</strong> — whatever the image itself carries (UTC, Fedora's own default). Nothing in the
+installer sets this; it is a property of the image, not a question asked at install time.</li>
+</ul>
+<p>None of the three configures the desk — the web UI, the audio graph and every per-console fact
+in §6 below arrive after the box reboots, never through the installer.</p>
+<h2 id="5-reboot-what-happens-without-you">5. Reboot; what happens without you</h2>
+<p>On first boot, <code>openmixer-firstboot.service</code> runs once: it issues this machine's own TLS
+certificate authority and leaf (never the same key two consoles would ever share), anchors that
+root into the system trust store, enables the HTTPS block, resolves and labels the web port, and
+arms the engine's <code>--user</code> unit under <code>loginctl enable-linger</code> so it runs with nobody logged in.
+Only once that unit has succeeded does <code>gdm.service</code> start (<code>desk</code> variant only) — the ordering is
+deliberate: a kiosk that opened before the certificate existed would show a certificate warning on
+a screen with no keyboard to dismiss it.</p>
+<ul>
+<li><strong><code>console</code></strong> — the box is now a headless server. Nothing shows on an attached monitor; reach it
+from another machine's browser (see step 7).</li>
+<li><strong><code>desk</code></strong> — the box logs in as <code>openmixer</code> and opens <code>https://localhost:8443/</code> full-screen. That
+is the console's own web UI, not a separate viewer — see the next section.</li>
+</ul>
+<p><strong>Nothing is asked, and nothing waits.</strong> A console is switched on before a show, often with no
+keyboard attached: the boot has no question in it, and the mixer is what appears. If the first-boot
+unit ever FAILS, the desk does not open — the machine stays on its text console with that unit's
+error printed on it, which is the screen you want when something is wrong, rather than a browser
+showing a connection error that looks like a network fault.</p>
+<h2 id="5a-the-password">5a. The password</h2>
+<p>The image ships one, documented, the same on every box flashed from it:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user</td>
+<td><code>openmixer</code></td>
+</tr>
+<tr>
+<td>password</td>
+<td><code>openmixer</code></td>
+</tr>
+<tr>
+<td>can <code>sudo</code></td>
+<td>yes, in the <code>wheel</code> group, asking for that same password</td>
+</tr>
+<tr>
+<td>root</td>
+<td><strong>locked</strong> — there is no root login, on the console or over ssh</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Change it</strong> on any box that is reachable by people who should not have it. From another machine:</p>
+<pre><code>ssh openmixer@&lt;the console's address&gt;        # password: openmixer
+passwd                                       # asks for the old one, then the new one twice
+</code></pre>
+<p>or at the console itself: <code>Ctrl+Alt+F3</code> for a text login, <code>passwd</code>, then <code>Ctrl+Alt+F1</code> back to the
+mixer. Nothing on the console reads this password again — it is an ordinary account password, and
+the desk keeps running while you change it.</p>
+<p><strong>Or have each box ask for its own, at its first boot.</strong> One switch, <code>/etc/openmixer/firstboot.conf</code>:</p>
+<pre><code>ask-console-password = yes
+</code></pre>
+<p>With that set BEFORE a box's first boot, the console stops on a full-screen prompt and asks for a
+password for <code>openmixer</code>, twice, before the mixer opens; an empty answer or two that do not match
+are refused and it asks again. It waits as long as it takes — nobody can answer it remotely, so
+this is for boxes someone will be standing at the first time they are switched on. It asks once per
+first boot: a machine that completes its first boot is never asked again, and one whose first boot
+FAILS partway (no network for the certificate step, say) asks again the next time it is switched
+on, together with everything else that first boot does.</p>
+<p>To turn it on for a box that has already booted, clear the first-boot stamp as well:</p>
+<pre><code>sudo sed -i 's/^ask-console-password.*/ask-console-password = yes/' /etc/openmixer/firstboot.conf
+sudo rm /var/lib/openmixer/.firstboot-done
+sudo systemctl reboot
+</code></pre>
+<p>Two things to know before you enable it:</p>
+<ul>
+<li><strong>Nothing checks how good the password is.</strong> There is no minimum length and no complexity rule —
+whatever is typed is accepted. Twelve characters or a short passphrase is a sensible house rule;
+the console will not enforce one for you.</li>
+<li><strong>There is no way back in if it is forgotten.</strong> Root is locked and no other account exists, so a
+console whose password nobody remembers is re-flashed from the ISO (which erases the disk; the
+session and takes on it go with it). With the documented default left in place this cannot
+happen, which is part of why it is the default.</li>
+</ul>
+<h2 id="6-plug-the-boxes-in">6. Plug the boxes in</h2>
+<p>REAC stageboxes and the RME clock master are hardware this image cannot know about at build time
+— see <a href="/ca/docs/hardware">the hardware guide</a> for cabling, then
+<a href="#7-per-console-facts-ansible">the Ansible section</a> below for how their NIC names and clock role
+reach the console.</p>
+<h2 id="7-per-console-facts-ansible">7. Per-console facts: Ansible</h2>
+<p>The image is identical on every console it is flashed onto. What makes <em>this</em> box this room's
+desk — its console size, which NICs carry which REAC segment, which device is the clock master, a
+private repo mirror if this room has one, and a TLS re-issue after a rename — is carried by
+<code>ansible/playbooks/configure-console.yml</code> against the <code>consoles</code> inventory group, not baked into
+the image. Trusting the console from an operator's laptop is the separate
+<a href="/ca/docs/install/trust-the-console">trust page</a> walk, not an Ansible role — pushing a CA onto a fleet of
+laptops the console does not own would be a second door onto the same trust store.</p>
+<h2 id="8-open-the-desk">8. Open the desk</h2>
+<ul>
+<li>On a <code>desk</code> console's own screen: it is already open.</li>
+<li>From anywhere else, on either variant: <code>https://&lt;box-address&gt;:8443/</code>. Find the box's LAN address
+the way your network already tells you (DHCP lease list or mDNS); the desk does not display it
+yet.</li>
+<li><strong>Every <em>other</em> device visits <code>http://&lt;box-address&gt;:8880/trust/</code> first</strong> — the certificate this
+machine minted for itself in step 5 is trusted by nothing else yet. See
+<a href="/ca/docs/install/trust-the-console">Trusting the console's certificate</a>; it is not optional.</li>
+</ul>
+<h2 id="until-the-project-opens">Until the project opens</h2>
+<p>The image and the packages live on private registries for now, and pulling them needs a
+credential from the project. Those steps are internal and change when the project opens; ask
+for them rather than reading them here.</p>
+<h2 id="9-updating-and-going-back">9. Updating and going back</h2>
+<p><code>bootc-fetch-apply-updates.timer</code> (enabled in the image, no updater of our own) pulls the tag the
+machine was flashed from. It is bootc's own unit and runs <code>bootc update --apply</code>, which reboots
+the machine when a new image was staged — so leave the timer disabled during a show and update
+between shows, or run <code>bootc update</code> by hand and reboot when it suits you. This has not yet been
+observed on an installed console. To go back:</p>
+<pre><code>bootc rollback
+systemctl reboot
+</code></pre>
+<p>The previous deployment is still on disk — rollback does not re-download anything. Proven both
+directions on a real VM: <code>bootc switch</code> to a second tag moves <code>/health.version</code>
+forward after a reboot, and <code>bootc rollback</code> + reboot moves it back, with zero failed units either
+time. See <a href="/ca/docs/install/upgrading">Upgrading</a> for what does and does not restart.</p>
+<h2 id="the-rpm-path-still-exists">The RPM path still exists</h2>
+<p>Everything above is one way to get the same bits <a href="/ca/docs/install/packages">Packages</a> installs with <code>dnf</code> on a
+Fedora you already run. One signed repository feeds both; a dnf user and an image user are running
+the same openmixer.</p>
+</div><p class="manual-layer-version mt-10 font-mono text-xs text-ink-faint">Aquesta pàgina forma part del manual públic d&#39;OpenMixer, versió 0.3.0.</p></article><!--]--></main><footer class="mt-24 border-t border-edge bg-surface/40"><div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-3"><div><p class="font-display text-lg font-semibold tracking-tight"><span class="text-ink">open</span><span class="text-accent">mixer</span></p><p class="mt-2 max-w-xs text-sm leading-relaxed text-ink-dim">Una taula de mescles de programari per a Linux. La taula és el programari; el navegador n&#39;és la superfície.</p></div><div><p class="font-mono text-xs uppercase tracking-[0.14em] text-ink-faint">Pàgines</p><ul class="mt-3 space-y-2 text-sm"><!--[--><li><a href="/ca/architecture" class="text-ink-dim hover:text-accent">Arquitectura</a></li><li><a href="/ca/features" class="text-ink-dim hover:text-accent">Funcions</a></li><li><a href="/ca/docs" class="text-ink-dim hover:text-accent">Documentació</a></li><li><a href="/ca/faq" class="text-ink-dim hover:text-accent">Preguntes freqüents</a></li><li><a href="/ca/get-it" class="text-ink-dim hover:text-accent">Instal·lar</a></li><li><a href="/ca/links" class="text-ink-dim hover:text-accent">Enllaços</a></li><!--]--></ul></div><div><p class="font-mono text-xs uppercase tracking-[0.14em] text-ink-faint">Llicència</p><p class="mt-3 text-sm leading-relaxed text-ink-dim">OpenMixer és programari lliure sota la llicència <span class="font-mono text-ink">GPL-3.0-or-later</span>. Tots els paquets del projecte tenen la mateixa llicència.</p></div></div><div class="border-t border-edge"><p class="mx-auto max-w-6xl px-6 py-5 font-mono text-xs text-ink-faint">Roland, Midas, Behringer, RME i els noms de producte que s&#39;hi esmenten són dels seus propietaris respectius. OpenMixer és un projecte independent sense cap vincle amb cap d&#39;ells.</p></div></footer></div><!--]--><!--]--><!--[--><!--]--><!--v-if--><!--]--><!--[--><!--]--><!--]--><!--]--></div><div id="teleports"></div><script>window.__NUXT__={};window.__NUXT__.config={public:{docsVersions:[{name:"production",released:true,branch:"main",revision:"08a456f4db",path:"/docs/"},{name:"staging",released:false,branch:"release/0.2.5-hotfix",revision:"ed291d87c4",path:"/docs/staging/docs/"},{name:"devel",released:false,branch:"devel",revision:"e737b333d8",path:"/docs/devel/docs/"}],i18n:{baseUrl:"https://openmixer.org",defaultLocale:"en",rootRedirect:"",redirectStatusCode:302,skipSettingLocaleOnNavigate:false,locales:[{code:"en",language:"en",name:"English",domains:[],defaultForDomains:[]},{code:"ca",language:"ca",name:"Català",domains:[],defaultForDomains:[]}],detectBrowserLanguage:false,experimental:{localeDetector:"",typedPages:true,typedOptionsAndMessages:false,alternateLinkCanonicalQueries:true,devCache:false,cacheLifetime:"",stripMessagesPayload:false,preload:false,strictSeo:false,nitroContextDetection:true,httpCacheDuration:10,compactRoutes:false,prerenderMessages:false,optimizeMessageBundling:true},domainLocales:{en:{domain:""},ca:{domain:""}}}},app:{baseURL:"/",buildId:"cff57464-56e8-46b2-a698-7a584c2f8de8",buildAssetsDir:"/_nuxt/",cdnURL:""}}</script><script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__" data-src="/ca/docs/install/image/_payload.json?_b=cff57464-56e8-46b2-a698-7a584c2f8de8">[{"state":1,"once":14,"_errors":15,"serverRendered":5,"path":17,"prerenderedAt":18},["Reactive",2],{"$scolor-mode":3,"$si18n:cached-locale-configs":7,"$si18n:resolved-locale":12,"$stoasts":13},{"preference":4,"value":4,"unknown":5,"forced":6},"system",true,false,{"en":8,"ca":10},{"fallbacks":9,"cacheable":5},[],{"fallbacks":11,"cacheable":5},[],"ca",[],["Set"],["ShallowReactive",16],{},"\u002Fca\u002Fdocs\u002Finstall\u002Fimage",1797638003586]</script></body></html>
