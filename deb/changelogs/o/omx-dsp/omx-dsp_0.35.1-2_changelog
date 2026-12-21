@@ -1,0 +1,38 @@
+omx-dsp (0.35.1-2) unstable; urgency=medium
+
+  * sabotage and perturbation arms run in parallel (#231)
+  * raise: omx-dsp 0.35.1 (0.35.0 to 0.35.1), a patch: devel carries
+    omx-dsp#225 and the served 0.35.0 differs from it
+  * public-sources: install Node 26 like the other workflows
+  * install-confined selftest: pin its own environment; the CI job's
+    OMX_INSTALL_CONFINED_INNER=1 skipped the outer branch under test
+  * install-confined: install omx-contract from the declared channel repo,
+    never the released one; a fake-channel selftest
+  * perturb-contract: the unmoved contract header is
+    omxcontract/omx_contract.h
+  * contract-ratchet compiles nothing: it needs no omx-contract header, so it
+    is a NO_CONTRACT_GOAL
+  * raise: omx-dsp 0.35.0, the header macros the version check reads
+  * raise: omx-dsp 0.35.0 (0.34.12 to 0.35.0), a minor: the definitions
+    header includes omx_contract.h
+  * comp.json: DETECTOR_OVERSAMPLE_LATENCY_SAMPLES carries no impl link, the
+    C derives the number from the stages
+  * public-sources: the contract-ratchet job installs omx-contract-devel and
+    pkg-config, which the Makefile's contract include reads before the
+    ratchet runs
+  * perturb-contract: the nightly is named by what it does, no path into a
+    private repository
+  * oversampler: derive the 4x latency from the half-band stages, hold the
+    declaration to it in checks
+  * align: size the ring from the declared ceiling in whole ms, never assume
+    it is whole
+  * perturb-contract: build and test a copy of the tree against a moved
+    contract render
+  * public-sources: make contract-ratchet on every pull request
+  * make contract-ratchet: every touched exported C and Python function
+    states and checks its PRE and POST
+  * publish.yml: only a dispatch publishes, a tag alone never does (#215)
+  * include <omxcontract/omx_contract.h>, the name omx-contract gives its
+    numbers header
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 07 Dec 2026 22:05:45 +0000
