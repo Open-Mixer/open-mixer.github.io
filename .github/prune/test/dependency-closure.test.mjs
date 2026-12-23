@@ -191,3 +191,24 @@ test('expect.mjs: the check of a plan masks what the plan deletes in its cell, s
   const deb = spawnSync(process.execPath, [expectMjs, '--plan', sab.json, '--format', 'deb', '--repo', 'debian/trixie', '--arch', 'arm64'], { encoding: 'utf8' });
   assert.ok(deb.stdout.split('\n').includes('mask plugin-hostd 0.20.3'), deb.stdout);
 });
+
+test('expect.mjs: a build the plan deletes from one directory and keeps in another of the cell is not masked', () => {
+  // staging, 2026-12-23: the same noarch build lay in x86_64/ and in noarch/, the plan deleted the first copy, and a mask
+  // names a build, not a directory: the kept copy was masked too and the check went red on six language packs
+  const row = (dir, o = {}) => ({ format: 'rpm', repo: 'fedora/45', dir, name: 'pq-langpack-ca', arch: 'noarch', version: '0.26.1-1.fc45', size: 16623, built: 1797752075, ...o });
+  const f = path.join(scratch('expect-twin-'), 'plan.json');
+  const masks = (keep, gone) => {
+    fs.writeFileSync(f, JSON.stringify({ keep, delete: gone }));
+    const r = spawnSync(process.execPath, [expectMjs, '--plan', f, '--format', 'rpm', '--repo', 'fedora/45', '--arch', 'x86_64'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.split('\n').filter((l) => l.startsWith('mask '));
+  };
+  const mask = ['mask pq-langpack-ca-0.26.1-1.fc45.noarch'];
+  assert.deepEqual(masks([row('noarch')], [row('x86_64')]), []);
+  // no copy kept, or the kept copy is another build under the same version: masked, so the check says it
+  assert.deepEqual(masks([], [row('x86_64')]), mask);
+  assert.deepEqual(masks([row('noarch', { version: '0.26.2-1.fc45' })], [row('x86_64')]), mask);
+  assert.deepEqual(masks([row('noarch', { built: 1797752999 })], [row('x86_64')]), mask);
+  assert.deepEqual(masks([row('noarch', { size: 16624 })], [row('x86_64')]), mask);
+  assert.deepEqual(masks([row('noarch', { repo: 'fedora/44' })], [row('x86_64')]), mask);
+});

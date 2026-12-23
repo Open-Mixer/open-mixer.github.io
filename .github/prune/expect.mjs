@@ -9,7 +9,7 @@
 //
 // prints one line per kept package the architecture installs ("install <spec>[,<spec>...]", as dnf or apt
 // takes them), one per package name with the version that must resolve as the newest ("newest <name> <version>"),
-// and one per build the plan deletes in the cell ("mask <name>-<version>-<release>.<arch>" for rpm, a dnf exclude;
+// and one per build the plan takes out of the cell ("mask <name>-<version>-<release>.<arch>" for rpm, a dnf exclude;
 // "mask <name> <version>" for deb, an apt pin at -1). The masks make the channel as it is served look like the
 // planned one, so the check runs on the plan before anything is pushed, and the apply needs it green. Measured on the
 // served channel, 2026-12-04: fc45 x86_64 omx-clap-host resolves 0.38.1-1.fc45 unmasked and 0.37.0-1.fc45 with
@@ -54,5 +54,8 @@ for (const r of rows) {
   if (!newest.has(r.name) || cmp(r.version, newest.get(r.name)) > 0) newest.set(r.name, r.version);
 }
 for (const [name, version] of [...newest].sort()) console.log(`newest ${name} ${version}`);
-const gone = plan.delete.filter((k) => k.format === format && k.repo === repo && (k.arch === arch || k.arch === indep));
+// a mask names a build, not a file: the same build deleted from one directory and kept in another of the cell stays in
+// the channel, so it is not masked (staging fc45, 2026-12-23: a noarch build in x86_64/ and in noarch/)
+const same = (a, b) => ['name', 'version', 'arch', 'size', 'built'].every((k) => a[k] === b[k]);
+const gone = plan.delete.filter((k) => k.format === format && k.repo === repo && (k.arch === arch || k.arch === indep) && !rows.some((r) => same(r, k)));
 for (const r of gone) console.log(format === 'rpm' ? `mask ${r.name}-${r.version.replace(/^\d+:/, '')}.${r.arch}` : `mask ${r.name} ${r.version}`);
