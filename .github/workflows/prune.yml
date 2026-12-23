@@ -35,7 +35,10 @@ name: Prune the package repository
 # of each is what resolves, from the channel as Pages serves the planned commit with the plan's deletions masked
 # (expect.mjs mask lines: a dnf exclude, an apt pin at -1), so the package manager sees the pruned channel. A kept
 # version that does not install unmasked either is named 'already uninstallable' (not the plan's doing, ruled
-# 2026-11-16); one the masks break fails the check, and the apply never starts. On 2026-12-04 these checks ran
+# 2026-11-16); one the masks break fails the check, and the apply never starts. Only what the plan can change is
+# installed for real: where the package manager's own solver picks the same packages with the masks and without them,
+# the line reads 'unchanged' (same-rpm.py, same-deb.sh; they fail when the masks are not in force). Installing every
+# kept version took over the job's 60 minutes from 2026-12-21 on, and nothing was pruned. On 2026-12-04 these checks ran
 # after the push (run 47380947702): production served the prune they failed, and it had to be reverted (fbbd744a).
 # apply=true then deletes the plan's files from rpm/ and deb/, regenerates and re-signs the dnf metadata and the
 # apt index with the release workflows' own scripts (Open-Mixer/.github publish-rpms and publish-debs), and pushes ONE
@@ -507,7 +510,7 @@ jobs:
       # the tree's path in the channel and its URL: empty for the root, staging/ for staging
       PREFIX: ${{ needs.plan.outputs.prefix }}
     steps:
-      - run: dnf install -y --setopt=install_weak_deps=False git curl findutils diffutils
+      - run: dnf install -y --setopt=install_weak_deps=False git curl findutils diffutils python3-libdnf5
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -560,11 +563,14 @@ jobs:
           masked=$(awk '$1 == "mask" {print $2}' expect.txt | paste -sd, -)
           if [ -n "$masked" ]; then mask=(--exclude="$masked"); fi
           echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in fedora/$FEDORA $ARCH"
+          # the installs the plan cannot change: only the others are run below
+          python3 .github/prune/same-rpm.py expect.txt > same.txt || { echo "::error::same-rpm.py gave no answer"; exit 1; }
           fail=0
           while read -r what a b; do
             case $what in
               install)
                 case $a in openmixer-release-*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                if grep -qxF -- "$a" same.txt; then echo "unchanged  $a"; continue; fi
                 if dnf -y "${mask[@]}" install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; then echo "installs   $a"
                 # it does not install from the channel as served either: not the plan's doing, named (ruled 2026-11-16)
                 elif ! { dnf -y install "$a" >/dev/null && dnf -y remove "$a" >/dev/null; }; then echo "::warning::already uninstallable, unchanged: $a does not install from the channel as served either"
@@ -653,11 +659,14 @@ jobs:
           pref=/etc/apt/preferences.d/prune-plan.pref
           awk '$1 == "mask" {printf "Package: %s\nPin: version %s\nPin-Priority: -1\n\n", $2, $3}' expect.txt > "$pref"
           echo "masked     $(awk '$1 == "mask"' expect.txt | wc -l) build(s) the plan deletes in debian/$SUITE"
+          # the installs the plan cannot change: only the others are run below
+          .github/prune/same-deb.sh expect.txt "$pref" > same.txt || { echo "::error::same-deb.sh gave no answer"; exit 1; }
           fail=0
           while read -r what a b; do
             case $what in
               install)
                 case $a in openmixer-release=*) echo "installs   $a (the channel's own setup)"; continue ;; esac
+                if grep -qxF -- "$a" same.txt; then echo "unchanged  $a"; continue; fi
                 specs=${a//,/ }
                 # shellcheck disable=SC2086,SC2046 # one word per package
                 if apt-get install -y -qq $specs >/dev/null && apt-get purge -y -qq --autoremove $(printf '%s\n' $specs | sed 's/=.*//') >/dev/null; then echo "installs   $a"
