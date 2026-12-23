@@ -65,3 +65,13 @@ test('every select.mjs after the plan repeats the plan\'s batch and reads the pr
   }
   assert.match(yml, /--batch "\$BATCH" --tree "\$TREE"/)
 })
+
+test('a schedule prunes only where the channel is served from, on GitHub', () => {
+  // a copy of the repository on another forge runs the same crons: 25 of its 25 newest runs had failed (2026-12-22)
+  const cond = (yml.slice(yml.indexOf('\n  plan:\n')).match(/^ {4}if: (.*)$/m) || [])[1]
+  assert.ok(cond, 'the plan job has a condition')
+  const runs = (event, url) => new Function('github', `return ${cond}`)({ event_name: event, server_url: url })
+  assert.equal(runs('schedule', 'https://github.com'), true)
+  assert.equal(runs('schedule', 'https://git.example.org'), false)
+  assert.equal(runs('workflow_dispatch', 'https://git.example.org'), true)
+})

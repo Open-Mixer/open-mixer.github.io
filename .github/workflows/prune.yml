@@ -104,6 +104,8 @@ concurrency:
 jobs:
   plan:
     name: Plan
+    # the channel is pruned where it is served from: a copy of this repository on another forge has the same schedule
+    if: github.event_name != 'schedule' || github.server_url == 'https://github.com'
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     outputs:
