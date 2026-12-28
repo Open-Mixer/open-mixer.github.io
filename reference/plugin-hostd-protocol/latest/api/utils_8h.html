@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>plugin-hostd-protocol: include/utils.h File Reference</title>
+<title>plugin-hostd-protocol: include/plugin-hostd-protocol/utils.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -39,7 +39,7 @@ $(function() {
 <div id="main-nav"></div>
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a class="el" href="dir_b54ac3a6b7458db4a458edc6fdc98bb2.html">plugin-hostd-protocol</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -54,7 +54,8 @@ $(function() {
 
 <p>The declarations of <a class="el" href="utils_8h.html" title="The declarations of utils.h.">utils.h</a>.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;stdbool.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;assert.h&gt;</code><br />
+<code>#include &lt;stdbool.h&gt;</code><br />
 <code>#include &lt;stdint.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
 <code>#include &lt;math.h&gt;</code><br />
@@ -97,6 +98,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a161b46866de928c55567cd87a7e6a865" id="r_a161b46866de928c55567cd87a7e6a865"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="utils_8h.html#a161b46866de928c55567cd87a7e6a865">strarr_length</a> (char **str_array)</td></tr>
 <tr class="memdesc:a161b46866de928c55567cd87a7e6a865"><td class="mdescLeft">&#160;</td><td class="mdescRight">counts the strings of an array ended by a NULL  <br /></td></tr>
 <tr class="separator:a161b46866de928c55567cd87a7e6a865"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0339c826c7d896ca1bc6d12bcbc8afb" id="r_ab0339c826c7d896ca1bc6d12bcbc8afb"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="utils_8h.html#ab0339c826c7d896ca1bc6d12bcbc8afb">phd_word_quoted</a> (char *buf, size_t size, const char *text)</td></tr>
+<tr class="memdesc:ab0339c826c7d896ca1bc6d12bcbc8afb"><td class="mdescLeft">&#160;</td><td class="mdescRight">writes a string as one quoted word, the word strarr_split reads back byte for byte  <br /></td></tr>
+<tr class="separator:ab0339c826c7d896ca1bc6d12bcbc8afb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa16c3acec079f420603c68a76147ab53" id="r_aa16c3acec079f420603c68a76147ab53"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="utils_8h.html#aa16c3acec079f420603c68a76147ab53">strarr_join</a> (char **const str_array)</td></tr>
 <tr class="memdesc:aa16c3acec079f420603c68a76147ab53"><td class="mdescLeft">&#160;</td><td class="mdescRight">turns the words strarr_split cut back into one line, in place, and returns it  <br /></td></tr>
 <tr class="separator:aa16c3acec079f420603c68a76147ab53"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -357,7 +361,62 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>gives Qt a platform that needs no display, in a host that has none </p>
-<p>When neither DISPLAY nor WAYLAND_DISPLAY is set and not empty (phd_has_display), it sets QT_QPA_PLATFORM to PHD_HEADLESS_QT_PLATFORM (<a class="el" href="plugin-hostd_2protocol_8h.html" title="The protocol surface plugin-hostd owns, declared once.">plugin-hostd/protocol.h</a>), unless the environment already holds a QT_QPA_PLATFORM: without one, a Qt-linked plugin aborts as it is instantiated. Not thread-safe: it writes the environment with setenv. </p>
+<p>When neither DISPLAY nor WAYLAND_DISPLAY is set and not empty (phd_has_display), it sets QT_QPA_PLATFORM to PHD_HEADLESS_QT_PLATFORM (<a class="el" href="surface_8h.html" title="The protocol surface plugin-hostd owns, declared once.">plugin-hostd-protocol/surface.h</a>), unless the environment already holds a QT_QPA_PLATFORM: without one, a Qt-linked plugin aborts as it is instantiated. Not thread-safe: it writes the environment with setenv.</p>
+<p>PRE: none. POST: QT_QPA_PLATFORM is set when the host has no display; the environment is unchanged otherwise. </p>
+
+</div>
+</div>
+<a id="ab0339c826c7d896ca1bc6d12bcbc8afb" name="ab0339c826c7d896ca1bc6d12bcbc8afb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0339c826c7d896ca1bc6d12bcbc8afb">&#9670;&#160;</a></span>phd_word_quoted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static size_t phd_word_quoted </td>
+          <td>(</td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>text</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>writes a string as one quoted word, the word strarr_split reads back byte for byte </p>
+<p>The word is in double quotes, with \" for a quote and \\ for a backslash (grammar/core.abnf's quoted); every other byte is written as it is. It is written whole or not at all: a word cut short would end in half an escape, or without its closing quote, and take in the words after it.</p>
+<p>PRE: text is not NULL; buf is not NULL unless size is 0; the two do not overlap. POST: a return below size is the length of the word in buf, NUL-terminated; else buf holds the empty string, or nothing when size is 0. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>where the word is written. </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the bytes buf has, the NUL included. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">text</td><td>the string, NUL-terminated. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the length of the whole word, its NUL not counted, whether it was written or not. </dd></dl>
 
 </div>
 </div>
@@ -378,15 +437,13 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>copies a string into memory allocated with MALLOC </p>
-<p>The allocation is not checked: with no memory the copy is written through a NULL pointer.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>str is not NULL. </dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>PRE: str is not NULL. POST: a copy that is returned holds the same bytes as str. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">str</td><td>the string, NUL-terminated. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the copy, which the caller frees with FREE. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>the copy, which the caller frees with FREE; NULL when there is no memory for it. </dd></dl>
 
 </div>
 </div>
@@ -465,7 +522,7 @@ Functions</h2></td></tr>
 <p>The blanks at the end of the line (space, tab, CR, LF) are cut off first. A word ends at a space, a run of spaces counting as one; a tab ends none. A line that starts with a space has an empty first word, and an empty line is one empty word.</p>
 <p>With ENABLE_QUOTATION_MARKS, a part in double quotes keeps its spaces and loses the quotes, so "" alone is an empty word. Inside the quotes "" is one quote and \\ one backslash, and \" is a quote inside them or outside. What follows a closing quote, up to the next space, is dropped.</p>
 <p>The words point into str, which is written: the caller frees the array with FREE, not the words, and keeps str for as long as it reads them.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>PRE: none; str may be NULL. POST: the array ends in a NULL, inside the block allocated for the words counted. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">str</td><td>the line, NUL-terminated, or NULL. </td></tr>
   </table>

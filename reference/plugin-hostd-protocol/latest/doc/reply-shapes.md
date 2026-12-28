@@ -27,7 +27,7 @@ because the shapes facility refuses two that spell one macro stem.
 
 One property per word of the reply, in the order of the longest reply form, and the keys of the shortest are required
 (`estimate` has six words and, from a daemon with the memory budget, ten; `plan` and `plan_get` have their `cores` from a
-daemon with them). A list is an array and a record an object whose keys are the table's names; `uint` and `int` are
+daemon with them; plan_get answers either one chain's plan or, with no chain, a count and one record a plan, so its schema is a oneOf of the two). A list is an array and a record an object whose keys are the table's names; `uint` and `int` are
 integers, `number` a number; a word in double quotes is unquoted (`\"` and `\\` undone). Where a word can be `-`
 (`amount`, `core`, `worker-or-none`) it stays a string, since a number does not say none. A list's first none word is
 the empty array and a further one stays its word: `history_get` answers `[]` for `-` (no entry) and `"unavailable"` while
@@ -65,7 +65,7 @@ of `plugin_hostd_protocol`. A consumer that wants the TypedDicts or the X-macros
 ## What the console deletes
 
 The console's declarations package reads this protocol through two consumer-side generators:
-`plugin-hostd-protocol-gen.mjs` (537 lines, reading the C macro tables of `plugin-hostd/protocol.h`) and
+`plugin-hostd-protocol-gen.mjs` (537 lines, reading the C macro tables of `plugin-hostd-protocol/surface.h`) and
 `mod-host-protocol-gen.mjs` (116 lines, reading `mod-host.json`), and writes `plugin-hostd-protocol.generated.ts` and
 `mod-host-protocol.generated.ts` with them. The reply types of this package replace the ones the console's engine writes by
 hand for the parsed replies (`WorkerRecord`, `InstanceInfo`, the words of `ModHostResponse`). The two generators also write the verb and constant

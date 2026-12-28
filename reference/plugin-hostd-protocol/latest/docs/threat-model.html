@@ -172,7 +172,8 @@
 <h2 id="what-it-is-and-where-it-runs">What it is and where it runs</h2>
 <p><code>libplugin-hostd-protocol</code> is a library, not a daemon. A
 host (plugin-hostd, omx-clap-host, or any mod-host style host) links it,
-registers a backend (<code>include/host-backend.h</code>) and calls
+registers a backend
+(<code>include/plugin-hostd-protocol/backend.h</code>) and calls
 <code>socket_start()</code> or <code>socket_adopt()</code> and then
 <code>socket_run()</code> (<code>src/socket.c</code>). The library then
 owns the listening sockets, the framing, the parser
@@ -189,6 +190,20 @@ feedback port (<code>socket_start()</code>). No Unix socket.</li>
 address including <code>0.0.0.0</code>. With <code>socket_adopt()</code>
 the caller binds the sockets itself and the library only checks that
 each fd is a bound IPv4 stream socket.</li>
+<li>Who is served: on a socket bound to a loopback address the process's
+own user, root and the users the host names with
+<code>socket_serve_user()</code>. <code>socket_accept()</code> asks the
+kernel (<code>sock_diag</code>) which user holds the other end and
+closes any other connection before a byte is read, and one the kernel
+does not tell of; stderr says so once per user. A kernel without
+<code>sock_diag</code> for TCP (an emulated machine's, one built without
+<code>INET_DIAG</code>) is asked by its table
+<code>/proc/net/tcp</code>; an answer <code>sock_diag</code> does give
+is never asked a second time there. That table holds IPv4 sockets only,
+so on such a kernel a client that connects from an IPv6 socket is
+refused. With neither, every client is. On another address nobody is
+refused. Only Linux has the check; elsewhere every connection is
+accepted.</li>
 <li>One controller at a time: <code>socket_run()</code> accepts one
 command connection, then one feedback connection, serves it until it
 closes, and returns.</li>
@@ -216,15 +231,15 @@ protocol.</li>
 <tr class="odd">
 <td>Command bytes on the command port (NUL-framed lines)</td>
 <td><code>socket_run()</code>, <code>protocol_parse()</code></td>
-<td>any process that can reach the port: local users on loopback; the
-LAN when bound beyond loopback</td>
+<td>on loopback the processes of the served users; when bound beyond
+loopback any process that can reach the port</td>
 <td>untrusted</td>
 </tr>
 <tr class="even">
 <td>Words inside a command: instance and page numbers, values,
 symbols</td>
 <td><code>host-dispatch.c</code> callbacks (<code>atoi</code>,
-<code>atof</code>, <code>strtod</code>)</td>
+<code>phd_number_read</code>)</td>
 <td>as above</td>
 <td>untrusted</td>
 </tr>
@@ -239,7 +254,7 @@ symbols</td>
 </tr>
 <tr class="even">
 <td>Names and colors in <code>track_info</code></td>
-<td><code>valid_name()</code>, <code>valid_color()</code></td>
+<td><code>phd_track_info_valid()</code> in <code>surface.h</code></td>
 <td>as above</td>
 <td>untrusted</td>
 </tr>
@@ -294,20 +309,29 @@ strings)</td>
 <h2 id="trust-boundary">Trust boundary</h2>
 <p>The boundary is the command port. Controllers are not authenticated
 (the comment on <code>socket_set_bind_address()</code> in
-<code>include/socket.h</code> says so), so anything that can open a TCP
-connection to the port can add and remove plugins, set parameters and
-make the backend load or save state at a path it names. On the default
-loopback bind that is every local user and process; once a host binds
-<code>0.0.0.0</code> or a LAN address, it is every host on that network.
+<code>include/plugin-hostd-protocol/socket.h</code> says so), so
+anything that is served on the port can add and remove plugins, set
+parameters and make the backend load or save state at a path it names.
+On the default loopback bind that is every process of the served users;
+once a host binds <code>0.0.0.0</code> or a LAN address, it is every
+host on that network. The kernel names the user who opened the socket: a
+program that forwards connections (an SSH tunnel, a container's port
+forwarder) is served as the user it runs as, whoever is behind it. A
+process in another user namespace is the user it is mapped to outside.
 The backend and the plugins it loads are inside the boundary: the
 library formats what they return without checks.</p>
 <h2 id="what-the-code-assumes-and-enforces">What the code assumes and
 enforces</h2>
 <ul>
 <li>Command length: at most <code>SOCKET_MSG_MAX_SIZE</code> (16 MiB,
-<code>include/socket.h</code>) including the NUL. A longer command,
-finished or not, closes the connection (<code>socket_run()</code>). The
-receive buffer doubles as needed and stays under twice that limit.</li>
+<code>include/plugin-hostd-protocol/socket.h</code>) including the NUL.
+A longer command, finished or not, closes the connection
+(<code>socket_run()</code>). The receive buffer doubles as needed and
+stays under twice that limit.</li>
+<li>A connection whose first line is an HTTP request is closed and none
+of it is run (<code>is_http_request()</code>), so a web page that makes
+a browser post to the port loads nothing, though the browser runs as a
+served user.</li>
 <li>An unterminated last command is still run when the client
 disconnects (<code>socket_run()</code>), as mod-host does.</li>
 <li><code>SIGPIPE</code>: replies use <code>MSG_NOSIGNAL</code>
@@ -326,12 +350,13 @@ When no form matches by type, the first form that matches by count still
 runs, as in mod-host, so a non-numeric instance reaches
 <code>atoi()</code> and becomes 0.</li>
 <li>Numbers: instances, pages and <code>bypass</code> values go through
-<code>atoi()</code> and values through <code>atof()</code> with no range
-check; <code>nan</code> and <code>inf</code> are accepted as
-<code>param_set</code> values. <code>param_set_many</code> refuses a
-value that <code>strtod</code> does not consume whole and sets all pairs
-or none (<code>param_set_many_cb()</code>). <code>hello</code> refuses a
-version that is not a whole number of 1 or more with -902.
+<code>atoi()</code> with no range check. <code>param_set</code> and
+<code>param_set_many</code> read a value with
+<code>phd_number_read()</code>, refuse one it does not consume whole
+with -902, and check no range; <code>nan</code> and <code>inf</code> are
+accepted by both. <code>param_set_many</code> sets all pairs or none
+(<code>param_set_many_cb()</code>). <code>hello</code> refuses a version
+that is not a whole number of 1 or more with -902.
 <code>curve_points</code> refuses fewer than 2 or more than
 <code>OMX_CURVE_POINTS_MAX</code> points (-539).</li>
 <li>Strings: <code>track_info</code> names must be valid UTF-8 (RFC
@@ -352,10 +377,10 @@ a connection's monitors end with it.</li>
 directory and port names are handed to the backend as received; any path
 check is the backend's. <code>phd_add_uri()</code> only bounds the
 joined <code>clap:</code> uri to its buffer.</li>
-<li>Refusals: the codes are in <code>include/host-errors.h</code> and
-the protocol's own in <code>include/plugin-hostd/protocol.h</code>; a
-missing backend entry answers -902
-(<code>ERR_INVALID_OPERATION</code>).</li>
+<li>Refusals: the codes are in
+<code>include/plugin-hostd-protocol/errors.h</code> and the protocol's
+own in <code>include/plugin-hostd-protocol/surface.h</code>; a missing
+backend entry answers -902 (<code>ERR_INVALID_OPERATION</code>).</li>
 </ul>
 <h2 id="fuzz-coverage">Fuzz coverage</h2>
 <p>Harnesses are libFuzzer with AddressSanitizer and
@@ -413,8 +438,9 @@ the buffer growth and the 16 MiB limit are covered only by unit tests
 (<code>tests/monitor_test.c</code> only).</li>
 <li>No authentication or authorisation of controllers; not enforced
 anywhere in the library.</li>
-<li>No range check on <code>atoi()</code>/<code>atof()</code> results,
-and non-finite <code>param_set</code> values reach the backend.</li>
+<li>No range check on the results of <code>atoi()</code> and
+<code>phd_number_read()</code>, and non-finite <code>param_set</code>
+values reach the backend.</li>
 <li>No cap on the number of words in a command; a 16 MiB line of short
 words makes <code>strarr_split()</code> allocate a pointer per
 word.</li>

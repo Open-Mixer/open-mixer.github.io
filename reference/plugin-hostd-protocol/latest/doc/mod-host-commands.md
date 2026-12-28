@@ -4,7 +4,7 @@ The "Commands (or Protocol)" section of mod-host's README (Open-Mixer/mod-host, 
 is. Copyright 2013-2026 Filipe Coelho, MOD Audio UG and the mod-host contributors, GPL-3.0-or-later.
 
 Where it says "mod-host", read "the host": any host built on this library answers these commands. The library parses
-and dispatches them; what a command does to a plugin is the host's backend (`host_backend_t`, `include/host-backend.h`).
+and dispatches them; what a command does to a plugin is the host's backend (`host_backend_t`, `include/plugin-hostd-protocol/backend.h`).
 
 Commands (or Protocol)
 ----------------------
@@ -240,7 +240,7 @@ If status is a negative number an error has occurred. The table below shows the 
 | -302    | ERR\_ASSIGNMENT\_INVALID\_OP     |
 | -303    | ERR\_ASSIGNMENT\_LIST\_FULL      |
 | -304    | ERR\_ASSIGNMENT\_FAILED          |
-| -304    | ERR\_ASSIGNMENT\_UNUSED          |
+| -305    | ERR\_ASSIGNMENT\_UNUSED          |
 | -401    | ERR\_CONTROL\_CHAIN\_UNAVAILABLE |
 | -402    | ERR\_LINK\_UNAVAILABLE           |
 | -403    | ERR\_HMI\_UNAVAILABLE            |

@@ -239,8 +239,9 @@ grammar's <code>quoted</code> now reads <code>\\</code> as one backslash
 (#88), as the tokenizer does, so Zynthian's spelling is the grammar's; a
 writer that does not double a backslash writes a word that may never
 close.</li>
-<li>The 16 MiB cap is a C macro in <code>include/socket.h</code>; the
-JSON's <code>line_max</code> (4096) is the initial buffer.</li>
+<li>The 16 MiB cap is a C macro in
+<code>include/plugin-hostd-protocol/socket.h</code>; the JSON's
+<code>line_max</code> (4096) is the initial buffer.</li>
 <li>The tokenizer (<code>src/utils.c</code>) reads <code>""</code>
 inside a quoted word as a quote; the grammar has no such form.</li>
 <li>Fakes exist apart: plugin-hostd's <code>fake-host</code>, Zynthian's

@@ -202,7 +202,7 @@ href="protocol.html">doc/protocol.md</a>.</p>
 <p>What plugin-hostd declares of the protocol is installed with the
 development package, so no consumer keeps a copy:</p>
 <ul>
-<li><code>&lt;plugin-hostd/protocol.h&gt;</code> (under
+<li><code>&lt;plugin-hostd-protocol/surface.h&gt;</code> (under
 <code>&lt;includedir&gt;/plugin-hostd-protocol/</code>, found with this
 package's Cflags): the verbs, the placement, the reply codes, the
 events, the host verb table and the settings, with the headers
@@ -1110,8 +1110,9 @@ verb it does not serve, as <code>resp -902</code> is, so the lines after
 (<code>make test-runner</code>).</li>
 </ul>
 <h2 id="credit">Credit</h2>
-<p>The library's code (<code>src/</code>, the headers at the top of
-<code>include/</code>) is mod-host's (<a
+<p>The library's code (<code>src/</code>, the headers of
+<code>include/plugin-hostd-protocol/</code> that <code>HEADERS</code> in
+the Makefile lists) is mod-host's (<a
 href="https://github.com/mod-audio/mod-host">mod-audio/mod-host</a>), by
 Filipe Coelho, MOD Audio UG and the mod-host contributors, taken from
 OpenMixer's fork (<a
@@ -1120,9 +1121,9 @@ at 013ac7d): upstream 12335c2 with the pull requests that made it a
 library (#81, #82, #98, #100, #101, #104 to #109, #112, #113, #116 and
 the fork's bind address). The files that come from it keep mod-host's
 copyright and licence lines. The declared protocol
-(<code>include/plugin-hostd/</code>, <code>data/</code>,
-<code>protocol/</code>, <code>grammar/</code>, <code>tools/</code>) came
-from plugin-hostd.</p>
+(<code>include/plugin-hostd-protocol/surface.h</code> and the headers it
+includes, <code>data/</code>, <code>protocol/</code>,
+<code>grammar/</code>, <code>tools/</code>) came from plugin-hostd.</p>
 <h2 id="licence">Licence</h2>
 <p>GPL-3.0-or-later, as mod-host: <a href="../COPYING">COPYING</a>.</p>
 </body>

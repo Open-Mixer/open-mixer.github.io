@@ -184,7 +184,7 @@ verb table and the grammar written from them.</p>
 sudo dnf install plugin-hostd-protocol-devel</code></pre>
 <p>Debian trixie (amd64, arm64), also Raspberry Pi OS and Zynthian:</p>
 <pre><code>curl -fsSLO https://www.openmixer.org/deb/openmixer-release.deb &amp;&amp; sudo apt install ./openmixer-release.deb
-sudo apt install libplugin-hostd-protocol-dev</code></pre>
+sudo apt update &amp;&amp; sudo apt install libplugin-hostd-protocol-dev</code></pre>
 <h2 id="start">Start</h2>
 <pre><code>pkg-config --cflags --libs plugin-hostd-protocol</code></pre>
 <p>For Node, <code>nodejs-plugin-hostd-protocol</code> (rpm and deb)
@@ -198,11 +198,13 @@ reply shapes as JSON Schema and TypeScript types. The codec reads the
 table and the domains the other packages install, never a copy:</p>
 <pre><code>sudo dnf install nodejs-plugin-hostd-protocol     # Fedora
 sudo apt install nodejs-plugin-hostd-protocol     # Debian</code></pre>
-<p>The headers keep the names and the API of
-<code>libmod-host-protocol</code> (<code>protocol.h</code>,
-<code>socket.h</code>, <code>host-dispatch.h</code>, ...), so a program
-built against <code>mod-host-protocol</code> changes only the package
-name it asks pkg-config for.</p>
+<p>The headers keep the API of <code>libmod-host-protocol</code> under
+<code>&lt;plugin-hostd-protocol/...&gt;</code> (its
+<code>protocol.h</code> is <code>commands.h</code>,
+<code>host-dispatch.h</code> is <code>dispatch.h</code>,
+<code>socket.h</code> stays <code>socket.h</code>, ...), so a program
+built against <code>mod-host-protocol</code> changes its include lines
+and the package name it asks pkg-config for.</p>
 <h2 id="documentation">Documentation</h2>
 <p><a
 href="https://www.openmixer.org/projects/plugin-hostd-protocol">https://www.openmixer.org/projects/plugin-hostd-protocol</a>,

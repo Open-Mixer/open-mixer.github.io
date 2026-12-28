@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>plugin-hostd-protocol: include/socket.h File Reference</title>
+<title>plugin-hostd-protocol: include/plugin-hostd-protocol/socket.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -39,7 +39,7 @@ $(function() {
 <div id="main-nav"></div>
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a class="el" href="dir_b54ac3a6b7458db4a458edc6fdc98bb2.html">plugin-hostd-protocol</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -52,7 +52,7 @@ $(function() {
 
 <p>The declarations of <a class="el" href="socket_8h.html" title="The declarations of socket.h.">socket.h</a>.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &quot;<a class="el" href="utils_8h_source.html">utils.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="utils_8h_source.html">plugin-hostd-protocol/utils.h</a>&gt;</code><br />
 </div>
 <p><a href="socket_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -61,6 +61,14 @@ Macros</h2></td></tr>
 <tr class="memitem:a8b299ba1f59521ae8e81e0a801ee5e3b" id="r_a8b299ba1f59521ae8e81e0a801ee5e3b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a8b299ba1f59521ae8e81e0a801ee5e3b">SOCKET_MSG_MAX_SIZE</a>&#160;&#160;&#160;(16 * 1024 * 1024)</td></tr>
 <tr class="memdesc:a8b299ba1f59521ae8e81e0a801ee5e3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">the size in bytes, its NUL included, of the longest command accepted on the socket  <br /></td></tr>
 <tr class="separator:a8b299ba1f59521ae8e81e0a801ee5e3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10e8dfe3efca39692b8c4a3e9905dcbc" id="r_a10e8dfe3efca39692b8c4a3e9905dcbc"><td class="memItemLeft" align="right" valign="top"><a id="a10e8dfe3efca39692b8c4a3e9905dcbc" name="a10e8dfe3efca39692b8c4a3e9905dcbc"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>SOCKET_HAS_USERS</b>&#160;&#160;&#160;1</td></tr>
+<tr class="memdesc:a10e8dfe3efca39692b8c4a3e9905dcbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">1: this header declares socket_serve_user and socket_accept, so a caller can test for them with #ifdef <br /></td></tr>
+<tr class="separator:a10e8dfe3efca39692b8c4a3e9905dcbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cc8e5f2ed64bb8a82239d3be9ca02b4" id="r_a8cc8e5f2ed64bb8a82239d3be9ca02b4"><td class="memItemLeft" align="right" valign="top"><a id="a8cc8e5f2ed64bb8a82239d3be9ca02b4" name="a8cc8e5f2ed64bb8a82239d3be9ca02b4"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>SOCKET_USERS_MAX</b>&#160;&#160;&#160;32</td></tr>
+<tr class="memdesc:a8cc8e5f2ed64bb8a82239d3be9ca02b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">how many users socket_serve_user takes <br /></td></tr>
+<tr class="separator:a8cc8e5f2ed64bb8a82239d3be9ca02b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8050f0c5f257148cd5f57f31d860388b" id="r_a8050f0c5f257148cd5f57f31d860388b"><td class="memItemLeft" align="right" valign="top"><a id="a8050f0c5f257148cd5f57f31d860388b" name="a8050f0c5f257148cd5f57f31d860388b"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>SOCKET_HAS_ADOPT</b>&#160;&#160;&#160;1</td></tr>
 <tr class="memdesc:a8050f0c5f257148cd5f57f31d860388b"><td class="mdescLeft">&#160;</td><td class="mdescRight">1: this header declares socket_adopt, so a caller can test for it with #ifdef <br /></td></tr>
@@ -71,6 +79,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a87a1bd706ce01b6e6a72218ee97b8bf5" id="r_a87a1bd706ce01b6e6a72218ee97b8bf5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a87a1bd706ce01b6e6a72218ee97b8bf5">socket_set_bind_address</a> (const char *address)</td></tr>
 <tr class="memdesc:a87a1bd706ce01b6e6a72218ee97b8bf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">sets the address the next socket_start binds both ports to  <br /></td></tr>
 <tr class="separator:a87a1bd706ce01b6e6a72218ee97b8bf5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a93ce1919a5a3db7ab16042a4641dd741" id="r_a93ce1919a5a3db7ab16042a4641dd741"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a93ce1919a5a3db7ab16042a4641dd741">socket_serve_user</a> (unsigned int uid)</td></tr>
+<tr class="memdesc:a93ce1919a5a3db7ab16042a4641dd741"><td class="mdescLeft">&#160;</td><td class="mdescRight">serves one further user on the loopback ports, beside the process's own user and root  <br /></td></tr>
+<tr class="separator:a93ce1919a5a3db7ab16042a4641dd741"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7feb12ea27162beb9e7989965e2949af" id="r_a7feb12ea27162beb9e7989965e2949af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a7feb12ea27162beb9e7989965e2949af">socket_accept</a> (int listen_fd)</td></tr>
+<tr class="memdesc:a7feb12ea27162beb9e7989965e2949af"><td class="mdescLeft">&#160;</td><td class="mdescRight">accepts one connection, and closes it unread when its user is not served  <br /></td></tr>
+<tr class="separator:a7feb12ea27162beb9e7989965e2949af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a660241e6fd4fdf4129b2ade899b1dd8b" id="r_a660241e6fd4fdf4129b2ade899b1dd8b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a660241e6fd4fdf4129b2ade899b1dd8b">socket_start</a> (int socket_port, int feedback_port, int buffer_size)</td></tr>
 <tr class="memdesc:a660241e6fd4fdf4129b2ade899b1dd8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">binds the command port and the feedback port and puts them to listen  <br /></td></tr>
 <tr class="separator:a660241e6fd4fdf4129b2ade899b1dd8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -89,6 +103,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a2db0dc9f533fc3a43dda07776bbd7399" id="r_a2db0dc9f533fc3a43dda07776bbd7399"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a2db0dc9f533fc3a43dda07776bbd7399">socket_set_idle_interval</a> (int interval_ms)</td></tr>
 <tr class="memdesc:a2db0dc9f533fc3a43dda07776bbd7399"><td class="mdescLeft">&#160;</td><td class="mdescRight">sets how long socket_run waits for a command before it calls the idle callback  <br /></td></tr>
 <tr class="separator:a2db0dc9f533fc3a43dda07776bbd7399"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7667e10e4ff33aa1fb1e82a2876fc437" id="r_a7667e10e4ff33aa1fb1e82a2876fc437"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a7667e10e4ff33aa1fb1e82a2876fc437">socket_set_wake</a> (int wake_fd, int(*next_due_ms)(void))</td></tr>
+<tr class="memdesc:a7667e10e4ff33aa1fb1e82a2876fc437"><td class="mdescLeft">&#160;</td><td class="mdescRight">sets what socket_run waits on beside the command connection: the host's work, never a clock  <br /></td></tr>
+<tr class="separator:a7667e10e4ff33aa1fb1e82a2876fc437"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a160b160ec0c235dc62c01ab53d09d91e" id="r_a160b160ec0c235dc62c01ab53d09d91e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="socket_8h.html#a160b160ec0c235dc62c01ab53d09d91e">socket_send</a> (int destination, const char *buffer, int size)</td></tr>
 <tr class="memdesc:a160b160ec0c235dc62c01ab53d09d91e"><td class="mdescLeft">&#160;</td><td class="mdescRight">sends size bytes on a connection, in as many sends as it takes  <br /></td></tr>
 <tr class="separator:a160b160ec0c235dc62c01ab53d09d91e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -120,6 +137,36 @@ Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="a7feb12ea27162beb9e7989965e2949af" name="a7feb12ea27162beb9e7989965e2949af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7feb12ea27162beb9e7989965e2949af">&#9670;&#160;</a></span>socket_accept()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int socket_accept </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>listen_fd</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>accepts one connection, and closes it unread when its user is not served </p>
+<p>On a socket bound to a loopback address (Linux) the kernel is asked which user holds the other end: the process's own user, root and those of socket_serve_user are served. Another is closed before a byte is read, and so is a connection whose user the kernel does not tell; stderr says so once per user. On any other address every connection is accepted. It is asked by sock_diag; a kernel without it (an emulated machine's, one built without INET_DIAG) by its table /proc/net/tcp, which holds IPv4 sockets only: there a client that connects from an IPv6 socket is refused. It waits only as accept does on that socket. socket_run accepts both its connections by this rule.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>none: a descriptor that is no listening socket is accept's error. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>what is returned is a connection of a served user, or of any user on an address that is not loopback. </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">listen_fd</td><td>the listening IPv4 socket. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the connection, close-on-exec on Linux, or -1 with errno: EACCES when one was refused, else accept's. </dd></dl>
+
+</div>
+</div>
 <a id="a8b2010a1afcc4deadc8d591b00fe6174" name="a8b2010a1afcc4deadc8d591b00fe6174"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8b2010a1afcc4deadc8d591b00fe6174">&#9670;&#160;</a></span>socket_adopt()</h2>
 
@@ -154,7 +201,8 @@ Functions</h2></td></tr>
 
 <p>serves listening sockets the caller already bound, in place of the ports socket_start binds </p>
 <p>A supervisor or a test harness binds the command port (and the feedback port, or -1 for none), keeps the address its own while it starts the program, and hands over the fds, so no port is closed and bound again in between. The caller's socket options stand (socket_start sets SO_REUSEADDR; this sets none of those); only the receive buffer is set, as socket_start sets it. Each socket is put to listen; listening again is no error. socket_finish closes them.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>buffer_size is 1 or more (it is not checked; see socket_run). </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>none </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>after a return of 0 the receive buffer is 1 byte or more. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">socket_fd</td><td>a TCP socket bound to an IPv4 address and port. </td></tr>
@@ -163,7 +211,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0, or -1 when an fd is no bound IPv4 TCP socket (nothing served then) or when listen fails (perror says so). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when buffer_size is less than 1 or an fd is no bound IPv4 TCP socket (nothing served then) or when listen fails (stderr says so). </dd></dl>
 
 </div>
 </div>
@@ -205,9 +253,11 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>serves one controller, from its connection to its end </p>
-<p>It waits for a connection on the command port and then, when there is a feedback port, for one on it. A command ends with a NUL; each is given to the receive callback, and the idle callback is called as socket_set_idle_cb says. A last command the controller did not end is given too when it disconnects. It returns, both connections closed, when the controller disconnects, when a command reaches SOCKET_MSG_MAX_SIZE, and after socket_finish; a host calls it again for the next controller.</p>
+<p>It waits for a connection on the command port and then, when there is a feedback port, for one on it. A command ends with a NUL; each is given to the receive callback, and the idle callback is called as socket_set_idle_cb and socket_set_wake say. A last command the controller did not end is given too when it disconnects. It returns, both connections closed, when the controller disconnects, when a command reaches SOCKET_MSG_MAX_SIZE, and after socket_finish; a host calls it again for the next controller.</p>
+<p>Both connections are accepted as socket_accept says: one of a user who is not served is closed unread, and it waits on for the next, except on a command socket set not to block, where it returns. A connection that starts with an HTTP request is closed and nothing of it is run, on any address: a browser sends one for any web page that asks.</p>
 <p>What a controller set for its connection starts and ends here: once protocol_add_hello was called, the grants of hello are dropped as it connects; once host_dispatch_register_monitor_output_off was called, the monitors left are ended as it disconnects. One thread calls it: it uses unlocked globals.</p>
 <dl class="section pre"><dt>Precondition</dt><dd>socket_start or socket_adopt returned 0. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>none </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">exit_on_failure</td><td>what a failure does (no memory for the buffer, a connection not accepted, a read that fails): nonzero says it on stderr and ends the process with exit(EXIT_FAILURE); 0 returns. </td></tr>
@@ -293,6 +343,36 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a93ce1919a5a3db7ab16042a4641dd741" name="a93ce1919a5a3db7ab16042a4641dd741"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93ce1919a5a3db7ab16042a4641dd741">&#9670;&#160;</a></span>socket_serve_user()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int socket_serve_user </td>
+          <td>(</td>
+          <td class="paramtype">unsigned int&#160;</td>
+          <td class="paramname"><em>uid</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>serves one further user on the loopback ports, beside the process's own user and root </p>
+<p>Not thread-safe: it sets an unlocked global.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>none </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>after a return of 0 a connection of that user is accepted. </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uid</td><td>the user, as this process's user namespace numbers it. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when SOCKET_USERS_MAX users are served already. </dd></dl>
+
+</div>
+</div>
 <a id="a87a1bd706ce01b6e6a72218ee97b8bf5" name="a87a1bd706ce01b6e6a72218ee97b8bf5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87a1bd706ce01b6e6a72218ee97b8bf5">&#9670;&#160;</a></span>socket_set_bind_address()</h2>
 
@@ -310,7 +390,9 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>sets the address the next socket_start binds both ports to </p>
-<p>Until this is called it is the loopback address, so only this machine reaches the ports. "0.0.0.0" is every address of the machine. A controller is not authenticated: widen this only on a network whose hosts are trusted. Not thread-safe: it sets an unlocked global.</p>
+<p>Until this is called it is the loopback address, so only this machine reaches the ports. "0.0.0.0" is every address of the machine, and there no user is refused (socket_accept). A controller is not authenticated: widen this only on a network whose hosts are trusted. Not thread-safe: it sets an unlocked global.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>none </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>none </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">address</td><td>a dotted IPv4 address, NUL-terminated. </td></tr>
@@ -402,6 +484,45 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a7667e10e4ff33aa1fb1e82a2876fc437" name="a7667e10e4ff33aa1fb1e82a2876fc437"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7667e10e4ff33aa1fb1e82a2876fc437">&#9670;&#160;</a></span>socket_set_wake()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void socket_set_wake </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>wake_fd</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int(*)(void)&#160;</td>
+          <td class="paramname"><em>next_due_ms</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>sets what socket_run waits on beside the command connection: the host's work, never a clock </p>
+<p>A host that knows when it has work sets this in place of an idle interval: socket_run then waits on the command connection and on wake_fd at once, for as long as next_due_ms says, and calls the idle callback when wake_fd is readable or that time has passed with no command. With nothing to do the loop sleeps until a command or a wake comes. The idle callback, not socket_run, takes what made wake_fd readable: one it leaves readable calls it again at once. The idle interval is not used while either is set. Not thread-safe: it sets unlocked globals. Not on Windows, where neither is read.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">wake_fd</td><td>a descriptor that turns readable when the host has work (an eventfd, an epoll set), or -1 for none. </td></tr>
+    <tr><td class="paramname">next_due_ms</td><td>the function socket_run asks, before each wait, for the milliseconds until the host's next deadline: 0 or more waits that long at most, -1 (any negative) waits with no limit. NULL for no deadline. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section post"><dt>Postcondition</dt><dd>with wake_fd -1 and next_due_ms NULL, socket_run waits as socket_set_idle_interval says, as before this call. </dd></dl>
+
+</div>
+</div>
 <a id="a660241e6fd4fdf4129b2ade899b1dd8b" name="a660241e6fd4fdf4129b2ade899b1dd8b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a660241e6fd4fdf4129b2ade899b1dd8b">&#9670;&#160;</a></span>socket_start()</h2>
 
@@ -436,7 +557,8 @@ Functions</h2></td></tr>
 
 <p>binds the command port and the feedback port and puts them to listen </p>
 <p>Both are TCP sockets bound to the address of socket_set_bind_address, with SO_REUSEADDR set where the system is not Windows. The receive callback is forgotten, so socket_set_receive_cb is called after this. The sockets of an earlier socket_start are not closed: socket_finish comes first. Not thread-safe: it sets unlocked globals.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>buffer_size is 1 or more. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>none </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>after a return of 0 the receive buffer is 1 byte or more. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">socket_port</td><td>the port the commands are received on. </td></tr>
@@ -445,7 +567,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0, or -1 when a socket cannot be made, bound or put to listen: stderr says which, and a socket already made stays open until socket_finish. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when buffer_size is less than 1, nothing opened then, or when a socket cannot be made, bound or put to listen: stderr says which, and a socket already made stays open until socket_finish. </dd></dl>
 
 </div>
 </div>

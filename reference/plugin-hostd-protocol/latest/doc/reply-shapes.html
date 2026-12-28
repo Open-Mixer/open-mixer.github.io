@@ -230,20 +230,21 @@ because the shapes facility refuses two that spell one macro stem.</p>
 form, and the keys of the shortest are required (<code>estimate</code>
 has six words and, from a daemon with the memory budget, ten;
 <code>plan</code> and <code>plan_get</code> have their
-<code>cores</code> from a daemon with them). A list is an array and a
-record an object whose keys are the table's names; <code>uint</code> and
-<code>int</code> are integers, <code>number</code> a number; a word in
-double quotes is unquoted (<code>\"</code> and <code>\\</code> undone).
-Where a word can be <code>-</code> (<code>amount</code>,
-<code>core</code>, <code>worker-or-none</code>) it stays a string, since
-a number does not say none. A list's first none word is the empty array
-and a further one stays its word: <code>history_get</code> answers
-<code>[]</code> for <code>-</code> (no entry) and
-<code>"unavailable"</code> while the history file is blocked, so a
-client tells "no history yet" from "history off" (#86). <strong>RULED
-(2026-11-23, #86):</strong> for a list type, the first none word decodes
-to the empty array and any further one decodes to itself, so
-<code>history_get</code>'s document is
+<code>cores</code> from a daemon with them; plan_get answers either one
+chain's plan or, with no chain, a count and one record a plan, so its
+schema is a oneOf of the two). A list is an array and a record an object
+whose keys are the table's names; <code>uint</code> and <code>int</code>
+are integers, <code>number</code> a number; a word in double quotes is
+unquoted (<code>\"</code> and <code>\\</code> undone). Where a word can
+be <code>-</code> (<code>amount</code>, <code>core</code>,
+<code>worker-or-none</code>) it stays a string, since a number does not
+say none. A list's first none word is the empty array and a further one
+stays its word: <code>history_get</code> answers <code>[]</code> for
+<code>-</code> (no entry) and <code>"unavailable"</code> while the
+history file is blocked, so a client tells "no history yet" from
+"history off" (#86). <strong>RULED (2026-11-23, #86):</strong> for a
+list type, the first none word decodes to the empty array and any
+further one decodes to itself, so <code>history_get</code>'s document is
 <code>history: HistoryEntry[] | "unavailable"</code>; the wire and the
 table are unchanged. Held by the <code>read_reply</code> vectors of
 <code>clients/fixtures/codec.json</code> (both codecs), by
@@ -298,7 +299,7 @@ or the X-macros renders them with the same command and
 <p>The console's declarations package reads this protocol through two
 consumer-side generators: <code>plugin-hostd-protocol-gen.mjs</code>
 (537 lines, reading the C macro tables of
-<code>plugin-hostd/protocol.h</code>) and
+<code>plugin-hostd-protocol/surface.h</code>) and
 <code>mod-host-protocol-gen.mjs</code> (116 lines, reading
 <code>mod-host.json</code>), and writes
 <code>plugin-hostd-protocol.generated.ts</code> and
