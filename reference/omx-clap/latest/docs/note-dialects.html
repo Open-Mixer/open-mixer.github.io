@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>note-dialects</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="note-dialects-of-an-lv2-plugin-the-mpe-declaration">Note
+dialects of an LV2 plugin: the MPE declaration</h1>
+<p>Status: PROPOSED (2026-12-21, Open-Mixer/omx-clap#354), the term the
+owner's 2026-12-21 ruling asks for: MPE for an LV2 synth is declared IN
+THE PLUGIN'S TTL, a TTL patch carried in packaging and posted upstream,
+and omx-clap reads that term generically. A per-URI data file of plugin
+facts in omx-clap is not built, and no name list is kept (the hosting
+rule for instruments: a plugin's descriptor declares MPE, a host never
+keeps a list of names). The term below is the one choice this note
+makes; the code reads it from this note's first commit on, and a ruling
+that picks another URI changes one string.</p>
+<h2 id="what-a-clap-plugin-says-and-an-lv2-plugin-cannot">What a CLAP
+plugin says and an LV2 plugin cannot</h2>
+<p>A CLAP plugin's note port lists the dialects it reads
+(<code>clap_note_port_info.supported_dialects</code>) and the one it
+prefers. <code>CLAP_NOTE_DIALECT_MIDI_MPE</code> says: this port reads
+MIDI Polyphonic Expression itself (the MIDI Association's RP-053: a
+zone's member channels, one note each, its bend, pressure and CC 74 per
+note). omx-clap-host then sends such a port every channel message raw; a
+port that prefers MIDI and does not declare MPE gets the MIDI 1.0
+downgrade of a zone instead, every member folded onto the zone's master
+channel (<code>omx_clap_mpe_merge</code>, doc/reference.md "MPE").</p>
+<p>The LV2 adapter's note port offered MIDI and CLAP only, because LV2
+has no way to say MPE. So every LV2 instrument heard the downgrade, the
+three that read MPE themselves (Surge XT, OB-Xf, Vitalium) included:
+their per-note bend arrived channel-wide.</p>
+<h2 id="what-exists-read-2026-12-21">What exists (read 2026-12-21)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Where</th>
+<th>MPE term?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LV2 1.18.10 (the last release, the desk's <code>lv2</code> package:
+every ontology in <code>/usr/lib64/lv2</code>)</td>
+<td>none: <code>midi:</code> has <code>MidiEvent</code>, the message
+classes, <code>midi:channel</code>; no zone, no MPE</td>
+</tr>
+<tr class="even">
+<td>lv2/lv2 <code>main</code> (gitlab.com, 3c57dae of 2026-04-07)</td>
+<td>none; no issue or merge request mentions MPE (GitLab search;
+GitHub's lv2/lv2 issues: 0)</td>
+</tr>
+<tr class="odd">
+<td>JUCE's LV2 client (<code>juce_audio_plugin_client_LV2</code>, the
+generator of Surge XT's and OB-Xf's <code>dsp.ttl</code>)</td>
+<td>writes nothing. JUCE declares
+<code>AudioProcessor::supportsMPE()</code> in every other format it
+writes: AU (<code>kAudioUnitProperty_SupportsMPE</code>), AUv3
+(<code>supportsMPE</code>), VST2 (<code>canDo "MPE"</code>); LV2 is the
+one it cannot</td>
+</tr>
+<tr class="even">
+<td>DPF (<code>DISTRHO_PLUGIN_WANT_MIDI_AS_MPE</code>)</td>
+<td>the CLAP export declares <code>CLAP_NOTE_DIALECT_MIDI_MPE</code>;
+the LV2 export writes nothing</td>
+</tr>
+<tr class="odd">
+<td>Carla, Ardour, mod-host, lilv</td>
+<td>no term read or written</td>
+</tr>
+<tr class="even">
+<td>Zynthian (zynthian-ui <code>zynthian_chain.init_MPE</code>)</td>
+<td>a name list:
+<code>"JV/Surge XT", "JV/OB-Xf", "JV/TAL U-No-LX-V2", "PT"</code> get an
+MPE configuration message; no TTL term</td>
+</tr>
+<tr class="odd">
+<td>The three plugins' shipped TTLs (on the Zynthian Pi, read-only)</td>
+<td>none: Surge XT 1.3.4 and OB-Xf (nightly 2026-11-17 e03452f)
+<code>dsp.ttl</code>, Vitalium 20210315 <code>vitalium.ttl</code></td>
+</tr>
+</tbody>
+</table>
+<p>No established URI exists, so one is chosen, in a namespace we
+own.</p>
+<h2 id="the-term">The term</h2>
+<pre><code>@prefix omxmidi: &lt;https://www.openmixer.org/ns/midi#&gt; .
+
+omxmidi:mpe
+    a lv2:PortProperty ;
+    rdfs:label &quot;MPE&quot; ;
+    rdfs:comment &quot;This MIDI input reads MIDI Polyphonic Expression (MIDI Association RP-053) itself: a host sends it each member channel as it is, never folded onto the zone&#39;s master channel.&quot; .</code></pre>
+<p>A plugin declares it on its MIDI input port, beside the event types
+the port supports:</p>
+<pre><code>lv2:port [
+    a lv2:InputPort , atom:AtomPort ;
+    atom:bufferType atom:Sequence ;
+    atom:supports midi:MidiEvent ;
+    lv2:portProperty omxmidi:mpe ;
+    ...
+] .</code></pre>
+<ul>
+<li>The namespace's owner is OpenMixer (<code>openmixer.org</code>), as
+<code>https://www.openmixer.org/ns/resource-hints#</code> already is.
+Its home page at the URI is published with the www site; until then the
+URI is a name, which is all an LV2 host needs of it.</li>
+<li>A host that does not know the property ignores it: LV2 core says of
+<code>lv2:portProperty</code> that it "may be ignored without
+catastrophic effects" (<code>lv2core.meta.ttl</code>, 1.18.10). A
+patched TTL is safe in every other host.</li>
+<li>omx-clap reads it on the one MIDI input the adapter feeds (an atom
+MIDI port, an <code>ev:EventPort</code> or an
+<code>llext:MidiPort</code>, whichever is the note path's). The note
+port then lists <code>CLAP_NOTE_DIALECT_MIDI_MPE</code> beside MIDI and
+CLAP, and prefers it: the host sends every channel message raw, as it
+does a CLAP plugin that prefers MPE. A property on any other port says
+nothing: only the port the notes reach can read them.</li>
+<li>What the adapter writes into the LV2 buffer does not change: a CLAP
+MIDI event was already written as its bytes. Only what the host sends
+changes.</li>
+</ul>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Alternative</th>
+<th>Why not</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A per-URI facts file in omx-clap
+(<code>{uri: {noteDialects: [midiMpe]}}</code>)</td>
+<td>ruled out (owner 2026-12-21): a fact about a plugin belongs in the
+plugin's metadata, read the same way for every plugin</td>
+</tr>
+<tr class="even">
+<td>The supplements bundle (<code>lv2/supplements</code>,
+<code>omx-lv2-supplements.lv2</code>)</td>
+<td>the same per-plugin list in another file; the ruling puts the line
+in the plugin's own TTL, where its upstream can take it</td>
+</tr>
+<tr class="odd">
+<td>A name list (Zynthian's <code>init_MPE</code>)</td>
+<td>ruled out by the same hosting rule: a list is stale the day a plugin
+learns MPE, and names no plugin it has not heard of</td>
+</tr>
+<tr class="even">
+<td><code>lv2:optionalFeature</code> / <code>lv2:requiredFeature</code>
+of the plugin</td>
+<td>a feature is something the host passes at instantiate
+(<code>LV2_Feature</code>); MPE is how the port reads MIDI, not a thing
+the host hands over. A required feature would also refuse the plugin in
+every host that does not know it</td>
+</tr>
+<tr class="odd">
+<td><code>atom:supports omxmidi:MpeEvent</code></td>
+<td><code>atom:supports</code> names event types; an MPE message is a
+<code>midi:MidiEvent</code> like any other, and a host matching
+<code>midi:MidiEvent</code> would be unchanged</td>
+</tr>
+<tr class="even">
+<td>A plugin class (<code>a omxmidi:MpeInstrument</code>)</td>
+<td>CLAP declares dialects per note port, and so does this; a class says
+nothing about which port</td>
+</tr>
+<tr class="odd">
+<td>A term in <code>http://lv2plug.in/ns/ext/midi#</code></td>
+<td>that namespace is LV2's: no one but LV2 may mint a name in it. If
+LV2 adopts an MPE term, the adapter reads it beside ours, and the TTL
+patches follow</td>
+</tr>
+<tr class="even">
+<td>The term declared in a contract, as RESOURCE_HINTS is</td>
+<td>the dialect is CLAP's own constant, not a contract word: the term
+maps one CLAP value and lives with the adapter that reads it. The URI is
+unchanged if a later ruling moves the declaration</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-the-patches-go">Where the patches go</h2>
+<p>The three plugins' TTL patches (one line on the MIDI input port, the
+prefix beside the others) are carried in their packaging and posted
+upstream, each by its own lane after this term is settled. For Surge XT
+and OB-Xf, generated by JUCE's LV2 client, the upstream form is generic
+too: the client writes the property when <code>supportsMPE()</code> is
+true, as its AU and VST2 clients already declare it.</p>
+<h2 id="tests">Tests</h2>
+<p><code>lv2_clap_test</code> mpe: a fixture plugin of the MIDI echo
+bundle (<code>#mpe</code>) declares <code>omxmidi:mpe</code> on its MIDI
+input; its note port lists MIDI, MIDI MPE and CLAP and prefers MIDI MPE,
+the plain echo still MIDI and CLAP preferring MIDI, and the property on
+the MIDI output alone (<code>#mpe-out</code>) declares nothing.
+<code>tests/jack_mpe_e2e.sh</code> rows 7 to 9 play a lower zone of 15
+into the three through omx-clap-host under jackd: <code>#mpe</code>
+hears each member on its own channel, the other two the zone folded onto
+channel 1. <code>make test-lv2-mpe-sabotage</code> breaks each link in a
+copy of the sources (the read, the face, the port read, the preference)
+and holds the test, or the face's POST check, red on each.</p>
+</body>
+</html>
