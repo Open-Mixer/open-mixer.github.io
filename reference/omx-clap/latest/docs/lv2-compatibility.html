@@ -570,7 +570,9 @@ deactivate and activate (<code>lv2_clap_test</code> core)</td>
 <td>The plugin's own bypass (<code>lv2:enabled</code>, a
 <code>bypass</code> port)</td>
 <td>lossy: held at the value that keeps the plugin processing; the
-host's crossfade is the bypass. Turning the bypass off after a steady
+host's crossfade is the bypass. A preset saves the port's value as the
+host's bypass gives it, and one that states it sets the bypass
+(<code>jack_presets_e2e</code>). Turning the bypass off after a steady
 bypass resets the plugin (LV2 deactivate then activate, the worker
 joined before and started after) on the host's control thread, never in
 the audio path (<code>lv2_clap_test</code> fixture, core and worker,
@@ -1035,7 +1037,10 @@ carry the same Hz (<code>lv2_clap_test</code> srate)</td>
 <tr class="even">
 <td><code>pprops:notOnGUI</code></td>
 <td>supported: <code>CLAP_PARAM_IS_HIDDEN</code>
-(<code>lv2_clap_test</code> props)</td>
+(<code>lv2_clap_test</code> props); no list, page or feedback line names
+it, <code>param_set</code>, <code>param_get</code>,
+<code>param_info</code> and a preset's row take it by symbol or id as
+mod-host does (<code>jack_lv2_e2e</code>)</td>
 <td>not tested</td>
 </tr>
 <tr class="odd">
@@ -1547,7 +1552,9 @@ port's <code>lv2:symbol</code> or by its CLAP id, the port index;
 <code>param_set &lt;N&gt; enabled 0</code> bypasses, <code>1</code> does
 not, <code>param_get &lt;N&gt; enabled</code> reads the host's bypass
 whichever verb set it (<code>jack_lv2_e2e</code>, <code>identity</code>
-bypass)</td>
+bypass); <code>preset_save</code> states it and <code>preset_load</code>
+of a preset that states it sets the bypass
+(<code>jack_presets_e2e</code>)</td>
 <td>not tested</td>
 </tr>
 <tr class="even">

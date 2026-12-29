@@ -11,7 +11,8 @@ var searchData=
   ['helper_5fcore_8',['helper_core',['../structomx__clap__thread__pool__info.html#ade80791729773f57f0dbed9bf458aafa',1,'omx_clap_thread_pool_info']]],
   ['helper_5ftasks_9',['helper_tasks',['../structomx__clap__thread__pool__info.html#abfb75033edbbdf6858067d8cf3e35a56',1,'omx_clap_thread_pool_info']]],
   ['helpers_10',['helpers',['../structomx__clap__thread__pool__info.html#a223b03442352c4a8101f8512b865c98a',1,'omx_clap_thread_pool_info']]],
-  ['hold_5fframes_11',['hold_frames',['../structomx__clap__note__ids.html#a7bc581462c3db972c41edd5a7e025194',1,'omx_clap_note_ids']]],
-  ['holders_12',['holders',['../structomx__clap__thread__pool__info.html#a28ec3f582e6ca3558ae07d34af4cebd9',1,'omx_clap_thread_pool_info']]],
-  ['host_13',['host',['../structomx__clap__instance.html#af0d3857a8db3b8009418aa4223c94d72',1,'omx_clap_instance']]]
+  ['hidden_5finputs_11',['hidden_inputs',['../structomx__clap__instance.html#a6e9f2241650abc6410c7d77dddee4e7e',1,'omx_clap_instance']]],
+  ['hold_5fframes_12',['hold_frames',['../structomx__clap__note__ids.html#a7bc581462c3db972c41edd5a7e025194',1,'omx_clap_note_ids']]],
+  ['holders_13',['holders',['../structomx__clap__thread__pool__info.html#a28ec3f582e6ca3558ae07d34af4cebd9',1,'omx_clap_thread_pool_info']]],
+  ['host_14',['host',['../structomx__clap__instance.html#af0d3857a8db3b8009418aa4223c94d72',1,'omx_clap_instance']]]
 ];

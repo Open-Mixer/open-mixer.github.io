@@ -410,7 +410,10 @@ run once since when the wait for that ran out
 (<code>presetAppliedWaitUs</code> of <code>data/hosting.json</code>):
 its values may still be the previous ones. An instance that was
 processing is answered only once its plugin has run since the load, so a
-value read after <code>resp 0</code> is the preset's</td>
+value read after <code>resp 0</code> is the preset's. An LV2 plugin, and
+a CLAP plugin that offers <code>org.openmixer.live-load/1</code>, takes
+the load while it runs: its values are the preset's at once, and it
+never has this answer</td>
 </tr>
 </tbody>
 </table>
