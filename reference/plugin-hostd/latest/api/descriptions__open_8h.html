@@ -51,7 +51,7 @@ $(function() {
 
 <p>How the descriptions store is opened (src/descriptions.c): the one declaration that names the store library's types, apart from <a class="el" href="descriptions_8h.html" title="The descriptions store as plugin-hostd reads it, and the ask for a plugin it does not hold.">descriptions.h</a>, which src/verbs.c includes.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;omx-panel/omx_panel_store.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;omx-panel/db.h&gt;</code><br />
 </div>
 <p><a href="descriptions__open_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -60,10 +60,50 @@ Functions</h2></td></tr>
 <tr class="memitem:ad21e261f1ca55338ab07650722a3d8de" id="r_ad21e261f1ca55338ab07650722a3d8de"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptions__open_8h.html#ad21e261f1ca55338ab07650722a3d8de">descriptions_use_opener</a> (int(*opener)(omx_panel_store **out, omx_panel_store_error *err))</td></tr>
 <tr class="memdesc:ad21e261f1ca55338ab07650722a3d8de"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the store is opened: omx_panel_store_open of the scope of the effective uid when NULL (the packaged daemon); the test builds name a store of their own (src/main.c, OMX_QUALIFICATION_TEST_STORE).  <br /></td></tr>
 <tr class="separator:ad21e261f1ca55338ab07650722a3d8de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ba95e7e0e65cb3d742137c5d3725be1" id="r_a6ba95e7e0e65cb3d742137c5d3725be1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptions__open_8h.html#a6ba95e7e0e65cb3d742137c5d3725be1">descriptions_use_limits</a> (long long ms, long long kb)</td></tr>
+<tr class="memdesc:a6ba95e7e0e65cb3d742137c5d3725be1"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a program of the ask may take, for the test builds, which wait for no half hour (src/main.c, OMX_QUALIFICATION_TEST_STORE). The packaged daemon never calls it: its limits are src/descriptions.c's.  <br /></td></tr>
+<tr class="separator:a6ba95e7e0e65cb3d742137c5d3725be1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>How the descriptions store is opened (src/descriptions.c): the one declaration that names the store library's types, apart from <a class="el" href="descriptions_8h.html" title="The descriptions store as plugin-hostd reads it, and the ask for a plugin it does not hold.">descriptions.h</a>, which src/verbs.c includes. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a6ba95e7e0e65cb3d742137c5d3725be1" name="a6ba95e7e0e65cb3d742137c5d3725be1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ba95e7e0e65cb3d742137c5d3725be1">&#9670;&#160;</a></span>descriptions_use_limits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void descriptions_use_limits </td>
+          <td>(</td>
+          <td class="paramtype">long long&#160;</td>
+          <td class="paramname"><em>ms</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long long&#160;</td>
+          <td class="paramname"><em>kb</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What a program of the ask may take, for the test builds, which wait for no half hour (src/main.c, OMX_QUALIFICATION_TEST_STORE). The packaged daemon never calls it: its limits are src/descriptions.c's. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ms</td><td>the time one program may run, 0 for the daemon's own </td></tr>
+    <tr><td class="paramname">kb</td><td>the resident memory it and its children may hold, 0 for the daemon's own </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ad21e261f1ca55338ab07650722a3d8de" name="ad21e261f1ca55338ab07650722a3d8de"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad21e261f1ca55338ab07650722a3d8de">&#9670;&#160;</a></span>descriptions_use_opener()</h2>
 

@@ -230,8 +230,11 @@
 </head>
 <body>
 <h1 id="presets-in-the-host">Presets in the host</h1>
-<p>Presets in the host, as this tree builds it. The schema is <a
-href="../protocol/preset.schema.json">protocol/preset.schema.json</a>;
+<p>Presets in the host, as this tree builds it. The schema is omx-clap's
+domain <code>omx-clap/preset</code> (omx-clap-contract,
+<code>&lt;contractdir&gt;/omx-clap/preset/preset.json</code>, the sheet
+<code>OMX_CLAP_PRESET_SCHEMA</code>; owner ruling 2026-12-18: it was
+this tree's <code>protocol/preset.schema.json</code>), and omx-clap's
 <code>tests/preset_format.py</code> holds it to the examples below.</p>
 <h2 id="who-owns-what">Who owns what</h2>
 <ul>
@@ -285,7 +288,9 @@ the host verb table keeps them optional for every profile.</p>
 </tr>
 <tr class="odd">
 <td><code>preset_save</code></td>
-<td><code>&lt;instance&gt; &lt;dir&gt; &lt;file name&gt; &lt;label&gt;</code></td>
+<td><code>&lt;instance&gt; &lt;dir&gt; &lt;file name&gt; &lt;label&gt;</code>,
+or mod-host's
+<code>&lt;instance&gt; &lt;label&gt; &lt;dir&gt; &lt;file name&gt;</code></td>
 <td><code>resp 0</code>: the worker wrote the file (CLAP:
 <code>org.openmixer.preset</code> at
 <code>&lt;dir&gt;/&lt;file name&gt;</code>; LV2: a pset bundle
@@ -313,21 +318,27 @@ and <code>name</code> are fields of that object.</p>
 <p>A file path is absolute (it starts with <code>/</code>); any other
 word is a stable name of the plugin's own presets, the
 <code>load_key</code> of <code>preset_get</code>.
-<code>preset_save</code>'s three words after the instance are mod-host's
-own grammar (<code>&lt;dir&gt; &lt;file name&gt; &lt;label&gt;</code>),
-each one word, quoted when it holds a space: the directory, the bundle
-or file's name inside it (without an extension; the worker adds its own,
+<code>preset_save</code>'s three words after the instance are each one
+word, quoted when it holds a space: the directory, the bundle or file's
+name inside it (without an extension; the worker adds its own,
 <code>.lv2</code> for a pset bundle), and the display label written
-inside it. <code>preset_show</code> has two forms, told apart by their
-number of words: <code>preset_show &lt;instance&gt; &lt;key&gt;</code>
-goes to the worker that holds the instance alone, and
-<code>preset_show &lt;uri&gt;</code>, mod-host's form, goes to every
-worker and is answered as the LV2 world answers it (mod-host, or
-omx-clap-host's LV2 adapter, whichever holds the uri): the preset's
-state, with no <code>resp</code> before it (the first answer of the LV2
-world's workers that holds the uri, when one does, else the first answer
-of any worker). <code>bundle_add</code> and <code>bundle_remove</code>
-stay as declared.</p>
+inside it. mod-host's own order is taken as well, told by an absolute
+path in its second place:
+<code>&lt;label&gt; &lt;dir&gt; &lt;file name&gt;</code>, where for an
+LV2 plugin the directory is the bundle itself and the file name, kept as
+it is, is the preset's Turtle file in it. <code>preset_show</code> has
+two forms, told apart by their number of words:
+<code>preset_show &lt;instance&gt; &lt;key&gt;</code> goes to the worker
+that holds the instance alone, and <code>preset_show &lt;uri&gt;</code>,
+mod-host's form, goes to every worker and is answered as the LV2 world
+answers it (mod-host, or omx-clap-host's LV2 adapter, whichever holds
+the uri): the preset's state, with no <code>resp</code> before it (the
+first answer of the LV2 world's workers that holds the uri, when one
+does, else the first answer of any worker). <code>bundle_add</code> and
+<code>bundle_remove</code> stay as declared. A preset bundle written
+after a worker's start (by another LV2 host, say) is known after
+<code>bundle_add &lt;bundle&gt;</code>; one its own
+<code>preset_save</code> wrote is offered at once.</p>
 <h3 id="refusals">Refusals</h3>
 <table>
 <thead>
@@ -461,10 +472,11 @@ plugin gave them, never a float widened</td>
 <td><code>state</code></td>
 <td></td>
 <td><code>{encoding: "base64", context, bytes, files?}</code>;
-<code>context</code> is <code>preset</code> or <code>project</code> for
-CLAP (the clap.state context), <code>lv2</code> for LV2;
-<code>files</code> <code>[{name, encoding, bytes}]</code> are LV2 state
-paths, a file name each</td>
+<code>context</code> is <code>preset</code> or <code>project</code> (the
+clap.state context); a file an earlier omx-clap-host saved for an LV2
+plugin has <code>lv2</code>, and still loads; <code>files</code>
+<code>[{name, encoding, bytes}]</code>, a file name each, goes with that
+form</td>
 </tr>
 </tbody>
 </table>

@@ -64,7 +64,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:abb28f97d371c665e012c6846b42de160"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether a word has to be quoted to be read back as one  <br /></td></tr>
 <tr class="separator:abb28f97d371c665e012c6846b42de160"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e016d5aad2c67cdef2ba972eca090f6" id="r_a2e016d5aad2c67cdef2ba972eca090f6"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="words_8h.html#a2e016d5aad2c67cdef2ba972eca090f6">words_write</a> (const char *word, char *buf, size_t size)</td></tr>
-<tr class="memdesc:a2e016d5aad2c67cdef2ba972eca090f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">a word as it is written in a line: itself, or in quotes with \" for a quote when it needs them  <br /></td></tr>
+<tr class="memdesc:a2e016d5aad2c67cdef2ba972eca090f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">a word as it is written in a line: itself, or in quotes when it needs them, read back by words_read byte for byte  <br /></td></tr>
 <tr class="separator:a2e016d5aad2c67cdef2ba972eca090f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -175,11 +175,11 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>a word as it is written in a line: itself, or in quotes with \" for a quote when it needs them </p>
+<p>a word as it is written in a line: itself, or in quotes when it needs them, read back by words_read byte for byte </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">word</td><td>the word, NUL-terminated. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>where it is written, NUL-terminated, cut when buf is too small. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>where it is written, NUL-terminated: whole, or the empty string when buf is too small. </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">size</td><td>the size of buf, in bytes. </td></tr>
   </table>
   </dd>

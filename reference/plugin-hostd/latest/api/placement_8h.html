@@ -70,6 +70,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ab9917865d25af3ed17ea61b563e84fd5" id="r_ab9917865d25af3ed17ea61b563e84fd5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="placement_8h.html#ab9917865d25af3ed17ea61b563e84fd5">placement_cores</a> (const cpu_set_t *allowed, const char *audio_cores, const long *capacity, cpu_set_t *audio, cpu_set_t *reserved)</td></tr>
 <tr class="memdesc:ab9917865d25af3ed17ea61b563e84fd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">splits a daemon's cpus into its audio cores and the reserved ones  <br /></td></tr>
 <tr class="separator:ab9917865d25af3ed17ea61b563e84fd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af449dcb59f1a07398ee4fc9ee299fbae" id="r_af449dcb59f1a07398ee4fc9ee299fbae"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="placement_8h.html#af449dcb59f1a07398ee4fc9ee299fbae">placement_lend</a> (int threads, int audio, int reserved)</td></tr>
+<tr class="memdesc:af449dcb59f1a07398ee4fc9ee299fbae"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether the reserved cores are lent to the workers (docs/placement.md, Lending the reserved core)  <br /></td></tr>
+<tr class="separator:af449dcb59f1a07398ee4fc9ee299fbae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The declarations of <a class="el" href="placement_8h.html" title="The declarations of placement.h.">placement.h</a>. </p>
@@ -177,6 +180,54 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 for an audio_cores that is no list or names a cpu outside allowed. </dd></dl>
+
+</div>
+</div>
+<a id="af449dcb59f1a07398ee4fc9ee299fbae" name="af449dcb59f1a07398ee4fc9ee299fbae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af449dcb59f1a07398ee4fc9ee299fbae">&#9670;&#160;</a></span>placement_lend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int placement_lend </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>threads</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>audio</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>reserved</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>whether the reserved cores are lent to the workers (docs/placement.md, Lending the reserved core) </p>
+<p>While the audio threads of the workers the policy pins outnumber the audio cores, two would share a core in every period: the workers are then pinned to the audio cores and the reserved ones.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>threads &gt;= 0, audio &gt;= 0, reserved &gt;= 0. </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">threads</td><td>the audio threads counted: one per instance of a worker that is not a chain's, one per chain's worker. </td></tr>
+    <tr><td class="paramname">audio</td><td>the audio cores. </td></tr>
+    <tr><td class="paramname">reserved</td><td>the reserved cores. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when threads &gt; audio &gt; 0 and reserved &gt; 0, else 0. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>a 1 is never given with no reserved core to lend or no audio core to begin with. </dd></dl>
 
 </div>
 </div>

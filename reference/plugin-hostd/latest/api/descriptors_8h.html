@@ -76,9 +76,15 @@ Functions</h2></td></tr>
 <tr class="memitem:ac4460bc91e197cb6449c2eb091859492" id="r_ac4460bc91e197cb6449c2eb091859492"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#ac4460bc91e197cb6449c2eb091859492">descriptors_init</a> (<a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf)</td></tr>
 <tr class="memdesc:ac4460bc91e197cb6449c2eb091859492"><td class="mdescLeft">&#160;</td><td class="mdescRight">resolves descriptor_dir, makes it when missing and tries a write in it  <br /></td></tr>
 <tr class="separator:ac4460bc91e197cb6449c2eb091859492"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a833d2b258d12ae4e228f50163954ded6" id="r_a833d2b258d12ae4e228f50163954ded6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#a833d2b258d12ae4e228f50163954ded6">descriptors_ready</a> (void)</td></tr>
+<tr class="memdesc:a833d2b258d12ae4e228f50163954ded6"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether it is known which scanner is installed, or that the probe does not say  <br /></td></tr>
+<tr class="separator:a833d2b258d12ae4e228f50163954ded6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeec658ea5e3c230df4e700f37a551d9b" id="r_aeec658ea5e3c230df4e700f37a551d9b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#aeec658ea5e3c230df4e700f37a551d9b">descriptors_add</a> (const char *uri)</td></tr>
-<tr class="memdesc:aeec658ea5e3c230df4e700f37a551d9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">starts the scan of a plugin whose add was answered, unless its files have a descriptor or a scan of them runs  <br /></td></tr>
+<tr class="memdesc:aeec658ea5e3c230df4e700f37a551d9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">notes a plugin whose add was answered: its scan starts at a descriptors_settle, or when it is asked about  <br /></td></tr>
 <tr class="separator:aeec658ea5e3c230df4e700f37a551d9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af09700566f32c962359f2b5953a60fb8" id="r_af09700566f32c962359f2b5953a60fb8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#af09700566f32c962359f2b5953a60fb8">descriptors_settle</a> (int quiet)</td></tr>
+<tr class="memdesc:af09700566f32c962359f2b5953a60fb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">starts the scan of the oldest add that waits  <br /></td></tr>
+<tr class="separator:af09700566f32c962359f2b5953a60fb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab3eff062be0f8dfd2bbb926212077dde" id="r_ab3eff062be0f8dfd2bbb926212077dde"><td class="memItemLeft" align="right" valign="top"><a id="ab3eff062be0f8dfd2bbb926212077dde" name="ab3eff062be0f8dfd2bbb926212077dde"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_tick</b> (void)</td></tr>
 <tr class="memdesc:ab3eff062be0f8dfd2bbb926212077dde"><td class="mdescLeft">&#160;</td><td class="mdescRight">reaps the scans that ended: a descriptor is named and moved into place, a failure is recorded <br /></td></tr>
@@ -93,11 +99,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_tick</b> 
 <tr class="memdesc:a45225c51b4fde171e1796e99f4b2921f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key of the plugin of uri as its files are now.  <br /></td></tr>
 <tr class="separator:a45225c51b4fde171e1796e99f4b2921f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aea7f5c89233a51d5cf60fbfefa657d47" id="r_aea7f5c89233a51d5cf60fbfefa657d47"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#aea7f5c89233a51d5cf60fbfefa657d47">descriptors_busy</a> (const char *uri)</td></tr>
-<tr class="memdesc:aea7f5c89233a51d5cf60fbfefa657d47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the scan of the plugin's files runs, or its file waits to be put in place.  <br /></td></tr>
+<tr class="memdesc:aea7f5c89233a51d5cf60fbfefa657d47"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the scan of the plugin's files is to start, runs, or its file waits to be put in place.  <br /></td></tr>
 <tr class="separator:aea7f5c89233a51d5cf60fbfefa657d47"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae2d4a7692bd620feb0704365b291761b" id="r_ae2d4a7692bd620feb0704365b291761b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#ae2d4a7692bd620feb0704365b291761b">descriptors_source</a> (const char *uri)</td></tr>
+<tr class="memdesc:ae2d4a7692bd620feb0704365b291761b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the plugin is a source by its descriptor: an instrument, or no audio input of the main role.  <br /></td></tr>
+<tr class="separator:ae2d4a7692bd620feb0704365b291761b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acea100c5b13aa44d6b3c86d338c577fb" id="r_acea100c5b13aa44d6b3c86d338c577fb"><td class="memItemLeft" align="right" valign="top"><a id="acea100c5b13aa44d6b3c86d338c577fb" name="acea100c5b13aa44d6b3c86d338c577fb"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b> (void)</td></tr>
-<tr class="memdesc:acea100c5b13aa44d6b3c86d338c577fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">stops the scans still running and removes what they were writing <br /></td></tr>
+<tr class="memdesc:acea100c5b13aa44d6b3c86d338c577fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">stops the scans still running and removes what they were writing; the adds that wait start none <br /></td></tr>
 <tr class="separator:acea100c5b13aa44d6b3c86d338c577fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -119,7 +128,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b
       </table>
 </div><div class="memdoc">
 
-<p>starts the scan of a plugin whose add was answered, unless its files have a descriptor or a scan of them runs </p>
+<p>notes a plugin whose add was answered: its scan starts at a descriptors_settle, or when it is asked about </p>
+<p>The scan starts unless the plugin's files have a descriptor of the installed scanner or a scan of them runs.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">uri</td><td>the plugin. </td></tr>
@@ -145,7 +155,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b
       </table>
 </div><div class="memdoc">
 
-<p>Whether the scan of the plugin's files runs, or its file waits to be put in place. </p>
+<p>Whether the scan of the plugin's files is to start, runs, or its file waits to be put in place. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">uri</td><td>the plugin as an add names it </td></tr>
@@ -200,7 +210,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b
 </div><div class="memdoc">
 
 <p>resolves descriptor_dir, makes it when missing and tries a write in it </p>
-<p>An empty setting is the default of protocol.h. The resolved paths are written back into conf, which is kept for the scans.</p>
+<p>An empty setting is the default of protocol.h. The resolved paths are written back into conf, which is kept for the scans. The probe is asked which scanner is installed; its answer is not waited for here (descriptors_ready).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">conf</td><td>the configuration; it must outlive the scans. </td></tr>
@@ -273,6 +283,85 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>resp 0 "&lt;path&gt;" of the panel filed under the descriptor's name, or the code of protocol.h; malloc'd, the caller frees it. </dd></dl>
+
+</div>
+</div>
+<a id="a833d2b258d12ae4e228f50163954ded6" name="a833d2b258d12ae4e228f50163954ded6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a833d2b258d12ae4e228f50163954ded6">&#9670;&#160;</a></span>descriptors_ready()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int descriptors_ready </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>whether it is known which scanner is installed, or that the probe does not say </p>
+<p>A descriptor another scanner wrote does not count: the plugin is scanned again (omx-contract docs/descriptors.md, <code>scan</code>). Until the answer is there the adds keep waiting for their scans, so that no add's tick waits for it; descriptor_get and panel_get wait for it, three seconds from the daemon's start at most.</p>
+<dl class="section return"><dt>Returns</dt><dd>1 when it is, else 0 </dd></dl>
+
+</div>
+</div>
+<a id="af09700566f32c962359f2b5953a60fb8" name="af09700566f32c962359f2b5953a60fb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af09700566f32c962359f2b5953a60fb8">&#9670;&#160;</a></span>descriptors_settle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int descriptors_settle </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>quiet</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>starts the scan of the oldest add that waits </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">quiet</td><td>1 when no command waits; 0 starts only one that waited ADDED_WAIT_MAX_MS (<a class="el" href="added_8h.html" title="The declarations of added.h.">added.h</a>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when an add left the list, else 0. </dd></dl>
+
+</div>
+</div>
+<a id="ae2d4a7692bd620feb0704365b291761b" name="ae2d4a7692bd620feb0704365b291761b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2d4a7692bd620feb0704365b291761b">&#9670;&#160;</a></span>descriptors_source()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int descriptors_source </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the plugin is a source by its descriptor: an instrument, or no audio input of the main role. </p>
+<p>The descriptor in place is read now (no cache: a plugin whose file changed has another); a plugin whose scan has not written one is unknown, which the planner reads as a member in series, its plan of before the edge was read.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin as an add names it </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 for a source, 0 for a plugin that takes a main audio input, -1 for none known (no descriptor in place yet, an unreadable one, or a plugin whose files cannot be found) </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>uri is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing is started or written: no scan, no file. </dd></dl>
 
 </div>
 </div>

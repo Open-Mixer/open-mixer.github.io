@@ -6,9 +6,9 @@ plugin-hostd turns what a CLAP or LV2 plugin states about itself into a `scanned
 
 | Layer | What | Where |
 |---|---|---|
-| L1 description | one mapping table per format, data: every field a scan reads, mapped to a descriptor word, carried in the extension bag, or dropped by a named decision | the domain `plugin-hostd/clap` (`contract.d/plugin-hostd/clap/clap.json`, `PLUGIN_HOSTD_CLAP_MAP`) and the domain `plugin-hostd/lv2` (`PLUGIN_HOSTD_LV2_MAP`), each item an `x-kind` `map` (omx-contract's mapping-table kind), one row per source field |
+| L1 description | one mapping table per format, data: every field a scan reads, mapped to a descriptor word, carried in the extension bag, or dropped by a named decision | omx-clap's domain `omx-clap/clap` (omx-clap's `contract.d/omx-clap/clap/clap.json`, `OMX_CLAP_CLAP_MAP`) and its domain `omx-clap/lv2` (`OMX_CLAP_LV2_MAP`), installed by omx-clap-contract, each item an `x-kind` `map` (omx-contract's mapping-table kind), one row per source field |
 | L2 transforms | a closed list of named functions, each with its inverse, which a table names and never defines | `src/transforms.h` (`TRANSFORMS(X)`), `src/transforms.c` |
-| L3 runtime | the field dump of one plugin, read as a host reads it | omx-clap-core's `omx-clap-scan --fields` |
+| L3 runtime | the field dump of one plugin, read as a host reads it | omx-clap's `omx-clap-scan --fields` |
 
 `plugin-hostd-probe describe` joins them: it runs the dump in an isolated child, applies the table and its transforms,
 and writes the descriptor. The same tables, read backwards, are what omx-plugins' generators write a CLAP face and an
@@ -17,14 +17,18 @@ is the proof.
 
 ## The tables
 
-Each table is a domain of the contract directory (`docs/contract-dir.md` of omx-contract, Domains): `plugin-hostd/clap` and
-`plugin-hostd/lv2`, named by their item's prefix, installed by `make install` (`install_vocabulary_domains`, with
-omx-contract-devel's `install-contract-dir.sh --domain`) to `<contractdir>/plugin-hostd/<format>/<format>.json`, beside the
-domains `plugin-hostd/grouping` and `plugin-hostd/history`. The daemon's verbs are the domain `plugin-hostd-protocol`
+Each table is a domain of the contract directory (`docs/contract-dir.md` of omx-contract, Domains): `omx-clap/clap` and
+`omx-clap/lv2`, named by their item's prefix, owned by omx-clap beside the scanner whose dump they read (owner ruling
+2026-12-17: they were this tree's `plugin-hostd/clap` and `plugin-hostd/lv2` until 0.26.0, and moved so that omx-plugins'
+generators read them with no edge to plugin-hostd). omx-clap's `make install-contract` installs them (omx-contract-devel's
+`install-contract-dir.sh --domain`) to `<contractdir>/omx-clap/<format>/<format>.json`, the path `plugin-hostd-probe
+describe` reads when no `--table` is given, and omx-clap-contract is their one package: plugin-hostd-contract ships
+none of them (`tests/format_domains.py`). This page stays their law: a row changes here first, then in omx-clap. The
+daemon's verbs are the domain `plugin-hostd-protocol`
 (`<contractdir>/plugin-hostd-protocol/plugin-hostd-protocol.json`), which plugin-hostd-protocol ships under its own name.
 The document is a domain header (`$id`
-`https://openmixer.org/contract/plugin-hostd/<format>`, `info.version`, `x-owner plugin-hostd`, `x-stability`) over one
-item, `PLUGIN_HOSTD_<FORMAT>_MAP`, of `x-kind` `map` (omx-contract `docs/contract-dir.md`, Domains; the kind ruled for a
+`https://openmixer.org/contract/omx-clap/<format>`, `info.version`, `x-owner omx-clap`, `x-stability`) over one
+item, `OMX_CLAP_<FORMAT>_MAP`, of `x-kind` `map` (omx-contract `docs/contract-dir.md`, Domains; the kind ruled for a
 mapping table by the owner on 2026-11-23, decision 1 of plugin-hostd#215, omx-contract#191): its `description` is the
 table's doc, its `x-format` the format, and its `oneOf` one row per source field, in the table's order: `const` and
 `title` the source field, `x-code` its place, what it covers (`x-term` or `x-from`), its class (`x-word`, `x-extension`
@@ -33,17 +37,13 @@ or `x-dropped`) and its `description` the row's doc. That item is what `plugin-h
 `render --with-domain` rebuilds, byte for byte, as the data form's `formatMap` (`{ kind, format, rows }`, the row keys
 `term`, `from`, `word`, `extension`, `dropped`, `doc`); this page names a row's parts by those data-form keys. The one `MANIFEST.json` of `<contractdir>/plugin-hostd/`
 (`make install-contract`) names no file and the top-level domains this tree owns; it is what tells omx-contract's reader that
-`<contractdir>/plugin-hostd/` holds domains. No copy of the tables stays under `plugin-hostd/formats/`. The noarch package plugin-hostd-contract
-(`plugin-hostd-contract` on Debian too) ships them, and a program that reads them at run time requires it.
-It requires omx-contract 3.2.0 or later (`Requires`, Debian `Depends`): the tables live in omx-contract's contract
-directory and are read against its schema, and 3.2.0 is the first whose source field takes an index
-(`omx_clap_panel_display.meter_ids[0]`), so an older omx-contract never sits beside a table it refuses.
+`<contractdir>/plugin-hostd/` holds domains. No copy of the tables stays under `plugin-hostd/formats/` or
+`plugin-hostd/<format>/`. The noarch package omx-clap-contract (the same name on Debian) ships them, and a program that
+reads them at run time requires it: plugin-hostd does (`Requires`, Debian `Depends`), since describe reads them.
 
-`make check-contract-dir` installs the package and the domains into a staging directory and runs `omx-contract validate` over it
-together with the installed contract directory (omx-contract's own tables, omx-clap-core's): red on any table the
-installed schema refuses, and red, never a skip, when the `omx-contract` command is absent. The coverage test below
-walks the schema for the words only, never for the row keys; this gate reads every key as a reader of the installed
-directory does.
+This tree's tests read the installed tables (`tests/format_tables.py`: `<contractdir>/omx-clap/`, or `FORMAT_TABLES_DIR`
+naming an omx-clap checkout's `contract.d/omx-clap`), and `tests/format_coverage.py` holds every row of them against the
+installed schema and the owners' terms. omx-clap's `make test-fields` holds every field its scanner writes to a row.
 
 A table's `rows` are keyed by the source field, and each row has exactly one class:
 
@@ -59,7 +59,7 @@ extension (`extensions.lv2.lv2:symbol`), never refused and never read as a contr
 
 Each row names what it covers, one of two: `term`, a TERM of the format's domain (`LV2_UNITS_TERMS#unit`: plugin-db's domain lv2; CLAP's: omx-clap's domain clap), or
 `from`, the header or specification link of a field no TERM file lists (the CLAP struct fields and `clap_entry`,
-`rdf:type`, `rdfs:comment`, `rdfs:seeAlso`, `doap:name`, `doap:license`).
+`rdf:type`, `rdfs:comment`, `rdfs:range`, `rdfs:seeAlso`, `doap:name`, `doap:license`).
 
 ### Field names
 
@@ -125,7 +125,7 @@ which the row quotes. A field this section rules out is dropped by `docs/formats
 
 - a runtime handle that is no fact of the plugin (`clap_param_info.cookie`, a pointer the host passes back);
 - every field of the panel description (`omx_clap_plugin_panel_description.*` and the `omx_clap_panel_*` structures of
-  omx-clap-core's `omx_clap_ext.h`): the panel travels whole, as the scan's `panel` object, by `panel_get`
+  omx-clap's `include/omx-clap/ext.h`): the panel travels whole, as the scan's `panel` object, by `panel_get`
   ([panel.md](panel.md)), and the descriptor carries none of it. A panel field's row is a drop and nothing else,
   but for one: a role's `omx_clap_panel_role.role` is the word `controls[].meaning` through `role-to-meaning`, the
   meaning the role plays given to the control its `param_id` names (omx-panel's `docs/panel-layout.md`, "Meanings and
@@ -160,7 +160,7 @@ format side.
 | `role-to-meaning` | a declared panel's role -> the meaning it plays, from the contract directory's role tables; a role no package declares gives nothing (the meaning stays `unknown`) | the one role that plays the meaning; refused when two or more do | the contract directory's `roleMeanings` items, never the row's own `values` |
 | `unit-id` | a unit as the format spells it -> its standard id, from the owner's mapping ([Lookup values the owners publish](#lookup-values-the-owners-publish)); a spelling the mapping lacks gives nothing (carried in the bag) | the spelling whose id it is | the owner's published unit mapping, never the row's own `values` |
 | `designation-meaning` | an LV2 designation -> the standard meaning, from plugin-db's `LV2_DESIGNATION_MEANINGS` | the designation whose meaning it is | the owner's published mapping, never the row's own `values` |
-| `output-symbol` | a CLAP meter's name -> the output symbol a host reads it by, omx-clap-core's rule (`doc/reference.md`): each byte outside `[A-Za-z0-9_]` is `_`, a leading digit gets a `_` before it; an empty name is refused | the symbol itself, refused when it is no symbol | none |
+| `output-symbol` | a CLAP meter's name -> the output symbol a host reads it by, omx-clap's rule (`doc/reference.md`): each byte outside `[A-Za-z0-9_]` is `_`, a leading digit gets a `_` before it; an empty name is refused | the symbol itself, refused when it is no symbol | none |
 
 A new transform is added when a row needs it, never before; `make test-transforms` runs every function and its inverse
 over its vectors (in, out, back in, equal).
@@ -209,6 +209,9 @@ one transform renamed) and each arm must go red naming the field.
   an extension id, a feature the headers define) by its macro name, one record per flag set or per item; an LV2 URI as
   a CURIE under the prefixes above, a URI no prefix covers in full; a scale point or a CLAP value text as
   `<number> <label>`. A TAB or a newline in a text becomes a space.
+- a parameter's range: an LV2 dump writes `plugin	rdfs:range	<parameter> <range>`, one record per
+  `patch:writable` or `patch:readable` parameter that states an `rdfs:range`, both URIs as above (a content
+  parameter, a file the plugin loads, is one whose range is `atom:Path`). The row carries it in the bag.
 - the provenance: a CLAP dump writes `plugin	clap_entry	<file name of the .clap>`, an LV2 dump
   `plugin	rdfs:seeAlso	<bundle directory>/<data file>`, the `.ttl` that describes the plugin.
 
@@ -221,6 +224,24 @@ The first line is `# omx-clap-scan --fields 1`, the format's version; a dump wit
 the dump cannot be made. Without `--fields-from` it runs `omx-clap-scan --fields` under the probe runner's limits, in a
 child of its own (`run`'s isolation); with it, it reads a recorded dump, which is what its own tests do.
 
+`plugin-hostd-probe describe [--child <program>] --scanner` prints which scanner is installed, as one JSON object of two
+words (`{"scanner": "omx-clap-scan", "version": "0.45.0"}`), exit 0; 3 when the scanner does not say.
+
+### Which scanner made a descriptor
+
+A descriptor holds what one scanner read. When the scanner is repaired, what the one before wrote is wrong until it is
+written again, so a descriptor names its scanner: `scan`, the `scanner` and `version` that `omx-clap-scan --json` states,
+asked with an empty directory (omx-contract's `docs/descriptors.md`). They are read from the program that made the dump,
+never typed here. A dump read from a file (`--fields-from`) names none, and neither does a scan by a scanner that states
+none.
+
+The daemon asks the probe for the installed scanner once, at its start, and takes it from every new descriptor after that,
+so a package updated under a running daemon is known from the next scan on. A descriptor with `origin` `scanned` whose `scan`
+is another one, or that has none, counts as absent: `descriptor_get` answers `-529`, and the plugin's next `add` scans it,
+once. A descriptor no scan wrote (`authored`, `built`) is its owner's and stays, also one put in place while the plugin's scan
+runs: that scan's descriptor is dropped, and its panel is scanned only where the owner's has none. No add waits for any of
+this. When the scanner does not say which it is within 3 s, the daemon says so in its log and takes the descriptors as they are.
+
 What the tables leave to `describe`:
 
 - each scope is one entry: a CLAP `param:` scope a control, a CLAP port scope a port, an LV2 `port:` scope a control
@@ -231,6 +252,9 @@ What the tables leave to `describe`:
 - an LV2 travel that states both `lv2:integer` (stepped) and `pprops:logarithmic` (log) is `log`, whatever order the
   dump lists them in;
 - an LV2 output control is `readonly`; an LV2 port that reports latency (`lv2:latency`) is no control;
+- a `travel` that states no minimum or no maximum (both optional in LV2: eq10q's gate states neither on its
+  `out_vu_ctl` meter) is no control: it is left out of `controls`, named on stderr, and the rest of the descriptor is
+  written, one entry never costing the plugin its descriptor;
 - consecutive LV2 audio ports of one direction, role and group are one port, its `channels` their count, its layout
   `mono` or `stereo` by that count;
 - a CLAP port that is not main is `aux`; a control's `unit` is `unknown` when no row sets it, its `scale` `unknown`
@@ -253,7 +277,7 @@ What the tables leave to `describe`:
   unstated CLAP scale is. A meter of a kind the descriptor has no word for (`CLAP_METER_KIND_OTHER`) is no item: its
   kind is carried in the bag (`meter:<index>/clap_meter_info.kind`) and nothing else of it is written. A meter of more than one channel answers to `<symbol>_<channel>` from 0, and a plugin
   whose meters give one output symbol twice, or one a parameter's `symbol` answers to, is refused naming the symbol,
-  as omx-clap-core refuses it;
+  as omx-clap refuses it;
 - a CLAP control's meaning from its declared panel's role: the role tables are the `roleMeanings` items of the
   contract directory (omx-contract's `docs/contract-dir.md`, "A package's role meanings"), read from
   `--contract-dir <dir>`, else `$OMX_CONTRACT_PATH`, else the directory plugin-hostd was built for, under its major:
@@ -268,7 +292,9 @@ What the tables leave to `describe`:
 - the bag holds a field's one value as it is, two or more as a list;
 - a plugin no feature of which maps is an `audio-effect`; an LV2 plugin's `id` and `uri` are the URI asked for;
 - the links a scanned descriptor needs (`source.from`): a CLAP descriptor's own, `<file>#clap_entry`; each LV2
-  control's, `<data file>#<symbol>`, from the row of `clap_entry` and of `rdfs:seeAlso`; a character a link cannot hold
+  control's, `<data file>#<symbol>`, from the row of `clap_entry` and of `rdfs:seeAlso`; an LV2 plugin whose
+  bundle's `manifest.ttl` describes it whole names no `rdfs:seeAlso` (DrumGizmo), and its data file is then
+  `<bundle directory>/manifest.ttl`, the bundle its `lv2:binary` is in (no binary in a bundle: refused); a character a link cannot hold
   becomes `_`; `instrument` is written when the features hold it, `polyphonic` when it states more than one voice; `latency`
   is always written, `reports` false when no row sets it.
 - a word of a table that `describe` does not write is refused with the table: a new word is code here first.

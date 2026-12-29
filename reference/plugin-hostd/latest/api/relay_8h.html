@@ -44,6 +44,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">relay.h File Reference</div></div>
 </div><!--header-->
@@ -55,23 +56,33 @@ $(function() {
 </div>
 <p><a href="relay_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a1dc5b275fdc23c4b740cb0c6b03800c0" id="r_a1dc5b275fdc23c4b740cb0c6b03800c0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a1dc5b275fdc23c4b740cb0c6b03800c0">RELAY_PORT_PAIRS</a>&#160;&#160;&#160;16</td></tr>
+<tr class="separator:a1dc5b275fdc23c4b740cb0c6b03800c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:abb86b737c6270e688fecf05e1396615d" id="r_abb86b737c6270e688fecf05e1396615d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#abb86b737c6270e688fecf05e1396615d">relay_set_prefix</a> (size_t(*prefix)(char *buf, size_t size))</td></tr>
 <tr class="memdesc:abb86b737c6270e688fecf05e1396615d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the function that writes what every feedback line starts with; none until set.  <br /></td></tr>
 <tr class="separator:abb86b737c6270e688fecf05e1396615d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab88e8678f114842d3c5e19efe70a695" id="r_aab88e8678f114842d3c5e19efe70a695"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#aab88e8678f114842d3c5e19efe70a695">relay_listen</a> (int port, const char *address, const char *what)</td></tr>
+<tr class="memdesc:aab88e8678f114842d3c5e19efe70a695"><td class="mdescLeft">&#160;</td><td class="mdescRight">A TCP socket that listens on <code>port</code> of <code>address</code>: the command port's and the feedback port's.  <br /></td></tr>
+<tr class="separator:aab88e8678f114842d3c5e19efe70a695"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41cd2fbd19b768f57990887f3fc98011" id="r_a41cd2fbd19b768f57990887f3fc98011"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a41cd2fbd19b768f57990887f3fc98011">relay_free_pair</a> (int port, const char *address)</td></tr>
+<tr class="memdesc:a41cd2fbd19b768f57990887f3fc98011"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first of the pairs port and port + 1, port + 2 and port + 3, ... of which <code>address</code> has both free.  <br /></td></tr>
+<tr class="separator:a41cd2fbd19b768f57990887f3fc98011"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a693473845417cf85dd39ebd25659fd8f" id="r_a693473845417cf85dd39ebd25659fd8f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a693473845417cf85dd39ebd25659fd8f">relay_start</a> (int port, const char *address)</td></tr>
 <tr class="memdesc:a693473845417cf85dd39ebd25659fd8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Listens on <code>port</code>, 0 for none, and starts the thread that reads the workers.  <br /></td></tr>
 <tr class="separator:a693473845417cf85dd39ebd25659fd8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2f24762d881cd65817406739ea73eb7e" id="r_a2f24762d881cd65817406739ea73eb7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a2f24762d881cd65817406739ea73eb7e">relay_finish</a> (void)</td></tr>
-<tr class="memdesc:a2f24762d881cd65817406739ea73eb7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops the thread and closes every worker's feedback socket, the controller's and the listening socket.  <br /></td></tr>
+<tr class="memdesc:a2f24762d881cd65817406739ea73eb7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops the thread and closes every worker's feedback socket, the controllers' and the listening socket.  <br /></td></tr>
 <tr class="separator:a2f24762d881cd65817406739ea73eb7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acfd9b5f88594ff25e02820eb8103da72" id="r_acfd9b5f88594ff25e02820eb8103da72"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#acfd9b5f88594ff25e02820eb8103da72">relay_await_controller</a> (volatile int *running)</td></tr>
-<tr class="memdesc:acfd9b5f88594ff25e02820eb8103da72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for a controller to open the feedback port, as mod-host does before its first command.  <br /></td></tr>
-<tr class="separator:acfd9b5f88594ff25e02820eb8103da72"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae7d427fba426e03977873563b0ab340d" id="r_ae7d427fba426e03977873563b0ab340d"><td class="memItemLeft" align="right" valign="top"><a id="ae7d427fba426e03977873563b0ab340d" name="ae7d427fba426e03977873563b0ab340d"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone</b> (void)</td></tr>
-<tr class="memdesc:ae7d427fba426e03977873563b0ab340d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the feedback connection of a controller that went away; the next controller opens its own. <br /></td></tr>
+<tr class="memitem:a78b0e9f05d028b595a54291f854e8697" id="r_a78b0e9f05d028b595a54291f854e8697"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a78b0e9f05d028b595a54291f854e8697">relay_await_controller</a> (int command_fd, int tick_ms, volatile int *running, void(*tick)(void))</td></tr>
+<tr class="memdesc:a78b0e9f05d028b595a54291f854e8697"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the controller served now to open the feedback port, as mod-host does before its first command.  <br /></td></tr>
+<tr class="separator:a78b0e9f05d028b595a54291f854e8697"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7d427fba426e03977873563b0ab340d" id="r_ae7d427fba426e03977873563b0ab340d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#ae7d427fba426e03977873563b0ab340d">relay_controller_gone</a> (void)</td></tr>
+<tr class="memdesc:ae7d427fba426e03977873563b0ab340d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the feedback connection of a controller that went away; the next controller opens its own.  <br /></td></tr>
 <tr class="separator:ae7d427fba426e03977873563b0ab340d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4140764342ff03712dbfb1b86ba2affd" id="r_a4140764342ff03712dbfb1b86ba2affd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a4140764342ff03712dbfb1b86ba2affd">relay_event</a> (const char *line)</td></tr>
 <tr class="memdesc:a4140764342ff03712dbfb1b86ba2affd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends one line of the daemon's own, an event, to the controller.  <br /></td></tr>
@@ -91,6 +102,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
 <tr class="memitem:a61217c6d6f90873c4db127b93d8faf5c" id="r_a61217c6d6f90873c4db127b93d8faf5c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#a61217c6d6f90873c4db127b93d8faf5c">relay_param_moves</a> (int fd, int *ids, int max)</td></tr>
 <tr class="memdesc:a61217c6d6f90873c4db127b93d8faf5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The instances whose plugin moved a value of its own since the last call, as relay_abi_clobbers gives them.  <br /></td></tr>
 <tr class="separator:a61217c6d6f90873c4db127b93d8faf5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac52ff057cccec63f1b08f3a1936d7e94" id="r_ac52ff057cccec63f1b08f3a1936d7e94"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#ac52ff057cccec63f1b08f3a1936d7e94">relay_reports_waiting</a> (void)</td></tr>
+<tr class="memdesc:ac52ff057cccec63f1b08f3a1936d7e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether any worker's abi_clobber or value-move report waits to be taken by relay_abi_clobbers or relay_param_moves.  <br /></td></tr>
+<tr class="separator:ac52ff057cccec63f1b08f3a1936d7e94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aef4c1c81ca4037c8a1598edeee8a6d20" id="r_aef4c1c81ca4037c8a1598edeee8a6d20"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="relay_8h.html#aef4c1c81ca4037c8a1598edeee8a6d20">relay_watch</a> (int fd, const char *prefix)</td></tr>
 <tr class="memdesc:aef4c1c81ca4037c8a1598edeee8a6d20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Arms the one watch there is on a feedback socket: the first line its worker writes from now on that starts with prefix (a watch armed before is dropped). The line still goes to the controller.  <br /></td></tr>
 <tr class="separator:aef4c1c81ca4037c8a1598edeee8a6d20"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -103,8 +117,24 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The daemon's feedback port, and the workers' feedback read on a thread of its own and written to it. </p>
-<p>PHD_RELAY in &lt;plugin-hostd/protocol.h&gt;. The daemon's own events and the workers' lines share one writer under one lock, so no two lines are ever cut into each other. Unless a function says otherwise it takes that lock and may be called from any thread. </p>
-</div><h2 class="groupheader">Function Documentation</h2>
+<p>PHD_RELAY in &lt;plugin-hostd-protocol/surface.h&gt;. The daemon's own events and the workers' lines share one writer under one lock, so no two lines are ever cut into each other. Unless a function says otherwise it takes that lock and may be called from any thread. </p>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a1dc5b275fdc23c4b740cb0c6b03800c0" name="a1dc5b275fdc23c4b740cb0c6b03800c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dc5b275fdc23c4b740cb0c6b03800c0">&#9670;&#160;</a></span>RELAY_PORT_PAIRS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define RELAY_PORT_PAIRS&#160;&#160;&#160;16</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>How many pairs of ports relay_free_pair looks at. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
 <a id="a5764c2c8c65d87de6e8637ee0934c296" name="a5764c2c8c65d87de6e8637ee0934c296"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5764c2c8c65d87de6e8637ee0934c296">&#9670;&#160;</a></span>relay_abi_clobbers()</h2>
 
@@ -179,8 +209,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
 
 </div>
 </div>
-<a id="acfd9b5f88594ff25e02820eb8103da72" name="acfd9b5f88594ff25e02820eb8103da72"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acfd9b5f88594ff25e02820eb8103da72">&#9670;&#160;</a></span>relay_await_controller()</h2>
+<a id="a78b0e9f05d028b595a54291f854e8697" name="a78b0e9f05d028b595a54291f854e8697"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78b0e9f05d028b595a54291f854e8697">&#9670;&#160;</a></span>relay_await_controller()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -188,23 +218,71 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
         <tr>
           <td class="memname">void relay_await_controller </td>
           <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>command_fd</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tick_ms</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">volatile int *&#160;</td>
-          <td class="paramname"><em>running</em></td><td>)</td>
+          <td class="paramname"><em>running</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(void)&#160;</td>
+          <td class="paramname"><em>tick</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Waits for the controller served now to open the feedback port, as mod-host does before its first command. </p>
+<p>The two connections of a controller come alone and nothing in them says whose they are, so the oldest feedback connection that is still open is the controller's. One that was closed before its turn is nobody's: it is dropped, and never given to a controller that would then wait for lines that go nowhere.</p>
+<p>It returns at once when there is no feedback port or the controller's connection is held already. Else it waits until one is there, until the controller has closed its command connection or its sending side (its commands then run, and no line goes out until it is gone), or until *running goes to 0. The daemon's own work goes on meanwhile: tick is called every tick_ms.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">command_fd</td><td>the controller's command connection </td></tr>
+    <tr><td class="paramname">tick_ms</td><td>how long to wait between two calls of tick </td></tr>
+    <tr><td class="paramname">running</td><td>the daemon's running flag </td></tr>
+    <tr><td class="paramname">tick</td><td>the daemon's idle tick; it does not call this function </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd>running and tick are not NULL. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call on the daemon's main thread: the listening socket and the connections that wait are read without the lock. </dd></dl>
+
+</div>
+</div>
+<a id="ae7d427fba426e03977873563b0ab340d" name="ae7d427fba426e03977873563b0ab340d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7d427fba426e03977873563b0ab340d">&#9670;&#160;</a></span>relay_controller_gone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void relay_controller_gone </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Waits for a controller to open the feedback port, as mod-host does before its first command. </p>
-<p>Returns at once when there is no feedback port or a controller is on it already; else it waits until one connects or *running goes to 0.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">running</td><td>the daemon's running flag </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section pre"><dt>Precondition</dt><dd>running is not NULL. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Call on the daemon's main thread: the listening socket is read without the lock. </dd></dl>
+<p>Closes the feedback connection of a controller that went away; the next controller opens its own. </p>
+<p>What it had not read yet is dropped with it.</p>
+<dl class="section note"><dt>Note</dt><dd>Call on the daemon's main thread, once the controller's command connection is over. </dd></dl>
 
 </div>
 </div>
@@ -225,7 +303,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
 </div><div class="memdoc">
 
 <p>Sends one line of the daemon's own, an event, to the controller. </p>
-<p>The line goes whole, with its NUL, or not at all: nothing is sent when no controller holds the feedback port or a send to it has failed.</p>
+<p>The line goes whole, with its NUL, or not at all: nothing is sent when no controller holds the feedback port or a send to it has failed. The call never waits for the controller: what its socket does not take at once is kept, in order, and goes out as soon as the controller reads. One that does not read loses the lines there is no more room for: the workers' first, the daemon's own events only when they too have filled what is kept for them. Under seq the numbers of the lost lines are missing.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">line</td><td>the line </td></tr>
@@ -252,9 +330,50 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
       </table>
 </div><div class="memdoc">
 
-<p>Stops the thread and closes every worker's feedback socket, the controller's and the listening socket. </p>
-<p>Every gesture a worker held is ended at the controller before its connection is closed.</p>
+<p>Stops the thread and closes every worker's feedback socket, the controllers' and the listening socket. </p>
+<p>Every gesture a worker held is ended at the controller before its connection is closed. A controller that has not read everything yet gets half a second for the rest, not more.</p>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: call on the daemon's main thread, once no other thread calls the relay. </dd></dl>
+
+</div>
+</div>
+<a id="a41cd2fbd19b768f57990887f3fc98011" name="a41cd2fbd19b768f57990887f3fc98011"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41cd2fbd19b768f57990887f3fc98011">&#9670;&#160;</a></span>relay_free_pair()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int relay_free_pair </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>port</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>address</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The first of the pairs port and port + 1, port + 2 and port + 3, ... of which <code>address</code> has both free. </p>
+<p>A daemon that was given no port takes it, so the daemons of two sound servers on one machine need no setting. Nothing holds the pair on return: one that is taken in between is a port relay_listen cannot take.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">port</td><td>the first pair's command port </td></tr>
+    <tr><td class="paramname">address</td><td>the IPv4 address to listen on </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the pair's command port; <code>port</code> when RELAY_PORT_PAIRS pairs are taken or it is not the ports that refuse, so relay_listen says the reason </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>address is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>no port is held. </dd></dl>
 
 </div>
 </div>
@@ -282,6 +401,53 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="aab88e8678f114842d3c5e19efe70a695" name="aab88e8678f114842d3c5e19efe70a695"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab88e8678f114842d3c5e19efe70a695">&#9670;&#160;</a></span>relay_listen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int relay_listen </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>port</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>address</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>what</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A TCP socket that listens on <code>port</code> of <code>address</code>: the command port's and the feedback port's. </p>
+<p>It never blocks in accept (the callers wait in poll, beside their own work) and is closed on exec.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">port</td><td>the port </td></tr>
+    <tr><td class="paramname">address</td><td>the IPv4 address to listen on </td></tr>
+    <tr><td class="paramname">what</td><td>what the port is called in a message on stderr </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the socket, or -1 when there is none or the address or the port cannot be taken: the reason is on stderr </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>address and what are not NULL. </dd></dl>
 
 </div>
 </div>
@@ -356,6 +522,29 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>relay_controller_gone
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ac52ff057cccec63f1b08f3a1936d7e94" name="ac52ff057cccec63f1b08f3a1936d7e94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac52ff057cccec63f1b08f3a1936d7e94">&#9670;&#160;</a></span>relay_reports_waiting()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int relay_reports_waiting </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether any worker's abi_clobber or value-move report waits to be taken by relay_abi_clobbers or relay_param_moves. </p>
+<p>It takes no lock and walks no socket, so an idle tick asks it first and asks each worker only when it says 1 (plugin-hostd#377). A report the relay's thread reads after it answered 0 is seen at the next call.</p>
+<dl class="section return"><dt>Returns</dt><dd>1 when one waits, 0 when none does </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>0 means every relay_abi_clobbers and relay_param_moves would have returned 0 at the moment it read the count. </dd></dl>
 
 </div>
 </div>

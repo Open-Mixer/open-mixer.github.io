@@ -187,14 +187,17 @@ fails and the reply does not wait for it. A verb that reads one of these
 files back (<code>pin_reload</code>, <code>pin_changed</code>,
 <code>descriptor_get</code>, <code>panel_get</code>), and the poll of
 the pin files, waits until nothing is queued, so it never reads a file
-older than one already handed over. <code>quit</code> drains the queue
-before the daemon exits. The queue is bounded, at 64 writes and 64 MiB:
-a write past that is refused, and a verb that needed it answers
-<code>resp -901</code>. A deferred reply is one reply, as every reply
-is: the protocol does not change. <code>src/writer.c</code> is the
-writer, and the tests that hold each rule are in
-<code>tests/daemon_test.py</code>, under the slow disk of
-<code>tests/slow_fsync.c</code>, with a sabotage arm for each in
+older than one already handed over. What an <code>add</code> starts
+beside the plugin itself, the scan that files its descriptor and the
+read of its description, waits for a moment with no command, a second at
+most (<code>src/added.h</code>), so its reply waits for no hash of the
+plugin's binary. <code>quit</code> drains the queue before the daemon
+exits. The queue is bounded, at 64 writes and 64 MiB: a write past that
+is refused, and a verb that needed it answers <code>resp -901</code>. A
+deferred reply is one reply, as every reply is: the protocol does not
+change. <code>src/writer.c</code> is the writer, and the tests that hold
+each rule are in <code>tests/daemon_test.py</code>, under the slow disk
+of <code>tests/slow_fsync.c</code>, with a sabotage arm for each in
 <code>tests/sabotage.py</code>.</p>
 </body>
 </html>

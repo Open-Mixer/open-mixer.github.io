@@ -55,6 +55,8 @@ $(function() {
 Public Attributes</h2></td></tr>
 <tr class="memitem:a520edf7e31536cef9dba3851a00ab407" id="r_a520edf7e31536cef9dba3851a00ab407"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#a520edf7e31536cef9dba3851a00ab407">id</a></td></tr>
 <tr class="separator:a520edf7e31536cef9dba3851a00ab407"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad7089204982e495429d4fe6f0f199210" id="r_ad7089204982e495429d4fe6f0f199210"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#ad7089204982e495429d4fe6f0f199210">wire</a></td></tr>
+<tr class="separator:ad7089204982e495429d4fe6f0f199210"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad2ee1379660e3aab930aed77ff971a57" id="r_ad2ee1379660e3aab930aed77ff971a57"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#ad2ee1379660e3aab930aed77ff971a57">ids</a></td></tr>
 <tr class="separator:ad2ee1379660e3aab930aed77ff971a57"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a85f97750a65ccea28c7d323c7984f948" id="r_a85f97750a65ccea28c7d323c7984f948"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#a85f97750a65ccea28c7d323c7984f948">n</a></td></tr>
@@ -69,6 +71,10 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a6e5e110e72dc7a3e88041fd8f343a610"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acb419df01d3a2baf15b50c9fb7b60b61" id="r_acb419df01d3a2baf15b50c9fb7b60b61"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#acb419df01d3a2baf15b50c9fb7b60b61">seg</a></td></tr>
 <tr class="separator:acb419df01d3a2baf15b50c9fb7b60b61"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9a2d25453f8732f09acd6c8bf7e0835d" id="r_a9a2d25453f8732f09acd6c8bf7e0835d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#a9a2d25453f8732f09acd6c8bf7e0835d">racked</a></td></tr>
+<tr class="separator:a9a2d25453f8732f09acd6c8bf7e0835d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e4a5968fc11abaf0ef678642c3833f6" id="r_a1e4a5968fc11abaf0ef678642c3833f6"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#a1e4a5968fc11abaf0ef678642c3833f6">client</a> [<a class="el" href="supervisor_8h.html#a7536d009ff11c014b96118efd1dc5ff3">RACK_CLIENT_SIZE</a>]</td></tr>
+<tr class="separator:a1e4a5968fc11abaf0ef678642c3833f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a53bf27f6a8bbd9f90c190fda42924c37" id="r_a53bf27f6a8bbd9f90c190fda42924c37"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#a53bf27f6a8bbd9f90c190fda42924c37">forming_ms</a></td></tr>
 <tr class="separator:a53bf27f6a8bbd9f90c190fda42924c37"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad46440499b14a16d1cd65304a6dbedc8" id="r_ad46440499b14a16d1cd65304a6dbedc8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCHAIN__T.html#ad46440499b14a16d1cd65304a6dbedc8">stall_said</a></td></tr>
@@ -82,7 +88,23 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The instances a chain verb declared, in order; the ones not quarantined run in its worker. </p>
+<dl class="section invariant"><dt>Invariant</dt><dd><code>own-number</code>: wire is id, or a number from MAX_INSTANCE on that no other chain has, so a worker that runs several chains of one rack knows them apart. </dd></dl>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a1e4a5968fc11abaf0ef678642c3833f6" name="a1e4a5968fc11abaf0ef678642c3833f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e4a5968fc11abaf0ef678642c3833f6">&#9670;&#160;</a></span>client</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char CHAIN_T::client[<a class="el" href="supervisor_8h.html#a7536d009ff11c014b96118efd1dc5ff3">RACK_CLIENT_SIZE</a>]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the JACK client its members have their ports on, &lt;client&gt;:&lt;member&gt;:&lt;port&gt;, in a rack with ports=member; empty for a chain with its outer ports alone, whose order the worker is told </p>
+
+</div>
+</div>
 <a id="a53bf27f6a8bbd9f90c190fda42924c37" name="a53bf27f6a8bbd9f90c190fda42924c37"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a53bf27f6a8bbd9f90c190fda42924c37">&#9670;&#160;</a></span>forming_ms</h2>
 
@@ -158,6 +180,21 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a9a2d25453f8732f09acd6c8bf7e0835d" name="a9a2d25453f8732f09acd6c8bf7e0835d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a2d25453f8732f09acd6c8bf7e0835d">&#9670;&#160;</a></span>racked</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int CHAIN_T::racked</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>a rack's segment past its first (docs/groupings.md, "A rack longer than one chain"): id is the rack's number, seg its place from 1, and no row of the table of chains holds it; the rack's first is the chain of its number </p>
+
+</div>
+</div>
 <a id="a8d9f3c7f1b404665b3d13ae54449a071" name="a8d9f3c7f1b404665b3d13ae54449a071"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8d9f3c7f1b404665b3d13ae54449a071">&#9670;&#160;</a></span>refused</h2>
 
@@ -199,7 +236,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>the segment's place in the plan when planned </p>
+<p>the segment's place in the plan when planned, in the rack when racked </p>
 
 </div>
 </div>
@@ -275,6 +312,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>NULL while no worker holds it </p>
+
+</div>
+</div>
+<a id="ad7089204982e495429d4fe6f0f199210" name="ad7089204982e495429d4fe6f0f199210"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7089204982e495429d4fe6f0f199210">&#9670;&#160;</a></span>wire</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int CHAIN_T::wire</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the number its worker knows it by, the same as long as the chain is there </p>
 
 </div>
 </div>

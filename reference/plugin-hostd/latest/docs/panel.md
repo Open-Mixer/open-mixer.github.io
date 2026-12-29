@@ -2,7 +2,7 @@ The panel a plugin publishes, served to a host
 ==============================================
 
 A plugin of omx-plugins states how its panel is laid out through the CLAP extension
-`org.openmixer.panel-description/1` (omx-clap-core's `src/omx_clap_ext.h`, omx-plugins' `include/omx_panel_description.h`):
+`org.openmixer.panel-description/1` (omx-clap's `include/omx-clap/ext.h`, omx-plugins' `include/omx_panel_description.h`):
 its family, a fingerprint, and five tables, the sections, the controls (each with its parameter, section, widget and
 visibility rule), the roles, the displays and the placement defaults. A host that draws the panel itself, such as
 Zynthian's engine, reads it from the daemon with `panel_get`.
@@ -18,7 +18,7 @@ one quoted word as `descriptor_get` answers its descriptor. The codes are `descr
 
 | Code | When |
 |---|---|
-| `-529` | no descriptor, or a descriptor with no panel beside it, for the plugin's binary as it is now: no add since it changed, a binary that cannot be found, a descriptor filed by a daemon that predates `panel_get` |
+| `-529` | no descriptor, or a descriptor with no panel beside it, for the plugin's binary as it is now: no add since it changed, a binary that cannot be found, a descriptor another scanner wrote (`formats.md`, "Which scanner made a descriptor"), a descriptor filed by a daemon that predates `panel_get` |
 | `-530` | the scan of its add has not filed the panel yet: ask again |
 | `-531` | the last scan filed no panel: the descriptor failed, or the panel stage did (the scanner states no panel, see below); the next add scans again |
 | `-528` | descriptor_dir could not be written |
@@ -27,14 +27,18 @@ one quoted word as `descriptor_get` answers its descriptor. The codes are `descr
 ## Where the panel comes from
 
 The answered `add` of a plugin whose files have no descriptor runs the scan, in a child of its own, as it does for
-`descriptor_get`. The scan has two stages:
+`descriptor_get`. Neither the add's reply nor the command sent after it waits for the plugin's files to be read: the
+scan starts when no command has come for `idle_ms`, when the plugin is asked about (`panel_get`, `descriptor_get`), or a
+second after the add when the commands never pause. The scan has two stages:
 
 1. `plugin-hostd-probe describe <target>`, whose stdout is the descriptor, filed as
    `<descriptor_dir>/<id>@<version>-<hash>.json`;
 2. once that file is in place, `plugin-hostd-probe panel <target>`, whose stdout is the panel, filed under the same
-   name in `<descriptor_dir>/panels/`. Both are written once, atomically.
+   name in `<descriptor_dir>/panels/`. Both are put in place whole, over the files of an earlier scan.
+   That scan's panel is taken away before the new descriptor is filed, so a panel never lies beside a descriptor of
+   another scan.
 
-`panel` runs `omx-clap-scan --json` on the plugin's file (omx-clap-core 0.20.0 or later) and copies the `panel` object
+`panel` runs `omx-clap-scan --json` on the plugin's file (omx-clap 0.20.0 or later) and copies the `panel` object
 the scan prints for the plugin's id, byte for byte, and beside it the plugin's clap.meters/1 meters that the panel's
 displays index, each as the descriptor's `meters[]` words it. The daemon never reads the plugin's `decl.json` and never calls the
 extension: what the scan printed is what a host gets. An add of a plugin whose descriptor is in place and whose panel
@@ -80,7 +84,7 @@ each of those fields (docs/formats.md#what-a-table-drops), so the descriptor car
 ## The format tables stay strict
 
 A scan scope or field the format table has no row for is refused, and the add of that plugin answers `-531` for its
-panel. A new scope or field of omx-clap-scan therefore needs its row in the domain `plugin-hostd/clap` (`contract.d/plugin-hostd/clap/clap.json`) first, with the rule
+panel. A new scope or field of omx-clap-scan therefore needs its row in omx-clap's domain `omx-clap/clap` (omx-clap's `contract.d/omx-clap/clap/clap.json`) first, with the rule
 that says whether the descriptor carries it or drops it; a daemon is not to learn a scope by ignoring what it does not
 know. Whether a refusal that costs one plugin its whole panel should rise to a single, higher-altitude refusal is a
 design question of its own; until it is decided the tables stay strict.

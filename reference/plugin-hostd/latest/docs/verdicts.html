@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>verdicts</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1 id="which-plugins-run-the-verdicts-of-the-qualification-store">Which
+plugins run: the verdicts of the qualification store</h1>
+<p>plugin-hostd runs a plugin only once it knows two things about it:
+the files it loads (its pin) and how it may be hosted (its verdict).
+Since plugin-hostd 0.23.0 both come from one place, the qualification
+store, the SQLite database that plugin-qualify writes and that
+plugin-qualification-db ships and reads. There is no pin file any more
+and nothing to configure: a default install reads the store and runs
+what qualified.</p>
+<p>This page says what you see as an operator. The rules in full are in
+the <a href="guide.html#pins">guide</a>.</p>
+<h2 id="where-the-verdict-comes-from">Where the verdict comes from</h2>
+<p>The daemon reads two layers of the store, through
+libplugin-qualification-db:</p>
+<table>
+<thead>
+<tr class="header">
+<th>layer</th>
+<th>file</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the base, the records we measured and ship
+(<code>plugin-qualification-db-base</code>)</td>
+<td><code>/usr/share/omx/qualification/qualification.sqlite</code></td>
+</tr>
+<tr class="even">
+<td>what this machine measured, as a system service</td>
+<td><code>/var/lib/omx/qualification/qualification.sqlite</code></td>
+</tr>
+<tr class="odd">
+<td>what this machine measured, run as a user</td>
+<td><code>~/.local/share/omx/qualification/qualification.sqlite</code></td>
+</tr>
+</tbody>
+</table>
+<p>A daemon run as root reads the system layer, otherwise the user's. On
+an <code>add</code> it hashes the files the plugin loads and looks for a
+record of exactly those files. A record of other bytes (an upgraded
+plugin, a rebuilt one) is not its record: the plugin is treated as never
+qualified until it is measured again.</p>
+<p>The store is read again while the daemon runs, with no restart: when
+a check the daemon asked for has ended, before the next <code>add</code>
+or plan, or at once on the command <code>pin_reload</code>. The daemon
+does not watch the store between them.</p>
+<h2 id="what-each-verdict-does">What each verdict does</h2>
+<table>
+<thead>
+<tr class="header">
+<th>the store says</th>
+<th>what the daemon does</th>
+<th>what you see</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>in-process</code></td>
+<td>the plugin may share a worker with others</td>
+<td><code>add</code> answers <code>resp 0</code>; the plugin plays</td>
+</tr>
+<tr class="even">
+<td><code>isolated</code></td>
+<td>the plugin runs alone, in a worker of its own</td>
+<td><code>add</code> answers <code>resp 0</code>;
+<code>worker_list</code> shows a worker for it alone</td>
+</tr>
+<tr class="odd">
+<td><code>isolated</code>, for real-time faults only</td>
+<td>the plugin runs in the worker of its own chain, which no other chain
+joins; after a crash, alone</td>
+<td><code>add</code> answers <code>resp 0</code>;
+<code>worker_list</code> shows it with the plugins of its chain</td>
+</tr>
+<tr class="even">
+<td><code>refused</code>, because the plugin crashed</td>
+<td>nothing is loaded, until you accept the plugin</td>
+<td><code>resp -516 &lt;reason&gt;</code></td>
+</tr>
+<tr class="odd">
+<td><code>refused</code>, for its cost, time, memory or anything
+else</td>
+<td>the plugin runs alone, in a worker of its own, and the log says what
+its check found</td>
+<td><code>add</code> answers <code>resp 0</code>; the plugin plays.
+Under <code>pin_mode strict</code>:
+<code>resp -516 &lt;reason&gt;</code>, and nothing is loaded</td>
+</tr>
+<tr class="even">
+<td>nothing yet</td>
+<td>no worker loads it; a quick check is asked for</td>
+<td><code>add</code> answers <code>resp 0</code>, the event
+<code>qualify_requested &lt;uri&gt;</code>; the insert passes audio
+through until the check ends, so an instrument is silent and has no
+ports; the log and <code>instance_info</code> (<code>no-verdict</code>)
+say so</td>
+</tr>
+</tbody>
+</table>
+<p>A plugin with no verdict is never loaded on a guess. The daemon
+writes a request into its qualify spool and says
+<code>qualify_requested &lt;uri&gt;</code>. plugin-qualify's runner,
+<code>plugin-qualify-spool</code>, answers the request: it checks the
+plugin on the cores the audio does not use, at idle priority, and writes
+the result into the store. The package <code>plugin-qualification</code>
+starts the runner as a user service,
+<code>plugin-qualify-spool.service</code>. For a daemon that runs as
+root, enable <code>plugin-qualify-spool-system.service</code>. The
+insert goes live, in the worker its verdict places it in, as soon as the
+check has ended; a plugin the check refused goes live too, alone, unless
+it crashed the check: then the insert stays bypassed. Your
+<code>pin_accept</code> makes it live, with or without a check.</p>
+<h2 id="when-the-check-crashed-ran-out-of-memory-or-timed-out">When the
+check crashed, ran out of memory or timed out</h2>
+<p>A quick check can end with no figures at all: the plugin crashed the
+probe, the probe reached its memory limit, or it ran past its time
+budget. The check is then answered, not left waiting. The store records
+the files that were checked and the reason, one of:</p>
+<table>
+<thead>
+<tr class="header">
+<th>reason</th>
+<th>what happened</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>probe.crashed</code></td>
+<td>the plugin crashed the probe (killed by a signal)</td>
+</tr>
+<tr class="even">
+<td><code>probe.memory-limit</code></td>
+<td>the probe reached its memory limit</td>
+</tr>
+<tr class="odd">
+<td><code>probe.timeout</code></td>
+<td>the check ran past its budget</td>
+</tr>
+</tbody>
+</table>
+<p>A plugin that crashed is refused. One that reached a limit runs all
+the same, alone in a worker of its own, and the daemon's log names the
+reason:</p>
+<pre><code>plugin-hostd: &lt;uri&gt;: its pin carries verdict=refused: a check of its files ended with no figures (probe.timeout); it runs all the same, alone in a worker of its own</code></pre>
+<p>The <code>add</code> of a plugin that crashed, and under
+<code>pin_mode strict</code> of any of the three, answers
+<code>-516</code> and names it:</p>
+<pre><code>resp -516 its pin carries verdict=refused: a check of its files ended with no figures (probe.crashed)</code></pre>
+<p>A plugin whose check ended with figures and failed names the code
+that decided it:</p>
+<pre><code>resp -516 its pin carries verdict=refused: rated unsuitable (hosting.stability.crashed)</code></pre>
+<p>These codes say that the plugin crashed: one whose last word is
+<code>crashed</code> (<code>probe.crashed</code>,
+<code>hosting.stability.crashed-live-on-this-rig</code>), the signal
+that killed its host (<code>omx-clap-host.signal-SIGABRT</code>), and a
+host that died with no signal seen (<code>omx-clap-host.died</code>,
+<code>omx-clap-host.died-on-add</code>). Three crashes alone in a worker
+on this class of machine count as one too. A plugin may be rated well by
+its probe and still be refused by the run of it alone in a worker; the
+code of that run then decides:</p>
+<table>
+<thead>
+<tr class="header">
+<th>the run alone says</th>
+<th>the plugin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>isolated.crashed</code></td>
+<td>is refused, as any that crashed</td>
+</tr>
+<tr class="even">
+<td><code>isolated.silent-output</code>,
+<code>isolated.non-finite-output</code>,
+<code>isolated.not-added</code></td>
+<td>runs, alone in a worker of its own</td>
+</tr>
+</tbody>
+</table>
+<pre><code>resp -516 its pin carries verdict=refused: rated suitable, refused by its run alone (isolated.crashed)</code></pre>
+<p>A refusal whose cause cannot be read is refused as a crash is, since
+it may be one:</p>
+<pre><code>resp -516 its pin carries verdict=refused: why its record in the qualification store refuses it could not be read</code></pre>
+<p>The verdict covers those exact files, and no other bytes of the
+plugin. A later run of plugin-qualify that takes real figures for the
+plugin replaces it.</p>
+<p>To see what was refused on this machine, and why:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sqlite3 <span class="at">-readonly</span> /var/lib/omx/qualification/qualification.sqlite <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;SELECT format, uri, reason, at FROM no_figures&#39;</span></span></code></pre></div>
+<h2 id="when-the-plugin-crashed-the-record-that-lets-you-verify-it">When
+the plugin crashed: the record that lets you verify it</h2>
+<p>A plugin that crashed its check is <code>refused</code> (unsuitable),
+never "unknown": a crash is a defect found, whatever step it happened in
+(plugin-qualify's overview, "A crash is a verdict"). One later run alone
+that went well does not change it: the rating of the record stands over
+its run alone. Its record says where and how, so that you, or the
+plugin's authors, can see it happen again:</p>
+<table>
+<thead>
+<tr class="header">
+<th>field</th>
+<th>what it says</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>crash_step</code></td>
+<td>the step it died in, a word of the probe's steps:
+<code>reactivate</code> (one instance activated again at another rate,
+as the CLAP spec allows), <code>rt-safety</code>,
+<code>note-sweep</code>, <code>cost</code>, ...</td>
+</tr>
+<tr class="even">
+<td><code>crash_rate</code>, <code>crash_from_rate</code></td>
+<td>the rate it ran at, and the rate it was activated at just before: a
+crash after a reactivation names both</td>
+</tr>
+<tr class="odd">
+<td><code>crash_quantum</code></td>
+<td>the block size</td>
+</tr>
+<tr class="even">
+<td><code>crash_signal</code></td>
+<td>the signal that killed it, <code>SIGSEGV</code>,
+<code>SIGABRT</code>, ...</td>
+</tr>
+<tr class="odd">
+<td><code>crash_reproducer</code></td>
+<td>one command line that replays the run as it was asked (rates in
+their order, block, blocks); copy it and run it</td>
+</tr>
+<tr class="even">
+<td><code>crash_log_file</code>, <code>crash_log_sha256</code></td>
+<td>the probe's log kept beside the record, with the backtrace (the
+plugin's own frames by address, by name where it has symbols)</td>
+</tr>
+</tbody>
+</table>
+<p>The record also names the plugin's files and package (name, version,
+release, distro, arch), the versions of the runner and the prober that
+measured it, and the machine (arch, family, cores, clock, kernel). A
+record that claims a crash without its reproducer is refused by the
+store: there is no crash verdict you cannot check.</p>
+<p>To read the crashes recorded on this machine:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sqlite3 <span class="at">-readonly</span> /var/lib/omx/qualification/qualification.sqlite <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;SELECT p.uri, r.crash_step, r.crash_from_rate, r.crash_rate, r.crash_signal, r.crash_reproducer</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">     FROM record r JOIN plugin p ON p.plugin_id = r.plugin_id WHERE r.crash_step IS NOT NULL&#39;</span></span></code></pre></div>
+<p>What it looked like for the plugin that forced the ruling,
+lsp-plugins 1.2.26's Sidechain Multiband Dynamics (CLAP), measured on
+2026-12-10:</p>
+<pre><code>in.lsp-plug.sc_mb_dyna_processor_stereo|cost|192000|44100|SIGSEGV|plugin-hostd-probe run --rates 44100,48000,96000,192000 --quantum 512 --blocks 512 --wall-s 120 --out repro.probe.json --log repro.stderr.log &lt;the build&#39;s lsp-plugins.clap&gt; in.lsp-plug.sc_mb_dyna_processor_stereo</code></pre>
+<p>It ran at 192000 Hz, was deactivated and activated again at 44100 Hz,
+and died of SIGSEGV in its first <code>process()</code> there. Run the
+reproducer in an empty directory: <code>repro.probe.json</code> says
+<code>probe.crashed</code> at the same step and rates, and
+<code>repro.stderr.log</code> holds the backtrace. lsp-plugins 1.2.37
+fixes it and passes.</p>
+<h2 id="accepting-a-refused-plugin-pin_accept">Accepting a refused
+plugin: <code>pin_accept</code></h2>
+<p>A verdict is our advice, not a wall. Under the default
+<code>pin_mode first-use</code> a plugin that crashed its check, or that
+a file of <code>pins.d</code> or your own <code>pin_set</code> refuses,
+answers <code>-516</code> until you say otherwise; any other the store
+refuses runs without a word from you:</p>
+<pre><code>pin_accept &lt;uri&gt;     # resp 0</code></pre>
+<p>lets the plugin load, alone in a worker of its own, so that if it
+crashes it takes only itself down; the daemon starts that worker again
+if it dies. The log says so:</p>
+<pre><code>plugin-hostd: &lt;uri&gt;: its pin carries verdict=refused; the user chose to load it, alone in a worker of its own</code></pre>
+<p>Your choice is kept in <code>pins.accepted</code> beside the pin
+store (<code>$XDG_STATE_HOME/plugin-hostd/</code>), survives a restart
+and a new refusal written into the store, and covers the files you
+accepted: if the plugin's library changes, its <code>add</code> answers
+<code>-509</code> until you accept it again. A new description beside
+the same library (an LV2 bundle's Turtle, which
+<code>omx-complement-sync</code> may replace) needs no new choice.
+<code>pin_clear &lt;uri&gt;</code> takes the choice back.</p>
+<p><code>pin_accept</code> is also how you run a plugin that has no
+verdict yet, without waiting for its check. Under
+<code>pin_mode strict</code> it is refused (<code>-902</code>): strict
+runs only what qualified.</p>
+<h2 id="what-no-longer-exists">What no longer exists</h2>
+<ul>
+<li><code>/var/lib/omx/qualified.pins</code>, and the step of
+plugin-qualify-sync that wrote it. An old file left on disk is read by
+nothing.</li>
+<li>The <code>pin_file</code> setting. A settings file that still names
+it stops the daemon at start with <code>bad setting 'pin_file'</code>:
+remove the line.</li>
+</ul>
+<p>The packages' own pins (<code>pins_dir</code>,
+<code>/usr/share/plugin-hostd/pins.d</code>) and a controller's
+<code>pin_set</code> stay as they were.</p>
+</body>
+</html>

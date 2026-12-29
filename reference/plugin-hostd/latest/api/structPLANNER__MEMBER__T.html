@@ -63,12 +63,33 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a96a9eabe36e589f0262cab391dd0b872"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a589250f8f1ada1d2f886cedea7cfec45" id="r_a589250f8f1ada1d2f886cedea7cfec45"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLANNER__MEMBER__T.html#a589250f8f1ada1d2f886cedea7cfec45">cost</a></td></tr>
 <tr class="separator:a589250f8f1ada1d2f886cedea7cfec45"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abefda390947ee274ca9260196f08de8e" id="r_abefda390947ee274ca9260196f08de8e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLANNER__MEMBER__T.html#abefda390947ee274ca9260196f08de8e">median</a></td></tr>
+<tr class="separator:abefda390947ee274ca9260196f08de8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7e7c8c8d6b6fb1e035573012f8710ef5" id="r_a7e7c8c8d6b6fb1e035573012f8710ef5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLANNER__MEMBER__T.html#a7e7c8c8d6b6fb1e035573012f8710ef5">chain_members</a></td></tr>
+<tr class="separator:a7e7c8c8d6b6fb1e035573012f8710ef5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a80f682d2241cd315255f7bf3c05c18b3" id="r_a80f682d2241cd315255f7bf3c05c18b3"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="planner_8h.html#a97e4e8e8e76f8e891fa5f84500bb078e">planner_history_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLANNER__MEMBER__T.html#a80f682d2241cd315255f7bf3c05c18b3">history</a></td></tr>
 <tr class="separator:a80f682d2241cd315255f7bf3c05c18b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae48b665d9a411d34a97fb28e53f0a7e2" id="r_ae48b665d9a411d34a97fb28e53f0a7e2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLANNER__MEMBER__T.html#ae48b665d9a411d34a97fb28e53f0a7e2">sibling</a></td></tr>
+<tr class="separator:ae48b665d9a411d34a97fb28e53f0a7e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>One member of a plan: what the rules read of one plugin instance. </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a7e7c8c8d6b6fb1e035573012f8710ef5" name="a7e7c8c8d6b6fb1e035573012f8710ef5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e7c8c8d6b6fb1e035573012f8710ef5">&#9670;&#160;</a></span>chain_members</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PLANNER_MEMBER_T::chain_members</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the most members its worker program runs in one chain (chain_members of its &ndash;capabilities), 0 for no limit: a segment of its class never holds more (group-full) </p>
+
+</div>
+</div>
 <a id="a589250f8f1ada1d2f886cedea7cfec45" name="a589250f8f1ada1d2f886cedea7cfec45"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a589250f8f1ada1d2f886cedea7cfec45">&#9670;&#160;</a></span>cost</h2>
 
@@ -80,7 +101,7 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>a fraction of one core at the daemon's rate and quantum, PLANNER_COST_UNKNOWN for none </p>
+<p>the 95th percentile of its block, a fraction of one core at the running rate and quantum, PLANNER_COST_UNKNOWN for none: its peak figure </p>
 
 </div>
 </div>
@@ -129,6 +150,21 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="abefda390947ee274ca9260196f08de8e" name="abefda390947ee274ca9260196f08de8e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abefda390947ee274ca9260196f08de8e">&#9670;&#160;</a></span>median</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double PLANNER_MEMBER_T::median</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the median of its block, a fraction of one core at the running rate and quantum, PLANNER_COST_UNKNOWN for none: what it takes in the common block; its peak is cost less this </p>
+
+</div>
+</div>
 <a id="a18d54175c332196d42dc2511915c0902" name="a18d54175c332196d42dc2511915c0902"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a18d54175c332196d42dc2511915c0902">&#9670;&#160;</a></span>pin</h2>
 
@@ -141,6 +177,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>PLANNER_PIN_* </p>
+
+</div>
+</div>
+<a id="ae48b665d9a411d34a97fb28e53f0a7e2" name="ae48b665d9a411d34a97fb28e53f0a7e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae48b665d9a411d34a97fb28e53f0a7e2">&#9670;&#160;</a></span>sibling</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PLANNER_MEMBER_T::sibling</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>the edge before it: 1 when it takes no output of the member before it (a source, an instrument, a member beside the others), 0 when it takes that member's output, which is the default a zeroed member has, so a caller that reads no edge plans as a run in series. A sibling never joins the open segment (the grouping-planner design note, The planner: a chain is one thread whose members run in series, so only a serial edge may be clustered). </p>
 
 </div>
 </div>

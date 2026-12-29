@@ -51,8 +51,9 @@ $(function() {
 
 <p>The declarations of <a class="el" href="pins_8h.html" title="The declarations of pins.h.">pins.h</a>.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;sys/types.h&gt;</code><br />
-<code>#include &lt;plugin-db/plugin_db_constants.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;sys/stat.h&gt;</code><br />
+<code>#include &lt;sys/types.h&gt;</code><br />
+<code>#include &lt;plugin-db/constants.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="formats_8h_source.html">formats.h</a>&quot;</code><br />
 </div>
 <p><a href="pins_8h_source.html">Go to the source code of this file.</a></p>
@@ -84,14 +85,23 @@ Functions</h2></td></tr>
 <tr class="memdesc:a02e30a3514568b93438d370d070ee6d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether a uri has a pin  <br /></td></tr>
 <tr class="separator:a02e30a3514568b93438d370d070ee6d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a143e6b57148358f7a3015e3d0cd6673c" id="r_a143e6b57148358f7a3015e3d0cd6673c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a143e6b57148358f7a3015e3d0cd6673c">pins_digest</a> (const char *uri, char hex[OMX_PLUGIN_DB_PIN_SHA256_HEX_LEN+1])</td></tr>
-<tr class="memdesc:a143e6b57148358f7a3015e3d0cd6673c"><td class="mdescLeft">&#160;</td><td class="mdescRight">the SHA-256 of the first file the pin of a uri holds, as the pin holds it: the binary the running history is kept under  <br /></td></tr>
+<tr class="memdesc:a143e6b57148358f7a3015e3d0cd6673c"><td class="mdescLeft">&#160;</td><td class="mdescRight">the SHA-256 of the binary the running history of a uri is kept under, as its pin holds it: its first file that is code, passing over the text the format knows by its name (pin_text)  <br /></td></tr>
 <tr class="separator:a143e6b57148358f7a3015e3d0cd6673c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abe93768de01bd193933ed8775f1e8c37" id="r_abe93768de01bd193933ed8775f1e8c37"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#abe93768de01bd193933ed8775f1e8c37">pins_in_process</a> (const char *uri)</td></tr>
 <tr class="memdesc:abe93768de01bd193933ed8775f1e8c37"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether a uri's pin carries the verdict in-process, qualified to run in a shared worker  <br /></td></tr>
 <tr class="separator:abe93768de01bd193933ed8775f1e8c37"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab00f60f62205016ea7c6c74b204e9fbc" id="r_ab00f60f62205016ea7c6c74b204e9fbc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#ab00f60f62205016ea7c6c74b204e9fbc">pins_own_chain</a> (const char *uri)</td></tr>
+<tr class="memdesc:ab00f60f62205016ea7c6c74b204e9fbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether a uri's pin is isolated for real-time faults only, so the plugin may run in the worker of its own chain (docs/planner.md, 2.2 rule 2b)  <br /></td></tr>
+<tr class="separator:ab00f60f62205016ea7c6c74b204e9fbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac16522e6e31f162ed28c8266aefa5b1d" id="r_ac16522e6e31f162ed28c8266aefa5b1d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#ac16522e6e31f162ed28c8266aefa5b1d">pins_accepted</a> (const char *uri)</td></tr>
 <tr class="memdesc:ac16522e6e31f162ed28c8266aefa5b1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the operator chose to load the plugin (pin_accept, first-use only).  <br /></td></tr>
 <tr class="separator:ac16522e6e31f162ed28c8266aefa5b1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e38cf4137982f7db6fbe49a4731cb2d" id="r_a4e38cf4137982f7db6fbe49a4731cb2d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a4e38cf4137982f7db6fbe49a4731cb2d">pins_refuses</a> (const char *uri)</td></tr>
+<tr class="memdesc:a4e38cf4137982f7db6fbe49a4731cb2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the verdict of the uri's pin refuses its add.  <br /></td></tr>
+<tr class="separator:a4e38cf4137982f7db6fbe49a4731cb2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aea2bda970667b2322a3db14c564ace7d" id="r_aea2bda970667b2322a3db14c564ace7d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#aea2bda970667b2322a3db14c564ace7d">pins_warn</a> (const char *uri)</td></tr>
+<tr class="memdesc:aea2bda970667b2322a3db14c564ace7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused.  <br /></td></tr>
+<tr class="separator:aea2bda970667b2322a3db14c564ace7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a554a6bde79e7cc682407ad7df2bd092c" id="r_a554a6bde79e7cc682407ad7df2bd092c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a554a6bde79e7cc682407ad7df2bd092c">pins_file_at</a> (const char *uri, int n, const char **path, const char **digest)</td></tr>
 <tr class="memdesc:a554a6bde79e7cc682407ad7df2bd092c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The n-th file the pin of the uri holds, relative to its bundle, and its SHA-256.  <br /></td></tr>
 <tr class="separator:a554a6bde79e7cc682407ad7df2bd092c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -122,15 +132,26 @@ Functions</h2></td></tr>
 <tr class="memitem:ac47bff6d71fec023e5b83d4267d392c0" id="r_ac47bff6d71fec023e5b83d4267d392c0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#ac47bff6d71fec023e5b83d4267d392c0">pins_loaded</a> (const char *uri, pid_t worker, const char *binary)</td></tr>
 <tr class="memdesc:ac47bff6d71fec023e5b83d4267d392c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">checks, after a worker answered an add the last pins_check admitted, that it loaded what the pin checked  <br /></td></tr>
 <tr class="separator:ac47bff6d71fec023e5b83d4267d392c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1a0039dcffcc0bdeeb88c529025837e0" id="r_a1a0039dcffcc0bdeeb88c529025837e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a1a0039dcffcc0bdeeb88c529025837e0">pins_hold</a> (void)</td></tr>
+<tr class="memdesc:a1a0039dcffcc0bdeeb88c529025837e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">from here to pins_release every file is hashed once (pins_fd_digest), one that changed a moment ago too: the span in which one add is answered  <br /></td></tr>
+<tr class="separator:a1a0039dcffcc0bdeeb88c529025837e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a83d12d1cc2158509d987c639620e9d53" id="r_a83d12d1cc2158509d987c639620e9d53"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a83d12d1cc2158509d987c639620e9d53">pins_release</a> (void)</td></tr>
+<tr class="memdesc:a83d12d1cc2158509d987c639620e9d53"><td class="mdescLeft">&#160;</td><td class="mdescRight">ends a pins_hold; the digests of files that changed a moment before they were hashed are not kept  <br /></td></tr>
+<tr class="separator:a83d12d1cc2158509d987c639620e9d53"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaee1dc8f71a8c6ce2279665f5464adb2" id="r_aaee1dc8f71a8c6ce2279665f5464adb2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#aaee1dc8f71a8c6ce2279665f5464adb2">pins_fd_digest</a> (int fd, const struct stat *st, char hex[OMX_PLUGIN_DB_PIN_SHA256_HEX_LEN+1])</td></tr>
+<tr class="memdesc:aaee1dc8f71a8c6ce2279665f5464adb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">the digest of a file (plugin-db's phd_pin_fd_digest), taken once while the file does not change  <br /></td></tr>
+<tr class="separator:aaee1dc8f71a8c6ce2279665f5464adb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af3f5a26aaeccd2518c43f5a8df3677c5" id="r_af3f5a26aaeccd2518c43f5a8df3677c5"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#af3f5a26aaeccd2518c43f5a8df3677c5">pins_why</a> (const char *uri, int code)</td></tr>
+<tr class="memdesc:af3f5a26aaeccd2518c43f5a8df3677c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">why a pin was refused, for the answer that carries the code  <br /></td></tr>
+<tr class="separator:af3f5a26aaeccd2518c43f5a8df3677c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a68fe02913d1c83ad4502740e826ec196" id="r_a68fe02913d1c83ad4502740e826ec196"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a68fe02913d1c83ad4502740e826ec196">pin_refuse</a> (const char *uri, const char *path, const char *why)</td></tr>
-<tr class="memdesc:a68fe02913d1c83ad4502740e826ec196"><td class="mdescLeft">&#160;</td><td class="mdescRight">a refusal of a pin, with the reason on stderr  <br /></td></tr>
+<tr class="memdesc:a68fe02913d1c83ad4502740e826ec196"><td class="mdescLeft">&#160;</td><td class="mdescRight">a refusal of a pin, with the reason on stderr and for pins_why  <br /></td></tr>
 <tr class="separator:a68fe02913d1c83ad4502740e826ec196"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0066c6e3699e326a19702cb1801af625" id="r_a0066c6e3699e326a19702cb1801af625"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a0066c6e3699e326a19702cb1801af625">pins_accepting</a> (int on)</td></tr>
 <tr class="memdesc:a0066c6e3699e326a19702cb1801af625"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether the user's choice (pin_accept of a plugin whose pin carries verdict=refused) counts  <br /></td></tr>
 <tr class="separator:a0066c6e3699e326a19702cb1801af625"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3aa970aaec98504fed274afe571bfeef" id="r_a3aa970aaec98504fed274afe571bfeef"><td class="memItemLeft" align="right" valign="top"><a id="a3aa970aaec98504fed274afe571bfeef" name="a3aa970aaec98504fed274afe571bfeef"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void)</td></tr>
-<tr class="memdesc:a3aa970aaec98504fed274afe571bfeef"><td class="mdescLeft">&#160;</td><td class="mdescRight">frees every pin and what pins_init read <br /></td></tr>
+<tr class="memitem:a3aa970aaec98504fed274afe571bfeef" id="r_a3aa970aaec98504fed274afe571bfeef"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a3aa970aaec98504fed274afe571bfeef">pins_finish</a> (void)</td></tr>
+<tr class="memdesc:a3aa970aaec98504fed274afe571bfeef"><td class="mdescLeft">&#160;</td><td class="mdescRight">frees every pin and what pins_init read  <br /></td></tr>
 <tr class="separator:a3aa970aaec98504fed274afe571bfeef"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -168,7 +189,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
       </table>
 </div><div class="memdoc">
 
-<p>a refusal of a pin, with the reason on stderr </p>
+<p>a refusal of a pin, with the reason on stderr and for pins_why </p>
+<p>PRE: uri, path and why are not NULL. POST: the code, and pins_why gives "path why" for it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">uri</td><td>the plugin. </td></tr>
@@ -223,7 +245,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>SUCCESS, or what pins_learn answers when the files cannot be collected; OMX_REPLY_HOST_PIN_ABSENT_RESP when there is no pin to replace; OMX_REPLY_PLUGIN_HOSTD_PIN_REFUSED_RESP for a refused pin while pins_accepting is off; ERR_MEMORY_ALLOCATION when the choice cannot be kept. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>SUCCESS, or what pins_learn answers when the files cannot be collected; OMX_REPLY_HOST_PIN_ABSENT_RESP when there is no pin to replace; OMX_REPLY_PLUGIN_HOSTD_PIN_REFUSED_RESP for a refused pin while pins_accepting is off; ERR_MEMORY_ALLOCATION when the choice cannot be kept. PRE: format and uri are not NULL. POST: SUCCESS and the uri has a pin of the files as they are now, else no pin was changed. </dd></dl>
 
 </div>
 </div>
@@ -300,8 +322,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </div><div class="memdoc">
 
 <p>whether the qualification store or a pins_dir file is not the one the pins were last read from </p>
-<p>The store by pqdb_changed (a layer that is another file than the one opened, or a store that could not be opened and now can), the files by inode, size or mtime.</p>
-<dl class="section return"><dt>Returns</dt><dd>1 when one changed, 0 otherwise. </dd></dl>
+<p>The store by the one the daemon keeps open (qualcost_store: a layer that is another file than the one opened, or a store that could not be opened and now can), also when a plan or an estimate saw the change first and opened it again (qualcost_generation); the files by inode, size or mtime. An unchanged store opens nothing. A store that could not be opened is tried again by each call, so it is called when a plugin loads, never per tick.</p>
+<dl class="section return"><dt>Returns</dt><dd>1 when one changed, 0 otherwise. PRE: none. POST: 1 when the store or a pins_dir file changed, else 0; no pin is read, at most the store is opened. </dd></dl>
 
 </div>
 </div>
@@ -344,7 +366,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </div><div class="memdoc">
 
 <p>the pin and the binary of an add, before any worker sees it </p>
-<p>The uri's pin must hold every file the format says the host loads for it (format-&gt;pin_collect, searched in search); then every file the pin names is hashed over one open descriptor.</p>
+<p>The uri's pin must hold every file the format says the host loads for it (format-&gt;pin_collect, searched in search); then every file the pin names is hashed over one open descriptor. A pin the daemon learned, with no verdict, is learned again when only files the format calls text changed (format-&gt;pin_text) and pins_accepting is on: every other file has a digest the pin held (plugin-hostd#174, docs/guide.md, Pins).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">format</td><td>the plugin's format. </td></tr>
@@ -354,7 +376,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>SUCCESS; OMX_REPLY_HOST_PIN_ABSENT_RESP; OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP; OMX_REPLY_PLUGIN_HOSTD_PIN_REFUSED_RESP for the pinned files under a verdict of refused. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>SUCCESS; OMX_REPLY_HOST_PIN_ABSENT_RESP; OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP; OMX_REPLY_PLUGIN_HOSTD_PIN_REFUSED_RESP for the pinned files under a verdict that refuses them (pins_refuses). PRE: format, uri and layout are not NULL. POST: SUCCESS and every file the uri's pin holds was hashed and is the pinned one, with *layout set; else a refusal, and *layout is as it was. </dd></dl>
 
 </div>
 </div>
@@ -411,7 +433,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
       </table>
 </div><div class="memdoc">
 
-<p>the SHA-256 of the first file the pin of a uri holds, as the pin holds it: the binary the running history is kept under </p>
+<p>the SHA-256 of the binary the running history of a uri is kept under, as its pin holds it: its first file that is code, passing over the text the format knows by its name (pin_text) </p>
+<p>PRE: uri and hex are not NULL. POST: 0 and hex is a digest the pin of the uri holds, or -1 and hex is untouched.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">uri</td><td>the plugin. </td></tr>
@@ -419,7 +442,53 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0; -1 when the uri has no pin. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0; -1 when the uri has no pin, or its pin holds text alone. </dd></dl>
+
+</div>
+</div>
+<a id="aaee1dc8f71a8c6ce2279665f5464adb2" name="aaee1dc8f71a8c6ce2279665f5464adb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaee1dc8f71a8c6ce2279665f5464adb2">&#9670;&#160;</a></span>pins_fd_digest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pins_fd_digest </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>fd</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct stat *&#160;</td>
+          <td class="paramname"><em>st</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char&#160;</td>
+          <td class="paramname"><em>hex</em>[OMX_PLUGIN_DB_PIN_SHA256_HEX_LEN+1]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>the digest of a file (plugin-db's phd_pin_fd_digest), taken once while the file does not change </p>
+<p>One kept is given back only while the descriptor's file is the one it was taken of, unchanged: its device, inode, size and change time, the rule pins_loaded holds a worker's file to. With no hold, a file that changed less than three seconds ago is hashed every time: it can change again and show the same change time.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fd</td><td>the file, open for reading. </td></tr>
+    <tr><td class="paramname">st</td><td>its fstat. </td></tr>
+    <tr><td class="paramname">hex</td><td>takes the digest. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when the file cannot be read. PRE: fd is open for reading, st is its fstat, taken before this call; hex is not NULL. POST: 0 and hex the digest; -1 when the file cannot be read. </dd></dl>
 
 </div>
 </div>
@@ -473,6 +542,48 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 past the last file or for no pin </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: call on the daemon's main thread. </dd></dl>
+
+</div>
+</div>
+<a id="a3aa970aaec98504fed274afe571bfeef" name="a3aa970aaec98504fed274afe571bfeef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3aa970aaec98504fed274afe571bfeef">&#9670;&#160;</a></span>pins_finish()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pins_finish </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>frees every pin and what pins_init read </p>
+<p>PRE: none. POST: no pin is kept. The qualification store stays open: it is not the pins' alone (qualcost_finish). </p>
+
+</div>
+</div>
+<a id="a1a0039dcffcc0bdeeb88c529025837e0" name="a1a0039dcffcc0bdeeb88c529025837e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a0039dcffcc0bdeeb88c529025837e0">&#9670;&#160;</a></span>pins_hold()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pins_hold </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>from here to pins_release every file is hashed once (pins_fd_digest), one that changed a moment ago too: the span in which one add is answered </p>
+<p>PRE: no hold is on. POST: a digest taken from here on is kept, beside the device, inode, size and change time of its file. </p>
 
 </div>
 </div>
@@ -530,7 +641,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </div><div class="memdoc">
 
 <p>reads the pins at start </p>
-<p>First the *.pins files of dir in byte order of their names, of two pins of one uri a refusal winning, else the later; then the pin store. The qualification store is opened too, and read per plugin (pins_resolve). A bad line of the store is kept verbatim by every save, announced on stderr, and its uri is not learned again; a store that cannot be read blocks learning and saving; a bad line or an unreadable file of dir is announced and skipped, and a missing dir holds no pins.</p>
+<p>First the *.pins files of dir in byte order of their names, of two pins of one uri a refusal winning, else the later; then the pin store. The qualification store is opened too, and read per plugin (pins_resolve). A bad line of the pin store is kept verbatim by every save, announced on stderr, and its uri is not learned again; a pin store that cannot be read blocks learning and saving; a bad line or an unreadable file of dir is announced and skipped, and a missing dir holds no pins.</p>
+<p>PRE: store and dir are not NULL. POST: the pins are those of the two places; the qualification store is open, or could not be opened, and no pin is read from it yet.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">store</td><td>the pin store; "" is the XDG default. </td></tr>
@@ -618,7 +730,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>SUCCESS; OMX_REPLY_HOST_PIN_ABSENT_RESP when a file lies outside declared, or declared is NULL (nothing is recorded, the uri stays unpinned); OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP when they cannot be collected (nothing is recorded). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>SUCCESS; OMX_REPLY_HOST_PIN_ABSENT_RESP when a file lies outside declared, or declared is NULL (nothing is recorded, the uri stays unpinned); OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP when they cannot be collected (nothing is recorded). PRE: format and uri are not NULL. POST: SUCCESS and the uri has a pin of the files as they are now, else no pin was changed. </dd></dl>
 
 </div>
 </div>
@@ -665,6 +777,35 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>SUCCESS, or OMX_REPLY_PLUGIN_HOSTD_PIN_BINARY_MISMATCH_RESP: the worker loaded something the pin did not check. </dd></dl>
+
+</div>
+</div>
+<a id="ab00f60f62205016ea7c6c74b204e9fbc" name="ab00f60f62205016ea7c6c74b204e9fbc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab00f60f62205016ea7c6c74b204e9fbc">&#9670;&#160;</a></span>pins_own_chain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pins_own_chain </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>whether a uri's pin is isolated for real-time faults only, so the plugin may run in the worker of its own chain (docs/planner.md, 2.2 rule 2b) </p>
+<p>Only a pin of the qualification store says it (qualcost_pin). A pin somebody wrote, by pin_set or in a file, says isolated and means alone.</p>
+<p>PRE: uri is not NULL. POST: 1 only when the pin that holds for uri is the store's and its verdict is isolated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when it is, 0 otherwise or with no pin. </dd></dl>
 
 </div>
 </div>
@@ -724,6 +865,56 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 
 </div>
 </div>
+<a id="a4e38cf4137982f7db6fbe49a4731cb2d" name="a4e38cf4137982f7db6fbe49a4731cb2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e38cf4137982f7db6fbe49a4731cb2d">&#9670;&#160;</a></span>pins_refuses()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pins_refuses </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the verdict of the uri's pin refuses its add. </p>
+<p>A pin of verdict=refused that a person wrote does until the plugin is accepted (pins_accepted), and so does one of the qualification store whose cause is a crash. Any other of the store does under strict; under first-use it is a warning: the plugin runs alone.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin's uri, not NULL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>nonzero when it does, else 0 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: call on the daemon's main thread. </dd></dl>
+
+</div>
+</div>
+<a id="a83d12d1cc2158509d987c639620e9d53" name="a83d12d1cc2158509d987c639620e9d53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83d12d1cc2158509d987c639620e9d53">&#9670;&#160;</a></span>pins_release()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pins_release </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ends a pins_hold; the digests of files that changed a moment before they were hashed are not kept </p>
+<p>PRE: a hold is on. POST: none is, and every digest kept is of a file that had stood unchanged. </p>
+
+</div>
+</div>
 <a id="a942663f44e244f5216ee8c87f40255b3" name="a942663f44e244f5216ee8c87f40255b3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a942663f44e244f5216ee8c87f40255b3">&#9670;&#160;</a></span>pins_reload()</h2>
 
@@ -741,7 +932,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </div><div class="memdoc">
 
 <p>pin_reload: the pins read again from the places pins_init read, put in at once </p>
-<p>A controller's pin_set pins are kept. </p>
+<p>A controller's pin_set pins are kept. The qualification store is opened again only when its file changed (qualcost_store).</p>
+<p>PRE: none (before pins_init the tables it replaces are empty). POST: the pins, the package pins and the held list are those read now; a controller's pin_set pins are kept; the store's pins are to be looked up in the store as it is now, and pins_changed says 0 until something changes again. </p>
 
 </div>
 </div>
@@ -779,6 +971,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 
 <p>the store's pin of a uri, from the files the format loads for it as they are now </p>
 <p>The files are collected (format-&gt;pin_collect) and hashed, and the qualification store's records of the plugin whose file list is exactly them give the pin (qualcost_pin); it replaces the store's earlier pin of the uri, and no record leaves it none. pins_check does this first; a caller that asks pins_verdict before any pins_check does it itself.</p>
+<p>PRE: format and uri are not NULL. POST: 1 with the store's pin of uri kept (replacing any earlier one) when the store has a record whose file list is exactly the files format-&gt;pin_collect gives; 0 with no store pin of uri kept otherwise.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">format</td><td>the plugin's format. </td></tr>
@@ -836,6 +1029,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
 </div><div class="memdoc">
 
 <p>pin_set: the host's pin of a uri, replacing an earlier one </p>
+<p>PRE: uri and files are not NULL. POST: SUCCESS and the uri has this pin, else no pin was changed.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">uri</td><td>the plugin. </td></tr>
@@ -951,6 +1145,73 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pins_finish</b> (void
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the verdict, "" for a pin without one, NULL when there is no pin; valid until the next pin verb. </dd></dl>
+
+</div>
+</div>
+<a id="aea2bda970667b2322a3db14c564ace7d" name="aea2bda970667b2322a3db14c564ace7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea2bda970667b2322a3db14c564ace7d">&#9670;&#160;</a></span>pins_warn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pins_warn </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin's uri, not NULL, which pins_check admitted </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing is changed; a plugin whose pin carries no refusal, or that the user accepted, writes no line </dd></dl>
+
+</div>
+</div>
+<a id="af3f5a26aaeccd2518c43f5a8df3677c5" name="af3f5a26aaeccd2518c43f5a8df3677c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3f5a26aaeccd2518c43f5a8df3677c5">&#9670;&#160;</a></span>pins_why()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * pins_why </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>code</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>why a pin was refused, for the answer that carries the code </p>
+<p>The words of the last refusal, when it was of this plugin and with this code; the line stderr has.</p>
+<p>PRE: uri is not NULL. POST: one line, or "" when the last refusal was another.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin. </td></tr>
+    <tr><td class="paramname">code</td><td>the refusal's code. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the reason, valid until the next refusal; never NULL. </dd></dl>
 
 </div>
 </div>

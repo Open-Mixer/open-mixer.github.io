@@ -111,6 +111,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ad916b0ff3ead492f26a8ede6cdebcbe1" id="r_ad916b0ff3ead492f26a8ede6cdebcbe1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#ad916b0ff3ead492f26a8ede6cdebcbe1">lv2_binary</a> (const char *uri, const char *search, char *path, size_t size)</td></tr>
 <tr class="memdesc:ad916b0ff3ead492f26a8ede6cdebcbe1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The LV2 format's binary: the one file the plugin's bundle names as its code.  <br /></td></tr>
 <tr class="separator:ad916b0ff3ead492f26a8ede6cdebcbe1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afc5b2c4a832e13d3c9f607638546ad8d" id="r_afc5b2c4a832e13d3c9f607638546ad8d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#afc5b2c4a832e13d3c9f607638546ad8d">lv2_pin_text</a> (const char *name)</td></tr>
+<tr class="memdesc:afc5b2c4a832e13d3c9f607638546ad8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The LV2 format's text: the Turtle files of a plugin's bundle (format_t's pin_text).  <br /></td></tr>
+<tr class="separator:afc5b2c4a832e13d3c9f607638546ad8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae41fc4aadf5fbc78542626cb0cf3edd8" id="r_ae41fc4aadf5fbc78542626cb0cf3edd8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#ae41fc4aadf5fbc78542626cb0cf3edd8">lv2_pin_collect</a> (const char *uri, const char *search, char *root, size_t size, <a class="el" href="names_8h.html#a6525de241188f9a23d6de53ff650ecd4">names_t</a> *files)</td></tr>
 <tr class="memdesc:ae41fc4aadf5fbc78542626cb0cf3edd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The LV2 format's pin root and files: the bundle's directory, its manifest and the files the manifest names.  <br /></td></tr>
 <tr class="separator:ae41fc4aadf5fbc78542626cb0cf3edd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -151,7 +154,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:af78c953f2dfc4737b979faa90f3d593b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the worker of one uri, or takes the override back with PHD_WORD_NONE (lv2_worker_set).  <br /></td></tr>
 <tr class="separator:af78c953f2dfc4737b979faa90f3d593b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af4056550555bc1aec52cada8f4f6f35f" id="r_af4056550555bc1aec52cada8f4f6f35f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#af4056550555bc1aec52cada8f4f6f35f">lv2_refusal_reason</a> (const char *reply, char *buf, size_t size)</td></tr>
-<tr class="memdesc:af4056550555bc1aec52cada8f4f6f35f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the hosting.* code an adapter's refusal carries after the error code on its reply line.  <br /></td></tr>
+<tr class="memdesc:af4056550555bc1aec52cada8f4f6f35f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the reason an adapter's refusal carries after the error code on its reply line: the hosting.* code and what the refusal names after it (the required features it does not offer), the whole rest of the line.  <br /></td></tr>
 <tr class="separator:af4056550555bc1aec52cada8f4f6f35f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -224,8 +227,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0, or -1 when the uri is not an absolute clap: path or the path does not decode </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>uri and path are not NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when the uri is not an absolute clap: path or the path does not decode PRE: uri and path are not NULL, size &gt; 0; search is not read. POST: 0 exactly when phd_clap_address_parse reads uri into path and path is absolute; nothing else is written. </dd></dl>
 
 </div>
 </div>
@@ -285,8 +287,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>SUCCESS, a pin refusal with the reason on stderr, or a memory refusal </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>uri starts with clap: (it is not checked); root and files are not NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>SUCCESS, a pin refusal with the reason on stderr, or a memory refusal PRE: uri, root and files are not NULL, size &gt; 0 (that uri is a clap: address is not a PRE: one that is not is refused). POST: SUCCESS with root = the decoded directory of the .clap and one percent-encoded word added to files (the file, or &lt;bundle&gt;/&lt;object&gt; of a directory bundle); else a pin refusal (stderr) or ERR_MEMORY_ALLOCATION, files then holding no new name. </dd></dl>
 
 </div>
 </div>
@@ -331,8 +332,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0; -1 when the uri is no clap: uri of an absolute path with an id, its path is not percent-encoded, or the result does not fit </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>uri and out are not NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0; -1 when the uri is no clap: uri of an absolute path with an id, its path is not percent-encoded, or the result does not fit PRE: uri and out are not NULL, size &gt; 0. POST: 0 with out = phd_clap_address_plain(uri) when clap_binary(uri) is 0 and it fits; -1 otherwise. </dd></dl>
 
 </div>
 </div>
@@ -420,7 +420,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The format a uri belongs to, and the uri as the worker is given it. </p>
-<p>The format is the first row whose prefix the uri starts with, else the fallback row.</p>
+<p>The format is the first row whose prefix the uri starts with, else the fallback row. <code>lv2://host/a</code> is a whole uri, with no prefix (<a class="el" href="uri__prefix_8h.html" title="What a uri is without the format word written in front of it: the one rule of lv2:.">uri_prefix.h</a>).</p>
+<p>PRE: uri is not NULL. POST: the index is of the table, or -1; *worker_uri points into uri.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">uri</td><td>the uri </td></tr>
@@ -429,7 +430,6 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the format's index, or -1 when no prefix claims it and no row is the fallback </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>uri is not NULL. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the table has no lock. </dd></dl>
 
 </div>
@@ -796,6 +796,33 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="afc5b2c4a832e13d3c9f607638546ad8d" name="afc5b2c4a832e13d3c9f607638546ad8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc5b2c4a832e13d3c9f607638546ad8d">&#9670;&#160;</a></span>lv2_pin_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int lv2_pin_text </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The LV2 format's text: the Turtle files of a plugin's bundle (format_t's pin_text). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>a file as lv2_pin_collect names it </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 for a name that ends in .ttl, else 0; what the file holds is not looked at PRE: name is not NULL. POST: 0 or 1. </dd></dl>
+
+</div>
+</div>
 <a id="aa95a945fa259ee1547c45a37ae4ff735" name="aa95a945fa259ee1547c45a37ae4ff735"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa95a945fa259ee1547c45a37ae4ff735">&#9670;&#160;</a></span>lv2_property_get()</h2>
 
@@ -984,16 +1011,15 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Reads the hosting.* code an adapter's refusal carries after the error code on its reply line. </p>
+<p>Reads the reason an adapter's refusal carries after the error code on its reply line: the hosting.* code and what the refusal names after it (the required features it does not offer), the whole rest of the line. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">reply</td><td>the adapter's reply line, "resp \&lt;code\&gt; \&lt;hosting code\&gt;" </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>the third word of the line; PHD_WORD_NONE when there is none or it does not fit </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the room in buf </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">reply</td><td>the adapter's reply line, "resp \&lt;code\&gt; \&lt;hosting code\&gt; [\&lt;what it names\&gt; ...]" </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>the line after the error code, its line end and trailing blanks left out; when it does not fit, its whole words that do; PHD_WORD_NONE when there is none or not even its first word fits </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the room in buf PRE: reply and buf are not NULL, size &gt; 0. POST: buf is NUL-terminated within size: the rest of reply after its first two words, its line end and trailing blanks left out, cut back to whole words that fit; PHD_WORD_NONE (cut to size) when nothing is left or fits. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section pre"><dt>Precondition</dt><dd>reply and buf are not NULL. </dd></dl>
 
 </div>
 </div>
@@ -1167,6 +1193,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0; -1 for a word that is no worker, or when there is no memory to record it </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>Neither argument is NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>On 0 the override of uri is worker, none for PHD_WORD_NONE; on -1 the table is as it was. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the table of overrides has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>

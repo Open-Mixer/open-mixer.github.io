@@ -179,6 +179,8 @@ mod-host protocol socket</p>
 [<strong>--placement</strong>=<em>spread</em>|<em>none</em>]
 [<strong>--pin-files</strong>=<em>uri</em>]<br />
 <strong>plugin-hostd</strong>
+<strong>--check</strong>=<em>file</em><br />
+<strong>plugin-hostd</strong>
 [<strong>-V</strong>|<strong>-h</strong>]</p>
 <h1>DESCRIPTION</h1>
 <p><strong>plugin-hostd</strong> speaks mod-host's socket protocol to a
@@ -195,12 +197,26 @@ made in the graph.</p>
 <p>It prints <strong>plugin-hostd ready!</strong> once both ports
 accept. No worker exists until the first <strong>add</strong>.
 <strong>quit</strong> or SIGTERM stops every worker and the daemon.</p>
+<p>Before it opens a port, the daemon asks the machine's package manager
+(<strong>dpkg-query</strong>(1) or <strong>rpm</strong>(8)) for the
+installed version of every package it requires at a version: omx-clap's
+contract, whose version is the CLAP worker's too, the protocol library,
+the library of omx-panel's store and the others its own package states.
+One that is older than this daemon needs, or not installed, is a daemon
+that does not start: it exits with 78 and one line on standard error
+names each such package, the version found and the version needed. Where
+no package manager knows these packages (a build from source on another
+system) their versions cannot be compared; the daemon says so on
+standard error and starts. Nothing turns the comparison off: upgrade the
+named package.</p>
 <h1>OPTIONS</h1>
 <dl>
 <dt><strong>-p</strong>,
 <strong>--socket-port</strong>=<em>port</em></dt>
 <dd>
-<p>Command port (default 5555).</p>
+<p>Command port (default 5555). With neither this option nor
+<strong>-f</strong> given, a daemon that finds the default pair taken
+uses the next free pair, and says so on standard error.</p>
 </dd>
 <dt><strong>-f</strong>,
 <strong>--feedback-port</strong>=<em>port</em></dt>
@@ -213,9 +229,12 @@ accept. No worker exists until the first <strong>add</strong>.
 <dd>
 <p>The IPv4 address both ports listen on; over the setting
 <strong>bind_address</strong>. The default, 127.0.0.1, is this machine
-alone. 0.0.0.0 is every address of the machine. A controller is not
-authenticated and can load a plugin from any path, so widen it only on a
-network whose hosts you trust.</p>
+alone. 0.0.0.0 is every address of the machine. On 127.0.0.1 only the
+daemon's own user, root and the users of the setting
+<strong>client_users</strong> are served, and a connection of anyone
+else is closed. On another address nobody is refused and a controller
+can load a plugin from any path, so widen it only on a network whose
+hosts you trust.</p>
 </dd>
 <dt><strong>-c</strong>, <strong>--config</strong>=<em>file</em></dt>
 <dd>
@@ -236,6 +255,15 @@ line. Exit 1 when the files cannot be collected (the reason on stderr),
 2 for a uri of no format. A qualifier writes its pins from this
 list.</p>
 </dd>
+<dt><strong>--check</strong>=<em>file</em></dt>
+<dd>
+<p>Read the settings file as the daemon reads it at start, check it, and
+exit: 0 and <em>file</em><strong>: ok</strong> on stdout for a file the
+daemon starts with, 1 for one it refuses, the line and the setting on
+stderr. A setting the daemon does not know is refused, a retired one
+too: there is no release that reads a retired setting and warns. A
+release runs it over every settings file its package set ships.</p>
+</dd>
 <dt><strong>-n</strong>, <strong>--nofork</strong></dt>
 <dd>
 <p>Accepted; the daemon never forks.</p>
@@ -254,20 +282,21 @@ list.</p>
 <strong>$PLUGIN_HOSTD_CONF</strong> or in
 <em>~/.config/plugin-hostd.conf</em>, one "<em>key</em> value<em>"</em>
 per line: mod_host, clap_host, lv2_worker, lv2_path, lv2_extra,
-clap_path, state_root, pin_mode, grouping, bind_address, placement,
+clap_path, state_root, pin_mode, bind_address, client_users, placement,
 audio_cores, pin_store, pins_dir, descriptor_dir, probe, history_file,
 host_class, ask_unknown, ready_timeout_ms, rpc_timeout_ms,
 add_timeout_ms, backoff_base_ms, backoff_max_ms, storm_deaths,
 storm_window_ms, suspect_window_ms, checkpoint_ms,
 chain_form_timeout_ms, idle_ms, pool_max, history_window_s,
-history_save_s, history_regroup_s, ram_budget_mb, group_max,
-group_cost_max, group_rate, group_quantum, require_pins.</p>
+history_save_s, history_regroup_s, ram_budget_mb, group_rate,
+group_quantum, require_pins.</p>
 <p>The protocol itself, its JSON and the schema of it are
 plugin-hostd-protocol's, in <em>/usr/share/plugin-hostd-protocol</em>.
-The development package installs the schemas of the documents the
-daemon's probe writes and its workers read, in
-<em>/usr/share/plugin-hostd</em>: <em>probe-output.schema.json</em> and
-<em>preset.schema.json</em> (the org.openmixer.preset file).</p>
+The development package installs the schema of the document the daemon's
+probe writes, in <em>/usr/share/plugin-hostd</em>:
+<em>probe-output.schema.json</em>. The schema of the
+org.openmixer.preset file is omx-clap's domain omx-clap/preset, in
+<em>/usr/share/omx-contract/contract.d/omx-clap/preset/preset.json</em>.</p>
 <h1>DIRECTORIES</h1>
 <p>What the scan of an <strong>add</strong> gathers is state, kept
 across a reboot, in a directory of its own:</p>
@@ -389,6 +418,56 @@ failure.</p></li>
 <li><p>a line whose words are not that command's grammar is passed on
 and not kept.</p></li>
 </ul>
+<h1>SERVICES</h1>
+<p>The packages install the daemon as a systemd service of its sound
+server, enabled.</p>
+<dl>
+<dt><strong>systemctl --user status plugin-hostd</strong></dt>
+<dd>
+<p>the daemon of a session's PipeWire. It runs as the session's user,
+never for root or a system user, and starts and stops with
+pipewire.service. Its workers use PipeWire's JACK library.</p>
+</dd>
+<dt><strong>systemctl status plugin-hostd</strong></dt>
+<dd>
+<p>the daemon of a JACK server that is a service of the machine,
+jack2.service, jackd.service or jack.service. It runs as root and starts
+and stops with that service. Where the JACK service has a
+<strong>User=</strong>, give this one the same, or it does not find the
+server. As root it serves root alone. A client in a user's session needs
+that user in the setting <strong>client_users</strong>, names or numbers
+with commas between them, and each of them can then have the daemon load
+plugin code as root.</p>
+</dd>
+</dl>
+<p>An install starts nothing: the daemon starts at the sound server's
+next start, on Debian from the next login. An upgrade does not restart a
+running daemon. The service comes back one second after the daemon ends,
+by <strong>quit</strong> too; only <strong>systemctl stop</strong> stops
+it. It does not try again after status 75 or 78. The journal names the
+command port when it is not the default.</p>
+<p>A setting is a drop-in, <strong>systemctl --user edit
+plugin-hostd</strong> or, for the machine's, <strong>systemctl edit
+plugin-hostd</strong>:</p>
+<pre><code>[Service]
+User=jack
+Environment=LV2_PATH=/opt/plugins/lv2</code></pre>
+<p>A service of the same name in /etc/systemd/system replaces the
+packaged one.</p>
+<h1>EXIT STATUS</h1>
+<dl>
+<dt><strong>75</strong></dt>
+<dd>
+<p>the sound server already has a plugin-hostd: the line on stderr names
+its process and its command port. A sound server has one daemon, and
+every program on it uses that one.</p>
+</dd>
+<dt><strong>78</strong></dt>
+<dd>
+<p>an installed package is older than this daemon needs: the line on
+stderr names it.</p>
+</dd>
+</dl>
 <h1>SEE ALSO</h1>
 <p><strong>mod-host</strong>(1), <strong>omx-clap-host</strong>(1)</p>
 <p>The protocol, the placement of an instance, the verbs the daemon adds

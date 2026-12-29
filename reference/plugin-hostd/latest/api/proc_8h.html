@@ -55,7 +55,8 @@ $(function() {
 
 <p>Worker processes: spawn, connect, one command at a time over a socket, stop, and what the kernel says of them.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;sys/types.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;sys/stat.h&gt;</code><br />
+<code>#include &lt;sys/types.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="conf_8h_source.html">conf.h</a>&quot;</code><br />
 </div>
 <p><a href="proc_8h_source.html">Go to the source code of this file.</a></p>
@@ -64,6 +65,9 @@ $(function() {
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__ENV__T.html">WORKER_ENV_T</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cpus, nice value and thread-pool option a format's workers are started with.  <a href="structWORKER__ENV__T.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__PORTS__T.html">WORKER_PORTS_T</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The two loopback ports of a worker that starts, and the sockets that hold them for it until it listens.  <a href="structWORKER__PORTS__T.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
@@ -93,6 +97,9 @@ Typedefs</h2></td></tr>
 typedef struct <a class="el" href="structWORKER__ENV__T.html">WORKER_ENV_T</a>&#160;</td><td class="memItemRight" valign="bottom"><b>worker_env_t</b></td></tr>
 <tr class="memdesc:a7fa11652b77312a98e5512bfae05ef15"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cpus, nice value and thread-pool option a format's workers are started with. <br /></td></tr>
 <tr class="separator:a7fa11652b77312a98e5512bfae05ef15"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7958ac0c1dc594fddccf964349199d92" id="r_a7958ac0c1dc594fddccf964349199d92"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structWORKER__PORTS__T.html">WORKER_PORTS_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a></td></tr>
+<tr class="memdesc:a7958ac0c1dc594fddccf964349199d92"><td class="mdescLeft">&#160;</td><td class="mdescRight">The two loopback ports of a worker that starts, and the sockets that hold them for it until it listens.  <br /></td></tr>
+<tr class="separator:a7958ac0c1dc594fddccf964349199d92"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8b7f1ff0df93c109c69d26cb4adb5236" id="r_a8b7f1ff0df93c109c69d26cb4adb5236"><td class="memItemLeft" align="right" valign="top">typedef void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a8b7f1ff0df93c109c69d26cb4adb5236">proc_lv2_version_fn</a>) (const char *bundle, const char *uri, long *minor, long *micro)</td></tr>
 <tr class="memdesc:a8b7f1ff0df93c109c69d26cb4adb5236"><td class="mdescLeft">&#160;</td><td class="mdescRight">A function that reads the version the data of <code>bundle</code> gives the plugin <code>uri</code>.  <br /></td></tr>
 <tr class="separator:a8b7f1ff0df93c109c69d26cb4adb5236"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -102,18 +109,24 @@ Functions</h2></td></tr>
 <tr class="memitem:a930ae9492ea1f5b1555842b20d2e54ae" id="r_a930ae9492ea1f5b1555842b20d2e54ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a930ae9492ea1f5b1555842b20d2e54ae">proc_env_clear</a> (<a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env)</td></tr>
 <tr class="memdesc:a930ae9492ea1f5b1555842b20d2e54ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets an environment to "change nothing": no cpu list, nice INT_MIN, thread_pool 0.  <br /></td></tr>
 <tr class="separator:a930ae9492ea1f5b1555842b20d2e54ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a381734023112e5922961c0dfd99a4dd8" id="r_a381734023112e5922961c0dfd99a4dd8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a381734023112e5922961c0dfd99a4dd8">proc_spawn</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *bin, const char *world_env, const char *world, const <a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env, const char *logfile, pid_t *pid, int *port, int *fb_port)</td></tr>
-<tr class="memdesc:a381734023112e5922961c0dfd99a4dd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a worker process on two free loopback ports, its stdout and stderr in a log file.  <br /></td></tr>
-<tr class="separator:a381734023112e5922961c0dfd99a4dd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4ada4bb0d227ad309ed1e993dcc3d2d7" id="r_a4ada4bb0d227ad309ed1e993dcc3d2d7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a4ada4bb0d227ad309ed1e993dcc3d2d7">proc_connect</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, pid_t pid, int port, int fb_port, const char *logfile, int *fb_fd)</td></tr>
-<tr class="memdesc:a4ada4bb0d227ad309ed1e993dcc3d2d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the worker's socket to accept and its ready marker in the log, then opens its feedback port.  <br /></td></tr>
-<tr class="separator:a4ada4bb0d227ad309ed1e993dcc3d2d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af3667546a30b0324048a4a0cf1b76d7f" id="r_af3667546a30b0324048a4a0cf1b76d7f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#af3667546a30b0324048a4a0cf1b76d7f">proc_spawn</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *bin, const char *world_env, const char *world, const <a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env, const char *logfile, pid_t *pid, <a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *ports)</td></tr>
+<tr class="memdesc:af3667546a30b0324048a4a0cf1b76d7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a worker process on two free loopback ports, its stdout and stderr in a log file.  <br /></td></tr>
+<tr class="separator:af3667546a30b0324048a4a0cf1b76d7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47fadcdf369eff1cd55e776bf29efdd4" id="r_a47fadcdf369eff1cd55e776bf29efdd4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a47fadcdf369eff1cd55e776bf29efdd4">proc_connect</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, pid_t pid, <a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *ports, const char *logfile, int *fb_fd)</td></tr>
+<tr class="memdesc:a47fadcdf369eff1cd55e776bf29efdd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the worker's socket to accept and its ready marker in the log, then opens its feedback port.  <br /></td></tr>
+<tr class="separator:a47fadcdf369eff1cd55e776bf29efdd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0f556c8070e4448ee6e7f84fb7266656" id="r_a0f556c8070e4448ee6e7f84fb7266656"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a0f556c8070e4448ee6e7f84fb7266656">proc_limit_ms</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *msg)</td></tr>
+<tr class="memdesc:a0f556c8070e4448ee6e7f84fb7266656"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long a worker may take to answer a command: add_timeout_ms for a command that loads or saves or opens a window, never less than rpc_timeout_ms, which is every other command's.  <br /></td></tr>
+<tr class="separator:a0f556c8070e4448ee6e7f84fb7266656"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a644459b306f4945977cdd77ce08a4f0e" id="r_a644459b306f4945977cdd77ce08a4f0e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a644459b306f4945977cdd77ce08a4f0e">proc_send</a> (pid_t pid, int fd, const char *msg)</td></tr>
+<tr class="memdesc:a644459b306f4945977cdd77ce08a4f0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends one command, whose reply proc_answer reads.  <br /></td></tr>
+<tr class="separator:a644459b306f4945977cdd77ce08a4f0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb5f0895514d90a3ac82ad9c1f57a6d6" id="r_adb5f0895514d90a3ac82ad9c1f57a6d6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#adb5f0895514d90a3ac82ad9c1f57a6d6">proc_answer</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, pid_t pid, int fd, const char *msg, char **reply)</td></tr>
+<tr class="memdesc:adb5f0895514d90a3ac82ad9c1f57a6d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the reply to the oldest command on the wire, and nothing of the one after it.  <br /></td></tr>
+<tr class="separator:adb5f0895514d90a3ac82ad9c1f57a6d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad305fb85fa19e942b128d0ab45bd2092" id="r_ad305fb85fa19e942b128d0ab45bd2092"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ad305fb85fa19e942b128d0ab45bd2092">proc_rpc</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, pid_t pid, int fd, const char *msg, char **reply)</td></tr>
-<tr class="memdesc:ad305fb85fa19e942b128d0ab45bd2092"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends one command and reads one reply.  <br /></td></tr>
+<tr class="memdesc:ad305fb85fa19e942b128d0ab45bd2092"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends one command and reads its reply: proc_send, then proc_answer, with no other command on the wire.  <br /></td></tr>
 <tr class="separator:ad305fb85fa19e942b128d0ab45bd2092"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2f4054097c30a7b852a739b8281168fd" id="r_a2f4054097c30a7b852a739b8281168fd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a2f4054097c30a7b852a739b8281168fd">proc_rpc_within</a> (pid_t pid, int fd, const char *msg, int timeout_ms, char **reply)</td></tr>
-<tr class="memdesc:a2f4054097c30a7b852a739b8281168fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">proc_rpc with a limit of the caller's own: an add instantiates a plugin and may take far longer than any other command (plugin-hostd#392), so it waits add_timeout_ms where every other command waits rpc_timeout_ms.  <br /></td></tr>
-<tr class="separator:a2f4054097c30a7b852a739b8281168fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab99f881cced50901eff604a0471e1ecd" id="r_ab99f881cced50901eff604a0471e1ecd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ab99f881cced50901eff604a0471e1ecd">proc_dead</a> (pid_t pid)</td></tr>
 <tr class="memdesc:ab99f881cced50901eff604a0471e1ecd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code>pid</code> has exited, without reaping it: the status stays for proc_exited.  <br /></td></tr>
 <tr class="separator:ab99f881cced50901eff604a0471e1ecd"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -142,6 +155,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>proc_term_poll</b> (v
 <tr class="memitem:a3266e088240acc08e27807440b87123d" id="r_a3266e088240acc08e27807440b87123d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a3266e088240acc08e27807440b87123d">proc_apply_env</a> (pid_t pid, const <a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env)</td></tr>
 <tr class="memdesc:a3266e088240acc08e27807440b87123d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies the cpu list and the nice value of <code>env</code> to every thread of the process.  <br /></td></tr>
 <tr class="separator:a3266e088240acc08e27807440b87123d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a76ce7d7b27656c70f7c291d9538c0fac" id="r_a76ce7d7b27656c70f7c291d9538c0fac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a76ce7d7b27656c70f7c291d9538c0fac">proc_repin</a> (pid_t pid, const char *from, const char *to)</td></tr>
+<tr class="memdesc:a76ce7d7b27656c70f7c291d9538c0fac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves every thread of the process whose cpu mask is the list <code>from</code> to the list <code>to</code>.  <br /></td></tr>
+<tr class="separator:a76ce7d7b27656c70f7c291d9538c0fac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a413451a3f74ba9590c4b5d94776a8bbe" id="r_a413451a3f74ba9590c4b5d94776a8bbe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a413451a3f74ba9590c4b5d94776a8bbe">proc_env_report</a> (pid_t pid, const <a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env)</td></tr>
 <tr class="memdesc:a413451a3f74ba9590c4b5d94776a8bbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs on stderr a nice of <code>env</code> that the worker <code>pid</code> does not have.  <br /></td></tr>
 <tr class="separator:a413451a3f74ba9590c4b5d94776a8bbe"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -151,9 +167,24 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>proc_term_poll</b> (v
 <tr class="memitem:ac4e83e46b907bf6618fe969abaa6899f" id="r_ac4e83e46b907bf6618fe969abaa6899f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ac4e83e46b907bf6618fe969abaa6899f">proc_lv2_preset_bundles</a> (const char *lv2_path, const char *uri, int(*fn)(void *ctx, const char *bundle), void *ctx)</td></tr>
 <tr class="memdesc:ac4e83e46b907bf6618fe969abaa6899f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hands every data bundle of the plugin <code>uri</code> to <code>fn</code>, until <code>fn</code> answers non-zero.  <br /></td></tr>
 <tr class="separator:ac4e83e46b907bf6618fe969abaa6899f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab515cc87fed4140f2185d71734d42bcd" id="r_ab515cc87fed4140f2185d71734d42bcd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ab515cc87fed4140f2185d71734d42bcd">proc_lv2_look</a> (const char *lv2_path)</td></tr>
+<tr class="memdesc:ab515cc87fed4140f2185d71734d42bcd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the bundles of the search path and their manifests, for the lookups to come: no lookup is the first then.  <br /></td></tr>
+<tr class="separator:ab515cc87fed4140f2185d71734d42bcd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acae0de2fb4f120268d0fb6c207acd2f4" id="r_acae0de2fb4f120268d0fb6c207acd2f4"><td class="memItemLeft" align="right" valign="top">struct stat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#acae0de2fb4f120268d0fb6c207acd2f4">proc_file_now</a> (const char *bundle, const char *name)</td></tr>
+<tr class="memdesc:acae0de2fb4f120268d0fb6c207acd2f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file <code>name</code> of <code>bundle</code> as it is now: what proc_same_file tells a file from another by.  <br /></td></tr>
+<tr class="separator:acae0de2fb4f120268d0fb6c207acd2f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad3bfd2c9b2f86158046590d97e5e5968" id="r_ad3bfd2c9b2f86158046590d97e5e5968"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ad3bfd2c9b2f86158046590d97e5e5968">proc_same_file</a> (const struct stat *a, const struct stat *b)</td></tr>
+<tr class="memdesc:ad3bfd2c9b2f86158046590d97e5e5968"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a file is still the one it was: not another in its place, and not written to.  <br /></td></tr>
+<tr class="separator:ad3bfd2c9b2f86158046590d97e5e5968"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a319cb0fd0bbd6327ae9137ddb739dc5a" id="r_a319cb0fd0bbd6327ae9137ddb739dc5a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a319cb0fd0bbd6327ae9137ddb739dc5a">proc_have_binary</a> (const char *bin)</td></tr>
 <tr class="memdesc:a319cb0fd0bbd6327ae9137ddb739dc5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <code>bin</code> is executable, by path or on PATH.  <br /></td></tr>
 <tr class="separator:a319cb0fd0bbd6327ae9137ddb739dc5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae7bff7db28311505321f5f6a89ad3788" id="r_ae7bff7db28311505321f5f6a89ad3788"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#ae7bff7db28311505321f5f6a89ad3788">proc_output</a> (const char *const argv[], int timeout_ms, char *out, size_t size, int *ended)</td></tr>
+<tr class="memdesc:ae7bff7db28311505321f5f6a89ad3788"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a program prints on its standard output.  <br /></td></tr>
+<tr class="separator:ae7bff7db28311505321f5f6a89ad3788"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5e8439c343d893ac526ff3e59aadc57a" id="r_a5e8439c343d893ac526ff3e59aadc57a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a5e8439c343d893ac526ff3e59aadc57a">proc_capability</a> (const char *bin, const char *word, int timeout_ms, long *value)</td></tr>
+<tr class="memdesc:a5e8439c343d893ac526ff3e59aadc57a"><td class="mdescLeft">&#160;</td><td class="mdescRight">One number a worker program declares in its &ndash;capabilities, word=&lt;number&gt; on a line of its own.  <br /></td></tr>
+<tr class="separator:a5e8439c343d893ac526ff3e59aadc57a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a27fda664b9d087b9566ef5dd018b15d9" id="r_a27fda664b9d087b9566ef5dd018b15d9"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a27fda664b9d087b9566ef5dd018b15d9">proc_now_ms</a> (void)</td></tr>
 <tr class="memdesc:a27fda664b9d087b9566ef5dd018b15d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The monotonic clock, in milliseconds.  <br /></td></tr>
 <tr class="separator:a27fda664b9d087b9566ef5dd018b15d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -174,8 +205,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>proc_term_poll</b> (v
 Variables</h2></td></tr>
 <tr class="memitem:a75e436c157ea736dec94f10f4d75f545" id="r_a75e436c157ea736dec94f10f4d75f545"><td class="memItemLeft" align="right" valign="top"><a id="a75e436c157ea736dec94f10f4d75f545" name="a75e436c157ea736dec94f10f4d75f545"></a>
 unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifest_reads</b></td></tr>
-<tr class="memdesc:a75e436c157ea736dec94f10f4d75f545"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many manifests the lookups have read: what a test counts to see the path not walked again. <br /></td></tr>
+<tr class="memdesc:a75e436c157ea736dec94f10f4d75f545"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many manifests, and files they link, the lookups have read: what a test counts to see none read twice. <br /></td></tr>
 <tr class="separator:a75e436c157ea736dec94f10f4d75f545"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab954bd425cfda8e1ad542aab732202aa" id="r_ab954bd425cfda8e1ad542aab732202aa"><td class="memItemLeft" align="right" valign="top"><a id="ab954bd425cfda8e1ad542aab732202aa" name="ab954bd425cfda8e1ad542aab732202aa"></a>
+unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_looks</b></td></tr>
+<tr class="memdesc:ab954bd425cfda8e1ad542aab732202aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many times a lookup went over every bundle of a path: what a test counts to see one done for two answers. <br /></td></tr>
+<tr class="separator:ab954bd425cfda8e1ad542aab732202aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Worker processes: spawn, connect, one command at a time over a socket, stop, and what the kernel says of them. </p>
@@ -209,7 +244,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 </div><div class="memdoc">
 
 <p>A function that reads the version the data of <code>bundle</code> gives the plugin <code>uri</code>. </p>
-<p>The version is the plugin's lv2:minorVersion and lv2:microVersion; proc_find_lv2_bundle sets both to 0 before the call, so one that is not stated may be left alone.</p>
+<p>The version is the plugin's lv2:minorVersion and lv2:microVersion; proc_find_lv2_bundle sets both to 0 before the call, so one that is not stated may be left alone. It looks up no bundle itself: the lookup that asks it is not over.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">bundle</td><td>the bundle's directory </td></tr>
@@ -222,7 +257,86 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 </div>
 </div>
+<a id="a7958ac0c1dc594fddccf964349199d92" name="a7958ac0c1dc594fddccf964349199d92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7958ac0c1dc594fddccf964349199d92">&#9670;&#160;</a></span>worker_ports_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structWORKER__PORTS__T.html">WORKER_PORTS_T</a> <a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The two loopback ports of a worker that starts, and the sockets that hold them for it until it listens. </p>
+<dl class="section invariant"><dt>Invariant</dt><dd><code>held-by-its-number</code>: a port that a socket holds has its number here. </dd></dl>
+
+</div>
+</div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="adb5f0895514d90a3ac82ad9c1f57a6d6" name="adb5f0895514d90a3ac82ad9c1f57a6d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb5f0895514d90a3ac82ad9c1f57a6d6">&#9670;&#160;</a></span>proc_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_answer </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *&#160;</td>
+          <td class="paramname"><em>conf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">pid_t&#160;</td>
+          <td class="paramname"><em>pid</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>fd</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **&#160;</td>
+          <td class="paramname"><em>reply</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads the reply to the oldest command on the wire, and nothing of the one after it. </p>
+<p>A worker that does not answer within the command's limit (proc_limit_ms, from this call on), or whose reply there is no memory for, is stopped as proc_term stops it (SIGTERM now, SIGKILL from proc_term_poll once PROC_TERM_GRACE_MS has passed) and counts as having died with the command on the wire. It returns at once: the worker may still be leaving, and it is not reaped here.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir"></td><td class="paramname">conf</td><td>the configuration (rpc_timeout_ms and add_timeout_ms, see proc_limit_ms) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">pid</td><td>the worker's process </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">fd</td><td>its command socket </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">msg</td><td>the command line it was sent </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">reply</td><td>on RPC_OK, the reply, malloc'd; the caller frees it. Not written otherwise </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>RPC_OK or RPC_DIED </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>conf, msg and reply are not NULL. A limit of 0 or below waits for no answer. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>on RPC_DIED for want of an answer, the worker was sent SIGTERM once its limit had passed, and no sooner. </dd></dl>
+
+</div>
+</div>
 <a id="a1791dd13cb88dfaa02f54db785ee5a60" name="a1791dd13cb88dfaa02f54db785ee5a60"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1791dd13cb88dfaa02f54db785ee5a60">&#9670;&#160;</a></span>proc_any_exited()</h2>
 
@@ -283,8 +397,61 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 </div>
 </div>
-<a id="a4ada4bb0d227ad309ed1e993dcc3d2d7" name="a4ada4bb0d227ad309ed1e993dcc3d2d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ada4bb0d227ad309ed1e993dcc3d2d7">&#9670;&#160;</a></span>proc_connect()</h2>
+<a id="a5e8439c343d893ac526ff3e59aadc57a" name="a5e8439c343d893ac526ff3e59aadc57a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e8439c343d893ac526ff3e59aadc57a">&#9670;&#160;</a></span>proc_capability()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_capability </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>bin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>word</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>timeout_ms</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long *&#160;</td>
+          <td class="paramname"><em>value</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>One number a worker program declares in its &ndash;capabilities, word=&lt;number&gt; on a line of its own. </p>
+<p>Runs <code>bin --capabilities</code> (stdin /dev/null, stderr dropped), reads at most 4 KB of what it prints for at most timeout_ms, and ends it if it has not ended by then. A program that does not know the option, or prints no such line, declares nothing: the caller keeps no copy of the number either way.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir"></td><td class="paramname">bin</td><td>the program, as proc_have_binary takes it </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">word</td><td>the word before the '=', such as "chain_members" </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>how long the program may take </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">value</td><td>the number, untouched unless 1 is returned </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when a line word=&lt;n&gt; with n &gt; 0 was printed, 0 when none was, -1 when the program could not be run PRE: bin, word and value are not NULL; word holds no '=' and no newline. POST: the child is reaped before the return, on every path. </dd></dl>
+
+</div>
+</div>
+<a id="a47fadcdf369eff1cd55e776bf29efdd4" name="a47fadcdf369eff1cd55e776bf29efdd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47fadcdf369eff1cd55e776bf29efdd4">&#9670;&#160;</a></span>proc_connect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -304,14 +471,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>port</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>fb_port</em>, </td>
+          <td class="paramtype"><a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *&#160;</td>
+          <td class="paramname"><em>ports</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -334,20 +495,20 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 </div><div class="memdoc">
 
 <p>Waits for the worker's socket to accept and its ready marker in the log, then opens its feedback port. </p>
-<p>PROC_EXITED means it could not bind its ports: they are picked free, then released, and another process can take one in between, so a caller may spawn again on fresh ports. A process found exited is reaped.</p>
+<p>PROC_EXITED means it could not run, or could not bind its ports: a program that was told the very number can still take one, so a caller may spawn again on fresh ports. A process found exited is reaped.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">conf</td><td>the configuration (ready_timeout_ms, the wait it allows) </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">pid</td><td>the worker's process </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">port</td><td>its command port </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">fb_port</td><td>its feedback port </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">ports</td><td>its ports, as proc_spawn gave them </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">logfile</td><td>its log file </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">fb_fd</td><td>the feedback socket, -1 when the call fails </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the command socket; -1 when it never became ready, PROC_EXITED when the process was gone before it was </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>conf, logfile and fb_fd are not NULL. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>conf, ports, logfile and fb_fd are not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>both sockets are connected or none is, and the daemon holds neither port any more. </dd></dl>
 
 </div>
 </div>
@@ -522,6 +683,44 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 </div>
 </div>
+<a id="acae0de2fb4f120268d0fb6c207acd2f4" name="acae0de2fb4f120268d0fb6c207acd2f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acae0de2fb4f120268d0fb6c207acd2f4">&#9670;&#160;</a></span>proc_file_now()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct stat proc_file_now </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>bundle</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The file <code>name</code> of <code>bundle</code> as it is now: what proc_same_file tells a file from another by. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bundle</td><td>the bundle's directory </td></tr>
+    <tr><td class="paramname">name</td><td>the file's name in it </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>its stat; all 0 when it is not there PRE: bundle and name are not NULL. POST: none. </dd></dl>
+
+</div>
+</div>
 <a id="a74732ecf762d0c73229b1dbbff985ada" name="a74732ecf762d0c73229b1dbbff985ada"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a74732ecf762d0c73229b1dbbff985ada">&#9670;&#160;</a></span>proc_find_lv2_bundle()</h2>
 
@@ -555,7 +754,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 </div><div class="memdoc">
 
 <p>The bundle of LV2_PATH that is the plugin <code>uri</code>, by plugin-db's declared rule (PLUGIN_DB_BUNDLE_RULES, newest-version). </p>
-<p>Of the bundles that realise it (the manifest names it, and it or a Turtle file it links holds a plugin binary, never only a ui:binary; or, when none does, that name it), the highest version <code>version</code> reads (none read, NULL, is all of version 0), and of equal versions the first in the path, each directory's bundles in byte order of their names. A bundle found realising the plugin is remembered by search path and uri, and answered again with only its manifest read while no directory of the path has changed.</p>
+<p>Of the bundles that realise it (the manifest names it, and it or a Turtle file it links holds a plugin binary, never only a ui:binary; or, when none does, that name it), the highest version <code>version</code> reads (none read, NULL, is all of version 0), and of equal versions the first in the path, each directory's bundles in byte order of their names. A bundle found realising the plugin is remembered by search path and uri, and answered again with only its manifest read while no directory of the path has changed. A plugin not looked up before is found in the texts of the path's manifests, kept from the last lookup: the path is listed again when a directory of it has changed, and a manifest read again when its file is another one than the text was read from.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">lv2_path</td><td>the search path </td></tr>
@@ -564,9 +763,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the bundle's directory, malloc'd; NULL if none, or when memory ran out </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>lv2_path and uri are not NULL. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the remembered bundles have no lock; the daemon calls it on its main thread only. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>the bundle's directory, malloc'd; NULL if none, or when memory ran out PRE: lv2_path and uri are not NULL. POST: the answer is the one the path's manifests give now; the caller frees it. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: what is remembered has no lock; the daemon calls it on its main thread only. </dd></dl>
 
 </div>
 </div>
@@ -625,6 +823,73 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 </div>
 </div>
+<a id="a0f556c8070e4448ee6e7f84fb7266656" name="a0f556c8070e4448ee6e7f84fb7266656"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f556c8070e4448ee6e7f84fb7266656">&#9670;&#160;</a></span>proc_limit_ms()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_limit_ms </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *&#160;</td>
+          <td class="paramname"><em>conf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>msg</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How long a worker may take to answer a command: add_timeout_ms for a command that loads or saves or opens a window, never less than rpc_timeout_ms, which is every other command's. </p>
+<p>An add instantiates the plugin: Guitarix GxDetune takes 16.4 s on a Pi 5 and LSP Multi-Sampler x48 10.7 s. A state or a preset that is loaded reads what an instantiation reads, a sample set or a cartridge, and one that is saved writes it. A window loads its pictures and its fonts, and the first one of a worker starts a toolkit. A worker stopped for being slow at one of them loses the sound of every plugin it holds.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conf</td><td>the configuration (rpc_timeout_ms, add_timeout_ms) </td></tr>
+    <tr><td class="paramname">msg</td><td>the command line </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the limit in ms </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>conf and msg are not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>the result is conf-&gt;rpc_timeout_ms, or conf-&gt;add_timeout_ms where that is longer. </dd></dl>
+
+</div>
+</div>
+<a id="ab515cc87fed4140f2185d71734d42bcd" name="ab515cc87fed4140f2185d71734d42bcd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab515cc87fed4140f2185d71734d42bcd">&#9670;&#160;</a></span>proc_lv2_look()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void proc_lv2_look </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>lv2_path</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads the bundles of the search path and their manifests, for the lookups to come: no lookup is the first then. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lv2_path</td><td>the LV2 search path PRE: lv2_path is not NULL. POST: the lookups answer as they would without it; short of memory nothing is kept. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ac4e83e46b907bf6618fe969abaa6899f" name="ac4e83e46b907bf6618fe969abaa6899f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac4e83e46b907bf6618fe969abaa6899f">&#9670;&#160;</a></span>proc_lv2_preset_bundles()</h2>
 
@@ -664,7 +929,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 </div><div class="memdoc">
 
 <p>Hands every data bundle of the plugin <code>uri</code> to <code>fn</code>, until <code>fn</code> answers non-zero. </p>
-<p>A data bundle is a bundle of LV2_PATH whose manifest names <code>uri</code> and holds no binary (a preset bundle, the user's or one a distribution ships, a MOD GUI). The walk is remembered by search path and uri, and while no directory of the path has changed since (no bundle added or removed) the bundles it found are handed on again with no manifest read.</p>
+<p>A data bundle is a bundle of LV2_PATH whose manifest names <code>uri</code> and holds no binary (a preset bundle, the user's or one a distribution ships, a MOD GUI). They come in the path's order, the bundles of a directory in byte order of their names. They are remembered by search path and uri, and while no directory of the path has changed since (no bundle added or removed) they are handed on again with no manifest looked at.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">lv2_path</td><td>the search path </td></tr>
@@ -674,9 +939,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>how many bundles, or -1 when stopped or short of memory </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>lv2_path, uri and fn are not NULL. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the remembered walks have no lock; the daemon calls it on its main thread only. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>how many bundles, or -1 when stopped or short of memory PRE: lv2_path, uri and fn are not NULL. POST: <code>fn</code> had each of them once, or the answer is -1. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: what is remembered has no lock; the daemon calls it on its main thread only. </dd></dl>
 
 </div>
 </div>
@@ -698,6 +962,66 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 <p>The monotonic clock, in milliseconds. </p>
 <dl class="section return"><dt>Returns</dt><dd>the time </dd></dl>
+
+</div>
+</div>
+<a id="ae7bff7db28311505321f5f6a89ad3788" name="ae7bff7db28311505321f5f6a89ad3788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7bff7db28311505321f5f6a89ad3788">&#9670;&#160;</a></span>proc_output()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_output </td>
+          <td>(</td>
+          <td class="paramtype">const char *const&#160;</td>
+          <td class="paramname"><em>argv</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>timeout_ms</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *&#160;</td>
+          <td class="paramname"><em>ended</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What a program prints on its standard output. </p>
+<p>Runs argv (found on PATH when its name holds no '/'; stdin /dev/null, stderr dropped), reads what it prints until it ends its output, out is full or timeout_ms is over, and ends it if it has not ended by then.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir"></td><td class="paramname">argv</td><td>the program and its arguments, NULL last </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>how long the program may take </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out</td><td>what it printed, a string </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the size of out </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">ended</td><td>1 when out holds all it printed, 0 when it was cut by the time or by size </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the length of out (0 for a program that is not there: it prints nothing), -1 when none could be started PRE: argv, argv[0], out and ended are not NULL; size is over 1. POST: out is a string shorter than size; the child is reaped before the return, on every path. </dd></dl>
 
 </div>
 </div>
@@ -826,6 +1150,54 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 </div>
 </div>
+<a id="a76ce7d7b27656c70f7c291d9538c0fac" name="a76ce7d7b27656c70f7c291d9538c0fac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76ce7d7b27656c70f7c291d9538c0fac">&#9670;&#160;</a></span>proc_repin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_repin </td>
+          <td>(</td>
+          <td class="paramtype">pid_t&#160;</td>
+          <td class="paramname"><em>pid</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>from</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>to</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Moves every thread of the process whose cpu mask is the list <code>from</code> to the list <code>to</code>. </p>
+<p>A thread pinned to anything else (a CLAP thread pool's helper on one core of its own) keeps its mask, so a policy that changes its mask moves only what it placed (docs/placement.md, Lending the reserved core).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pid</td><td>the process; 0 or below does nothing </td></tr>
+    <tr><td class="paramname">from</td><td>the mask the threads moved have now, a cpu list </td></tr>
+    <tr><td class="paramname">to</td><td>the mask they are given, a cpu list </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd>from and to are not NULL. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>the threads moved, or -1 when a list does not parse or the process has no threads left to read. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>every thread read whose mask was <code>from</code> has the mask <code>to</code>, unless the kernel refused it. </dd></dl>
+
+</div>
+</div>
 <a id="ad305fb85fa19e942b128d0ab45bd2092" name="ad305fb85fa19e942b128d0ab45bd2092"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad305fb85fa19e942b128d0ab45bd2092">&#9670;&#160;</a></span>proc_rpc()</h2>
 
@@ -870,11 +1242,10 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
       </table>
 </div><div class="memdoc">
 
-<p>Sends one command and reads one reply. </p>
-<p>A worker that does not answer within the timeout, or whose reply there is no memory for, is stopped as proc_term stops it (SIGTERM now, SIGKILL from proc_term_poll once PROC_TERM_GRACE_MS has passed) and counts as having died with the command on the wire. It returns at once: the worker may still be leaving, and it is not reaped here.</p>
+<p>Sends one command and reads its reply: proc_send, then proc_answer, with no other command on the wire. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">conf</td><td>the configuration (rpc_timeout_ms, the timeout) </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">conf</td><td>the configuration </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">pid</td><td>the worker's process </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">fd</td><td>its command socket </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">msg</td><td>the command line </td></tr>
@@ -884,17 +1255,57 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>RPC_OK, RPC_DIED or RPC_WAS_DEAD </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>conf, msg and reply are not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>as proc_send's and proc_answer's. </dd></dl>
 
 </div>
 </div>
-<a id="a2f4054097c30a7b852a739b8281168fd" name="a2f4054097c30a7b852a739b8281168fd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f4054097c30a7b852a739b8281168fd">&#9670;&#160;</a></span>proc_rpc_within()</h2>
+<a id="ad3bfd2c9b2f86158046590d97e5e5968" name="ad3bfd2c9b2f86158046590d97e5e5968"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3bfd2c9b2f86158046590d97e5e5968">&#9670;&#160;</a></span>proc_same_file()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int proc_rpc_within </td>
+          <td class="memname">int proc_same_file </td>
+          <td>(</td>
+          <td class="paramtype">const struct stat *&#160;</td>
+          <td class="paramname"><em>a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct stat *&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a file is still the one it was: not another in its place, and not written to. </p>
+<p>By its device, inode, size and change time, which no one sets by hand.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>one reading of proc_file_now </td></tr>
+    <tr><td class="paramname">b</td><td>the other </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when they are of the same file unchanged, or both of none; 0 otherwise PRE: a and b are not NULL. POST: none. </dd></dl>
+
+</div>
+</div>
+<a id="a644459b306f4945977cdd77ce08a4f0e" name="a644459b306f4945977cdd77ce08a4f0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a644459b306f4945977cdd77ce08a4f0e">&#9670;&#160;</a></span>proc_send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int proc_send </td>
           <td>(</td>
           <td class="paramtype">pid_t&#160;</td>
           <td class="paramname"><em>pid</em>, </td>
@@ -909,19 +1320,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const char *&#160;</td>
-          <td class="paramname"><em>msg</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>timeout_ms</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">char **&#160;</td>
-          <td class="paramname"><em>reply</em>&#160;</td>
+          <td class="paramname"><em>msg</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -931,25 +1330,24 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
       </table>
 </div><div class="memdoc">
 
-<p>proc_rpc with a limit of the caller's own: an add instantiates a plugin and may take far longer than any other command (plugin-hostd#392), so it waits add_timeout_ms where every other command waits rpc_timeout_ms. </p>
+<p>Sends one command, whose reply proc_answer reads. </p>
+<p>Several may be on the wire of one worker: it answers them in their order. The caller keeps what waits small, so that the send never waits for a worker that does not read.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">pid</td><td>the worker's process </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">fd</td><td>its command socket </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">msg</td><td>the command line </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">timeout_ms</td><td>how long the worker may take to answer, in ms </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">reply</td><td>on RPC_OK, the reply, malloc'd; the caller frees it. Not written otherwise </td></tr>
+    <tr><td class="paramname">pid</td><td>the worker's process </td></tr>
+    <tr><td class="paramname">fd</td><td>its command socket </td></tr>
+    <tr><td class="paramname">msg</td><td>the command line </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>RPC_OK, RPC_DIED or RPC_WAS_DEAD </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>msg and reply are not NULL. A timeout_ms of 0 or below waits for no answer, as rpc_timeout_ms 0 does. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>on RPC_DIED for want of an answer, the worker was sent SIGTERM once timeout_ms had passed, and no sooner. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>msg is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>on RPC_OK the whole line is on the wire; on RPC_WAS_DEAD nothing of it is. </dd></dl>
 
 </div>
 </div>
-<a id="a381734023112e5922961c0dfd99a4dd8" name="a381734023112e5922961c0dfd99a4dd8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a381734023112e5922961c0dfd99a4dd8">&#9670;&#160;</a></span>proc_spawn()</h2>
+<a id="af3667546a30b0324048a4a0cf1b76d7f" name="af3667546a30b0324048a4a0cf1b76d7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3667546a30b0324048a4a0cf1b76d7f">&#9670;&#160;</a></span>proc_spawn()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -999,14 +1397,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int *&#160;</td>
-          <td class="paramname"><em>port</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int *&#160;</td>
-          <td class="paramname"><em>fb_port</em>&#160;</td>
+          <td class="paramtype"><a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *&#160;</td>
+          <td class="paramname"><em>ports</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1018,6 +1410,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
 
 <p>Starts a worker process on two free loopback ports, its stdout and stderr in a log file. </p>
 <p>The child runs <code>bin</code> as "\&lt;bin\&gt; -n -p \&lt;port\&gt; -f \&lt;fb_port\&gt;" (PHD_WORKER_ARGUMENTS), with PHD_WORKER_THREAD_POOL_ON after them when env-&gt;thread_pool is set. Before the exec it takes /dev/null as stdin, the cpus and nice of <code>env</code>, and the confinement of proc_confine; it is sent SIGTERM when the daemon dies. A child that cannot be confined or cannot exec exits 127.</p>
+<p>The daemon holds both ports until proc_connect returns, so that no other program's socket is given one before the worker listens on it. The worker binds them with SO_REUSEADDR or with SO_REUSEPORT.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">conf</td><td>the configuration (not used) </td></tr>
@@ -1027,13 +1420,13 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_manifes
     <tr><td class="paramdir"></td><td class="paramname">env</td><td>the cpus, nice and thread-pool option the worker starts with, or NULL for none </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">logfile</td><td>the file that takes its stdout and stderr, made or emptied </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">pid</td><td>the new process, written on 0 only </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">port</td><td>the command port it was told to bind, -1 when none was found </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">fb_port</td><td>the feedback port it was told to bind, -1 when none was found </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">ports</td><td>the ports it was told to bind, held; proc_connect lets go of them </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 when no free ports were found, the log file could not be opened or the fork failed </dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>bin, logfile, pid, port and fb_port are not NULL. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>bin, logfile, pid and ports are not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>on 0 both ports are held; on -1 none is. </dd></dl>
 
 </div>
 </div>

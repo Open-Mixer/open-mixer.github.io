@@ -7,7 +7,9 @@ them. A plugin's own threads do not help: Surge XT 1.4.0 and the other plugins m
 thread-pool extension, so one instrument is one audio thread. Several instruments use several cores only when each
 runs in a worker of its own on cores the daemon, the UI and the system are kept off.
 
-The setting `placement` does that.
+The setting `placement` does that. This page is about cores. Which plugins share a client and which clients share a
+worker is the planner's decision, [planner.md](planner.md); the words a placement takes are in
+[groupings.md](groupings.md#placement-one-add-command-owner-ruling-2026-11-30).
 
 The policy
 ----------
@@ -25,9 +27,13 @@ The policy
   them. The kernel then places the threads: workers that run side by side spread over the audio cores, and workers
   linked in series stay where the last one woke them. A respawned worker, and one made anew (a chain formed, a group
   split by a death, a quarantined member moved out), gets the same mask.
+- **The reserved core is lent** while the workers' audio threads outnumber the audio cores (below, Lending the reserved
+  core): every worker the policy pins is then pinned to the audio cores and the reserved ones, and goes back to the
+  audio cores alone once the threads fit again. The daemon stays on the reserved core throughout.
 - **Chains and isolated plugins.** A chain, whether declared by `chain` or a segment of a `plan`, is one worker. A
   plugin the planner leaves alone, an `isolated` verdict among them, gets a worker of its own, on the
-  audio cores as every other. Zynthian still sees one chain.
+  audio cores as every other. One isolated for real-time faults only shares the worker of its own chain, which no other
+  chain joins ([planner.md](planner.md), 2.2 rule 2). Zynthian still sees one chain.
 - **`worker_env`.** A format whose workers were given a cpu list by `worker_env` keeps that list: the policy does not
   move those workers, and they report no core.
 - **`placement none`** pins nothing. Nothing is pinned, the workers inherit the daemon's mask,
@@ -73,6 +79,78 @@ or fewer the hops were too few to show.
 With the whole audio set the kernel may keep a series chain on the core that woke it, and still spreads workers that run
 side by side. A chain declared as one worker is the cheapest of all and stays the way to run many plugins in series.
 
+Lending the reserved core
+-------------------------
+
+A worker runs one audio thread for each JACK client it opens: one per instance in a worker of its own or a pool, one
+for a whole chain (a `chain`, a segment of a `plan`) in a worker that runs a chain in one client (omx-clap-host), one per
+member in one that does not (mod-host). JACK wakes the clients that do not feed each other at once, so
+while the audio threads outnumber the audio cores two of them share a core in every period, and the period's critical
+path is two plugins long where a core was left idle for the daemon. On a Pi 5 that is four instruments in workers of
+their own on three audio cores. The Zynthian Pi bench of 2026-12-06 (plugin-hostd 0.23.12, JACK2 dummy driver, 256
+frames, Surge XT, 8 notes over 4 instances, plugin-hostd#447) read JACK's DSP load at 4 instances as:
+
+| rate | plugin-hostd, own, 3 audio cores | omx-clap-host, one process on 4 cores |
+|---|---|---|
+| 48000 | 4.4 % | 2.5 % |
+| 96000 | 8.1 % | 4.6 % |
+| 192000 | 16.4 % | 9.4 % |
+
+and the same for both at 1 and 2 instances. On a build host held to four cpus (AMD Ryzen 7 PRO 8700GE, `taskset -c
+4-7`, 192000 Hz and 256 frames, 4 instances of omx-test-pool-voice with 4 notes each) the doubling is exact: 77.7 %
+under `spread`, 39.3 % for omx-clap-host and 39.3 % for plugin-hostd under `placement none`.
+
+So the count decides. The audio threads are counted over the workers the policy pins (`worker_env` workers are not, they
+run where their list says): one for a chain's worker that runs it in one client, one per instance for any other. While they are more than the audio
+cores, every such worker is pinned to the audio cores and the reserved ones; as soon as they fit, back to the audio cores
+alone. The count is taken when a worker is started, so it starts with the mask it needs, and at every tick of the daemon,
+so an instance added to a pool or a worker gone moves the others within a tick. A thread whose mask is not the policy's
+(a CLAP thread pool's helper, pinned to one core of its own) is left where it is. stderr says each change, with the
+count, the audio cores and the reserved ones.
+
+The daemon and the UI keep the reserved core to themselves while the audio fits beside them, and give up a share of it
+only when an audio thread would otherwise wait for another: the kernel puts a woken real-time thread on the reserved
+core when every audio core runs one, since the daemon and the UI run below it.
+
+Pinned LV2 plugins in a shared worker
+-------------------------------------
+
+An LV2 plugin's pin holds only in a world that holds its own files: a bundle elsewhere on the search path may extend
+its description, so a worker that sees the whole path could load what nobody hashed. Up to plugin-hostd 0.23.12 that
+kept every pinned LV2 plugin in a worker of its own while `require_pins` was on: `add ... to <rack> place=chain` and
+`place=pool` were refused, and `auto` placed each one `own` (`not-qualified-shared`). On the Zynthian Pi
+(plugin-hostd#421, 2026-12-04, 48000 Hz, 256 frames) a guitar rack of 7 LV2 plugins ran in 7 workers, 838 MB RSS and
+8.92 % DSP, where mod-host ran it in one process, 143 MB and 8.14 %.
+
+A worker's world is narrowed to the plugins it holds, so it may hold more than one:
+
+- **own**: the world of its one plugin.
+- **a chain or a pool of a row whose worker finds each plugin by walking its world at that plugin's add** (`world_grows`:
+  the `lv2-clap` row, omx-clap-host, which walks `LV2_PATH` again at every add): the union of the bundles of the
+  plugins it holds. The worker starts in the world of its first member; before each next member's add, or a member's
+  replay into it, the daemon builds the union again with the member that joins, in the same directory, and the worker
+  finds it at that add with no restart. A respawn starts in the union of the members it holds. A plugin whose bundle is
+  not found is refused `-501`, and so is an LV2 plugin added to a shared worker of another row (a chain headed by a CLAP
+  plugin), whose world is not narrowed.
+- **a row whose worker loads its world once, at its start** (`lv2`, mod-host): a member added later would not be in it,
+  so a pinned plugin of that row stays alone under `chain` and `pool` as before (`-501`, `auto` places it `own` with
+  `not-qualified-shared`); the verb `chain` still forms a chain of them in a worker started in the union.
+
+The qualification still decides who may share: under `pin_mode first-use` a plugin of the `lv2-clap` row joins a chain
+or a pool only with an `in-process` verdict, as a CLAP plugin does; with none, or `isolated`, `add ... place=` refuses
+it by name (`-546 <mode> own not-qualified-shared`, or `needs-isolation`). A verdict the store isolates for real-time
+faults only is no obstacle to its own rack's chain: `auto` and `place=chain` place it `chain`, with the reason `pinned`
+and no `qualified-shared`; a pool, and `auto` with no rack, take it as any isolated plugin. Where the rack's chain runs
+in a worker beside another rack's, the plugin starts the rack's next segment in a worker of its own, since an add moves
+no running plugin.
+
+The placement is decided on the store's verdict of the plugin's files as they are now: `add ... to <rack>` and
+`add ... place=` look the plugin up in the qualification store (the lookup `pins_resolve`, section 4 of
+pins-from-the-store.md) before they decide. Up to 0.23.12 only the add itself looked it up, after the decision, so the
+first add of each plugin in a daemon's life was decided on no pin at all: `auto` placed it `own`
+(`not-qualified-shared`) and `place=chain` or `place=pool` was refused, whatever its record said. On the Pi every rack
+was loaded so.
+
 Which core is reserved
 ----------------------
 
@@ -99,7 +177,7 @@ What reports the core
 The CLAP thread pool
 --------------------
 
-omx-clap-host's pool of helper threads (`--thread-pool=qualified|off|on`, omx-clap-core#395) sizes itself from the
+omx-clap-host's pool of helper threads (`--thread-pool=qualified|off|on`, omx-clap#395) sizes itself from the
 worker's affinity mask: N cores, N - 1 helpers. Under `spread` that mask is the audio cores, so a Pi 5 with three audio
 cores gives a pool two helpers. The pool is the plugin's qualification's to give, never a global switch,
 and it travels in the plugin's pin as the word `pool=cores` (or `pool=off`) after the verdict:
@@ -117,7 +195,7 @@ omx-clap-host's `on` serves every instance of the worker that asks for `clap.thr
 yet. So a chain's worker gets the option when a member's pin grants it and no member's pin says `pool=off`: a member
 its qualification measured not faster or not safe with the pool keeps the option away from the whole chain. A member
 that asks for the pool with no word in its pin runs its tasks on the helpers as the extension lets any host run them, in
-parallel and at the audio thread's priority (omx-clap-core docs/thread-pool.md). A granting member that joins a running
+parallel and at the audio thread's priority (omx-clap docs/thread-pool.md). A granting member that joins a running
 chain whose worker was started without the option, or a `pool=off` member that joins one started with it, forms the
 chain again in a worker started as its members now say, a restart of the chain; a respawn starts it with the option
 again. Every other worker is started with no option, the host's `qualified`, which grants the pool to no plugin. The
@@ -128,7 +206,7 @@ Measured
 --------
 
 **The thread pool of a chain (plugin-hostd#355), a build host, 2026-11-30.** `bench/chain-thread-pool.sh`: a chain of two
-members, omx-clap-core's pool fixture (`fake_pool`, 16 tasks a block of 48 sine voices each, made an effect by
+members, omx-clap's pool fixture (`fake_pool`, 16 tasks a block of 48 sine voices each, made an effect by
 `bench/fake_pool_effect.patch`) then a passthrough, added `chain:1` under `require_pins 1`, the workers on cpus 4-7
 (`worker_env`), a private PipeWire at 48000 Hz and 256 frames (budget 5333.3 µs), 60 s each (11 249 blocks), the chain
 node's duration per block from `pw-profiler`. The host (Intel Core Ultra 9 285K) was shared with other jobs, load 16 to 27 on
@@ -143,11 +221,11 @@ chain (`resp -501`), and the chain ran with it pinned without the word, serial:
 
 The chain's block takes 2.7 times less at the median with the pool, 1.5 times less at p99, on four cores (three
 helpers); the control shows the difference is the pool and not the daemon. The Pi 5 figure the ruling cites (48 voices,
-256 frames, the fixture alone in omx-clap-core's bench: 2086 µs serial, 537 µs pooled) is the same fixture on slower
+256 frames, the fixture alone in omx-clap's bench: 2086 µs serial, 537 µs pooled) is the same fixture on slower
 cores; a chain under plugin-hostd on the Pi is not measured here.
 
 
-On a Pi 5 (docs/evidence/placement-pi5-2026-10-29/): two and three LV2 instruments (Obxd, Monique) in
+On a Pi 5: two and three LV2 instruments (Obxd, Monique) in
 workers of their own, 60 s each, under the first `spread` (one core each). The workers sat on cores 1-3 and the daemon
 on 0, and core 0 fell from 7-9 % busy to under 2 %; the sum over the cores was 2-3 points lower. Neither mode had an
 xrun at that load: the instruments use a fraction of one core. Core 0 is the reserved core there still, since the Pi's

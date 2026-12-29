@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>placement</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1
+id="core-placement-the-workers-on-the-audio-cores-the-daemon-off-them">Core
+placement: the workers on the audio cores, the daemon off them</h1>
+<p>plugin-hostd runs each chain (and each plugin that may not share) in
+a worker process of its own. On a small machine, a Raspberry Pi 5 with
+four cores, the kernel and the JACK server decide where those processes
+run unless someone pins them. A plugin's own threads do not help: Surge
+XT 1.4.0 and the other plugins measured on the Pi 5 ignore CLAP's
+thread-pool extension, so one instrument is one audio thread. Several
+instruments use several cores only when each runs in a worker of its own
+on cores the daemon, the UI and the system are kept off.</p>
+<p>The setting <code>placement</code> does that. This page is about
+cores. Which plugins share a client and which clients share a worker is
+the planner's decision, <a href="planner.html">planner.md</a>; the words
+a placement takes are in <a
+href="groupings.html#placement-one-add-command-owner-ruling-2026-11-30">groupings.md</a>.</p>
+<h2 id="the-policy">The policy</h2>
+<ul>
+<li><strong>Audio cores.</strong> <code>audio_cores</code> is a cpu list
+(<code>1-3</code>, <code>2,3</code>). Empty, the default, is every cpu
+the daemon may run on when it starts (its affinity, so a
+<code>taskset</code> or a cgroup is honoured) except one: the cpu of
+least capacity, the lowest of a tie. A list that names a cpu outside
+that set refuses the start.</li>
+<li><strong>The reserved cores</strong> are the daemon's cpus that are
+not audio cores: by default the one of least capacity (below). The
+daemon pins itself and all its threads there at start. The processes it
+starts that are not workers, the descriptor scans and probes, are forked
+from it and inherit that mask. The UI is the system's to pin there
+(<code>taskset -c &lt;cpu&gt;</code>, or
+<code>CPUAffinity=&lt;cpu&gt;</code> in its unit; stderr names the cpu
+at start). With no reserved core left (<code>audio_cores</code> names
+every cpu) the daemon is not pinned, and stderr says so.</li>
+<li><strong>Each new worker</strong> is pinned
+(<code>sched_setaffinity</code>, in the child before it runs the worker
+program, so every thread it creates, its JACK or PipeWire thread
+included, inherits the mask) to all the audio cores, never to one core
+of them. The kernel then places the threads: workers that run side by
+side spread over the audio cores, and workers linked in series stay
+where the last one woke them. A respawned worker, and one made anew (a
+chain formed, a group split by a death, a quarantined member moved out),
+gets the same mask.</li>
+<li><strong>The reserved core is lent</strong> while the workers' audio
+threads outnumber the audio cores (below, Lending the reserved core):
+every worker the policy pins is then pinned to the audio cores and the
+reserved ones, and goes back to the audio cores alone once the threads
+fit again. The daemon stays on the reserved core throughout.</li>
+<li><strong>Chains and isolated plugins.</strong> A chain, whether
+declared by <code>chain</code> or a segment of a <code>plan</code>, is
+one worker. A plugin the planner leaves alone, an <code>isolated</code>
+verdict among them, gets a worker of its own, on the audio cores as
+every other. One isolated for real-time faults only shares the worker of
+its own chain, which no other chain joins (<a
+href="planner.html">planner.md</a>, 2.2 rule 2). Zynthian still sees one
+chain.</li>
+<li><strong><code>worker_env</code>.</strong> A format whose workers
+were given a cpu list by <code>worker_env</code> keeps that list: the
+policy does not move those workers, and they report no core.</li>
+<li><strong><code>placement none</code></strong> pins nothing. Nothing
+is pinned, the workers inherit the daemon's mask, and the reports say
+<code>-</code>.</li>
+</ul>
+<h2 id="the-configuration">The configuration</h2>
+<p>In the settings file (<code>-c</code>, or
+<code>$XDG_CONFIG_HOME/plugin-hostd.conf</code>):</p>
+<pre><code>placement spread        # or none
+audio_cores 1-3         # empty: every cpu the daemon may use but the one of least capacity</code></pre>
+<p>and on the command line, over the file:
+<code>plugin-hostd --placement=none</code>.</p>
+<h2 id="why-not-one-core-per-worker">Why not one core per worker</h2>
+<p>The first <code>spread</code> pinned each new worker to one audio
+core of its own, the least loaded: by the sum of the qualification costs
+of the workers on it, or by their count when a cost was unknown, so with
+no records the workers went round the cores. That is what a series chain
+of workers cannot take. JACK wakes the clients of a chain one after the
+other within each period; each worker on a core of its own is woken on a
+core that was idle, so every hop pays an interrupt to another core and
+the exit from its idle state, and a 48-worker chain pays it 48 times a
+period.</p>
+<p>The desk benchmark of plugin-hostd 0.16.0 (Intel Core Ultra 9 275HX,
+24 cpus, governor performance, JACK2 at 96 kHz and 64 frames, 0.67 ms
+periods, three repeats; the <code>chains-vs-processes</code> scenarios,
+every plugin a worker of its own, linked in series) measured it. Each
+row is the DSP load and xruns at 48 plugins with no other load, then
+with all cores kept busy:</p>
+<table>
+<thead>
+<tr class="header">
+<th>48 plugins in series</th>
+<th>DSP, idle cores</th>
+<th>xruns</th>
+<th>DSP, busy cores</th>
+<th>xruns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plugin-hostd, one worker each, one core each (CLAP)</td>
+<td>69.3 %</td>
+<td>491</td>
+<td>41.1 %</td>
+<td>128</td>
+</tr>
+<tr class="even">
+<td>jalv, one process each, no pinning (LV2)</td>
+<td>31.5 %</td>
+<td>0</td>
+<td>39.0 %</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>omx-clap-host, one process (CLAP)</td>
+<td>25.3 %</td>
+<td>0</td>
+<td>39.4 %</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd, one worker for the chain (CLAP)</td>
+<td>13.6 %</td>
+<td>0</td>
+<td>15.2 %</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>plugin-hostd and jalv ran the same number of processes, JACK clients
+and context switches (820 000 to 880 000 a run); the difference is the
+pinning. It is about 5 µs a hop with idle cores and disappears when
+every core is kept busy, which is what a wakeup on a cold core costs.
+Over every chain length the one-core-per-worker rule had 1100 xruns, 967
+of them at 48 plugins, 110 at 32 and 16 at 24; jalv had 3. On a Pi 5
+with three audio cores and 16 plugins or fewer the hops were too few to
+show.</p>
+<p>With the whole audio set the kernel may keep a series chain on the
+core that woke it, and still spreads workers that run side by side. A
+chain declared as one worker is the cheapest of all and stays the way to
+run many plugins in series.</p>
+<h2 id="lending-the-reserved-core">Lending the reserved core</h2>
+<p>A worker runs one audio thread for each JACK client it opens: one per
+instance in a worker of its own or a pool, one for a whole chain (a
+<code>chain</code>, a segment of a <code>plan</code>) in a worker that
+runs a chain in one client (omx-clap-host), one per member in one that
+does not (mod-host). JACK wakes the clients that do not feed each other
+at once, so while the audio threads outnumber the audio cores two of
+them share a core in every period, and the period's critical path is two
+plugins long where a core was left idle for the daemon. On a Pi 5 that
+is four instruments in workers of their own on three audio cores. The
+Zynthian Pi bench of 2026-12-06 (plugin-hostd 0.23.12, JACK2 dummy
+driver, 256 frames, Surge XT, 8 notes over 4 instances,
+plugin-hostd#447) read JACK's DSP load at 4 instances as:</p>
+<table>
+<thead>
+<tr class="header">
+<th>rate</th>
+<th>plugin-hostd, own, 3 audio cores</th>
+<th>omx-clap-host, one process on 4 cores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>48000</td>
+<td>4.4 %</td>
+<td>2.5 %</td>
+</tr>
+<tr class="even">
+<td>96000</td>
+<td>8.1 %</td>
+<td>4.6 %</td>
+</tr>
+<tr class="odd">
+<td>192000</td>
+<td>16.4 %</td>
+<td>9.4 %</td>
+</tr>
+</tbody>
+</table>
+<p>and the same for both at 1 and 2 instances. On a build host held to
+four cpus (AMD Ryzen 7 PRO 8700GE, <code>taskset -c 4-7</code>, 192000
+Hz and 256 frames, 4 instances of omx-test-pool-voice with 4 notes each)
+the doubling is exact: 77.7 % under <code>spread</code>, 39.3 % for
+omx-clap-host and 39.3 % for plugin-hostd under
+<code>placement none</code>.</p>
+<p>So the count decides. The audio threads are counted over the workers
+the policy pins (<code>worker_env</code> workers are not, they run where
+their list says): one for a chain's worker that runs it in one client,
+one per instance for any other. While they are more than the audio
+cores, every such worker is pinned to the audio cores and the reserved
+ones; as soon as they fit, back to the audio cores alone. The count is
+taken when a worker is started, so it starts with the mask it needs, and
+at every tick of the daemon, so an instance added to a pool or a worker
+gone moves the others within a tick. A thread whose mask is not the
+policy's (a CLAP thread pool's helper, pinned to one core of its own) is
+left where it is. stderr says each change, with the count, the audio
+cores and the reserved ones.</p>
+<p>The daemon and the UI keep the reserved core to themselves while the
+audio fits beside them, and give up a share of it only when an audio
+thread would otherwise wait for another: the kernel puts a woken
+real-time thread on the reserved core when every audio core runs one,
+since the daemon and the UI run below it.</p>
+<h2 id="pinned-lv2-plugins-in-a-shared-worker">Pinned LV2 plugins in a
+shared worker</h2>
+<p>An LV2 plugin's pin holds only in a world that holds its own files: a
+bundle elsewhere on the search path may extend its description, so a
+worker that sees the whole path could load what nobody hashed. Up to
+plugin-hostd 0.23.12 that kept every pinned LV2 plugin in a worker of
+its own while <code>require_pins</code> was on:
+<code>add ... to &lt;rack&gt; place=chain</code> and
+<code>place=pool</code> were refused, and <code>auto</code> placed each
+one <code>own</code> (<code>not-qualified-shared</code>). On the
+Zynthian Pi (plugin-hostd#421, 2026-12-04, 48000 Hz, 256 frames) a
+guitar rack of 7 LV2 plugins ran in 7 workers, 838 MB RSS and 8.92 %
+DSP, where mod-host ran it in one process, 143 MB and 8.14 %.</p>
+<p>A worker's world is narrowed to the plugins it holds, so it may hold
+more than one:</p>
+<ul>
+<li><strong>own</strong>: the world of its one plugin.</li>
+<li><strong>a chain or a pool of a row whose worker finds each plugin by
+walking its world at that plugin's add</strong>
+(<code>world_grows</code>: the <code>lv2-clap</code> row, omx-clap-host,
+which walks <code>LV2_PATH</code> again at every add): the union of the
+bundles of the plugins it holds. The worker starts in the world of its
+first member; before each next member's add, or a member's replay into
+it, the daemon builds the union again with the member that joins, in the
+same directory, and the worker finds it at that add with no restart. A
+respawn starts in the union of the members it holds. A plugin whose
+bundle is not found is refused <code>-501</code>, and so is an LV2
+plugin added to a shared worker of another row (a chain headed by a CLAP
+plugin), whose world is not narrowed.</li>
+<li><strong>a row whose worker loads its world once, at its
+start</strong> (<code>lv2</code>, mod-host): a member added later would
+not be in it, so a pinned plugin of that row stays alone under
+<code>chain</code> and <code>pool</code> as before (<code>-501</code>,
+<code>auto</code> places it <code>own</code> with
+<code>not-qualified-shared</code>); the verb <code>chain</code> still
+forms a chain of them in a worker started in the union.</li>
+</ul>
+<p>The qualification still decides who may share: under
+<code>pin_mode first-use</code> a plugin of the <code>lv2-clap</code>
+row joins a chain or a pool only with an <code>in-process</code>
+verdict, as a CLAP plugin does; with none, or <code>isolated</code>,
+<code>add ... place=</code> refuses it by name
+(<code>-546 &lt;mode&gt; own not-qualified-shared</code>, or
+<code>needs-isolation</code>). A verdict the store isolates for
+real-time faults only is no obstacle to its own rack's chain:
+<code>auto</code> and <code>place=chain</code> place it
+<code>chain</code>, with the reason <code>pinned</code> and no
+<code>qualified-shared</code>; a pool, and <code>auto</code> with no
+rack, take it as any isolated plugin. Where the rack's chain runs in a
+worker beside another rack's, the plugin starts the rack's next segment
+in a worker of its own, since an add moves no running plugin.</p>
+<p>The placement is decided on the store's verdict of the plugin's files
+as they are now: <code>add ... to &lt;rack&gt;</code> and
+<code>add ... place=</code> look the plugin up in the qualification
+store (the lookup <code>pins_resolve</code>, section 4 of
+pins-from-the-store.md) before they decide. Up to 0.23.12 only the add
+itself looked it up, after the decision, so the first add of each plugin
+in a daemon's life was decided on no pin at all: <code>auto</code>
+placed it <code>own</code> (<code>not-qualified-shared</code>) and
+<code>place=chain</code> or <code>place=pool</code> was refused,
+whatever its record said. On the Pi every rack was loaded so.</p>
+<h2 id="which-core-is-reserved">Which core is reserved</h2>
+<p>The daemon and the UI need little, so the core kept for them is the
+weakest one, and the audio keeps the strong ones. The capacity of each
+cpu is read from
+<code>/sys/devices/system/cpu/cpu&lt;n&gt;/cpu_capacity</code>, which
+the kernel writes on hybrid and big.LITTLE machines; where a cpu lacks
+it, from <code>cpufreq/cpuinfo_max_freq</code>; where both are missing,
+nothing is known. The reserved core is the cpu of least capacity, the
+lowest of a tie, so a machine whose cpus are all alike (a Raspberry Pi
+5) keeps cpu 0 as before.</p>
+<p>Reserving cpu 0 on a hybrid cpu takes a performance core from the
+audio. On the Intel Core Ultra 9 275HX of the desk benchmark, cpus 0-7
+are performance cores (<code>cpu_capacity</code> 1000) and 8-23
+efficiency cores (765): with cpu 0 reserved, 48 workers had 7
+performance cores where <code>placement none</code> gave them 8, and
+<code>none</code> had fewer xruns in three of four cells at 96 kHz/64.
+Now the daemon sits on cpu 8 and the workers keep all eight performance
+cores.</p>
+<h2 id="what-reports-the-core">What reports the core</h2>
+<ul>
+<li><code>worker_list</code>: each record is
+<code>&lt;worker&gt;:&lt;pid&gt;:&lt;format&gt;:&lt;state&gt;:&lt;core&gt;:&lt;pool&gt;:&lt;place&gt;:&lt;instances&gt;</code>.
+<code>&lt;core&gt;</code> is always <code>-</code>: no worker is pinned
+to one core of its own. <code>&lt;pool&gt;</code> is <code>on</code> or
+<code>qualified</code> (below). The place still holds colons, so a
+record is read from both ends: six fields on the left, the instances on
+the right.</li>
+<li><code>plan</code> answers
+<code>resp 0 &lt;segments&gt; &lt;cores&gt;</code> and
+<code>plan_get</code>
+<code>resp 0 &lt;segments&gt; &lt;reasons&gt; &lt;cores&gt;</code>:
+<code>&lt;cores&gt;</code> has the shape of
+<code>&lt;segments&gt;</code> with each member replaced by
+<code>-</code>, so <code>1,2;3</code> reads <code>-,-;-</code>.</li>
+</ul>
+<h2 id="the-clap-thread-pool">The CLAP thread pool</h2>
+<p>omx-clap-host's pool of helper threads
+(<code>--thread-pool=qualified|off|on</code>, omx-clap#395) sizes itself
+from the worker's affinity mask: N cores, N - 1 helpers. Under
+<code>spread</code> that mask is the audio cores, so a Pi 5 with three
+audio cores gives a pool two helpers. The pool is the plugin's
+qualification's to give, never a global switch, and it travels in the
+plugin's pin as the word <code>pool=cores</code> (or
+<code>pool=off</code>) after the verdict:</p>
+<pre><code>pin_set &lt;uri&gt; &lt;files&gt; &lt;layout&gt; verdict=isolated pool=cores</code></pre>
+<p>A CLAP or lv2-clap worker of a plugin whose pin says
+<code>pool=cores</code> (and is not a refusal) is started with
+<code>--thread-pool=on</code>, after the cpus above are set, so the mask
+it sizes the pool from is the one the policy gave it. The plugin runs in
+a worker of its own, or as a member of a chain (<code>chain</code>,
+<code>add ... chain:&lt;chain&gt;</code>, a plan's segment), whose
+worker is then started with the option too (plugin-hostd#355, the
+owner's ruling of 2026-11-30): a rack keeps the cheap chain and still
+uses the cores. A <code>pool:</code> placement is refused for it, and a
+pool's worker never gets the option: it holds plugins that sit anywhere
+in the graph.</p>
+<p>omx-clap-host's <code>on</code> serves every instance of the worker
+that asks for <code>clap.thread-pool</code>; it has no grant per
+instance yet. So a chain's worker gets the option when a member's pin
+grants it and no member's pin says <code>pool=off</code>: a member its
+qualification measured not faster or not safe with the pool keeps the
+option away from the whole chain. A member that asks for the pool with
+no word in its pin runs its tasks on the helpers as the extension lets
+any host run them, in parallel and at the audio thread's priority
+(omx-clap docs/thread-pool.md). A granting member that joins a running
+chain whose worker was started without the option, or a
+<code>pool=off</code> member that joins one started with it, forms the
+chain again in a worker started as its members now say, a restart of the
+chain; a respawn starts it with the option again. Every other worker is
+started with no option, the host's <code>qualified</code>, which grants
+the pool to no plugin. The pool's waits past the block are in the
+worker's <code>xruns</code> line, so they are attributed as any xrun is.
+Pins are read while <code>require_pins</code> is on, so the pool is
+too.</p>
+<h2 id="measured">Measured</h2>
+<p><strong>The thread pool of a chain (plugin-hostd#355), a build host,
+2026-11-30.</strong> <code>bench/chain-thread-pool.sh</code>: a chain of
+two members, omx-clap's pool fixture (<code>fake_pool</code>, 16 tasks a
+block of 48 sine voices each, made an effect by
+<code>bench/fake_pool_effect.patch</code>) then a passthrough, added
+<code>chain:1</code> under <code>require_pins 1</code>, the workers on
+cpus 4-7 (<code>worker_env</code>), a private PipeWire at 48000 Hz and
+256 frames (budget 5333.3 µs), 60 s each (11 249 blocks), the chain
+node's duration per block from <code>pw-profiler</code>. The host (Intel
+Core Ultra 9 285K) was shared with other jobs, load 16 to 27 on 24
+cores; omx-clap-host 0.36.0. Before, the devel daemon (0.23.2) refused
+the fixture's pin with <code>pool=cores</code> in the chain
+(<code>resp -501</code>), and the chain ran with it pinned without the
+word, serial:</p>
+<table>
+<thead>
+<tr class="header">
+<th>daemon</th>
+<th>pin</th>
+<th>worker</th>
+<th>mean µs</th>
+<th>p50 µs</th>
+<th>p99 µs</th>
+<th>p99.9 µs</th>
+<th>max µs</th>
+<th>over budget</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>devel 0d7c3f54 (before)</td>
+<td><code>pool=cores</code> refused, then none</td>
+<td><code>qualified</code></td>
+<td>564.7</td>
+<td>554.5</td>
+<td>647.1</td>
+<td>666.5</td>
+<td>1248.1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>this branch (after)</td>
+<td><code>pool=cores</code></td>
+<td><code>on</code>, <code>--thread-pool=on</code></td>
+<td>233.8</td>
+<td>207.6</td>
+<td>420.5</td>
+<td>543.9</td>
+<td>591.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>this branch, control</td>
+<td>none</td>
+<td><code>qualified</code></td>
+<td>573.9</td>
+<td>566.9</td>
+<td>653.3</td>
+<td>678.8</td>
+<td>976.3</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The chain's block takes 2.7 times less at the median with the pool,
+1.5 times less at p99, on four cores (three helpers); the control shows
+the difference is the pool and not the daemon. The Pi 5 figure the
+ruling cites (48 voices, 256 frames, the fixture alone in omx-clap's
+bench: 2086 µs serial, 537 µs pooled) is the same fixture on slower
+cores; a chain under plugin-hostd on the Pi is not measured here.</p>
+<p>On a Pi 5: two and three LV2 instruments (Obxd, Monique) in workers
+of their own, 60 s each, under the first <code>spread</code> (one core
+each). The workers sat on cores 1-3 and the daemon on 0, and core 0 fell
+from 7-9 % busy to under 2 %; the sum over the cores was 2-3 points
+lower. Neither mode had an xrun at that load: the instruments use a
+fraction of one core. Core 0 is the reserved core there still, since the
+Pi's cores are all alike. The desk measurement of series chains is
+above, under Why not one core per worker.</p>
+</body>
+</html>

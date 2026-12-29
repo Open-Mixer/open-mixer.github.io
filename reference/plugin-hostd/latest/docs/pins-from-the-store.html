@@ -174,13 +174,13 @@ the six rulings of section 9 on the points this spec put to the owner
 (point 7 of section 9 is decided by the coordinator, the owner to
 confirm), which replace the recommendations it made where they differ.
 Settled: this spec is law for the pins of plugin-hostd,
-plugin-db-qualification's reader, the qualification domain and
+plugin-qualification-db's reader, the qualification domain and
 plugin-qualify's sync and spool.</p>
 <p>plugin-hostd keeps no design directory since the notes moved to
 openmixer.org (b50718fe); this spec is the first to come back, because a
 settled spec is law and the change crosses five repositories:
 plugin-hostd (the reader of the pins, and the owner of the qualification
-domain), plugin-db-qualification (the store and its reader library),
+domain), plugin-qualification-db (the store and its reader library),
 plugin-hostd-protocol (the settings table) and plugin-qualify (the
 store's writer: the sync and the quick-check spool).</p>
 <h2 id="1-the-ruling">1. The ruling</h2>
@@ -195,9 +195,9 @@ plugin-qualify-sync's step that exports the store's verdicts into it are
 REMOVED. No compatibility path, no fallback to the file.</p>
 <h2 id="2-what-the-store-holds-and-what-its-reader-does-not-give-yet">2.
 What the store holds, and what its reader does not give yet</h2>
-<p>The store (plugin-db-qualification
+<p>The store (plugin-qualification-db
 <code>schema/qualification.sql</code>, user_version 2; its spec
-plugin-db-qualification's <code>qualification-sqlite.md</code>, section
+plugin-qualification-db's <code>qualification-sqlite.md</code>, section
 3.7 "Binary identity, the key's SHA-256 and the pin") already holds
 every fact a pin needs. <strong>No column is missing, so no
 migration</strong>:</p>
@@ -248,7 +248,8 @@ plugin-hostd's <code>--pin-files</code> names</td>
 <tr class="odd">
 <td>the isolated step and the pool step</td>
 <td><code>run_step (step, result)</code></td>
-<td><strong>nothing</strong></td>
+<td><code>pqdb_record_json</code>, whose <code>run.steps</code> also
+hold the code of a refused step</td>
 </tr>
 <tr class="even">
 <td>that the store changed</td>
@@ -257,8 +258,8 @@ plugin-hostd's <code>--pin-files</code> names</td>
 </tr>
 </tbody>
 </table>
-<p>So the reader library gains two functions (section 5), and the
-store's schema does not change.</p>
+<p>So the reader library gains two functions (section 5), and a third
+with plugin-hostd#171, and the store's schema does not change.</p>
 <h2
 id="3-every-path-of-the-daemon-that-reads-the-file-and-what-it-reads-after">3.
 Every path of the daemon that reads the file, and what it reads
@@ -292,7 +293,10 @@ or a <code>pins_dir</code> pin with a verdict</td>
 <td>R-112: a bypassed insert going live</td>
 <td>the tick reads a changed <code>pin_file</code>/<code>pins_dir</code>
 and promotes the inserts whose pin now carries a verdict</td>
-<td>the same, and a changed store is a change (section 6)</td>
+<td>a changed store or <code>pins_dir</code> is read at the next load
+(<code>add</code>, plan), <code>pin_reload</code> or
+<code>pin_changed</code>, never by the idle tick (section 6, the owner's
+ruling of 2026-12-03)</td>
 </tr>
 <tr class="even">
 <td>the spool's verdict pins
@@ -310,12 +314,12 @@ plugin-qualify-spool)</td>
 the store</strong>, kept the same way</td>
 </tr>
 <tr class="even">
-<td><code>pin_reload</code> and the tick's re-read</td>
+<td><code>pin_reload</code> and the re-read at a load</td>
 <td>stat of the <code>pin_file</code> and the <code>pins_dir</code>
 files</td>
-<td>stat of the <code>pins_dir</code> files and of a named
-<code>pin_file</code>, and <code>pqdb_changed</code> of the store
-(section 6)</td>
+<td>stat of the <code>pins_dir</code> files, and
+<code>pqdb_changed</code> of the store, before an <code>add</code> or a
+plan (section 6)</td>
 </tr>
 </tbody>
 </table>
@@ -343,11 +347,12 @@ adjustment of the daemon's class (ruling 6).</li>
 <li><strong>Several records match</strong> (two offers, two classes, the
 base and the user layer under different keys): the worst verdict stands,
 <code>refused</code> over <code>isolated</code> over
-<code>in-process</code> over none, as plugin-qualify's pin file kept it
-("a plugin found twice is never pinned more kindly than its worst
-measurement"); a pool word stands only when every matching record that
-gives a verdict other than <code>refused</code> says
-<code>cores</code>.</li>
+<code>isolated</code> for real-time faults only (section 5,
+<code>pqdb_own_chain_of</code>) over <code>in-process</code> over none,
+as plugin-qualify's pin file kept it ("a plugin found twice is never
+pinned more kindly than its worst measurement"); a pool word stands only
+when every matching record that gives a verdict other than
+<code>refused</code> says <code>cores</code>.</li>
 <li><strong>Precedence.</strong> A <code>pins_dir</code> refusal holds
 over everything but the user's choice, as today. Then a controller's
 <code>pin_set</code>. Then the store layer, which holds over a pin the
@@ -370,16 +375,16 @@ opens it: <code>PQDB_SCOPE_SYSTEM</code> as root,
 cannot be opened is said once on stderr by its
 <code>qualification-db.*</code> name and gives no pin, never a start
 that fails.</p>
-<h2 id="5-what-the-reader-library-gains-plugin-db-qualification">5. What
-the reader library gains (plugin-db-qualification)</h2>
+<h2 id="5-what-the-reader-library-gains-plugin-qualification-db">5. What
+the reader library gains (plugin-qualification-db)</h2>
 <ul>
-<li><code>int pqdb_pin_of(const pqdb *db, const pqdb_result *r, const char *host, pqdb_pin *out)</code>:
+<li><p><code>int pqdb_pin_of(const pqdb *db, const pqdb_result *r, const char *host, pqdb_pin *out)</code>:
 the words the record's pin carries for one host profile,
 <code>out-&gt;verdict</code> (<code>in-process</code>,
 <code>isolated</code>, <code>refused</code>, or NULL) and
 <code>out-&gt;pool</code> (<code>cores</code>, <code>off</code>, or
 NULL). 0; 1 when the record gives no whole pin (unpinnable, or no
-layout). The rule, one place, from the stored rows, in this order:
+layout). The rule, one place, from the stored rows, in this order:</p>
 <ol type="1">
 <li>the host's verdict: not measured, <code>unknown</code> or none: no
 word; <code>unsuitable</code>: <code>refused</code>;
@@ -398,30 +403,78 @@ leaves no word (plugin-qualify's <code>pinAfterStep</code>);</li>
 <code>off</code> is the pool word, none for a <code>refused</code>
 verdict (<code>pinAfterPool</code>).</li>
 </ol></li>
-<li><code>int pqdb_changed(const pqdb *db)</code>: 1 when a layer the
+<li><p><code>int pqdb_verdict_of(const pqdb *db, const pqdb_result *r, const char *host, pqdb_verdict *out)</code>:
+0 and the rating with the code that decided it, which the daemon puts
+into the answer of a refused <code>add</code>. A reader without this
+function is not refused: the daemon then cannot tell a crash from
+another cause and refuses the plugin.</p></li>
+<li><p><code>int pqdb_record_json(const pqdb *db, const pqdb_result *r, char **json, pqdb_error *err)</code>:
+0 and the record's document, which the caller frees. Of a record whose
+pin refuses, the daemon reads the code of the first
+<code>isolated</code> step in <code>run.steps</code>: it says whether
+the plugin crashed in its run alone. A reader without this function is
+not refused: that code is then unread.</p></li>
+<li><p><code>int pqdb_changed(const pqdb *db)</code>: 1 when a layer the
 handle opened is no longer the file it opened (device, inode, size or
 modification time of the file or of its <code>-wal</code>), or a layer
 that was absent at the open now exists; 0 otherwise. It opens nothing
-and reads no row, so a daemon may call it at every idle tick.</li>
+and reads no row, so a daemon may call it before every load.</p></li>
+<li><p><code>int pqdb_own_chain_of(const pqdb *db, const pqdb_result *r, const char *host, const char *history_class)</code>
+(plugin-hostd#171): 1 when the record's pin is <code>isolated</code> for
+real-time faults only, so the plugin may share the worker of its own
+chain (<a href="planner.html">planner.md</a>, 2.2 rule 2b): the host's
+verdict is <code>conditional</code>, every reason of rating
+<code>conditional</code> that is not a groupable one is a code of the
+qualification domain's
+<code>QUALIFICATION_OWN_CHAIN_CONDITIONAL_CODES</code>, the isolated
+step does not refuse it, and the latest history block of the class
+(point 6 below) counts no crash of the plugin and moved no verdict: a
+plugin that crashed runs alone, and one that was only watched is not
+held for one that crashed. 0 when it is not, and with a domain older
+than the item; a refusal's status otherwise. The daemon asks it only of
+an <code>isolated</code> pin. It is the one question a reader may lack:
+the daemon runs with the reader installed, and one released before it
+isolates such a plugin as it always did.</p></li>
 </ul>
-<p>Both are exported in the library's map and its Debian symbols, a
-minor raise of the library.</p>
+<p>All three are exported in the library's map and its Debian symbols,
+each a minor raise of the library.</p>
 <h2 id="6-noticing-a-store-change-without-a-restart">6. Noticing a store
 change without a restart</h2>
-<p>Today the daemon stats the <code>pin_file</code> and the
-<code>pins_dir</code> files at every idle tick and before every
-<code>add</code>, and reads them again when one changed. After: the
-daemon keeps one store handle for its pins, opened at the first lookup.
-At every idle tick and before every <code>add</code> it asks
-<code>pqdb_changed</code>; a change closes the handle and forgets every
-pin the store layer gave, then does what a changed <code>pins_dir</code>
-does now: the running instances are checked against the pins as they are
-(one the new pins refuse keeps running and is marked <code>!</code> in
+<p>The pins and the store are read only when loading (the owner's ruling
+of 2026-12-03): at the start, before an <code>add</code> or a plan, on
+<code>pin_reload</code> and on the <code>pin_changed</code> notice,
+never by the idle tick. The daemon keeps one store open for all its
+reads, the pins' and the figures' of an <code>add</code>, a plan and an
+<code>estimate</code> (<code>qualcost_store</code>), and opens it again
+only when <code>pqdb_changed</code> says its file is another one: an
+open checks every word the store holds. What that store answered is kept
+with it, a plugin's figure, its pin and that it has none: an
+<code>add</code> asks the figure of every plugin its rack holds and its
+own pin twice, and asks the store for each once. An answer the reader
+refused is asked again. Before an <code>add</code> or a plan it asks
+that and stats the <code>pins_dir</code> files. A store that is another
+one than the pins are from, whichever read saw it first
+(<code>qualcost_generation</code>), or another <code>pins_dir</code>
+file, forgets every pin the store layer gave, then: the running
+instances are checked against the pins as they are (one the new pins
+refuse keeps running and is marked <code>!</code> in
 <code>worker_list</code>), and the bypassed inserts whose pin now
-carries a verdict go live (R-112). <code>pin_reload</code> does the same
-at once. The sync's <code>pin_changed</code> notice and its
-<code>pin_set</code> of every changed pin are no longer needed (section
-7).</p>
+carries a verdict go live (R-112). <code>pin_reload</code> and
+<code>pin_changed</code> do the same at once. They too open the store
+only when its file is another one. A store that cannot be opened is
+tried again at the next load, never per tick.</p>
+<p>An insert held for lack of a verdict goes live with no load and no
+verb: the service that checks the plugin puts its answer
+(<code>&lt;request&gt;.verdict</code>) into the qualify spool once the
+record is in the store, the kernel tells the daemon that a file of that
+name landed (inotify on the spool's directory, from the first request
+on), and the daemon then looks as it does before an <code>add</code>.
+The answer itself is not read, and no tick stats a file. Where the spool
+cannot be watched, the daemon says so on stderr and the verdict counts
+at the next load or verb. Request and answer are removed when the
+verdict is read. An answer left by an earlier run is removed, with its
+request, when the plugin is held again and a new request is written: the
+service checks no request that has an answer.</p>
 <h2 id="7-what-is-removed">7. What is removed</h2>
 <ul>
 <li><strong>plugin-hostd</strong>: the default
@@ -461,7 +514,9 @@ overrides.</li>
 on a first add of a plugin no record names, the files its R-112 request
 carries and the files a later verdict is about. The store holds
 measurements; the pin store holds what this machine saw before any
-measurement.</li>
+measurement. A learned pin follows its LV2 plugin into a bundle with the
+same library and other Turtle (<a href="guide.html">guide.md</a>, Pins);
+a record does not: it is of the files that were checked.</li>
 <li><strong><code>pin_accept</code> and
 <code>&lt;pin_store&gt;.accepted</code></strong>: the user's choice over
 a refusal, the daemon's alone; it now covers a store refusal too.</li>
@@ -482,9 +537,11 @@ store</strong>, through the store's writer, never as a pin file in
 <code>pins_dir</code>; <code>pins_dir</code> holds the packages' pins
 alone. plugin-qualify-spool qualifies a request with
 <code>plugin-qualify-sync --plugin &lt;uri&gt;</code>, the one-plugin
-qualification that puts the record; the daemon reads it at its next tick
-(section 6). A check that crashes, hits the memory limit or times out is
-recorded too (point 7).</p></li>
+qualification that puts the record; the daemon reads it when the
+service's answer lands in the spool, at its next load,
+<code>pin_reload</code> or <code>pin_changed</code> (section 6). A check
+that crashes, hits the memory limit or times out is recorded too (point
+7).</p></li>
 <li><p><strong>The verdicts are read under the fixed host profile
 <code>omx-clap-host</code></strong>, with no setting, for now.</p></li>
 <li><p><strong><code>cores</code> is a word of
@@ -493,7 +550,7 @@ domain, plugin-hostd's <code>contract.d</code>, its
 <code>info.version</code> 0.1.1 to 0.1.2: its own word change). The
 writer stores a pool step that ended <code>cores</code>, the reader
 returns it, and a store pin carries <code>pool=cores</code>
-(plugin-db-qualification's
+(plugin-qualification-db's
 <code>test/test_pool_round_trip.sh</code>).</p></li>
 <li><p><strong>The qualification domain declares the groupable reason
 codes once</strong>:
@@ -524,34 +581,72 @@ re-measure. Its reason is a word of
 no reason or another word by name. The reader gives it
 (<code>pqdb_no_figures_of</code>, the exact file list as a record's) as
 <code>verdict=refused</code> with that reason and an unknown layout; the
-daemon answers <code>-516</code> for those files until
-<code>pin_accept</code>, as the pin file made it. A record with figures
-put later for the plugin takes its place: the writer's <code>put</code>
-removes the plugin's figure-less records.</p></li>
+daemon answers <code>-516</code> for those files after
+<code>probe.crashed</code>, and runs the plugin alone in a worker of its
+own after the other two, the reason on stderr; under strict it answers
+<code>-516</code> for all three. A record with figures put later for the
+plugin takes its place: the writer's <code>put</code> removes the
+plugin's figure-less records.</p></li>
 </ol>
 <h2 id="10-red-first-tests">10. Red-first tests</h2>
 <ul>
-<li>plugin-db-qualification: <code>pqdb_pin_of</code> gives each word of
+<li>plugin-qualification-db: <code>pqdb_pin_of</code> gives each word of
 the rule from fixture rows (suitable; conditional with a groupable
 reason only; conditional with another; unsuitable; unknown; not
 measured; an isolated step of each result; a pool step of each result; a
 refused verdict with a <code>cores</code> pool step; unpinnable; no
 layout); <code>pqdb_changed</code> is 0 on an untouched store, 1 after a
 rename over the base, 1 after a write in place, 1 after an absent user
-layer appears.</li>
+layer appears. <code>pqdb_own_chain_of</code> is 1 for a conditional
+verdict with real-time codes only, or those and groupable ones, whatever
+its isolated step that passed and with a history block that says nothing
+against the plugin, and 0 with any other code, a refusing step, a
+history block that counts a crash or moved the verdict, a suitable
+verdict, and a domain without the item.</li>
 <li>plugin-hostd: under strict, a plugin whose bytes a store record
 holds is admitted with no <code>pin_file</code>; a record of other bytes
 admits nothing (<code>-509</code>/<code>-508</code>); a
-<code>refused</code> record refuses the add (<code>-516</code>); an
-<code>isolated</code> record runs it in a worker of its own and an
-<code>in-process</code> one shares; under first-use, a bypassed insert
-goes live when a record of its files is written into the store while the
-daemon runs, with no restart and no <code>pin_reload</code>;
-<code>pin_accept</code> overrides a store refusal; settings that name no
+<code>refused</code> record refuses the add (<code>-516</code>), and
+under first-use, unless its cause is a crash, it runs the plugin alone;
+an <code>isolated</code> record runs it in a worker of its own and an
+<code>in-process</code> one shares; an <code>isolated</code> one for
+real-time faults only shares with its chain (tests/daemon_test.py, the
+section on #171); under first-use, a bypassed insert goes live when a
+record of its files is written into the store while the daemon runs,
+with no restart and no <code>pin_reload</code>; a store refusal that is
+no crash makes it live too, alone; settings that name no
 <code>pin_file</code> read no
 <code>/var/lib/omx/qualified.pins</code>.</li>
 <li>plugin-qualify: a sync writes no pin file and sends no
 <code>pin_set</code>; its settings know no <code>pin_file</code>.</li>
+</ul>
+<h2
+id="11-who-owns-the-interface-and-what-each-repository-tests-owner-ruling-2026-12-17-plugin-hostd26">11.
+Who owns the interface, and what each repository tests (owner ruling
+2026-12-17, plugin-hostd#26)</h2>
+<p>The interface the daemon reads the store through,
+<code>&lt;plugin-hostd/pqdb.h&gt;</code>, is plugin-hostd's: it ships in
+plugin-hostd-devel and plugin-qualification-db implements it.
+plugin-hostd's build and tests name no package of the reader (a
+BuildRequires of it made the release cycle plugin-hostd &lt;-&gt;
+plugin-qualification-db, which no release order satisfies;
+<code>make check-no-reader-build-dep</code> is red on one). The daemon
+still loads the installed reader at run time
+(<code>src/pqdb_load.c</code>) and runs without it, as before.</p>
+<ul>
+<li>plugin-hostd: every test of section 10 reads
+<code>tests/libpqdb-double.so</code> (<code>tests/pqdb_double.c</code>),
+a double of the interface that answers by the header's rules from the
+JSON fixtures <code>tests/qual_fixture.py</code> writes. The test builds
+load it through <code>PQDB_TEST_SONAME</code>; the packaged daemon never
+names it (<code>make check-no-test-seam</code>).</li>
+<li>plugin-qualification-db: its CI runs the same daemon tests as the
+reader against the daemon, with
+<code>PQDB_TEST_SONAME=libplugin-qualification-db.so.0</code> and
+<code>QUAL_FIXTURE_WRITER</code> naming its own writer of a real store,
+and the migration of a records base under a running daemon
+(<code>make test-clap-host-store</code>, which refuses to run on the
+double by name).</li>
 </ul>
 </body>
 </html>

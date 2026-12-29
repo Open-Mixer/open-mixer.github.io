@@ -233,7 +233,7 @@
 plugin publishes, served to a host</h1>
 <p>A plugin of omx-plugins states how its panel is laid out through the
 CLAP extension <code>org.openmixer.panel-description/1</code>
-(omx-clap-core's <code>src/omx_clap_ext.h</code>, omx-plugins'
+(omx-clap's <code>include/omx-clap/ext.h</code>, omx-plugins'
 <code>include/omx_panel_description.h</code>): its family, a
 fingerprint, and five tables, the sections, the controls (each with its
 parameter, section, widget and visibility rule), the roles, the displays
@@ -259,8 +259,9 @@ descriptor. The codes are <code>descriptor_get</code>'s:</p>
 <td><code>-529</code></td>
 <td>no descriptor, or a descriptor with no panel beside it, for the
 plugin's binary as it is now: no add since it changed, a binary that
-cannot be found, a descriptor filed by a daemon that predates
-<code>panel_get</code></td>
+cannot be found, a descriptor another scanner wrote
+(<code>formats.md</code>, "Which scanner made a descriptor"), a
+descriptor filed by a daemon that predates <code>panel_get</code></td>
 </tr>
 <tr class="even">
 <td><code>-530</code></td>
@@ -285,7 +286,12 @@ again</td>
 <h2 id="where-the-panel-comes-from">Where the panel comes from</h2>
 <p>The answered <code>add</code> of a plugin whose files have no
 descriptor runs the scan, in a child of its own, as it does for
-<code>descriptor_get</code>. The scan has two stages:</p>
+<code>descriptor_get</code>. Neither the add's reply nor the command
+sent after it waits for the plugin's files to be read: the scan starts
+when no command has come for <code>idle_ms</code>, when the plugin is
+asked about (<code>panel_get</code>, <code>descriptor_get</code>), or a
+second after the add when the commands never pause. The scan has two
+stages:</p>
 <ol type="1">
 <li><code>plugin-hostd-probe describe &lt;target&gt;</code>, whose
 stdout is the descriptor, filed as
@@ -293,11 +299,13 @@ stdout is the descriptor, filed as
 <li>once that file is in place,
 <code>plugin-hostd-probe panel &lt;target&gt;</code>, whose stdout is
 the panel, filed under the same name in
-<code>&lt;descriptor_dir&gt;/panels/</code>. Both are written once,
-atomically.</li>
+<code>&lt;descriptor_dir&gt;/panels/</code>. Both are put in place
+whole, over the files of an earlier scan. That scan's panel is taken
+away before the new descriptor is filed, so a panel never lies beside a
+descriptor of another scan.</li>
 </ol>
 <p><code>panel</code> runs <code>omx-clap-scan --json</code> on the
-plugin's file (omx-clap-core 0.20.0 or later) and copies the
+plugin's file (omx-clap 0.20.0 or later) and copies the
 <code>panel</code> object the scan prints for the plugin's id, byte for
 byte, and beside it the plugin's clap.meters/1 meters that the panel's
 displays index, each as the descriptor's <code>meters[]</code> words it.
@@ -364,12 +372,12 @@ none of it.</p>
 strict</h2>
 <p>A scan scope or field the format table has no row for is refused, and
 the add of that plugin answers <code>-531</code> for its panel. A new
-scope or field of omx-clap-scan therefore needs its row in the domain
-<code>plugin-hostd/clap</code>
-(<code>contract.d/plugin-hostd/clap/clap.json</code>) first, with the
-rule that says whether the descriptor carries it or drops it; a daemon
-is not to learn a scope by ignoring what it does not know. Whether a
-refusal that costs one plugin its whole panel should rise to a single,
+scope or field of omx-clap-scan therefore needs its row in omx-clap's
+domain <code>omx-clap/clap</code> (omx-clap's
+<code>contract.d/omx-clap/clap/clap.json</code>) first, with the rule
+that says whether the descriptor carries it or drops it; a daemon is not
+to learn a scope by ignoring what it does not know. Whether a refusal
+that costs one plugin its whole panel should rise to a single,
 higher-altitude refusal is a design question of its own; until it is
 decided the tables stay strict.</p>
 <h2 id="why-a-verb-of-its-own">Why a verb of its own</h2>
