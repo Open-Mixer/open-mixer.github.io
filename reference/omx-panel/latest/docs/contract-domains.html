@@ -182,7 +182,7 @@ and its consumers' references.</p>
 <p>Why: a change of a panel word is omx-panel's release alone.
 omx-contract holds the document kind, the loader check and the
 renderers, no panel word, so it is never released for one and no chain
-of consumers is walked for it. A consumer (omx-plugins, omx-clap-core)
+of consumers is walked for it. A consumer (omx-plugins, omx-clap)
 depends on the domain and floors omx-panel, the package that ships it,
 never omx-contract.</p>
 <h2 id="one-space-per-domain">One space per domain</h2>
@@ -242,11 +242,11 @@ library's skin files</td>
 <p>Each domain has its own document and its own version line, so a
 consumer reads only the domain it uses and a change in one domain
 touches no other domain's consumers. A consumer reads the words at
-start-up through omx-contract's loader (<code>libomx-domain</code> in C;
-Ajv 2020 with <code>@openmixer/omx-contract/domain-schema</code> in
-TypeScript), never a rendered copy (omx-contract
-<code>docs/consumer-move.md</code>). A domain gets a codes header only
-for the words C code switches on.</p>
+start-up through omx-contract's loader
+(<code>libomx-contract-domain</code> in C; Ajv 2020 with
+<code>@openmixer/omx-contract/domain-schema</code> in TypeScript), never
+a rendered copy (omx-contract <code>docs/consumer-move.md</code>). A
+domain gets a codes header only for the words C code switches on.</p>
 <h2 id="the-panel-domain">The panel domain</h2>
 <p>Its words and codes are those omx-contract main held in
 <code>data/panel.json</code> at b2e9bba (the last commit before they
@@ -264,8 +264,8 @@ loader, <code>omx_domain_open("panel", "1.0.0", ...)</code> in C,
 items and <code>PANEL_STORE_CODES</code> are marked
 <code>x-c-codes</code>, the six word items <code>x-c-xmacro</code> too
 (sorting pass row V1): C code that tables them by code (the renderer's
-standard widgets, omx-clap-core's panel ABI) includes the one codes
-header, <code>include/omxdomain/panel_codes.h</code>, which
+standard widgets, omx-clap's panel ABI) includes the one codes header,
+<code>include/omx-panel/codes.h</code>, which
 <code>omx-contract render --target c --package panel --contract-dir contract.d</code>
 gives byte for byte; no other render exists.</p>
 <p>The refusal codes omx-panel emits are the domain's too (sorting pass

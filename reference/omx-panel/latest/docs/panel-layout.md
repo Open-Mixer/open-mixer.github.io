@@ -213,14 +213,16 @@ recomputed over them, a failing `true` dropped by name.
 ## The widget
 
 The widget is a step of its own, `widgetOf(control, declared)`, before any skin. It picks one of the
-standard widgets, and a representation (a skin) draws it; the skins are not chosen here.
+standard widgets, and a representation (a skin) draws it; the skins are not chosen here. It is omx-panel's ONE widget rule:
+the MOD GUI generator (`tools/modgui-gen.mjs`) takes a control's widget from it too, and keeps no rule of its own
+(`test/widget-one-rule.test.mjs`).
 
 | Standard widget | Taken by |
 |---|---|
-| `knob` | a travel |
+| `knob` | any other travel |
 | `fader` | a travel the declared panel draws as a fader |
 | `switch` | a toggle; a trigger (momentary) |
-| `selector` | a choice |
+| `selector` | a choice; an integer travel (step 1) of at most `PANEL_SELECTOR_MAX_STEPS` steps (16), or with no unit and at most `PANEL_SELECTOR_MAX_COUNT_VALUES` values (32), a count such as an EQ's band count: the panel domain's two scalars |
 | `meter` | a read-only travel in a level unit (`dB`, `dBFS`, `dBTP`, `dBu`, `LUFS`, `LU`) |
 | `display` | any other read-only control |
 | `curve` | a section's graph a host computes (`eq-curve`, `dynamics-curve`, `transfer-curve`; `delay-taps` and `decay-envelope`, the two words of the `time_response` display) |
@@ -235,8 +237,10 @@ runs): each meter is a meter control in the description's `meters` list, in the 
 - `unit` is the PARAM_UNITS id. `unitText` is that id's `x-symbol`, the unit as a person reads it: a renderer's caption
   shows it (`percent` is shown as `%`), never the id.
 
-- `kind` is `level` or `gain-reduction`; a level's `measurement` is `peak`, `true-peak`, `lufs-m`, `lufs-s`, `lufs-i` or
-  `lra` (units dBFS, dBTP, LUFS, LU), a gain reduction's is `gain-reduction` (dB). `rms`, `vu` and `ppm` are not words.
+- `kind` is `level` or `gain-reduction`; a level's `measurement` is one of the level words of omx-contract's meter
+  measurements, read from the installed contract (`peak`, `true-peak`, `lufs-m`, `lufs-s`, `lufs-i`, `lra`, and from
+  omx-contract 0.29.0 `rms`, `vu` and `ppm`, operator ruling 2026-12-04; units dBFS, dBTP, LUFS, LU), a gain reduction's is
+  `gain-reduction` (dB).
 - `held` says the plugin keeps the block value until the host reads it; a descriptor that does not say it is `false`, and
   the meter is unheld. `clip` is a digital clip word and only a level meter in dBFS or dBTP carries it; anything else is `false`.
 - A foreign read-only control in a level unit stays a meter: `measurement` is `null` (never guessed from the unit), `held` and
@@ -247,8 +251,16 @@ runs): each meter is a meter control in the description's `meters` list, in the 
   or atom:String (a scan writes it under `extensions.lv2["patch:writable"]` as `{ uri, label, range }`) is served in
   `params` as `{ kind: 'path' | 'text', symbol, name, default: '' }`, its symbol the URI's fragment, and drawn as a
   control of the panel's last section. It is never on a surface page (a page drives a number) and stays out of the
-  fingerprint. A plugin whose only parameters are paths or texts has a panel of one section, `controls`. A patch
-  parameter of another range is not served and is reported as `panel.describe.param-unserved`.
+  fingerprint. A plugin whose only parameters are paths or texts has a panel of one section, `controls`.
+- A patch:writable parameter of range atom:Int, atom:Long, atom:Float, atom:Double or atom:Bool is an ordinary control
+  (a scan adds `minimum`, `maximum` and `default` where the plugin states them). It is served in `params` as a
+  `number`: Int and Long `stepped` (step 1), Float and Double `linear`, Bool `stepped` over 0..1 (a toggle); `min` and
+  `max` the declared ends (a Bool's 0 and 1; both or neither for the rest), `default` the declared default inside the
+  ends, else the floor (0 without ends). It carries `patch: true`: a host writes it with a `patch:Set` atom of the
+  range's type (the number's value as that type, a Bool as 0 or 1) and reads it back by `patch:Get` / `patch:Set`
+  notifications, never as a control port. It is a control of the last section like a path, off every surface page and out
+  of the fingerprint. A patch parameter of any other range is not served and is reported as
+  `panel.describe.param-unserved`.
 - A dynamics, gate, limiter or de-esser family's gain-reduction meter is its section's `gain_reduction_bar` display (source
   `meters`, `meterIds` its index in `meters`). The transfer curve's operating point reads the level meters whose symbols
   name the input (`in`, `input`) and the output (`out`, `output`), as `meterIds`.

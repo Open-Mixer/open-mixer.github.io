@@ -196,6 +196,9 @@ skin-package-directory</em>...<br />
 [<em>package</em>/<em>name</em>]...<br />
 <strong>omx-panel</strong> <strong>descriptors</strong>
 <strong>--installed</strong><br />
+<strong>omx-panel</strong> <strong>search-path</strong>
+(<strong>lv2</strong>|<strong>clap</strong>) [<strong>--first</strong>
+<em>dir</em> | <strong>--system</strong>]<br />
 <strong>omx-panel</strong> <strong>picture</strong>
 <strong>--descriptor</strong> <em>file</em> [<strong>--panel</strong>
 <em>file</em>] <strong>--png</strong> <em>out.png</em>
@@ -216,7 +219,7 @@ description was derived from, the family's displays included, which is
 what the panel renderer draws.</p>
 <p><strong>omx-panel describe --stored</strong> <em>answer.json</em>
 prints the same output cut from a descriptions-store entry instead of a
-descriptor: <em>answer.json</em> is what <strong>omx-panel-store get
+descriptor: <em>answer.json</em> is what <strong>omx-panel-db get
 --json</strong> printed for a key of the <strong>--format</strong>
 given, and the skin, the remote pages and the pages are applied to it as
 above, so a derived entry prints what <strong>describe
@@ -228,19 +231,21 @@ layout, so a drawn view is still derived from the descriptor). A refused
 entry prints its code and its sentence and exits 1.</p>
 <p><strong>omx-panel describe --plugin</strong> <em>target</em>
 <strong>--store</strong> prints one plugin's entry in the descriptions
-store, as <strong>omx-panel-store get</strong> answers it.
-<em>target</em> is <strong>lv2:</strong><em>uri</em> or
+store, as <strong>omx-panel-db get</strong> answers it. <em>target</em>
+is <strong>lv2:</strong><em>uri</em> or
 <strong>clap:</strong><em>path</em><strong>#</strong><em>id.</em> The
-store is asked first, by the binary's SHA-256 (or
-<strong>--sha256</strong>) and the plugin's source as installed; an
-entry any layer holds is printed and nothing is written. Otherwise the
-descriptor (the one given, else the installed declaration, else the
-newest in DESCRIPTOR_DIRS, else one <strong>plugin-hostd-probe
-describe</strong> makes) is described with the port groups the LV2
-complement infers for that plugin, and the entry is written to the layer
-of the effective uid (the system layer as root, the user layer
-otherwise) and printed. One plugin, never a scan. LV2_PATH is the LV2
-search list (else /usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2).</p>
+store is asked first, by the binary's digest as <strong>omx-panel-db
+digest</strong> prints it (or <strong>--sha256</strong>) and the
+plugin's source as installed; an entry any layer holds is printed and
+nothing is written. Otherwise the descriptor (the one given, else the
+installed declaration, else the newest in DESCRIPTOR_DIRS, else one
+<strong>plugin-hostd-probe describe</strong> makes) is described with
+the port groups the LV2 complement infers for that plugin, and the entry
+is written to the layer of the effective uid (the system layer as root,
+the user layer otherwise) and printed. One plugin, never a scan.
+LV2_PATH is the LV2 search list (else the declared default
+(plugin-hostd-protocol's domain search-paths; <strong>omx-panel
+search-path lv2</strong> prints it)).</p>
 <p><strong>omx-panel validate</strong> reads each skin given, a
 <em>skin.json</em> file or a directory holding one, and checks it
 against the skin package schema shipped with the package. Each skin
@@ -256,6 +261,17 @@ with <strong>ok</strong> or, for a source that is not installed,
 <p><strong>omx-panel descriptors --installed</strong> prints the path of
 each installed plugin descriptor, one per line, found under every
 contract directory whatever contract major is installed.</p>
+<p><strong>omx-panel search-path lv2|clap</strong> prints the default
+search list of that kind, ':' joined, in the order it is searched:
+plugin-hostd-protocol's domain search-paths, read where
+plugin-hostd-protocol-contract installs it (or OMX_CONTRACT_PATH), a
+leading ~ the caller's HOME. It is the list omx-panel-sync,
+omx-modgui-sync and omx-complement-sync take when LV2_PATH is unset;
+none of them writes a folder of its own. <strong>--first</strong>
+<em>dir</em> puts one folder first and leaves it out of the rest;
+<strong>--system</strong> prints the system folders alone, no folder of
+a home. A domain that is not installed, or holds no list of that kind,
+is named on stderr (exit 1).</p>
 <p><strong>omx-panel picture</strong> draws a plugin's panel from its
 descriptor and declared panel alone into a PNG: the layout
 <strong>describe --layout</strong> derives, every control at its

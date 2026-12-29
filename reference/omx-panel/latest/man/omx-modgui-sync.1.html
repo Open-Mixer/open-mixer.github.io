@@ -175,7 +175,8 @@
 none</p>
 <h1>SYNOPSIS</h1>
 <p><strong>omx-modgui-sync</strong> [<strong>--dry-run</strong>]
-[<strong>--no-scan</strong>]<br />
+[<strong>--no-scan</strong>] [<strong>--only</strong>
+<em>bundle</em>]...<br />
 <strong>omx-modgui-sync</strong> <strong>--check</strong></p>
 <h1>DESCRIPTION</h1>
 <p>For each LV2 plugin on the LV2 search list with no MOD GUI anywhere,
@@ -189,10 +190,11 @@ omx-contract (<strong>omx-panel descriptors --installed</strong>), the
 newest one in DESCRIPTOR_DIRS (written by plugin-hostd and
 plugin-qualify), or, unless <strong>--no-scan</strong>, one made by
 <strong>plugin-hostd-probe describe</strong>.</p>
-<p>A bundle newer than its descriptor is left as it is. A bundle without
-the marker file .omx-modgui-sync is never written or removed; one with
-it goes away when its plugin is uninstalled or ships a MOD GUI of its
-own.</p>
+<p>A bundle made from the descriptor as it is now is left as it is: its
+marker file holds the SHA-256 of that descriptor, so a scan that writes
+the same descriptor again draws nothing. A bundle without the marker
+file .omx-modgui-sync is never written or removed; one with it goes away
+when its plugin is uninstalled or ships a MOD GUI of its own.</p>
 <p>A plugin that cannot get a GUI never fails the run. One whose
 descriptor has no visible control (omx-panel modgui exit status 3) is
 counted as having nothing to draw; any other refusal is named in the
@@ -209,6 +211,17 @@ python3-lilv missing, or the plugins unreadable.</p>
 <dd>
 <p>do not run plugin-hostd-probe for a plugin with no descriptor</p>
 </dd>
+<dt><strong>--only</strong><em> bundle</em></dt>
+<dd>
+<p>do the work for the plugins of that installed bundle alone; may be
+given more than once. A name (foo.lv2) is looked for in every folder of
+the search list, a path is taken as it is. No GUI of another bundle's
+plugin is made or removed, and that of a plugin no longer installed
+stays until a run over all of them; what is made for the bundle named is
+what such a run makes. plugin-hostd starts the sync with it for a plugin
+it has just met. A bundle that is not on the list is said in one line,
+and is no failure</p>
+</dd>
 <dt><strong>--check</strong></dt>
 <dd>
 <p>change nothing and report: the LV2 search list and where it came
@@ -221,14 +234,15 @@ bundles only if it does), and the CLAP search list</p>
 <dl>
 <dt><strong>LV2_PATH</strong></dt>
 <dd>
-<p>the LV2 search list. Unset, it is plugin-hostd's default, which
-plugin-hostd and plugin-qualify read too:
-/usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2</p>
+<p>the LV2 search list. Unset, it is the declared default
+(plugin-hostd-protocol's domain search-paths; <strong>omx-panel
+search-path lv2</strong> prints it), which plugin-hostd and
+plugin-qualify read too</p>
 </dd>
 <dt><strong>MODGUI_DIR</strong></dt>
 <dd>
-<p>the bundles (default /usr/local/lib/lv2 for root, ~/.lv2 for a
-user)</p>
+<p>the bundles (default: root's local LV2 folder, or the .lv2 folder of
+the user's home)</p>
 </dd>
 <dt><strong>STATE_DIR</strong></dt>
 <dd>
@@ -243,7 +257,8 @@ $XDG_DATA_HOME/omx/modgui-sync for a user other than root)</p>
 <dt><strong>CLAP_PATH</strong></dt>
 <dd>
 <p>only for <strong>--check</strong>: the CLAP search list is CLAP_PATH,
-then ~/.clap, then /usr/lib/clap</p>
+then the declared CLAP list (<strong>omx-panel search-path
+clap</strong>)</p>
 </dd>
 </dl>
 <h1>FILES</h1>

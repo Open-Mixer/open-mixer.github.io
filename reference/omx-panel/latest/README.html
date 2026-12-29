@@ -175,10 +175,11 @@ Give any LV2 or CLAP plugin a panel without drawing one: a MOD GUI for
 MOD and Zynthian, pages for a controller, a layout for a host, all from
 the plugin's own declaration, in the omx look, vintage or modern.</p>
 <p><code>omx-modgui-sync</code> gives a generated MOD GUI to every
-installed LV2 plugin that ships none, and
-<code>omx-complement-sync</code> carries the port groups an LV2 plugin
-lacks to lilv, for jalv on the Zynthian touchscreen. Neither touches an
-installed bundle.</p>
+installed LV2 plugin that ships none. <code>omx-complement-sync</code>,
+run by hand, carries the port groups an LV2 plugin lacks to the programs
+that read LV2 through lilv; the automatic pass leaves that out for now,
+because plugin-hostd refuses a plugin in a bundle that replaces its own.
+Neither touches an installed bundle.</p>
 <h2 id="install">Install</h2>
 <p>Fedora 45 (x86_64, aarch64):</p>
 <pre><code>sudo dnf install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm
@@ -188,7 +189,7 @@ sudo dnf install omx-panel</code></pre>
 sudo apt update &amp;&amp; sudo apt install omx-panel</code></pre>
 <p>Also on npm: <code>npm install @openmixer/omx-panel</code>.</p>
 <h2 id="start">Start</h2>
-<pre><code>omx-panel-sync                                    # each LV2 plugin&#39;s description stored, then its groups and MOD GUI
+<pre><code>omx-panel-sync                                    # each LV2 plugin&#39;s description stored, then its MOD GUI
 omx-panel describe --plugin lv2:&lt;uri&gt; --store     # one plugin&#39;s entry in the descriptions store, derived once
 omx-panel modgui --descriptor &lt;file&gt; --out &lt;bundle.lv2&gt;</code></pre>
 <h2 id="documentation">Documentation</h2>

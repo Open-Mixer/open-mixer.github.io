@@ -679,17 +679,21 @@ control's foot. The raster draws the same: the label's baseline is
 <code>text.nameBase</code> under a selector or a display, and the
 strip's value is at <code>text.valueBase</code>, in the strip's
 well.</p>
-<p><strong>The selector rule.</strong> A control is drawn as a selector,
-never as a knob, when the descriptor says its values can be listed, and
-no plugin's name is read: a toggle is a switch; a parameter with
-labelled values (a choice, an enumeration port) is a selector; an
-integer travel is a selector when it has at most
-<code>MAX_SELECTOR_STEPS</code> steps (16), or has no unit and at most
-<code>MAX_COUNT_VALUES</code> values (32), a count such as an EQ's band
-count; every other travel, a time in milliseconds over thousands of
-steps included, is a knob. A selector's width is one cell, or as many
-cells as its longest option needs (never an ellipsis); a panel's
-<code>widgets</code> entry overrides the rule for one control.</p>
+<p><strong>The selector rule.</strong> The face takes a control's widget
+from omx-panel's one widget rule, <code>widgetOf</code> of
+<code>tools/panel-description.mjs</code> (docs/panel-layout.md, "The
+widget"), so the face and the description every other surface reads draw
+it the same. A control is drawn as a selector, never as a knob, when the
+descriptor says its values can be listed, and no plugin's name is read:
+a toggle is a switch; a parameter with labelled values (a choice, an
+enumeration port) is a selector; an integer travel is a selector when it
+has at most <code>PANEL_SELECTOR_MAX_STEPS</code> steps (16), or has no
+unit and at most <code>PANEL_SELECTOR_MAX_COUNT_VALUES</code> values
+(32), a count such as an EQ's band count; every other travel, a time in
+milliseconds over thousands of steps included, is a knob. A selector's
+width is one cell, or as many cells as its longest option needs (never
+an ellipsis); a panel's <code>widgets</code> entry overrides the rule
+for one control.</p>
 <h2 id="the-look-switch-and-the-needle-meters">The look switch and the
 needle meters</h2>
 <p><strong>One template, three looks.</strong> The package ships the
@@ -723,8 +727,9 @@ function of the port's value, declared once in
 <code>tools/look/geometry.json</code>, <code>vu</code>: the sweep
 (<code>angleMin</code> to <code>angleMax</code>, degrees from vertical),
 the fraction of the sweep that is the orange zone, and the ballistics,
-<code>tauMs</code> per meter kind: a level needle rises and falls like a
-VU, a first-order lag of 300 ms
+one <code>tauMs</code> for every meter kind (no list of the kinds;
+omx-contract's METER_KINDS is the one): every needle rises and falls
+like a VU, a first-order lag of 300 ms
 (<code>value += (target - value) * (1 - exp(-dt / tau))</code>, stepped
 by the script on a timer), and the gain-reduction needle is REVERSED: it
 rests at the right (0 dB) and swings left as the gain is reduced. The

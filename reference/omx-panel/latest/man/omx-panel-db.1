@@ -1,0 +1,105 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+.TH OMX-PANEL-STORE 1 "2026-11-20" "omx-panel" "User Commands"
+.SH NAME
+omx-panel-db \- read and write the descriptions store of panel descriptions
+.SH SYNOPSIS
+.B omx-panel-db get
+.BI --sha256 " H" " --format " F " --uri " U " --source " H
+.RB [ --rules
+.IR N ]
+.B --json
+.br
+.B omx-panel-db put
+.BI --sha256 " H" " --format " F " --uri " U
+.br
+.B omx-panel-db remove
+.BI --sha256 " H" " --format " F " --uri " U
+.br
+.B omx-panel-db list
+.br
+.B omx-panel-db check
+.br
+.B omx-panel-db digest
+.IR file ...
+.br
+.B omx-panel-db identify
+.BI --format " F" " --uri " U " --binary " B " --path " P
+.RB [ --sha256
+.IR H ]
+.RB [ --carry ]
+.br
+.B omx-panel-db source
+.BI --format " lv2|clap" " --path " P
+.br
+.B omx-panel-db places
+.RB [ --production
+.IR user|system ]
+.br
+.B omx-panel-db rules
+.SH DESCRIPTION
+The descriptions store holds a panel description per plugin in three files panel.sqlite: the base
+(/usr/share/omx/panel/panel.sqlite, read only), the system layer (/var/lib/omx/panel/panel.sqlite) and the user layer
+(~/.local/share/omx/panel/panel.sqlite). A reader takes the user layer, the system layer and the base, in that order;
+root reads the system layer and the base only. The writer writes the layer of the effective uid: the system layer as
+root, the user layer otherwise, never the base.
+.PP
+.B get
+prints the entry of the plugin and the layer it came from as JSON, or null when no layer holds it; an entry made from
+another source than
+.B --source
+is skipped as stale.
+.B put
+writes the entry read as JSON on standard input, and
+.B remove
+removes it.
+.B list
+prints the keys of the layer of the effective uid: the digest, the format, the URI, and
+.I edited
+for an entry a person edited or
+.I derived
+for one a machine made, tab-separated, one key per line.
+.B check
+opens every layer and prints ok or the refusal's code.
+.B digest
+prints the digest each file is keyed by, one per line in the order given, or a dash for a file that has none (it cannot
+be read, or it is an ELF file cut short). It is plugin-db's digest of a binary, the one the qualification store and
+plugin-hostd use, and for an ELF file it is not what
+.BR sha256sum (1)
+prints.
+.B identify
+prints what an installed plugin is stored under now, as JSON: that digest of its binary
+.I B
+(or the one given with
+.BR --sha256 ),
+the source hash over
+.I P
+and the rules version. With
+.BR --carry ,
+an entry an older omx-panel stored for the same file under its plain SHA-256, in the layer of the effective uid, is
+brought under the new digest first: a person's edit is moved, whole, and an entry a machine made is removed, to be made
+again;
+.I carried
+says whether an edit was moved.
+.B source
+prints the source hash of an installed plugin, and
+.B places
+the files of the three layers as every other command reads them now, as JSON (null for a user layer the scope has not);
+with
+.B --production
+the installed ones of that scope, whatever the flags and the variables say.
+.B rules
+prints OMX_PANEL_RULES_VERSION, the rules version a derived entry is put with and the reader holds current.
+.PP
+The command is a door of libomx-panel-db.so.0, which holds every rule. The schema a layer is created with is
+compiled in; /usr/share/omx-panel-db/panel.sql, in the development package, is the same text.
+.SH OPTIONS
+.TP
+.BI --scope " user|system" ", --base " F ", --system " F ", --user " F ", --contract-dir " D
+the scope and the places, for a test; absent, OMX_PANEL_STORE_BASE, OMX_PANEL_STORE_SYSTEM, OMX_PANEL_STORE_USER and
+OMX_CONTRACT_PATH, then the installed places
+.SH EXIT STATUS
+0 on success (and for a get of a key no layer holds), 1 with the refusal's code (panel-store.*) on standard error, 2 on
+a usage error.
+.SH SEE ALSO
+.BR omx-panel (1)

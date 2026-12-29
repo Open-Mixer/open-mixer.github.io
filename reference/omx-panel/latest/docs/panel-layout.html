@@ -605,7 +605,10 @@ name.</p>
 <p>The widget is a step of its own,
 <code>widgetOf(control, declared)</code>, before any skin. It picks one
 of the standard widgets, and a representation (a skin) draws it; the
-skins are not chosen here.</p>
+skins are not chosen here. It is omx-panel's ONE widget rule: the MOD
+GUI generator (<code>tools/modgui-gen.mjs</code>) takes a control's
+widget from it too, and keeps no rule of its own
+(<code>test/widget-one-rule.test.mjs</code>).</p>
 <table>
 <thead>
 <tr class="header">
@@ -616,7 +619,7 @@ skins are not chosen here.</p>
 <tbody>
 <tr class="odd">
 <td><code>knob</code></td>
-<td>a travel</td>
+<td>any other travel</td>
 </tr>
 <tr class="even">
 <td><code>fader</code></td>
@@ -628,7 +631,10 @@ skins are not chosen here.</p>
 </tr>
 <tr class="even">
 <td><code>selector</code></td>
-<td>a choice</td>
+<td>a choice; an integer travel (step 1) of at most
+<code>PANEL_SELECTOR_MAX_STEPS</code> steps (16), or with no unit and at
+most <code>PANEL_SELECTOR_MAX_COUNT_VALUES</code> values (32), a count
+such as an EQ's band count: the panel domain's two scalars</td>
 </tr>
 <tr class="odd">
 <td><code>meter</code></td>
@@ -666,12 +672,14 @@ that id's <code>x-symbol</code>, the unit as a person reads it: a
 renderer's caption shows it (<code>percent</code> is shown as
 <code>%</code>), never the id.</p></li>
 <li><p><code>kind</code> is <code>level</code> or
-<code>gain-reduction</code>; a level's <code>measurement</code> is
-<code>peak</code>, <code>true-peak</code>, <code>lufs-m</code>,
-<code>lufs-s</code>, <code>lufs-i</code> or <code>lra</code> (units
+<code>gain-reduction</code>; a level's <code>measurement</code> is one
+of the level words of omx-contract's meter measurements, read from the
+installed contract (<code>peak</code>, <code>true-peak</code>,
+<code>lufs-m</code>, <code>lufs-s</code>, <code>lufs-i</code>,
+<code>lra</code>, and from omx-contract 0.29.0 <code>rms</code>,
+<code>vu</code> and <code>ppm</code>, operator ruling 2026-12-04; units
 dBFS, dBTP, LUFS, LU), a gain reduction's is <code>gain-reduction</code>
-(dB). <code>rms</code>, <code>vu</code> and <code>ppm</code> are not
-words.</p></li>
+(dB).</p></li>
 <li><p><code>held</code> says the plugin keeps the block value until the
 host reads it; a descriptor that does not say it is <code>false</code>,
 and the meter is unheld. <code>clip</code> is a digital clip word and
@@ -693,9 +701,23 @@ plugin's patch:writable lv2:Parameter of range atom:Path or atom:String
 symbol the URI's fragment, and drawn as a control of the panel's last
 section. It is never on a surface page (a page drives a number) and
 stays out of the fingerprint. A plugin whose only parameters are paths
-or texts has a panel of one section, <code>controls</code>. A patch
-parameter of another range is not served and is reported as
-<code>panel.describe.param-unserved</code>.</p></li>
+or texts has a panel of one section, <code>controls</code>.</p></li>
+<li><p>A patch:writable parameter of range atom:Int, atom:Long,
+atom:Float, atom:Double or atom:Bool is an ordinary control (a scan adds
+<code>minimum</code>, <code>maximum</code> and <code>default</code>
+where the plugin states them). It is served in <code>params</code> as a
+<code>number</code>: Int and Long <code>stepped</code> (step 1), Float
+and Double <code>linear</code>, Bool <code>stepped</code> over 0..1 (a
+toggle); <code>min</code> and <code>max</code> the declared ends (a
+Bool's 0 and 1; both or neither for the rest), <code>default</code> the
+declared default inside the ends, else the floor (0 without ends). It
+carries <code>patch: true</code>: a host writes it with a
+<code>patch:Set</code> atom of the range's type (the number's value as
+that type, a Bool as 0 or 1) and reads it back by <code>patch:Get</code>
+/ <code>patch:Set</code> notifications, never as a control port. It is a
+control of the last section like a path, off every surface page and out
+of the fingerprint. A patch parameter of any other range is not served
+and is reported as <code>panel.describe.param-unserved</code>.</p></li>
 <li><p>A dynamics, gate, limiter or de-esser family's gain-reduction
 meter is its section's <code>gain_reduction_bar</code> display (source
 <code>meters</code>, <code>meterIds</code> its index in

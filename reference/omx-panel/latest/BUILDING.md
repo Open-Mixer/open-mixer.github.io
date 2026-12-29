@@ -18,7 +18,15 @@ make                               # dist/: tsc over src/ and the .mjs tools (al
 make test                          # the node suite, over the built tree
 make check                         # the licence lines, no private pointer in a tracked file, the example validates, look.json is fresh
 make install PREFIX=/usr DESTDIR=…   # the built tree under share/omx-panel, the omx-panel command, the empty skins directory
+make contract-ratchet              # every function your change touches states its PRE and POST and checks them
 ```
+
+`make contract-ratchet` runs omx-contract's `omx-contract-ratchet` (installed with omx-contract, see its
+docs/contract-ratchet.md) over the whole tree: every JS/TS, C and Python function that your change touches, internal ones
+too, needs a docstring with `PRE:` and `POST:` lines, both checked (JS/TS: a throw, assert or refusal, plus a test naming
+an exported one; C: `OMXC_PRE` and `OMXC_POST` from `<omx-contract/check.h>`; Python: `assert` or `raise`), and a C
+struct that keeps state between calls needs its `@invariant`, checked with `OMXC_INVARIANT`. Only what you touch; old
+code gets its contract when it is next changed. The lint workflow runs it on every pull request.
 
 The panel renderer (`renderer/`, [docs/renderer.md](docs/renderer.md)) is C and builds on its own: a C11 compiler, cJSON
 (`cjson-devel`; `libcjson-dev` on Debian), omx-contract's C headers (`omx-contract-devel`; `libomx-contract-dev`) and omx-dsp's
@@ -38,7 +46,7 @@ omx-panel validate <skin.json | skin package directory>...
 omx-panel layout   --descriptor <file> [--panel <file>] [--ns <label-key namespace>] [--canonical | --pages]
 omx-panel modgui   --descriptor <file> | --installed <package>/<name> [--panel <file>] --out <bundle.lv2> [--check]
 omx-panel import   <bundle.lv2> --out <skins dir> [--plugin <uri>]
-omx-panel complement --out <dir> [--lv2-path <list>] [--state <dir>] [--only <bundle.lv2>]... [--dry-run] [--verbose]
+omx-panel complement --out <dir> [--lv2-path <list>] [--state <dir>] [--only <bundle.lv2>]... [--remove] [--dry-run] [--verbose]
 omx-panel look     [--check]
 omx-panel vocabulary [<package>/<name>]...
 ```

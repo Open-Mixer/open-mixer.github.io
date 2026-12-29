@@ -195,7 +195,21 @@ bundles (lv2).</p>
 make                               # dist/: tsc over src/ and the .mjs tools (allowJs), the data files beside them
 make test                          # the node suite, over the built tree
 make check                         # the licence lines, no private pointer in a tracked file, the example validates, look.json is fresh
-make install PREFIX=/usr DESTDIR=…   # the built tree under share/omx-panel, the omx-panel command, the empty skins directory</code></pre>
+make install PREFIX=/usr DESTDIR=…   # the built tree under share/omx-panel, the omx-panel command, the empty skins directory
+make contract-ratchet              # every function your change touches states its PRE and POST and checks them</code></pre>
+<p><code>make contract-ratchet</code> runs omx-contract's
+<code>omx-contract-ratchet</code> (installed with omx-contract, see its
+docs/contract-ratchet.md) over the whole tree: every JS/TS, C and Python
+function that your change touches, internal ones too, needs a docstring
+with <code>PRE:</code> and <code>POST:</code> lines, both checked
+(JS/TS: a throw, assert or refusal, plus a test naming an exported one;
+C: <code>OMXC_PRE</code> and <code>OMXC_POST</code> from
+<code>&lt;omx-contract/check.h&gt;</code>; Python: <code>assert</code>
+or <code>raise</code>), and a C struct that keeps state between calls
+needs its <code>@invariant</code>, checked with
+<code>OMXC_INVARIANT</code>. Only what you touch; old code gets its
+contract when it is next changed. The lint workflow runs it on every
+pull request.</p>
 <p>The panel renderer (<code>renderer/</code>, <a
 href="docs/renderer.html">docs/renderer.md</a>) is C and builds on its
 own: a C11 compiler, cJSON (<code>cjson-devel</code>;
@@ -221,7 +235,7 @@ pull request's commits.</p>
 omx-panel layout   --descriptor &lt;file&gt; [--panel &lt;file&gt;] [--ns &lt;label-key namespace&gt;] [--canonical | --pages]
 omx-panel modgui   --descriptor &lt;file&gt; | --installed &lt;package&gt;/&lt;name&gt; [--panel &lt;file&gt;] --out &lt;bundle.lv2&gt; [--check]
 omx-panel import   &lt;bundle.lv2&gt; --out &lt;skins dir&gt; [--plugin &lt;uri&gt;]
-omx-panel complement --out &lt;dir&gt; [--lv2-path &lt;list&gt;] [--state &lt;dir&gt;] [--only &lt;bundle.lv2&gt;]... [--dry-run] [--verbose]
+omx-panel complement --out &lt;dir&gt; [--lv2-path &lt;list&gt;] [--state &lt;dir&gt;] [--only &lt;bundle.lv2&gt;]... [--remove] [--dry-run] [--verbose]
 omx-panel look     [--check]
 omx-panel vocabulary [&lt;package&gt;/&lt;name&gt;]...</code></pre>
 <p><code>validate</code>: exit 0 every file is valid, 1 a file is not

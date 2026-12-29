@@ -487,7 +487,7 @@ equal as text). The state file of <code>omx-panel-render</code> gives
 them as
 <code>"curves": {"&lt;display index&gt;": {"x": [...], "y": [...]}}</code>.</p>
 <h2 id="the-c-api">The C API</h2>
-<p><code>renderer/include/omx_panel_render.h</code>:</p>
+<p><code>renderer/include/omx-panel/render.h</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>omx_panel_view_t <span class="op">*</span>omx_panel_view_create<span class="op">(</span><span class="dt">const</span> omx_panel_sources_t <span class="op">*</span>sources<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>omx_panel_view_t <span class="op">*</span>omx_panel_view_create_from_files<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>description_path<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>data_dir<span class="op">,</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                                                   <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
@@ -718,7 +718,7 @@ omx-dsp's rate (<code>fallDbPerSecond</code> of its
 <code>data/primitives/meter.json</code>, 18 dB/s), the same at any draw
 rate and on silence. The marker is omx-dsp's own view law,
 <code>omx_meter_view_step</code> of
-<code>&lt;omxdsp/mix/omx_meter_view.h&gt;</code> (header-only,
+<code>&lt;omx-dsp/mix/meter_view.h&gt;</code> (header-only,
 omx-dsp-devel at or above 0.32.2, checked by the build), the meter's
 range standing for the scale; no number of the law is copied into the
 source, and the tests hold the drawn marker to omx-dsp's golden fall
@@ -845,7 +845,7 @@ surface, and what a gesture changed in the controls; it hands the engine
 (<code>src/gesture.h</code>, internal) the targets and the event on
 every call.</p>
 <p>The same unit has a JSON door,
-<code>renderer/include/omx_panel_gesture.h</code>, three calls and no
+<code>renderer/include/omx-panel/gesture.h</code>, three calls and no
 struct across them:
 <code>omx_gesture_open(gestures_json, settings_json)</code>,
 <code>omx_gesture_run(ctx, control_json, events_json, answer, cap)</code>
@@ -864,18 +864,19 @@ scripts (<code>fixtures/gestures/scripts.json</code>, the package's
 <code>renderer/test/gesture_driver.c</code>, and holds every answer
 EQUAL to <code>tools/gestures.mjs</code>'s: value, every gesture with
 its words and times, the undo ids, what was selected, every refusal with
-its code and words. So do 117 rules of
+its code and words. So do 122 rules of
 <code>docs/panel-gestures.md</code> and 4500 seeded random controls and
 scripts. <code>renderer/test/gesture-c-sabotage.test.mjs</code> breaks
-51 rules in a copy of the source and watches each go red.</p>
-<p>Where the two references differ (each a finding of the first run,
-none reached by a shipped script; the first disappears when the JS loads
-this unit as wasm):</p>
+54 rules in a copy of the source and watches each go red.</p>
+<p>Where the two references differ (each a finding of the first run;
+only the first is reached by a shipped script, and it disappears when
+the JS loads this unit as wasm):</p>
 <ul>
 <li>A logarithmic travel's value agrees to a relative 1e-11, not bit for
 bit: <code>log</code> and <code>exp</code> are the platform's in C and
 V8's in JavaScript, and <code>exp(log(x))</code> doubles the last
-digit's difference. The shipped log-frequency scripts are exact.</li>
+digit's difference. A drag that starts at the crossing of the 10 px
+reaches such values in the shipped scripts too.</li>
 <li>An integer travel rounds as JavaScript's <code>Math.round</code>
 does, exactly (<code>round()</code> then a negative half back up, and
 -0); the first C port used <code>round()</code>, which rounds a negative
@@ -890,9 +891,6 @@ it).</li>
 <code>GESTURE_NO_DEFAULT</code> in both, in the same words
 (<code>null declares no default</code>); the refused gesture's id is
 spent in both.</li>
-<li>(A JS bug, for the wasm lane to retire with the JS: the reference
-throws on a move of the finger left of a pinch after the other lifted;
-the unit ignores that move.)</li>
 </ul>
 <p>Still to come: redrawing only what changed.</p>
 <p><code>renderer/build/omx-panel-render</code> is the library's front
@@ -987,7 +985,7 @@ a <code>visible_heads</code> or <code>drawnHeads</code> that keeps one
 instance past the count, a <code>visibilityMask</code> that sets the bit
 after each value, each turns its vector red.</p>
 <h3 id="the-window">The window</h3>
-<p><code>renderer/include/omx_panel_window.h</code>, built with
+<p><code>renderer/include/omx-panel/window.h</code>, built with
 <code>WINDOW=1</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>omx_panel_window_t <span class="op">*</span>omx_panel_window_create<span class="op">(</span>omx_panel_view_t <span class="op">*</span>view<span class="op">,</span> <span class="dt">uintptr_t</span> parent<span class="op">,</span> <span class="dt">double</span> scale<span class="op">,</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                            <span class="dt">char</span> <span class="op">*</span>err<span class="op">,</span> <span class="dt">size_t</span> err_size<span class="op">);</span></span>
@@ -1133,14 +1131,14 @@ build. The <code>renderer-window</code> job installs them from the
 channel the day the channel serves them, and its
 <code>pinned-rpms</code> step goes. <code>libomx-panel-ui</code> is a
 binary package of omx-panel's own spec (<code>libomx-panel-ui</code> and
-<code>libomx-panel-ui-devel</code>, header <code>omx_panel_ui.h</code>),
+<code>libomx-panel-ui-devel</code>, header <code>omx-panel/ui.h</code>),
 BuildRequires on those two floors, its own floor the plugin adapters
 declare; it is packaged with the library it ships (PR #184).</p>
 <h2 id="building-and-testing">Building and testing</h2>
 <pre><code>npm ci &amp;&amp; make                 # the tree the tests read: dist/
-make -C renderer               # renderer/build/: libomx-panel-render.a and .so.1, omx_panel_render.h, omx-panel-render.pc, omx-panel-render
+make -C renderer               # renderer/build/: libomx-panel-render.a and .so.1, omx-panel/render.h, omx-panel-render.pc, omx-panel-render
 make -C renderer check         # the golden images, the pixel formats and the parity with the MOD GUI face
-make -C renderer WINDOW=1      # the window too: libomx-panel-window.a, omx_panel_window.h, omx-panel-window.pc
+make -C renderer WINDOW=1      # the window too: libomx-panel-window.a, omx-panel/window.h, omx-panel-window.pc
 xvfb-run -a make -C renderer WINDOW=1 check   # and the window held to the buffer
 make -C renderer install PREFIX=/usr DESTDIR=...</code></pre>
 <p>The tests lay out one of our plugins (omx-delay, a declared panel)

@@ -241,7 +241,7 @@ declared once here and in the <code>gestures</code> domain
 rendered from it by <code>node tools/gestures-render.mjs</code>, never
 edited by hand); each surface maps its own inputs onto it. The reference
 is one C implementation, <code>renderer/src/gesture.c</code> in the
-renderer's library (<code>omx_panel_gesture.h</code>,
+renderer's library (<code>omx-panel/gesture.h</code>,
 <code>docs/renderer.md</code> "The gesture unit"): given a control and a
 script of events with timestamps, it answers the value in the control's
 own unit and the begin and end of each gesture.
@@ -363,9 +363,14 @@ is used.</p>
 handle and never changes a value; a release outside the target is
 nothing.</li>
 <li>A drag starts past 10 px. The 10 px are dead travel: the value moves
-from the point the threshold was crossed. The travel of a knob or a
-fader is its drawn length, which the surface gives (200 px when it gives
-none).</li>
+from the point the threshold was crossed. A surface hears a pointer now
+and then (a browser once in a frame), so that point is worked out: it is
+where the straight way from the last heard place to this one leaves the
+circle of 10 px round the press. One move of 40 px ends where forty
+moves of 1 px end. A painted bar and a pinch have no dead travel: they
+take the finger's height and the spread as they are. The travel of a
+knob or a fader is its drawn length, which the surface gives (200 px
+when it gives none).</li>
 <li>A read-only control takes no gesture. The reference refuses with
 <code>GESTURE_READ_ONLY</code> and changes nothing.</li>
 <li>A reset is the declared default. A control that declares none

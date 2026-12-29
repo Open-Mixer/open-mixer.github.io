@@ -1,13 +1,22 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
-.TH OMX-PANEL-SYNC 1 "2026-11-27" "omx-panel" "User Commands"
+.TH OMX-PANEL-SYNC 1 "2026-12-25" "omx-panel" "User Commands"
 .SH NAME
-omx-panel-sync \- the one sync pass: descriptions stored, then port groups and MOD GUIs from the store
+omx-panel-sync \- the one sync pass: descriptions stored, then MOD GUIs from the store
 .SH SYNOPSIS
 .B omx-panel-sync
 .SH DESCRIPTION
 .B omx-panel-sync
 runs the omx-panel sync in one pass. First
+.B omx-complement-sync \-\-remove
+removes every bundle
+.BR omx-complement-sync (1)
+wrote to replace an installed one, by hand or in a pass of an earlier release, and writes none: plugin-hostd refuses a
+plugin in a bundle that replaces the one it was pinned or qualified in (\-509). Only a directory named
+omx-complement-*.lv2 that holds that command's marker file is removed. The inferred port groups are therefore missing in
+programs that read LV2 through lilv; the console and the generated panels read them from the store.
+.PP
+Then
 .B omx-panel sync
 gives each LV2 plugin on LV2_PATH, and each CLAP plugin
 .B omx-clap-scan
@@ -15,18 +24,25 @@ finds on CLAP_PATH, its entry in the descriptions store, once: read when a layer
 the layer of the effective uid (the system layer as root, the user layer otherwise); then that layer loses the entries
 of plugins no longer installed (another binary, or a URI or CLAP id no installed plugin declares). No other layer is
 written. With no omx-clap-scan on PATH no CLAP plugin is described and no CLAP entry is pruned. Then
-.BR omx-complement-sync (1)
-and
 .BR omx-modgui-sync (1)
-run as they run alone, reading the store the first step filled.
+runs as it runs alone, reading the store that step filled.
+.PP
+The pass keeps a record of what it read, pass.json in STATE_DIR: the installed plugins, the scanned descriptors, the
+contract files, the programs of the pass, the store and the bundles written. While none of them changed, the next pass
+prints one line and does nothing: no plugin is read, no other program is started and nothing is written. Any change is
+followed by a whole pass, which says what changed. A new version of omx-panel is a change. A pass that left something undone is tried
+again by the next two, and then every twelve hours. Delete pass.json to have the next pass run whole.
 .PP
 It never runs systemctl: run by hand it does the whole work, and the unit is a batch convenience over it.
 .SH ENVIRONMENT
 LV2_PATH, MODGUI_DIR, STATE_DIR and DESCRIPTOR_DIRS, as
 .BR omx-complement-sync (1)
-reads them; LV2_PATH unset is MODGUI_DIR first, then /usr/lib64/lv2:/usr/lib/lv2:/usr/local/lib/lv2. CLAP_PATH, the
-CLAP search list; unset, ~/.clap:/usr/lib64/clap:/usr/lib/clap, as omx-clap-scan reads it.
+reads them; LV2_PATH unset is MODGUI_DIR first, then the declared default (plugin-hostd-protocol's domain search-paths; \fBomx-panel search-path lv2\fR prints it). CLAP_PATH, the
+CLAP search list; unset, the declared CLAP list (\fBomx-panel search-path clap\fR), as omx-clap-scan reads it.
 .SH FILES
+.TP
+.I STATE_DIR/pass.json
+the record of the last pass
 .TP
 .I /etc/omx/modgui-sync.conf
 KEY=value lines for the variables above, read by the unit
@@ -37,8 +53,8 @@ and each time plugin-qualify-sync finishes (a drop-in, plugin-qualify-sync.servi
 from ExecStartPost when the unit is enabled). Nothing depends on it: systemctl disable omx-panel-sync turns it off.
 .TP
 .I omx-panel-sync.path
-starts the pass when a system plugin directory changes (/usr/lib64/lv2, /usr/lib/lv2, /usr/local/lib/lv2 and the same
-three for clap), whether plugin-qualify-sync ran, failed or is not installed; enabled by default.
+starts the pass when a system plugin directory changes (each system folder of the declared LV2 and CLAP lists,
+\fBomx-panel search-path lv2|clap --system\fR, written into the unit when it is installed), whether plugin-qualify-sync ran, failed or is not installed; enabled by default.
 .TP
 .I omx-panel-sync.timer
 starts the pass daily (a missed day at the next boot), so a change no directory watch sees, or a pass that failed, is
@@ -46,10 +62,10 @@ caught up; enabled by default.
 .SH EXIT STATUS
 .TP
 .B 0
-every step finished
+every step finished, or nothing changed since a pass in which every step did
 .TP
 .B 1
-a step did not; each one is named on standard error
+a step did not, now or in the last pass when nothing changed since; each one is named
 .TP
 .B 2
 usage error
@@ -57,4 +73,4 @@ usage error
 .BR omx-complement-sync (1),
 .BR omx-modgui-sync (1),
 .BR omx-panel (1),
-.BR omx-panel-store (1)
+.BR omx-panel-db (1)

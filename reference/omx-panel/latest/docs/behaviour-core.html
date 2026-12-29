@@ -280,7 +280,7 @@ in <code>tools/</code> and are served as JSON. The core reads a served
 description; it never lays one out.</li>
 <li>The meter's ballistics. The fall of a peak marker is omx-dsp's view
 law (<code>omx_meter_view_step</code>,
-<code>&lt;omxdsp/mix/omx_meter_view.h&gt;</code>,
+<code>&lt;omx-dsp/mix/meter_view.h&gt;</code>,
 <code>docs/renderer.md</code> "Meters"). The core does not restate
 it.</li>
 </ul>
@@ -300,7 +300,7 @@ it.</li>
 <td>C</td>
 <td><code>renderer/src/gesture.c</code> (1354 lines),
 <code>gesture.h</code>,
-<code>renderer/include/omx_panel_gesture.h</code></td>
+<code>renderer/include/omx-panel/gesture.h</code></td>
 <td>gestures; linear, log and integer travels (<code>ge_norm_of</code>,
 <code>ge_value_of_norm</code>, <code>step_norm</code>)</td>
 </tr>
@@ -367,7 +367,7 @@ document as text and checks it against the floor the core was built for
 table cell and text rule after <code>open</code>; no other call reads a
 file, an environment variable or a clock. The settings are a surface's
 own timings and paint switches, checked as <code>omx_gesture_open</code>
-checks them today (<code>renderer/include/omx_panel_gesture.h</code>).
+checks them today (<code>renderer/include/omx-panel/gesture.h</code>).
 Taking the documents as text is what lets one source serve C, ctypes and
 wasm alike; a browser has no contract directory and is handed the
 documents by the page (omx-contract <code>docs/consumer-move.md</code>,
@@ -514,13 +514,13 @@ natively and as WebAssembly (omx-dsp <code>tools/wasm-build.sh</code>,
 <tbody>
 <tr class="odd">
 <td>C source</td>
-<td><code>include/omxdsp/...</code>, <code>omx_curve_json.h</code></td>
+<td><code>include/omx-dsp/...</code>, <code>omx_curve_json.h</code></td>
 <td><code>core/src/*.c</code>,
 <code>core/include/omx_panel_behaviour.h</code> (NEW directory)</td>
 </tr>
 <tr class="even">
 <td>native library</td>
-<td><code>libomxdsp</code>, <code>omxdsp.pc</code></td>
+<td><code>libomxdsp</code>, <code>omx-dsp.pc</code></td>
 <td><code>libomx-panel-behaviour.so.0</code> and <code>.a</code>,
 <code>omx-panel-behaviour.pc</code>; export map and ABI file as the
 renderer's (<code>renderer/src/exports.map</code>,
@@ -1049,9 +1049,9 @@ and refuses none.</li>
 <li><strong>The gesture table is one words item per control
 kind.</strong> Each input is <code>x-group</code> its word, and the
 loader's word answer (<code>omx_domain_word_info</code>, omx-contract
-<code>include/omxcontract/omx_domain.h</code>) gains <code>group</code>:
-an additive omx-contract change, in its own PR after the current pass
-and before step 7.</li>
+<code>include/omx-contract/domain.h</code>) gains <code>group</code>: an
+additive omx-contract change, in its own PR after the current pass and
+before step 7.</li>
 <li><strong>The MOD GUI's knob drag stays mod-ui's.</strong> The
 generated script uses the core for meters and value text only.</li>
 <li><strong><code>./gestures</code> goes in lockstep.</strong> Step 5's
