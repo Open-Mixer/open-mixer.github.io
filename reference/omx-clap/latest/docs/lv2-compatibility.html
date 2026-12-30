@@ -869,13 +869,13 @@ through mod-host</td>
 </tr>
 <tr class="odd">
 <td><code>patch:</code> file paths a plugin takes but its TTL does not
-list (the supplement bundle)</td>
-<td>supported: <code>omx-lv2-supplements.lv2</code>, a data bundle this
-repository installs on the LV2 path (<code>LV2DIR</code>,
-<code>/usr/lib/lv2</code> on Debian, <code>%{_libdir}/lv2</code> in the
-RPM), lists them as the plugin's <code>patch:writable</code>
-<code>atom:Path</code> parameters, rendered by
-<code>tools/lv2-supplements.py</code> from
+list (the supplement bundles)</td>
+<td>supported: <code>omx-lv2-supplements-&lt;plugin&gt;.lv2</code>, one
+data bundle for each such plugin, installed by this repository on the
+LV2 path (<code>LV2DIR</code>, <code>/usr/lib/lv2</code> on Debian,
+<code>%{_libdir}/lv2</code> in the RPM), lists them as the plugin's
+<code>patch:writable</code> <code>atom:Path</code> parameters, rendered
+by <code>tools/lv2-supplements.py</code> from
 <code>lv2/supplements/supplements.json</code>. It names no plugin of its
 own, so the adapter loads it as one of the plugin's data bundles, and
 every host that loads all bundles (jalv, Zynthian's engines) reads it
@@ -888,7 +888,7 @@ port sets, yet the plugin takes each as a <code>patch:Set</code> of an
 TTL lists no property presents none (red), and with the fixture's
 supplement, rendered by the same tool, presents both, its file moving
 the output by -12.00 dB and kept by a state;
-<code>make check-supplements</code>: the shipped bundle is what its
+<code>make check-supplements</code>: the shipped bundles are what their
 declaration renders</td>
 <td>not tested (no test of plugin-hostd's runs it in CI yet); measured
 by hand: LSP Sampler x1 Stereo <code>sf_0</code> through plugin-hostd

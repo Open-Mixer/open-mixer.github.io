@@ -340,6 +340,13 @@ a second or more apart carrying the count so far;
 <code>make test-jack-xruns-sabotage</code> breaks each guard of
 <code>src/effects.c</code> in a copy and requires the check that names
 it to go red;</p>
+<pre><code>make test-jack-kept</code></pre>
+<p>runs <code>tests/jack_kept_e2e.sh</code> in the same kind of
+namespace: a host nobody connects to opens one inactive client, keeps it
+until it ends, and closes it when its server ends, so that the first
+plugin runs in the next server; <code>JACK_KEPT_SERVER=jackd</code> runs
+it against a jackd with the dummy driver. Its guards are broken by
+<code>make test-jack-xruns-sabotage</code> too;</p>
 <pre><code>make test-jack-info</code></pre>
 <p>runs <code>tests/jack_info_e2e.sh</code> in the same kind of
 namespace: <code>track_info</code> read back byte for byte by the fake

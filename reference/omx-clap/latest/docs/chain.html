@@ -568,7 +568,13 @@ chain have ports of their own on one JACK client of that name:
 named as its own client would be (<code>effect_10</code>, or the name
 its <code>add</code> gives) and the port as it is there
 (<code>in_1</code>, <code>midi_in</code>, <code>aux_in_1_1</code>). The
-client is opened for the first member and closed after the last. A
+<code>chain_expect</code> of the first member begins to open the client
+and answers at once; the <code>add</code> loads its plugin meanwhile and
+takes the client when it has it. A command other than <code>add</code>,
+<code>pin_expect</code> and <code>chain_expect</code> waits until that
+client is open. The client is closed after the last member; one opened
+for an <code>add</code> that is refused, or that a later
+<code>chain_expect</code> puts in another chain, is closed again. A
 controller connects and disconnects each member as it does a client of
 its own; a link between two members may also be named without the client
 (<code>connect effect_10:out_1 effect_11:in_1</code>).</p>

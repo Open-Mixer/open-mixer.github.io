@@ -300,7 +300,8 @@ monitored</td>
 <tr class="odd">
 <td>the global client's retire or open (<code>carrier_idle</code>,
 <code>GLOBAL_AFTER_MS</code>)</td>
-<td>start and the first instance</td>
+<td>the controller's connection, the first instance and the last one's
+remove</td>
 <td>a deadline only while one is pending</td>
 </tr>
 <tr class="even">
@@ -325,6 +326,18 @@ read</td>
 (<code>transport_idle</code>)</td>
 <td><code>transport 1</code></td>
 <td>a deadline hours away, only while it plays</td>
+</tr>
+<tr class="even">
+<td>the end of the client a waiting host keeps
+(<code>kept_check</code>)</td>
+<td>JACK's shutdown callback</td>
+<td>a wake</td>
+</tr>
+<tr class="odd">
+<td>LV2 presets made ahead of a load (<code>presets_idle</code>)</td>
+<td>an LV2 plugin's <code>add</code></td>
+<td>a deadline 20 ms after the last command, only until 32 of its
+presets are made or none is left</td>
 </tr>
 <tr class="even">
 <td>a plugin window (<code>window_idle</code>)</td>
