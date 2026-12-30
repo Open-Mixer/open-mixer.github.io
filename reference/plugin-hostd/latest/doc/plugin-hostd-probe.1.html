@@ -194,7 +194,10 @@ writes the facts of the run as a JSON document: the steps the child
 reached, how each ended and the limits that were applied. It gives no
 verdict. The runner never loads plugin code itself. On the deadline, on
 a cancel or when the child is done it kills the whole process tree,
-including a process the plugin started and orphaned.</p>
+including a process the plugin started and orphaned. A stop (SIGTERM,
+SIGINT) that reaches the runner and its child, as a service manager
+sends it, is a cancelled run (probe.cancelled) whichever of the two it
+reaches first, and never a crash of the plugin.</p>
 <p>A bare <strong>--child</strong> is found as execvp finds it; name the
 child by path when PATH is unset or holds a directory of its name. The
 measured child gets the interposer and nothing else: an LD_PRELOAD the

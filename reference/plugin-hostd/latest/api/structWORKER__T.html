@@ -125,10 +125,10 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a5c991178c98611855e06ae3ea5190ae2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1bff5cdd33cc16b1d01b54fba7fb9283" id="r_a1bff5cdd33cc16b1d01b54fba7fb9283"><td class="memItemLeft" align="right" valign="top">unsigned long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__T.html#a1bff5cdd33cc16b1d01b54fba7fb9283">xr_base</a></td></tr>
 <tr class="separator:a1bff5cdd33cc16b1d01b54fba7fb9283"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a265274f284490e260fe2d7f1697a3e12" id="r_a265274f284490e260fe2d7f1697a3e12"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__T.html#a265274f284490e260fe2d7f1697a3e12">save_first_ms</a></td></tr>
-<tr class="separator:a265274f284490e260fe2d7f1697a3e12"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af89235e6c3001d1518d33f888bdf44bf" id="r_af89235e6c3001d1518d33f888bdf44bf"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__T.html#af89235e6c3001d1518d33f888bdf44bf">save_last_ms</a></td></tr>
-<tr class="separator:af89235e6c3001d1518d33f888bdf44bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e210cc305d500c80fdbb2f9779c2ac0" id="r_a4e210cc305d500c80fdbb2f9779c2ac0"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__T.html#a4e210cc305d500c80fdbb2f9779c2ac0">save_ms</a></td></tr>
+<tr class="separator:a4e210cc305d500c80fdbb2f9779c2ac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa9af7ecd752f2bde607693ccd20b0e3" id="r_aaa9af7ecd752f2bde607693ccd20b0e3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWORKER__T.html#aaa9af7ecd752f2bde607693ccd20b0e3">held</a></td></tr>
+<tr class="separator:aaa9af7ecd752f2bde607693ccd20b0e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>One worker process, or the place one is to run again: its sockets, its instances and its death record. </p>
@@ -266,6 +266,21 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>an own worker born of a pool that died without a culprit </p>
+
+</div>
+</div>
+<a id="aaa9af7ecd752f2bde607693ccd20b0e3" name="aaa9af7ecd752f2bde607693ccd20b0e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa9af7ecd752f2bde607693ccd20b0e3">&#9670;&#160;</a></span>held</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int WORKER_T::held</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>lines sent to it wait for sup_ahead_go (proc_hold) </p>
 
 </div>
 </div>
@@ -599,33 +614,18 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a265274f284490e260fe2d7f1697a3e12" name="a265274f284490e260fe2d7f1697a3e12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a265274f284490e260fe2d7f1697a3e12">&#9670;&#160;</a></span>save_first_ms</h2>
+<a id="a4e210cc305d500c80fdbb2f9779c2ac0" name="a4e210cc305d500c80fdbb2f9779c2ac0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e210cc305d500c80fdbb2f9779c2ac0">&#9670;&#160;</a></span>save_ms</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int64_t WORKER_T::save_first_ms</td>
+          <td class="memname">int64_t WORKER_T::save_ms</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>proc_now_ms of the first preset or patch answered that no checkpoint holds; 0: none </p>
-
-</div>
-</div>
-<a id="af89235e6c3001d1518d33f888bdf44bf" name="af89235e6c3001d1518d33f888bdf44bf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af89235e6c3001d1518d33f888bdf44bf">&#9670;&#160;</a></span>save_last_ms</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int64_t WORKER_T::save_last_ms</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>and of the last one; 0 together with the first </p>
 
 </div>
 </div>

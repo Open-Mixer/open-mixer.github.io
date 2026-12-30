@@ -112,12 +112,18 @@ Functions</h2></td></tr>
 <tr class="memitem:af3667546a30b0324048a4a0cf1b76d7f" id="r_af3667546a30b0324048a4a0cf1b76d7f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#af3667546a30b0324048a4a0cf1b76d7f">proc_spawn</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *bin, const char *world_env, const char *world, const <a class="el" href="proc_8h.html#a7fa11652b77312a98e5512bfae05ef15">worker_env_t</a> *env, const char *logfile, pid_t *pid, <a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *ports)</td></tr>
 <tr class="memdesc:af3667546a30b0324048a4a0cf1b76d7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a worker process on two free loopback ports, its stdout and stderr in a log file.  <br /></td></tr>
 <tr class="separator:af3667546a30b0324048a4a0cf1b76d7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63bd5ff30e9fdfa1dcf568508eab9981" id="r_a63bd5ff30e9fdfa1dcf568508eab9981"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a63bd5ff30e9fdfa1dcf568508eab9981">proc_let_go</a> (<a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *ports)</td></tr>
+<tr class="memdesc:a63bd5ff30e9fdfa1dcf568508eab9981"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ports are the worker's own from here on, or nobody's.  <br /></td></tr>
+<tr class="separator:a63bd5ff30e9fdfa1dcf568508eab9981"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a47fadcdf369eff1cd55e776bf29efdd4" id="r_a47fadcdf369eff1cd55e776bf29efdd4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a47fadcdf369eff1cd55e776bf29efdd4">proc_connect</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, pid_t pid, <a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *ports, const char *logfile, int *fb_fd)</td></tr>
 <tr class="memdesc:a47fadcdf369eff1cd55e776bf29efdd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the worker's socket to accept and its ready marker in the log, then opens its feedback port.  <br /></td></tr>
 <tr class="separator:a47fadcdf369eff1cd55e776bf29efdd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0f556c8070e4448ee6e7f84fb7266656" id="r_a0f556c8070e4448ee6e7f84fb7266656"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a0f556c8070e4448ee6e7f84fb7266656">proc_limit_ms</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *msg)</td></tr>
 <tr class="memdesc:a0f556c8070e4448ee6e7f84fb7266656"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long a worker may take to answer a command: add_timeout_ms for a command that loads or saves or opens a window, never less than rpc_timeout_ms, which is every other command's.  <br /></td></tr>
 <tr class="separator:a0f556c8070e4448ee6e7f84fb7266656"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afa4448c13a528b45176ca24d15eb951f" id="r_afa4448c13a528b45176ca24d15eb951f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#afa4448c13a528b45176ca24d15eb951f">proc_hold</a> (int fd, int hold)</td></tr>
+<tr class="memdesc:afa4448c13a528b45176ca24d15eb951f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps the lines sent on a connection from now on for one packet, or sends what was kept and ends that.  <br /></td></tr>
+<tr class="separator:afa4448c13a528b45176ca24d15eb951f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a644459b306f4945977cdd77ce08a4f0e" id="r_a644459b306f4945977cdd77ce08a4f0e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a644459b306f4945977cdd77ce08a4f0e">proc_send</a> (pid_t pid, int fd, const char *msg)</td></tr>
 <tr class="memdesc:a644459b306f4945977cdd77ce08a4f0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends one command, whose reply proc_answer reads.  <br /></td></tr>
 <tr class="separator:a644459b306f4945977cdd77ce08a4f0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -194,6 +200,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>proc_term_poll</b> (v
 <tr class="memitem:a01dbf6b39a491be0a9dd7150493abacd" id="r_a01dbf6b39a491be0a9dd7150493abacd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a01dbf6b39a491be0a9dd7150493abacd">proc_parse_pss</a> (const char *text, long long *kb)</td></tr>
 <tr class="memdesc:a01dbf6b39a491be0a9dd7150493abacd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Pss line of the text of /proc/&lt;pid&gt;/smaps_rollup, in kB.  <br /></td></tr>
 <tr class="separator:a01dbf6b39a491be0a9dd7150493abacd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a204f7588788611bfccb41ea6b429cf55" id="r_a204f7588788611bfccb41ea6b429cf55"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a204f7588788611bfccb41ea6b429cf55">proc_file</a> (pid_t pid, const char *name, char *buf, size_t size)</td></tr>
+<tr class="memdesc:a204f7588788611bfccb41ea6b429cf55"><td class="mdescLeft">&#160;</td><td class="mdescRight">One file of a process under /proc, whole and with a NUL behind it.  <br /></td></tr>
+<tr class="separator:a204f7588788611bfccb41ea6b429cf55"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b4f1387ef4296e477d35d80b8db4ea1" id="r_a5b4f1387ef4296e477d35d80b8db4ea1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proc_8h.html#a5b4f1387ef4296e477d35d80b8db4ea1">proc_cpu_seconds</a> (pid_t pid, double *seconds)</td></tr>
 <tr class="memdesc:a5b4f1387ef4296e477d35d80b8db4ea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds of CPU (utime + stime) the process has used.  <br /></td></tr>
 <tr class="separator:a5b4f1387ef4296e477d35d80b8db4ea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -548,6 +557,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_lo
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 when the process or the file is gone, or its text is not what the kernel writes </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>seconds is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>On 0 *seconds is 0 or more; on -1 it is as it was. </dd></dl>
 
 </div>
 </div>
@@ -683,6 +693,60 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_lo
 
 </div>
 </div>
+<a id="a204f7588788611bfccb41ea6b429cf55" name="a204f7588788611bfccb41ea6b429cf55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a204f7588788611bfccb41ea6b429cf55">&#9670;&#160;</a></span>proc_file()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">ssize_t proc_file </td>
+          <td>(</td>
+          <td class="paramtype">pid_t&#160;</td>
+          <td class="paramname"><em>pid</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>One file of a process under /proc, whole and with a NUL behind it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir"></td><td class="paramname">pid</td><td>the process </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">name</td><td>the file, as "stat" or "environ" </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">buf</td><td>where it goes </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the bytes of buf, one of them the NUL's </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the bytes read, 0 for an empty file; -1 when it cannot be read or does not fit, and buf then holds nothing to use </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>name and buf are not NULL and size is above 0. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>The file is closed; on 0 or more, buf[result] is NUL. </dd></dl>
+
+</div>
+</div>
 <a id="acae0de2fb4f120268d0fb6c207acd2f4" name="acae0de2fb4f120268d0fb6c207acd2f4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acae0de2fb4f120268d0fb6c207acd2f4">&#9670;&#160;</a></span>proc_file_now()</h2>
 
@@ -796,6 +860,46 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_lo
 
 </div>
 </div>
+<a id="afa4448c13a528b45176ca24d15eb951f" name="afa4448c13a528b45176ca24d15eb951f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa4448c13a528b45176ca24d15eb951f">&#9670;&#160;</a></span>proc_hold()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void proc_hold </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>fd</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>hold</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Keeps the lines sent on a connection from now on for one packet, or sends what was kept and ends that. </p>
+<p>Whoever reads them is then woken once for all of them, not once a line. The kernel keeps a line no longer than 200 ms.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fd</td><td>a connected TCP socket; on any other nothing is kept </td></tr>
+    <tr><td class="paramname">hold</td><td>1 to keep them, 0 to send them </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd>fd is a descriptor, 0 or above. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>with hold 0 every line sent is on its way. </dd></dl>
+
+</div>
+</div>
 <a id="a98fcdad78437b22af77d7af789a30f99" name="a98fcdad78437b22af77d7af789a30f99"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a98fcdad78437b22af77d7af789a30f99">&#9670;&#160;</a></span>proc_leaving()</h2>
 
@@ -820,6 +924,34 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_lo
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 when it is leaving, 0 when not </dd></dl>
+
+</div>
+</div>
+<a id="a63bd5ff30e9fdfa1dcf568508eab9981" name="a63bd5ff30e9fdfa1dcf568508eab9981"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63bd5ff30e9fdfa1dcf568508eab9981">&#9670;&#160;</a></span>proc_let_go()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void proc_let_go </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="proc_8h.html#a7958ac0c1dc594fddccf964349199d92">worker_ports_t</a> *&#160;</td>
+          <td class="paramname"><em>ports</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The ports are the worker's own from here on, or nobody's. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ports</td><td>the ports proc_spawn gave </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section pre"><dt>Precondition</dt><dd>ports is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing holds them any more; the numbers stay. </dd></dl>
 
 </div>
 </div>
@@ -1147,6 +1279,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>proc_path_lo
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 when the process or the file is gone, or it holds no Pss line </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>kb is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>On 0 *kb is 0 or more; on -1 it is as it was. </dd></dl>
 
 </div>
 </div>

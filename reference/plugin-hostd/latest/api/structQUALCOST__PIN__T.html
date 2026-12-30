@@ -62,9 +62,13 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a2c09941b71a24201a7bc383d2c02f125"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab4b4cd3df68336f8a38b16363b344cd4" id="r_ab4b4cd3df68336f8a38b16363b344cd4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structQUALCOST__PIN__T.html#ab4b4cd3df68336f8a38b16363b344cd4">crashed</a></td></tr>
 <tr class="separator:ab4b4cd3df68336f8a38b16363b344cd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9091b017cc37b59cf002469f5fd8f7b2" id="r_a9091b017cc37b59cf002469f5fd8f7b2"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structQUALCOST__PIN__T.html#a9091b017cc37b59cf002469f5fd8f7b2">measured</a> [40]</td></tr>
+<tr class="separator:a9091b017cc37b59cf002469f5fd8f7b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4df77a280d3ad89e300e867c48d245a3" id="r_a4df77a280d3ad89e300e867c48d245a3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structQUALCOST__PIN__T.html#a4df77a280d3ad89e300e867c48d245a3">other_version</a></td></tr>
+<tr class="separator:a4df77a280d3ad89e300e867c48d245a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>What the store's records of one installed plugin give its pin (docs/pins-from-the-store.md, section 4). </p>
+<div class="textblock"><p>What the store's records of one installed plugin give its pin (docs/pins-from-the-store.md, section 4). </p><dl class="section invariant"><dt>Invariant</dt><dd><code>other-version-is-no-crash</code>: a pin from the record of another version is never one of a crash. </dd></dl>
 </div><h2 class="groupheader">Member Data Documentation</h2>
 <a id="ab4b4cd3df68336f8a38b16363b344cd4" name="ab4b4cd3df68336f8a38b16363b344cd4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab4b4cd3df68336f8a38b16363b344cd4">&#9670;&#160;</a></span>crashed</h2>
@@ -93,6 +97,36 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>the layout pin, &lt;scheme&gt;:&lt;sha256&gt; </p>
+
+</div>
+</div>
+<a id="a9091b017cc37b59cf002469f5fd8f7b2" name="a9091b017cc37b59cf002469f5fd8f7b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9091b017cc37b59cf002469f5fd8f7b2">&#9670;&#160;</a></span>measured</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char QUALCOST_PIN_T::measured[40]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>of an older record (qualcost_older_pin), when it was measured, as the store writes it; else empty </p>
+
+</div>
+</div>
+<a id="a4df77a280d3ad89e300e867c48d245a3" name="a4df77a280d3ad89e300e867c48d245a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4df77a280d3ad89e300e867c48d245a3">&#9670;&#160;</a></span>other_version</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int QUALCOST_PIN_T::other_version</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>1 when that older record is not known to be of the version installed </p>
 
 </div>
 </div>

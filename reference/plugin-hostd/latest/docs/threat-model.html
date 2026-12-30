@@ -366,13 +366,13 @@ they belong to the user the daemon runs as.</p>
 <h2 id="what-the-code-assumes-and-enforces">What the code assumes and
 enforces</h2>
 <ul>
-<li>Command lines: at most <code>line_max</code>, 4096 bytes, the
-protocol socket's buffer (<code>SOCKET_MSG_BUFFER_SIZE</code> in
-<code>src/main.c</code>); words bounded by
-<code>PHD_LINE_WORDS_MAX</code> (<code>src/verbs.c</code>). A verb
-parsed by the daemon is checked against its declared arity; anything
-else is refused with <code>-902</code> or passed to the worker to
-refuse. Tagged (<code>@</code>) lines never reach a worker. The reply
+<li>Command lines: at most <code>line_max</code>, 4096 bytes
+(<code>PHD_LINE_MAX</code>), read through a larger socket buffer
+(<code>SOCKET_MSG_BUFFER_SIZE</code> in <code>src/main.c</code>); words
+bounded by <code>PHD_LINE_WORDS_MAX</code> (<code>src/verbs.c</code>). A
+verb parsed by the daemon is checked against its declared arity;
+anything else is refused with <code>-902</code> or passed to the worker
+to refuse. Tagged (<code>@</code>) lines never reach a worker. The reply
 queue is capped (<code>OUTBOX_MAX</code> 256,
 <code>src/verbs.c</code>).</li>
 <li>Sessions: extensions granted by <code>hello</code> and monitors are

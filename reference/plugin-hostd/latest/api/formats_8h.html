@@ -120,6 +120,9 @@ Functions</h2></td></tr>
 <tr class="memitem:acc21ee80d8b597815e68dafb74463aa1" id="r_acc21ee80d8b597815e68dafb74463aa1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#acc21ee80d8b597815e68dafb74463aa1">lv2_bundle_dir</a> (const char *uri, const char *search, char *dir, size_t size)</td></tr>
 <tr class="memdesc:acc21ee80d8b597815e68dafb74463aa1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The directory of the bundle of the search path whose manifest names the plugin.  <br /></td></tr>
 <tr class="separator:acc21ee80d8b597815e68dafb74463aa1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c7dee49731f45c8f7986527a048d44a" id="r_a0c7dee49731f45c8f7986527a048d44a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#a0c7dee49731f45c8f7986527a048d44a">lv2_installed_version</a> (const char *uri, const char *search, char *out, size_t size)</td></tr>
+<tr class="memdesc:a0c7dee49731f45c8f7986527a048d44a"><td class="mdescLeft">&#160;</td><td class="mdescRight">the version of the installed plugin, as the qualification store writes it (tested_version): lv2:minorVersion.lv2:microVersion  <br /></td></tr>
+<tr class="separator:a0c7dee49731f45c8f7986527a048d44a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a373cf8c68348b11b4a850c31b620e71a" id="r_a373cf8c68348b11b4a850c31b620e71a"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="formats_8h.html#a373cf8c68348b11b4a850c31b620e71a">lv2_narrow_world</a> (const <a class="el" href="conf_8h.html#a5c3cdfee78a0e6c46a95008de11743f2">conf_t</a> *conf, const char *dir, const char *const *uris, int n)</td></tr>
 <tr class="memdesc:a373cf8c68348b11b4a850c31b620e71a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes the narrowed world of an LV2 worker: one bundle for an own worker, the union of a chain's members'.  <br /></td></tr>
 <tr class="separator:a373cf8c68348b11b4a850c31b620e71a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -628,14 +631,68 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">uri</td><td>the plugin's URI, with or without its lv2: prefix </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">search</td><td>the LV2 search path </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">search</td><td>the LV2 search path, NULL for a format that searches no folders </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">dir</td><td>the bundle's directory </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">size</td><td>the room in dir </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 when no bundle names the plugin </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>uri and dir are not NULL, and size is not 0. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>dir is a path only when it returns 0; without a search path it returns -1. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: it uses proc_find_lv2_bundle. </dd></dl>
+
+</div>
+</div>
+<a id="a0c7dee49731f45c8f7986527a048d44a" name="a0c7dee49731f45c8f7986527a048d44a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c7dee49731f45c8f7986527a048d44a">&#9670;&#160;</a></span>lv2_installed_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int lv2_installed_version </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>search</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>the version of the installed plugin, as the qualification store writes it (tested_version): lv2:minorVersion.lv2:microVersion </p>
+<p>PRE: uri and out are not NULL, size is not 0. POST: 0 and out holds the version; -1 and out is "" when the bundle does not state both numbers. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin's URI, with or without its prefix </td></tr>
+    <tr><td class="paramname">search</td><td>the folders searched, as for lv2_pin_collect </td></tr>
+    <tr><td class="paramname">out</td><td>the version </td></tr>
+    <tr><td class="paramname">size</td><td>the size of out </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 for a version not known </dd></dl>
 
 </div>
 </div>

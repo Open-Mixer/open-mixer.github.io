@@ -57,9 +57,9 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a6e94144afffcbeed54683dc207cac08a" id="r_a6e94144afffcbeed54683dc207cac08a"><td class="memItemLeft" align="right" valign="top">long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proctree_8h.html#a6e94144afffcbeed54683dc207cac08a">proctree_kb</a> (pid_t root)</td></tr>
-<tr class="memdesc:a6e94144afffcbeed54683dc207cac08a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The resident memory of the tree, each process's added up: a page two of them share counts twice.  <br /></td></tr>
-<tr class="separator:a6e94144afffcbeed54683dc207cac08a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac71928e4266227d77ca95a66b452acc0" id="r_ac71928e4266227d77ca95a66b452acc0"><td class="memItemLeft" align="right" valign="top">long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proctree_8h.html#ac71928e4266227d77ca95a66b452acc0">proctree_over_kb</a> (pid_t root, long long most_kb)</td></tr>
+<tr class="memdesc:ac71928e4266227d77ca95a66b452acc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the tree holds more memory than it may: a page several of them share counts once.  <br /></td></tr>
+<tr class="separator:ac71928e4266227d77ca95a66b452acc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a249ef072bfba6d78d2d5d5786e9df7cd" id="r_a249ef072bfba6d78d2d5d5786e9df7cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="proctree_8h.html#a249ef072bfba6d78d2d5d5786e9df7cd">proctree_kill</a> (pid_t root)</td></tr>
 <tr class="memdesc:a249ef072bfba6d78d2d5d5786e9df7cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ends the tree with SIGKILL. Each process is stopped first, so none starts another that is missed.  <br /></td></tr>
 <tr class="separator:a249ef072bfba6d78d2d5d5786e9df7cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -68,33 +68,6 @@ Functions</h2></td></tr>
 <div class="textblock"><p>A child of the daemon with every process it started: what they hold together, and the end of them all. </p>
 <p>A process belongs to the tree when it is the child, a descendant of it, or in its process group, so the child leads a group of its own (setpgid(0, 0) before its exec): one whose parent ended is found by the group. Both calls read the stat of every process, a few milliseconds: never in a real-time path. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
-<a id="a6e94144afffcbeed54683dc207cac08a" name="a6e94144afffcbeed54683dc207cac08a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e94144afffcbeed54683dc207cac08a">&#9670;&#160;</a></span>proctree_kb()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">long long proctree_kb </td>
-          <td>(</td>
-          <td class="paramtype">pid_t&#160;</td>
-          <td class="paramname"><em>root</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The resident memory of the tree, each process's added up: a page two of them share counts twice. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">root</td><td>the child, leader of its process group </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>kB; 0 when no process of the tree is left, or none can be read </dd></dl>
-
-</div>
-</div>
 <a id="a249ef072bfba6d78d2d5d5786e9df7cd" name="a249ef072bfba6d78d2d5d5786e9df7cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a249ef072bfba6d78d2d5d5786e9df7cd">&#9670;&#160;</a></span>proctree_kill()</h2>
 
@@ -119,6 +92,44 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ac71928e4266227d77ca95a66b452acc0" name="ac71928e4266227d77ca95a66b452acc0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac71928e4266227d77ca95a66b452acc0">&#9670;&#160;</a></span>proctree_over_kb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long long proctree_over_kb </td>
+          <td>(</td>
+          <td class="paramtype">pid_t&#160;</td>
+          <td class="paramname"><em>root</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long long&#160;</td>
+          <td class="paramname"><em>most_kb</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the tree holds more memory than it may: a page several of them share counts once. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">root</td><td>the child, leader of its process group </td></tr>
+    <tr><td class="paramname">most_kb</td><td>what it may hold, kB, more than 0 </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the kB it holds, more than most_kb; 0 when it holds no more, or no process of it can be read </dd></dl>
 
 </div>
 </div>

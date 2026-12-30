@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The planner: plugin-hostd schedules the plugin graph like an
+OS</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1
+id="the-planner-plugin-hostd-schedules-the-plugin-graph-like-an-os">The
+planner: plugin-hostd schedules the plugin graph like an OS</h1>
+<p>Status: RULED by the owner 2026-12-08 (16:00-17:15) for sections 1 to
+6 and 8, the rulings of 2026-12-08 and 2026-12-09 folded in where they
+are cited; PROPOSED for the parts of sections 7 and 9 that no slice has
+built yet, which are marked <code>design</code> there. Settled: this
+page is law for how plugin-hostd decides which plugins share a client
+and which clients share a worker, and for how a controller may and may
+not take part. It is the one owner of the planner's design in this
+repository; the design note it grew from (planner design v2.1,
+superseding v1, the openmixer-www technical note "the grouping planner")
+is folded here, and the arrangements, the placement command and the
+parallelism measurement stay in <a
+href="groupings.html">groupings.md</a>, which this page links and does
+not repeat. Umbrella Open-Mixer/plugin-hostd#473; slices #476 (a), #477
+(b), #478 (c), #479 (d), #480 (e), #481 (send racks); the two readers
+are the console placement spec (ruled 2026-12-09, in the console's
+design tree) and Zynthian's placement view (zynthian-ui#230).</p>
+<p>The owner's centre (2026-12-08, ~16:00): "hostd analyses the graph
+and makes the changes and plans depending on the configuration, unless
+set manually; start one way and migrate dynamically, like any OS
+scheduler". The planner is a scheduler's problem and a dataflow problem
+(ruled 2026-12-08): serial-edge clustering, a synchronous dataflow
+graph, min-cut, the critical path, measured costs and deadline
+admission. The daemon partitions; the audio server dispatches.</p>
+<h2
+id="1-what-exists-and-what-each-fact-fixes-checked-2026-12-08-design-v21-at-the-paths-it-gives">1.
+What exists, and what each fact fixes (checked 2026-12-08, design v2.1,
+at the paths it gives)</h2>
+<ul>
+<li><strong>omx-clap-host already runs several chains per
+worker</strong>, each in its head's JACK client
+(<code>omx-clap-core/src/effects.c</code> <code>CHAINS_MAX 64</code>;
+<code>chain_expect</code> joins a member with no client of its own).
+Only plugin-hostd kept it to one chain per worker. Several chains per
+worker is a plugin-hostd change, and slice (b) made it.</li>
+<li><strong>A move was break-before-make from a stale
+checkpoint</strong>: <code>sup_place()</code> evicted, re-added, loaded
+the worker's last periodic <code>state_save</code>, replayed the
+parameters and the links it had relayed, and answered
+<code>restart</code>. The pieces of a migration exist; the order gives a
+gap and old state. Section 5 orders them.</li>
+<li><strong>State is complete per instance</strong>
+(<code>state_save/state_load &lt;dir&gt;</code>, the same bytes as the
+blob the console's in-process slots save with the show, ruled
+2026-12-08). JACK link control lives in the host; plugin-hostd had no
+JACK client and saw only the links it relayed.</li>
+<li><strong>The console runs plugin-hostd and its workers on
+pipewire-jack, on the console's clock</strong>; Zynthian and the
+benchmark run JACK2 (our 1.9.22, owner 2026-12-07). Two servers, one
+design: section 6.</li>
+<li><strong>The console placed by itself</strong>
+(<code>own | pool:omx-lv2 | pool:omx-clap</code> by suitability, no
+rack) and its <code>add</code> carried no rack. omx-strip runs
+in-process in the engine; plugin-hostd hosts the console's external
+inserts only. Section 8.</li>
+<li><strong>Zynthian</strong> sent bare adds and then the topology as
+<code>plan &lt;chain&gt; &lt;members&gt;</code>, its plan being the
+rack, effects inside each chain, no sends.</li>
+<li><strong>The benchmark's one rack was a default</strong>
+(<code>strips</code> = 1) while eight MIDI channels were fed in
+parallel: a scenario field, not daemon code. The re-modelled benchmark
+of section 7 fixes it.</li>
+<li><strong>plugin-hostd#400</strong> (<code>auto</code> with no rack →
+<code>pool:bin&lt;fnv64&gt;</code>, reason <code>shared-binary</code>)
+becomes a soft preference, 2.2.</li>
+<li><strong>The history is the observer's store</strong>, per plugin,
+binary digest and host class (<code>src/history.h</code>):
+<code>cpu_p95_solo</code>, <code>pss_mb_solo</code>, the windows,
+<code>crashes_solo</code>, <code>crashes_grouped</code>,
+<code>restarts_grouped</code>, <code>quarantines</code>,
+<code>last_crash*</code>, within <code>history_keep_days</code>.
+Missing: the rate, the quantum and the server on the window (section
+6).</li>
+<li><strong>The benchmark records <code>rss_mb_total</code> and
+<code>pss_mb_total</code></strong>; the published 271 against 1347 MB
+(fluidsynth ×8 pooled against own) is RSS. Co-location savings for small
+effects are unmeasured until a row prints both.</li>
+</ul>
+<h2 id="2-the-model-the-schedulers-objects--ruled-2026-12-08">2. The
+model (the scheduler's objects) — RULED 2026-12-08</h2>
+<p><strong>Rack = channel = one serial chain = one JACK client (one
+thread).</strong> The kinds have one shape to the planner: an instrument
+channel (MIDI → instrument → effects), an audio channel (input →
+effects), an FX channel (the sum of sends → effects: a join, run after
+its feeders), a bus or master (a join). Between racks the graph is
+parallel except at the joins; the critical path is the slowest channel,
+then its FX return, then the master. <strong>The audio server is the
+dispatcher</strong>: it orders clients by their links and wakes the
+ready ones in parallel on the cores it has. plugin-hostd never
+dispatches, pins no core of its own choosing (<a
+href="placement.html">placement.md</a> is about cores), orders no
+wake-up.</p>
+<p><strong>A worker (process) holds several clients; a client is a chain
+of 1..k plugins.</strong> The planner decides two things only.</p>
+<h3 id="21-chain-cuts-inside-a-rack-along-serial-edges">2.1 Chain cuts,
+inside a rack, along serial edges</h3>
+<p>A rack is one chain unless cut by a safety reason
+(<code>refused</code>, <code>verdict-isolated</code>,
+<code>no-verdict</code>, <code>format-world</code> → <code>own</code>; a
+verdict that is isolated for real-time faults only cuts nothing, 2.2
+rule 2b), by <code>format-mixed</code>, by the host's
+<code>chain_members</code> (plugin-hostd#398,
+<code>chain:&lt;rack&gt;.&lt;k&gt;</code>), or by the deadline on the
+serial sum: the member that takes the rack past it runs
+<code>own</code>, told, never refused (section 7(e), #197), and the rest
+of the chain stays whole. A <strong>sibling</strong>, a source by its
+descriptor or a member the live graph shows taking no rack member's
+output, never joins the open chain: it gets a client of its own in the
+rack. An instrument heading its effects is the chain's first member, not
+a sibling: <code>[I F F]</code> is one chain, Zynthian's today. A
+<strong>layer</strong> (omx-clap#303) and a <strong>parallel
+branch</strong> are siblings. The words are the domain
+<code>plugin-hostd/grouping</code> (<a
+href="../contract.d/plugin-hostd/grouping/grouping.json">contract.d</a>);
+<code>sibling</code> is 0.2.0's.</p>
+<h3 id="22-worker-packing-which-clients-share-a-process">2.2 Worker
+packing: which clients share a process</h3>
+<p>Bin-packing under hard constraints, then soft preferences, never
+changing what a client computes.</p>
+<p>Hard, in order:</p>
+<ol type="1">
+<li><p><strong>A manual placement is pinned.</strong> An explicit
+<code>own</code>, <code>chain</code>, <code>pool:&lt;name&gt;</code>
+from a person or a controller's policy, or a rack's
+<code>placement=</code>, is never moved; the planner packs around it.
+<code>auto</code> is the only movable word.</p></li>
+<li><p><strong>An isolated verdict</strong>, by what it is for (ruled
+2026-12-25):</p>
+<ul>
+<li><strong>a. A crash, or a check that did not end</strong> (every
+isolated verdict but b's, a quarantine, crash history) → a worker of its
+own, always. A <code>pool=cores</code> grant is no such pin: the
+plugin's chain then runs in a worker with the thread pool
+(plugin-hostd#355), and it joins no pool.</li>
+<li><strong>b. Real-time faults only</strong> (inside its audio call it
+asked for memory, waited or locked, and nothing else is held against it)
+→ the worker of its OWN chain. It shares with the members of its chain
+and with nobody else: no other chain joins that worker, and it joins no
+pool. What it risks is a late block, and JACK makes the whole chain wait
+for it wherever it runs; in the chain's worker the chain loads faster
+and holds one process (Raspberry Pi 5, a chain of 8 with two such
+plugins: 629 ms against 727 to add, 2.75 % against 3.30 % of the period,
+53 MB in 1 process against 104 MB in 5). A crash there restarts the
+chain, not the plugin alone (0.6 to 0.7 s against 0.31 s), and from then
+on a names it and it runs alone, until a person clears its quarantine,
+as any plugin.</li>
+</ul>
+<p>The store says which of the two it is, from the codes the
+qualification domain names
+(<code>QUALIFICATION_OWN_CHAIN_CONDITIONAL_CODES</code>,
+<code>pqdb_own_chain_of</code>). A pin written by hand
+(<code>verdict=isolated</code> in a pin file or a <code>pin_set</code>),
+a store or a reader that does not say it, and any other fault beside the
+real-time ones are a.</p></li>
+<li><p><strong>A named pool</strong> → that pool's workers and cap
+only.</p></li>
+<li><p><strong>One format per worker.</strong></p></li>
+<li><p><strong>The per-worker deadline and the live RAM</strong>
+(<code>MemAvailable</code> or the cgroup; no static budget, owner
+2026-12-05). The deadline says which worker a client joins, never
+whether it loads: where no open worker admits it, a new one is
+started.</p></li>
+<li><p><strong>The blast radius is derived per show from the crash
+history</strong> (ruled 2026-12-08, 16:45), under a declared ceiling. A
+plugin with crash history on this host class and server
+(<code>crashes_solo + crashes_grouped + quarantines &gt; 0</code> within
+<code>history_keep_days</code>) gets a worker of its own and no chain
+holding it is packed. Chains whose plugins have no crash history pack up
+to <code>PHD_WORKER_CHAINS_CEILING</code> (a contract declaration in
+plugin-hostd-protocol, <code>worker_chains_ceiling</code>, 8: the
+console's pool cap, so a crash re-racks one channel group and 128
+channels take at least 16 workers). A plugin with
+<code>restarts_grouped &gt; 0</code> (collateral deaths) counts against
+packing it with many. No retired-settings list, no configured radius:
+derive, don't configure (ruled 2026-12-08).</p></li>
+</ol>
+<p>Soft:</p>
+<ul>
+<li><strong>Homogeneous workers</strong>: chains with the same type set
+pack together (section 4). Built in (b) as the head plugin.</li>
+<li><strong>Binary affinity, soft</strong> (ruled 2026-12-08), weighted
+by the type's measured <code>pss_mb_solo</code>: large for sample-based
+instruments (Pianoteq, fluidsynth, sfizz: plugin-hostd#400's win, one
+load, one sample set when the plugin shares it in-process, measured),
+near zero for small effects whose code pages the page cache shares
+anyway. So omx-strip on 128 channels is 128 clients over at least 16
+workers. Not built yet: (b) defers it, 7(b).</li>
+<li>Equal otherwise: first-fit decreasing by cost into open workers of
+the same type set; a new worker only when none admits.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>case (<code>auto</code>, nothing pinned)</th>
+<th>clients</th>
+<th>worker</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>instrument channel I→F1→F2</td>
+<td>one chain <code>[I F1 F2]</code></td>
+<td>packed with same-type-set chains, at most the ceiling per
+worker</td>
+</tr>
+<tr class="even">
+<td>the same instrument on 3 channels</td>
+<td>3 chains (parallel: cost = max)</td>
+<td>one worker when its pss is large and the deadline admits; else
+spread</td>
+</tr>
+<tr class="odd">
+<td>audio channel in→F1→F2</td>
+<td>one chain <code>[F1 F2]</code></td>
+<td>packed as above</td>
+</tr>
+<tr class="even">
+<td>FX channel fed by 4 sends</td>
+<td>one chain, a join after its feeders</td>
+<td>packed; its cost sits on the critical path after the feeders'
+max</td>
+</tr>
+<tr class="odd">
+<td>a layer I2 after head I1</td>
+<td><code>[I1 F…]</code> + <code>[I2]</code> sibling client</td>
+<td>the rack's worker (one failure domain per channel)</td>
+</tr>
+<tr class="even">
+<td>a parallel branch</td>
+<td>its own client, <code>sibling</code></td>
+<td>the rack's worker</td>
+</tr>
+<tr class="odd">
+<td>an isolated verdict (2.2 rule 2a), or a plugin with crash
+history</td>
+<td>its own client</td>
+<td>its own worker, always</td>
+</tr>
+<tr class="even">
+<td>a verdict isolated for real-time faults only (2.2 rule 2b)</td>
+<td>in its chain, as any member</td>
+<td>its chain's worker, which no other chain joins</td>
+</tr>
+<tr class="odd">
+<td>a named pool <code>pool:fx</code></td>
+<td>one client per member, as today</td>
+<td>that pool's workers only, its cap, <code>#2</code> past it; never
+moved</td>
+</tr>
+<tr class="even">
+<td>a rare type (cost unknown)</td>
+<td>its chain</td>
+<td>its own worker until measured (section 4), then packed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Invariants, held by tests</strong>
+(<code>tests/planner_test.c</code>, a 10 000-seed property): two members
+share a chain only along an unbroken serial run in one rack; two chains
+share a worker only under every hard constraint; a pinned placement is
+where the person put it; a plan of serial members with every edge 1 is
+byte for byte the plan before this design; a worker's client costs sum
+to at most D·period; chains per worker at most the ceiling; no worker
+holds a plugin with crash history or with an isolated verdict of either
+kind beside another chain; a plugin isolated for anything but real-time
+faults has no worker mate at all.</p>
+<h2
+id="3-the-loop-place-fast-observe-re-plan-on-events-migrate--ruled-2026-12-08">3.
+The loop: place fast, observe, re-plan on events, migrate — RULED
+2026-12-08</h2>
+<ol type="1">
+<li><strong>Initial placement at add, never waiting for
+planning.</strong> A new member goes to its rack's chain (serial) or, as
+a sibling, to a client of its own; the chain's worker is the rack's
+current one, else the first open worker of its type set with room under
+the hard limits, else a new one (or the pre-warmed spare, section 4).
+Cost unknown → <code>cost-assumed</code>, admitted provisionally. The
+add answers in the time one <code>replay_add</code> took before. Built
+in (b).</li>
+<li><strong>Observe, with no new polling.</strong> The events the daemon
+already receives: adds and removes, the workers' <code>xruns</code> and
+death lines, the controller's connect and disconnect lines. New: the
+daemon opens one JACK client and takes the port-connect and graph-order
+callbacks (the live edges, sends, joins): callbacks, not polls.
+Measurement windows (CPU and Pss per worker) ride on the supervision
+tick the watchdog has; a window closing is the event; no new timer. The
+vocabulary (section 4) is derived at every such event from the live
+racks and the history, never read from a setting.</li>
+<li><strong>Re-plan on events only</strong>: a link change; an add or a
+remove; an xrun attributed to a worker; a measured cost drifting past
+the prediction by the history's tolerance; a worker over its deadline or
+RAM; a quarantine or a crash (the blast radius changes); a type's cost
+becoming known. The planner is pure (<code>src/planner.c</code>: the
+same inputs give the same plan, byte for byte); its output is a diff
+against the running placement: moves, each with a predicted gain (DSP on
+the critical path, RAM, radius) and a cost (one move).
+<code>plan_get</code> with no argument is THE host-wide plan (owner
+2026-12-08): one record
+<code>&lt;chain&gt;:&lt;planned&gt;:&lt;running&gt;</code> per chain the
+planner placed, and where the two differ the daemon would move members.
+Built in (a) and (b) (<a href="guide.html#verbs-the-daemon-adds">the
+guide</a>).</li>
+<li><strong>Dynamic migration with hysteresis</strong> (section 5): a
+move is applied only when its gain is at least
+<code>PHD_MIGRATE_MIN_GAIN</code> (a declared fraction of the period),
+the plugin's <code>PHD_MIGRATE_COOLDOWN</code> has passed, and at most
+<code>PHD_MIGRATES_IN_FLIGHT</code> (recommended 1) moves run, since a
+move is a second live instance's RAM and CPU for the fade. A plugin that
+crashes while moving is quarantined <code>own</code>. Declarations,
+never settings. <code>design</code>, slice (c).</li>
+<li><strong>Pinned stays pinned</strong>: never in the diff;
+<code>rack_get</code> shows the request, so a reload sends what it
+sent.</li>
+</ol>
+<p><strong>Who writes the plan: nobody but the planner (ruled
+2026-12-08, "the planner is a scheduler").</strong> There is no
+<code>plan_put</code> and the console sends no <code>plan</code> or
+<code>chain</code> line (the console placement spec §1; zynthian-ui#230
+"it writes no plan"). A controller takes part in placement in exactly
+two ways: it names the rack on the add, in signal order
+(<code>add &lt;uri&gt; &lt;n&gt; to &lt;rack&gt;</code>, the add goes to
+the end of the rack), and it may ask for a MODE,
+<code>place=&lt;mode&gt;</code> on the add or
+<code>place &lt;instance&gt; &lt;mode&gt;</code> later, which the daemon
+takes as a pinned request (2.2.1) or refuses by name when the
+qualification forbids it (<code>-546</code>, <a
+href="groupings.html#placement-one-add-command-owner-ruling-2026-11-30">groupings.md</a>).
+Everything else the controller READS: <code>worker_list</code>, the
+host-wide <code>plan_get</code>, <code>rack_get &lt;rack&gt;</code>, and
+the reply of its own add, refreshed by the daemon's events, never
+polled. <code>plan</code> and <code>chain</code> are aliases for one
+release (<code>PHD_PLACEMENT_ALIASES</code>) and then gone.
+<code>pack:&lt;k&gt;</code> is a RESULT word, the place a packed worker
+shows in <code>worker_list</code>; it is not in the placement modes and
+no controller can request it (2026-12-09,
+plugin-hostd-protocol#262).</p>
+<p><strong>What the controllers show, derived, never stored</strong>
+(ruled 2026-12-07 for the assistant's status row, applied here): the
+reply's placement and reasons
+(<code>placed &lt;mode&gt;: sibling, measured-cost…</code>) are a
+read-only fact on the rack's row, re-read from <code>rack_get</code> or
+the add reply. An explicit mode chosen in a UI is a pinned request, sent
+with the add and the only placement the show saves; <code>auto</code> is
+the default and saves nothing.</p>
+<h2
+id="4-learning-the-shows-vocabulary--ruled-2026-12-08-design-until-slice-d">4.
+Learning the show's vocabulary — RULED 2026-12-08, <code>design</code>
+until slice (d)</h2>
+<p>V is the multiset of (binary digest, plugin id) over the live racks
+plus the history rows of this host class and server with at least two
+windows.</p>
+<ol type="1">
+<li><strong>Exact costs per type at the running rate.</strong>
+<code>cpu_p95_solo</code> exists; the window must record the rate, the
+quantum and the server, so a 48 kHz JACK2 row never prices a 96 kHz
+PipeWire show; the deadline (7(e)) prefers the measured figure once two
+windows agree.</li>
+<li><strong>Homogeneous workers.</strong> The packer's soft key is the
+chain's type set ⊆ V; a worker's set is the union of its chains'; the
+smaller union wins. Slice (b) built the first form of it, the head
+plugin.</li>
+<li><strong>Pre-warm (ruled):</strong> ONE spare worker per (format,
+type set) in use, with the vocabulary's binaries loaded and nothing
+instantiated, so a usual add is spawn- and dlopen-free. The host's idle
+hold (<code>omx-clap-core/src/idle_hold.c</code>) keeps an empty worker
+alive today; missing is a "load <file>…" verb with no instance. Sized by
+V (0 when V is empty), counted by the live-RAM admission, dropped first
+under pressure.</li>
+<li><strong>Outliers.</strong> A chain holding a type outside V, or with
+fewer than two windows, is packed alone (<code>measure-first</code>, a
+new reason word for the owner), measured, and migrated into a
+homogeneous worker (3.4) when known. Nothing is refused for being
+rare.</li>
+</ol>
+<p>Missing in plugin-hostd: the rate, quantum and server on the window,
+the pure derivation of V, the type-set key, the pre-warm verb and the
+spare's accounting, <code>measure-first</code>.</p>
+<h2
+id="5-make-before-break-migration-the-swap-is-a-host-crossfade--ruled-2026-12-08-design-until-slice-c">5.
+Make-before-break migration: the swap is a host crossfade — RULED
+2026-12-08, <code>design</code> until slice (c)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>step</th>
+<th>today</th>
+<th>missing</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. fresh state of the ONE instance</td>
+<td><code>state_save &lt;dir&gt;</code> per worker, periodic;
+<code>ckpt_alone()</code> picks one instance</td>
+<td>send <code>state_save</code> right before the move (one RPC the
+daemon already sends)</td>
+<td>plugin-hostd, small</td>
+</tr>
+<tr class="even">
+<td>2. instantiate in the TARGET while the old runs</td>
+<td><code>replay_add</code> re-sends the add line; the host names the
+client <code>effect_&lt;id&gt;</code> and the old one is alive</td>
+<td>a worker-local instance number: the daemon keeps the public id and
+maps it to (worker, local id) for the move; the controller never sees
+the local one</td>
+<td>plugin-hostd: the id map in <code>instance_t</code> and every
+forward (medium); omx-clap-host: nothing</td>
+</tr>
+<tr class="odd">
+<td>3. restore state, params, INPUTS</td>
+<td><code>state_load</code>, <code>replay_tail</code>,
+<code>replay_conns</code> exist</td>
+<td>connect the new instance's inputs only (MIDI, audio in), outputs
+unlinked: it runs warm beside the old</td>
+<td>plugin-hostd: split <code>replay_conns</code> (small)</td>
+</tr>
+<tr class="even">
+<td>4. the output swap</td>
+<td><code>jack_connect/disconnect</code>, each at a period boundary: a
+pure JACK swap gives one period doubled or silent</td>
+<td><strong>a crossfade in the host (ruled)</strong>: an output gain
+ramp per instance, RT-safe, no allocation (the chain already crossfades
+bounces); verbs <code>fade_in &lt;inst&gt; &lt;frames&gt;</code> and
+<code>fade_out &lt;inst&gt; &lt;frames&gt;</code>; both instances
+connected to the same destination while the ramps run, the server's
+input summing being the crossfade; then disconnect and remove the
+old</td>
+<td>omx-clap-host: the ramp and two verbs (small, RT); plugin-hostd: the
+sequence (medium)</td>
+</tr>
+<tr class="odd">
+<td>5. destroy the old, keep the id</td>
+<td><code>evict</code> and remove exist</td>
+<td>after the fade; a failure at any step aborts and leaves the old
+running</td>
+<td>plugin-hostd, small</td>
+</tr>
+<tr class="even">
+<td>6. stateful tails</td>
+<td>not in <code>clap.state</code></td>
+<td>the crossfade covers them; a plugin whose state save is refused is
+not migratable, <code>no-move:state</code>, and stays</td>
+<td>the rule only</td>
+</tr>
+</tbody>
+</table>
+<p>The cost of a move is one instance's RAM and CPU twice for
+<code>PHD_MIGRATE_FADE_FRAMES</code> (declared; one period for effects)
+plus the blob; hence one move in flight. The sequence is
+server-independent (section 6): only connect, disconnect and the host's
+ramp.</p>
+<p><strong>Who links, and how a move is followed (checked
+2026-12-08).</strong> In the console the links are the console's, not
+the daemon's: the strip lays its hosted plugin's edges through the
+PipeWire link factory (connect-new, then disconnect-stale), and the
+daemon's link ledger records only <code>connect</code> verbs relayed
+through it, which the console never sends; today's restore already works
+that way, the daemon emitting <code>instance_restored</code> and the
+console re-resolving the ports and re-laying. Zynthian's zynautoconnect
+owns its links the same way. Names DO change on a move: the console asks
+a client name per slot and two live clients cannot share it (JACK
+uniquifies to <code>name-01</code>; no rename exists), so the new
+instance gets the move's temporary name and its port names with it. The
+accepted design, one path to audio and nothing stored: the daemon owns
+the LIFECYCLE and the FADE, the controller owns the LINKS, and a move is
+a three-beat protocol (ruled 2026-12-08).
+<code>instance_moving &lt;id&gt; &lt;worker&gt; &lt;client&gt;</code>:
+the controller lays the new instance's edges beside the old. The
+daemon's own JACK client (slice (a)) sees the new ports linked, the
+derived trigger with no ack verb, and runs the crossfade.
+<code>instance_restored &lt;id&gt; &lt;worker&gt; &lt;client&gt;</code>:
+the controller re-resolves and drops the stale edges. No links land
+within <code>PHD_MIGRATE_LINK_TIMEOUT</code> (declared) → the move
+aborts and the old keeps running. The daemon re-linking from its ledger
+is rejected: the ledger is empty for these plugins, and it would make a
+second link owner.</p>
+<h2
+id="6-pipewire-too-two-servers-one-design-two-cost-models--ruled-2026-12-08">6.
+PipeWire too: two servers, one design, two cost models — RULED
+2026-12-08</h2>
+<ol type="1">
+<li><strong>Server-independent</strong>: the planner and the packer
+(pure functions over racks, edges, costs, pins, history); the chain (one
+client, an in-process walk); the host crossfade and the migration
+sequence; the vocabulary; the state round trip; the refusal and reason
+words. Nothing in them names a server.</li>
+<li><strong>Proven on pipewire-jack before the console relies on
+it</strong>, measure first (ruled). The question above all was
+parallelism: whether separate pipewire-jack clients run in parallel as
+JACK2 clients do. Slice (a) measured it on 2026-12-08 on two machines
+and both servers: eight separate clients cost one to two instances' time
+and a chain the sum of eight, on both servers alike, so "parallel = max"
+holds on the console's server and the model needs no chains-only
+fallback there (<a
+href="groupings.html#parallel-clients-by-server">groupings.md, Parallel
+clients by server</a>, with what is not yet measured: linked clients and
+joins, the console's node group and quantum, real instruments, the Pi).
+Still to prove there: (a) the port-connect and graph-order callbacks
+fire, with what latency, and whether a connect made by one client is
+seen by the daemon's client in the same period; (b) a connect and a
+disconnect each take effect at a quantum boundary, with no duplicate or
+dropped period, under the fade.</li>
+<li><strong>The cost model is keyed by server</strong> (name and
+version) beside the host class: the history record and the qualification
+store's figures gain a <code>server</code> field, and the planner never
+prices a PipeWire show from JACK2 windows. <code>design</code>: the
+window does not carry it yet.</li>
+<li><strong>The fair benchmark runs on both servers</strong>: every
+re-modelled row twice, the server in the row, the Groupings page and the
+Zynthian book showing both; a row that exists on one server only is
+marked, never generalised.</li>
+</ol>
+<h2 id="7-the-slices-in-dependency-order-each-with-its-proof">7. The
+slices, in dependency order, each with its proof</h2>
+<p>Each slice's proof is its gate; a slice is done when the proof is
+observed, not when the code is merged.</p>
+<p><strong>The benchmark re-model, used from (a), on both
+servers</strong>: 8 channels = 8 racks (<code>strips: 8</code>), the
+same instrument on several racks (fluidsynth ×8, sfizz ×7 on the VPO
+SFZs, Pianoteq ×3), each rack <code>[I, fx-gx3]</code>; two FX returns
+(reverb, delay) fed by sends from all eight; the vocabulary show: 16-24
+channels of omx-strip plus the same reverb, the same delay and one
+outlier. Rows print the server, DSP %, rss AND pss, workers, clients,
+wake-ups per block, xruns; the gate is
+<code>auto ≤ min(chain, pool)</code> on every row within tolerance,
+fx-gx3 unchanged. Lane C's fairness (notes per member, 1/N at analysis,
+clipping fails) is the precondition.</p>
+<p><strong>The fast bench and the compare-then-replace (ruled
+2026-12-09).</strong> After slice (b) merges and the Pi's daemon is that
+version, the Pi runs the planner rows once
+(<code>omx-when pkg-in-channel plugin-hostd &lt;version&gt; devel/rolling -- pi-bench</code>,
+honouring <code>/root/pi-busy</code>) against the 12-08 grouped
+baseline, and a comparer judges the run by declared criteria:
+<code>bench/planner-fast.criteria.json</code> and
+<code>pi/planner-compare.py</code>, which live with the bench step in
+the ops repository, not here. EXPECTED opens a PR that replaces the
+planner rows on the bench pages, the guide (#351), the Zynthian proposal
+and the book; DIFFERS sends a note to the coordinator and replaces
+nothing. A row is never replaced by hand.</p>
+<h3
+id="a-observe-and-plan-no-moves--built-plugin-hostd483-plugin-hostd-protocol254-merging">(a)
+Observe and plan, no moves — BUILT (plugin-hostd#483,
+plugin-hostd-protocol#254, merging)</h3>
+<p>The sibling rule and <code>plan_get</code> with no argument; the pure
+planner; the <code>grouping</code> setting retired with no read-and-warn
+release (ruled 2026-12-08: a retired setting is refused at once,
+<code>--check</code> over every shipped conf,
+<code>tools/check-confs.sh</code>, <a href="guide.html#running">the
+guide</a>); a plan applies only to members not yet running (a new add, a
+replay after a crash or a restart), so "a plan is always applied" moves
+nothing until (c); the parallelism row of section 6 published. Proof:
+unit tests (series, parallel, diamond, <code>[I F F]</code>,
+<code>[I] [I]</code>); the 10 000-seed property; the no-move-of-running
+sabotage; the shipped-config check red on a conf naming
+<code>grouping</code>. Still open from (a): the daemon's own JACK client
+with the two callbacks and the rate, quantum and server on the history
+window, which (c) and 6.3 need.</p>
+<h3
+id="b-apply-to-new-adds-several-chains-per-worker--built-plugin-hostd484-plugin-hostd-protocol258-and-262">(b)
+Apply to NEW adds, several chains per worker — BUILT (plugin-hostd#484,
+plugin-hostd-protocol#258 and #262)</h3>
+<p><code>planner_pack</code> is pure, <code>planner_pack_admits</code>
+the single copy of the hard rules (a client that is pinned, or holds an
+isolated or a crashed plugin → alone; one class per worker; at most the
+ceiling; cost within the limit when set); a worker runs several chains,
+one client each, keyed <code>pack:&lt;k&gt;</code>; an <code>auto</code>
+rack chain starts in the first packed worker that admits it, one with
+the same head plugin first, else a new one; a person's placement is
+never packed; running members never move. Crash attribution per worker:
+an attributed crash quarantines its culprit and the pack's other chains
+come back in order, and the culprit's next chain runs alone
+(<code>history_crashed</code>). The demo of 2026-12-09 (a container,
+real omx-clap-host workers, a JACK2 dummy driver) found and #484 fixed:
+<code>plan_get</code> with no argument now lists every rack an
+<code>auto</code> add placed, packs included (it answered
+<code>resp 0</code>); a pack that dies with no culprit (a kill from
+outside, no verb in flight) starts again as the same pack, one process,
+nobody quarantined, the log saying
+<code>pack:&lt;k&gt; w&lt;k&gt; died with no culprit: its members … start again together</code>,
+and only a second such death within <code>storm_window_ms</code> splits
+it so the next death names its culprit (it had dissolved into nine
+<code>own</code> workers for good); <code>pack:&lt;k&gt;</code> entered
+the <code>worker_list</code> reply shape and the codec fixtures as a
+result word, not a mode. Proof: 65 planner tests, 0 failed;
+<code>make test-pack</code> with real workers and the in-tree stress
+plugin (a SIGKILL gives the same pack back; a crash-parameter write
+gives <code>signal:6</code>, <code>instance_quarantined</code>, the
+culprit <code>own</code> and the other two in one <code>pack:1</code>);
+24 strip chains take 3 workers, never 1; 9 racks give packs of 8 and 1.
+Deferred from (b), <code>design</code>: the host's
+<code>CHAINS_MAX</code> read through <code>--capabilities</code> (the
+declared 8 is under the host's 64), and the pss-weighted binary affinity
+(the soft key is the head plugin).</p>
+<h3
+id="c-make-before-break-migration-and-the-event-loop--design-plugin-hostd478">(c)
+Make-before-break migration and the event loop — <code>design</code>
+(plugin-hostd#478)</h3>
+<p>Sections 5 and 3.3-3.5. Proof, the owner's: a running channel moved
+between workers under load with zero xruns, no gap or level step in the
+capture (sample-exact continuity outside the bounded fade), and
+<code>state_save</code> before equal to after, byte for byte, on both
+servers; <code>no-move:state</code> reported for a plugin that cannot
+save; sabotage: the ramp off → the capture shows the one-period
+artefact, red; a move storm (10 edge changes a second) → one in flight,
+the cooldown honoured. Until (c) lands,
+<code>place &lt;instance&gt; &lt;mode&gt;</code> restarts the moved
+plugin and says <code>restart</code>: a gap in that rack's audio, which
+a UI warns about before it sends the move.</p>
+<h3 id="d-vocabulary-pre-warm-outliers--design-plugin-hostd479">(d)
+Vocabulary, pre-warm, outliers — <code>design</code>
+(plugin-hostd#479)</h3>
+<p>Section 4. Proof: the 16-24-channel show; after two windows every
+omx-strip, reverb and delay add is spawn-free (no <code>W_SPAWN</code>
+in the log, the add latency measured); workers homogeneous
+(<code>worker_list</code> type sets); the outlier alone until measured,
+then migrated in by (c); the spare dropped first under RAM pressure (a
+sabotage arm).</p>
+<h3
+id="e-deadline-admission-and-live-ram--the-serial-half-built-plugin-hostd163-the-rest-design-plugin-hostd81">(e)
+Deadline admission and live RAM — the serial half BUILT
+(plugin-hostd#163), the rest <code>design</code> (plugin-hostd#81)</h3>
+<p>Built, 2026-12-26 (#163): <strong>cost cuts no chain</strong> of a
+plan. A plan never says <code>cost-over</code>, <code>group-cost</code>
+or <code>group-full</code> for a cost; the only count limit of a segment
+is what its worker program holds in one chain
+(<code>chain_members</code> of its <code>--capabilities</code>, said as
+<code>group-full</code>). Cost answers one question: whether the rack's
+serial chain, with the member in it, fits the deadline. The serial chain
+is every member that takes the rack's signal: all its segments, and a
+member that runs own among them, since each waits for the one before it
+in the same period. <strong>The deadline</strong> is
+<code>PHD_DEADLINE_MAX_PERCENT</code> of the period, a declaration of
+plugin-hostd-protocol (60), never a setting. <strong>The figure of a
+serial chain</strong> is read at the rate and quantum of the running
+server (the daemon's own JACK client; with no server,
+<code>group_rate</code> and <code>group_quantum</code>, which stay until
+the workers carry the server's): the medians of its members add, and
+their peaks (the 95th percentile less the median, each) add as rare
+independent events do, by the square root of the sum of their squares.
+The sum of the 95th percentiles would count every peak in every block
+and refuses chains that run clean (the 24 LV2 plugins of #163 at
+48000/256: 0.43 of the period by that sum, 12.3 % measured); the medians
+plus one peak counts them never together. A member with no record counts
+the median of its chain's known medians and no peak
+(<code>cost-assumed</code>); a chain with no record at all has the
+figure 0 and is admitted. <strong>A predicted figure refuses
+nothing</strong> (#197, the owner's ruling of 2026-12-28: every plugin
+another host runs, this one runs): the plugin loads, and the reply's
+reasons say <code>deadline-over:&lt;percent&gt;</code>, what the rack
+would take of the period with it, rounded up. Under <code>auto</code>
+the member that takes the run past the deadline, and one that is past it
+alone, runs in a worker of its own, where its cost is seen alone. That
+does not keep a late block there: members in series wait for each other,
+so one late member can make the whole graph late. The members after it
+join the chain as any other, since a client each would only add to the
+run. A mode a person names is placed as named, and told the same. What
+acts on a plugin is what was measured of it: a crash, a hang, the memory
+the host has left. A sibling is never added to the chain's figure.
+<strong>A plugin that is being replaced is counted once</strong>: a
+controller that reloads a scene adds the new plugins before it removes
+the old ones, so while no plugin is in the rack more than twice, and
+from the first one that is there again on every one is, the figure is
+that of the members before it. The order of the second set is not looked
+at. A chain that names plugins twice on purpose (A B A, or A B A B) is
+the same list; its figure lacks the second ones until another plugin
+follows them. A reload into a scene of other plugins counts both sets,
+and only the reasons show it. The same figure, over every member of a
+worker, caps a packed worker (<code>worker_cost_max</code> of
+<code>planner_pack</code>). <code>group_cost_max</code> and
+<code>group_max</code> are retired: unknown to the daemon, refused at
+once (<code>--check</code>, <code>tools/check-confs.sh</code>). Proof:
+<code>tests/planner_test.c</code> (the figure's three rules, a segment
+over the deadline is one segment and says so, the capacity cut, a figure
+of more members than one plan), <code>tests/daemon_test.py</code> (the
+member over the deadline placed <code>own</code> and told the rack's
+percent, the ones after it in the chain; a scene of 4 racks of 6 loaded
+over itself with no <code>deadline-over</code>; every segment and a
+member that runs own counted, a member placed again counted once, a
+sibling never; a person's <code>chain</code> placed and told; two chains
+whose figures pass the deadline together never share a worker; the
+retired settings refused), <code>tests/jack_e2e.py</code> (the figures
+read at the running server's quantum), the sabotage rows of each. Open
+from the built half: the running chain's own measured block time, which
+the worker does not report yet (it writes <code>xruns &lt;n&gt;</code>
+only): when it does, the measured figure replaces the estimated one for
+the members that run.</p>
+<p>Still <code>design</code> (#81): the critical path including joins; a
+HEFT prediction on the live cores; live RAM admission
+(<code>MemAvailable</code> or the cgroup); retiring
+<code>group_rate</code>, <code>group_quantum</code>,
+<code>ram_budget_mb</code> and <code>pool_max</code>. Fix A (siblings to
+the pool) came before fix B (deadline admission), as ruled 2026-12-08.
+Proof: v1's makespan tests; a ninth 25 % instrument on P = 3 says
+<code>deadline-over</code> iff D &lt; 75 %; on the Pi the add that would
+pass D says so before an xrun.</p>
+<h2
+id="8-the-console-and-zynthian-send-racks--design-plugin-hostd481-amended-by-the-12-08-and-12-09-rulings">8.
+The console and Zynthian send racks — <code>design</code>
+(plugin-hostd#481), amended by the 12-08 and 12-09 rulings</h2>
+<p>Beside (a) and (b). openmixer: <code>encodeAdd</code> gains
+<code>to &lt;rack&gt; place=auto</code> (rack = strip id;
+<code>addressOf</code> returns it; <code>placementOf</code> keeps
+<code>own</code> for unproven or quarantined plugins and the two format
+pools as NAMED, pinned placements for proven ones); the declarations
+raised to the protocol carrying #354's words; FX channels send
+<code>to &lt;aux-rack&gt;</code>. zynthian-ui:
+<code>add &lt;uri&gt; &lt;n&gt; to &lt;chain_id&gt; place=auto</code>,
+<code>declare_whole_chain</code> kept for old daemons.</p>
+<p>The console side in full, as the console placement spec (ruled
+2026-12-09) now states it: one rack per channel and per aux FX channel,
+its members added in SIGNAL ORDER as the strip's chain holds them, so
+the rack's order IS the add order; the console sends no
+<code>plan</code> line (v2.1's "sent as
+<code>plan &lt;rack&gt; &lt;members…&gt;</code>, re-sent on every chain
+edit" is superseded by the no-plan-writing ruling of 2026-12-08: a
+reorder is a remove and an add in the new order, which the daemon
+re-plans; slice (c) migrates). An explicit placement chosen in the UI is
+a pinned request, sent with the add and the only placement the show
+saves (in the chain item, beside the plugin and its state);
+<code>auto</code> is the default and saves nothing. The reply's
+placement and reasons are shown as a read-only fact (section 3). Plugin
+loading itself does not change: the same <code>add</code>, the same
+client name per slot, the same descriptor and pin path; what changes is
+that the add names the rack and the console stops choosing the worker.
+Proof: a REST add on strip 12 → <code>rack_get 12</code> lists it in the
+strip's order; two strips never share a chain; a saved show restores
+pinned requests and nothing else; the 7-sfizz snapshot replay.
+Zynthian's placement view (zynthian-ui#230) reads the same three
+answers.</p>
+<h2 id="9-the-words-for-the-owner-and-what-is-declared-where">9. The
+words, for the owner, and what is declared where</h2>
+<ul>
+<li>Reason words (<code>plugin-hostd/grouping</code>, read by
+controllers, retyped by none): <code>sibling</code> (ruled),
+<code>measure-first</code> (section 4, <code>design</code>),
+<code>no-move:state</code> (section 5, <code>design</code>),
+<code>deadline-over</code> (built, 7(e): a member whose segment passes
+the deadline with it; the add's reply carries the percent).
+<code>reply.plugin-hostd.deadline-over</code> (-547) is said by no
+daemon after 0.29.0 and stays declared for readers of older ones.
+<code>cost-over</code>, <code>group-cost</code> and the protocol's
+placement reason <code>cost-over</code> are said by no daemon from 0.28
+on and stay declared for readers of older daemons;
+<code>group-full</code> now means the worker program's chain is full.
+There is no <code>after=</code> word (#473).</li>
+<li>Declarations, in plugin-hostd-protocol, never settings (derive,
+don't configure): <code>PHD_WORKER_CHAINS_CEILING</code> (built, 8),
+<code>PHD_PLACE_PACK_PREFIX</code> (built, <code>pack:</code>),
+<code>PHD_DEADLINE_MAX_PERCENT</code> (built, 60),
+<code>PHD_MIGRATE_MIN_GAIN</code>, <code>PHD_MIGRATE_COOLDOWN</code>,
+<code>PHD_MIGRATES_IN_FLIGHT</code>,
+<code>PHD_MIGRATE_FADE_FRAMES</code>,
+<code>PHD_MIGRATE_LINK_TIMEOUT</code> (section 5,
+<code>design</code>).</li>
+<li>Settings this design retires, refused at once when their slice
+lands: <code>grouping</code> (done in (a)); <code>group_cost_max</code>
+and <code>group_max</code> (done in 7(e)'s serial half);
+<code>group_rate</code>, <code>group_quantum</code>,
+<code>ram_budget_mb</code>, <code>pool_max</code> (7(e), the rest).</li>
+<li>Events: <code>instance_moving</code> (section 5,
+<code>design</code>), <code>instance_restored</code> (exists),
+<code>plan_reason</code> (exists).</li>
+</ul>
+</body>
+</html>

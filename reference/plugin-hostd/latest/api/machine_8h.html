@@ -97,6 +97,10 @@ Functions</h2></td></tr>
 <tr class="separator:a6f7898141be7767a7c2112fb05da8606"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad9de1aceb7a03def9bd403151476536b" id="r_ad9de1aceb7a03def9bd403151476536b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="machine_8h.html#ad9de1aceb7a03def9bd403151476536b">machine_class</a> (const <a class="el" href="structmachine__words.html">machine_words</a> *w, char *out, size_t size)</td></tr>
 <tr class="separator:ad9de1aceb7a03def9bd403151476536b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4021fd98e41fc03b3e3d978ccfb1c07c" id="r_a4021fd98e41fc03b3e3d978ccfb1c07c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="machine_8h.html#a4021fd98e41fc03b3e3d978ccfb1c07c">machine_platform_of</a> (const char *model, const char *arch, char *out, size_t size)</td></tr>
+<tr class="separator:a4021fd98e41fc03b3e3d978ccfb1c07c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e4a8c4061ebee1fdab5bb4c48adb309" id="r_a1e4a8c4061ebee1fdab5bb4c48adb309"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="machine_8h.html#a1e4a8c4061ebee1fdab5bb4c48adb309">machine_platform</a> (char *out, size_t size)</td></tr>
+<tr class="separator:a1e4a8c4061ebee1fdab5bb4c48adb309"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The declarations of <a class="el" href="machine_8h.html" title="The declarations of machine.h.">machine.h</a>. </p>
@@ -261,6 +265,96 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0, or -1 when <code>size</code> is too small </dd></dl>
+
+</div>
+</div>
+<a id="a1e4a8c4061ebee1fdab5bb4c48adb309" name="a1e4a8c4061ebee1fdab5bb4c48adb309"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e4a8c4061ebee1fdab5bb4c48adb309">&#9670;&#160;</a></span>machine_platform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int machine_platform </td>
+          <td>(</td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>machine_platform_of this machine.</p>
+<p>PRE: out is not NULL, size &gt; 0. POST: as machine_platform_of's.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">out</td><td>receives the word </td></tr>
+    <tr><td class="paramname">size</td><td>the size of out </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when no class is known for this machine </dd></dl>
+
+</div>
+</div>
+<a id="a4021fd98e41fc03b3e3d978ccfb1c07c" name="a4021fd98e41fc03b3e3d978ccfb1c07c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4021fd98e41fc03b3e3d978ccfb1c07c">&#9670;&#160;</a></span>machine_platform_of()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int machine_platform_of </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>model</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>arch</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The class of machine a record of the qualification store is measured on (its QUALIFICATION_HOST_CLASSES: rpi5, x86-64), from what names a machine. A Raspberry Pi is its board's generation, a Compute Module with the board it shares its processor with.</p>
+<p>PRE: arch and out are not NULL, size &gt; 0. POST: out holds a terminated word, empty when -1 is returned.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">model</td><td>the board as the device tree names it, NULL or "" for a machine without one </td></tr>
+    <tr><td class="paramname">arch</td><td>uname's machine </td></tr>
+    <tr><td class="paramname">out</td><td>receives the word </td></tr>
+    <tr><td class="paramname">size</td><td>the size of out </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 when no class is known for the machine </dd></dl>
 
 </div>
 </div>

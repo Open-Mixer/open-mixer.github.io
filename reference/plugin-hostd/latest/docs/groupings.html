@@ -203,7 +203,10 @@ href="guide.html#who-runs-an-lv2-plugin">Who runs an LV2 plugin</a>).
 The daemon only takes commands and starts and restarts workers; audio
 never passes through it. The placement of each <code>add</code>, a
 <code>chain</code> or a <code>plan</code> says which plugins a worker
-holds.</li>
+holds. While no plugin is loaded and LV2 plugins run in omx-clap-host,
+the daemon keeps one such process started, which <code>status</code>
+does not list: the first LV2 plugin is served by it and does not wait
+for a process to start.</li>
 <li><strong>Chain.</strong> Plugins in series inside one worker,
 declared by <code>chain</code> or by a segment of a <code>plan</code>. A
 worker that runs a chain in one JACK client (omx-clap-host) passes the

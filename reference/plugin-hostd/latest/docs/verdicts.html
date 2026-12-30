@@ -268,9 +268,69 @@ libplugin-qualification-db:</p>
 </table>
 <p>A daemon run as root reads the system layer, otherwise the user's. On
 an <code>add</code> it hashes the files the plugin loads and looks for a
-record of exactly those files. A record of other bytes (an upgraded
-plugin, a rebuilt one) is not its record: the plugin is treated as never
-qualified until it is measured again.</p>
+record of exactly those files. That record gives the plugin its
+verdict.</p>
+<p>A plugin that was upgraded or rebuilt has other bytes, so it may have
+no such record. The daemon then looks for an older record of the same
+plugin (the same format and the same CLAP id or LV2 URI), measured on
+the same class of machine: <code>x86-64</code>, <code>rpi4</code>,
+<code>rpi5</code> and so on. What that record is worth depends on the
+version of the plugin it was measured with.</p>
+<p><strong>The same version, only built again.</strong> The record
+counts as one of the installed files, under <code>pin_mode strict</code>
+too. The plugin is placed by its verdict as the table below says, and no
+check is asked for. When it crashed, the <code>add</code> answers
+<code>-516</code>. With several records of that version, the newest
+decides.</p>
+<p><strong>Another version, or a version that is not known.</strong> The
+newest record is used under <code>pin_mode first-use</code> only, and
+only until the installed files are checked:</p>
+<ul>
+<li>The plugin was measured, whatever its verdict, or its check ended at
+a memory or time limit: it plays at once, alone in a worker of its own.
+It shares no worker, even when the record says <code>in-process</code>,
+and gets no thread pool.</li>
+<li>The plugin crashed, or its record has no verdict: the older record
+is not used. The plugin waits for its check, as one that was never
+qualified.</li>
+</ul>
+<p>The check of the installed files is asked for. Its verdict replaces
+the older record as soon as the check ends. The plugin that plays is not
+stopped and not moved; the next <code>add</code> of it is placed by the
+new verdict. If the check found a crash, the plugin that plays keeps
+playing and the next <code>add</code> answers <code>-516</code>, until
+you accept the plugin or its files change.</p>
+<p><strong>A record with no date.</strong> The daemon cannot tell which
+record is newer, so it uses none that does not say when it was measured.
+When such a record is of the installed version and says that the plugin
+crashed or was refused, the plugin waits for its check, whatever milder
+record there is, and the log gives the reason. Under strict the
+<code>add</code> answers <code>-508</code>.</p>
+<p>The version of an LV2 plugin is the <code>lv2:minorVersion</code> and
+<code>lv2:microVersion</code> of its bundle; both must be there. The
+version of a CLAP plugin is the one in its descriptor, so it is known
+once the plugin was scanned. The record must say the version too. A
+version of zeros alone (<code>0.0</code>, <code>0.0.0</code>) is never
+the same version: it is what a plugin that counts no versions
+states.</p>
+<p>The log and the reply say that an older record is in use, with the
+day it was measured:</p>
+<ul>
+<li>the log, for the same version:
+<code>no record of its files as installed: the record of another build of the same version, measured &lt;day&gt;, is used as theirs</code>;</li>
+<li>the log, for another version:
+<code>no record of its files as installed: the record of another build of it, measured &lt;day&gt;, is used until their check ends</code>;</li>
+<li>the reply of an <code>add</code> with a rack or a
+<code>place=</code>: the reason <code>needs-isolation:&lt;day&gt;</code>
+when the plugin runs alone, else <code>pinned:&lt;day&gt;</code>.</li>
+</ul>
+<p>The event <code>qualify_requested</code> is not sent, because no
+insert waits.</p>
+<p>A pin that a person wrote and your <code>pin_accept</code> hold over
+every older record. A pin of a package holds over the record of another
+version. What the daemon learned of earlier files at a first add holds
+over none. A check of another build that ended with no figures is not
+seen: the store answers that question only for files it is given.</p>
 <p>The store is read again while the daemon runs, with no restart: when
 a check the daemon asked for has ended, before the next <code>add</code>
 or plan, or at once on the command <code>pin_reload</code>. The daemon
@@ -318,29 +378,47 @@ Under <code>pin_mode strict</code>:
 <code>resp -516 &lt;reason&gt;</code>, and nothing is loaded</td>
 </tr>
 <tr class="even">
-<td>nothing yet</td>
+<td>nothing yet, and no older record that can be used</td>
 <td>no worker loads it; a quick check is asked for</td>
 <td><code>add</code> answers <code>resp 0</code>, the event
 <code>qualify_requested &lt;uri&gt;</code>; the insert passes audio
-through until the check ends, so an instrument is silent and has no
-ports; the log and <code>instance_info</code> (<code>no-verdict</code>)
-say so</td>
+through until the check ends, two minutes at most, so an instrument is
+silent and has no ports; the log and <code>instance_info</code>
+(<code>no-verdict</code>) say so</td>
+</tr>
+<tr class="odd">
+<td>still nothing when its check has ended, or after two minutes</td>
+<td>the plugin runs alone, in a worker of its own</td>
+<td>the insert plays; the log says why:
+<code>its check ended with no verdict</code>,
+<code>its check has not ended in time</code> or
+<code>it was not checked yet: no check of it started in time</code>,
+then <code>it runs alone, in a worker of its own</code></td>
 </tr>
 </tbody>
 </table>
-<p>A plugin with no verdict is never loaded on a guess. The daemon
-writes a request into its qualify spool and says
-<code>qualify_requested &lt;uri&gt;</code>. plugin-qualify's runner,
-<code>plugin-qualify-spool</code>, answers the request: it checks the
-plugin on the cores the audio does not use, at idle priority, and writes
-the result into the store. The package <code>plugin-qualification</code>
-starts the runner as a user service,
+<p>A plugin with no verdict and no older record is not loaded before its
+check has had its turn. The daemon writes a request into its qualify
+spool and says <code>qualify_requested &lt;uri&gt;</code>.
+plugin-qualify's runner, <code>plugin-qualify-spool</code>, answers the
+request: it checks the plugin on the cores the audio does not use, at
+idle priority, and writes the result into the store. The package
+<code>plugin-qualification</code> starts the runner as a user service,
 <code>plugin-qualify-spool.service</code>. For a daemon that runs as
 root, enable <code>plugin-qualify-spool-system.service</code>. The
 insert goes live, in the worker its verdict places it in, as soon as the
 check has ended; a plugin the check refused goes live too, alone, unless
-it crashed the check: then the insert stays bypassed. Your
-<code>pin_accept</code> makes it live, with or without a check.</p>
+it crashed the check: then the insert stays bypassed. A check that ends
+and says nothing (its program failed or was stopped at a limit) or that
+does not come within two minutes leaves no plugin silent: it goes live
+alone, and a verdict that lands later counts from then on. The two
+minutes run from the <code>add</code>, also while other plugins are
+checked first. A plugin with no verdict is in no chain and in no pool,
+whatever its format. When its <code>add</code> is refused at that moment
+(its files changed, its worker did not take it) the log says it once,
+and the insert is tried again when the next check ends or the plugin is
+added again. Your <code>pin_accept</code> makes it live, with or without
+a check.</p>
 <h2 id="when-the-check-crashed-ran-out-of-memory-or-timed-out">When the
 check crashed, ran out of memory or timed out</h2>
 <p>A quick check can end with no figures at all: the plugin crashed the
@@ -413,9 +491,9 @@ code of that run then decides:</p>
 <p>A refusal whose cause cannot be read is refused as a crash is, since
 it may be one:</p>
 <pre><code>resp -516 its pin carries verdict=refused: why its record in the qualification store refuses it could not be read</code></pre>
-<p>The verdict covers those exact files, and no other bytes of the
-plugin. A later run of plugin-qualify that takes real figures for the
-plugin replaces it.</p>
+<p>The verdict covers those exact files. For other bytes of the plugin
+it is an older record at most. A later run of plugin-qualify that takes
+real figures for the plugin replaces it.</p>
 <p>To see what was refused on this machine, and why:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> sqlite3 <span class="at">-readonly</span> /var/lib/omx/qualification/qualification.sqlite <span class="dt">\</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;SELECT format, uri, reason, at FROM no_figures&#39;</span></span></code></pre></div>

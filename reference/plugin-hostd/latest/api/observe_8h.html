@@ -166,7 +166,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Closes the client and frees the snapshot. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>main thread. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>nothing else calls the observer any more: the daemon's loop and sup_finish are over. Any one thread calls it (the daemon's is the one that closes its JACK clients, src/main.c). </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>observe_open answers 0. </dd></dl>
 
 </div>

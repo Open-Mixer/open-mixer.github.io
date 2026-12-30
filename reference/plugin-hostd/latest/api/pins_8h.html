@@ -99,8 +99,14 @@ Functions</h2></td></tr>
 <tr class="memitem:a4e38cf4137982f7db6fbe49a4731cb2d" id="r_a4e38cf4137982f7db6fbe49a4731cb2d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a4e38cf4137982f7db6fbe49a4731cb2d">pins_refuses</a> (const char *uri)</td></tr>
 <tr class="memdesc:a4e38cf4137982f7db6fbe49a4731cb2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the verdict of the uri's pin refuses its add.  <br /></td></tr>
 <tr class="separator:a4e38cf4137982f7db6fbe49a4731cb2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae2c3ccd2955da844a475447109991c54" id="r_ae2c3ccd2955da844a475447109991c54"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#ae2c3ccd2955da844a475447109991c54">pins_older</a> (const char *uri)</td></tr>
+<tr class="memdesc:ae2c3ccd2955da844a475447109991c54"><td class="mdescLeft">&#160;</td><td class="mdescRight">The day the record behind a uri's pin was measured, when that record is of another build of the plugin.  <br /></td></tr>
+<tr class="separator:ae2c3ccd2955da844a475447109991c54"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ddb1e45d9ddaf3fb997200c9984d11a" id="r_a0ddb1e45d9ddaf3fb997200c9984d11a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a0ddb1e45d9ddaf3fb997200c9984d11a">pins_other_version</a> (const char *uri)</td></tr>
+<tr class="memdesc:a0ddb1e45d9ddaf3fb997200c9984d11a"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether that older record is not known to be of the version installed, so that a check of the files is due  <br /></td></tr>
+<tr class="separator:a0ddb1e45d9ddaf3fb997200c9984d11a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aea2bda970667b2322a3db14c564ace7d" id="r_aea2bda970667b2322a3db14c564ace7d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#aea2bda970667b2322a3db14c564ace7d">pins_warn</a> (const char *uri)</td></tr>
-<tr class="memdesc:aea2bda970667b2322a3db14c564ace7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused.  <br /></td></tr>
+<tr class="memdesc:aea2bda970667b2322a3db14c564ace7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused; and that a plugin runs by the record of another build of it.  <br /></td></tr>
 <tr class="separator:aea2bda970667b2322a3db14c564ace7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a554a6bde79e7cc682407ad7df2bd092c" id="r_a554a6bde79e7cc682407ad7df2bd092c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pins_8h.html#a554a6bde79e7cc682407ad7df2bd092c">pins_file_at</a> (const char *uri, int n, const char **path, const char **digest)</td></tr>
 <tr class="memdesc:a554a6bde79e7cc682407ad7df2bd092c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The n-th file the pin of the uri holds, relative to its bundle, and its SHA-256.  <br /></td></tr>
@@ -780,6 +786,61 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ae2c3ccd2955da844a475447109991c54" name="ae2c3ccd2955da844a475447109991c54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2c3ccd2955da844a475447109991c54">&#9670;&#160;</a></span>pins_older()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * pins_older </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The day the record behind a uri's pin was measured, when that record is of another build of the plugin. </p>
+<p>Such a record is used while the files as installed have none (docs/verdicts.md): one of the version installed as theirs, one of another version until their check ends (pins_other_version). A pin a person wrote and the user's choice (pins_accepted) hold over both, a package's over the second.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin's uri, not NULL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the day, YYYY-MM-DD, valid until the pins are read again; NULL when the pin that holds is no such one </dd></dl>
+
+</div>
+</div>
+<a id="a0ddb1e45d9ddaf3fb997200c9984d11a" name="a0ddb1e45d9ddaf3fb997200c9984d11a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ddb1e45d9ddaf3fb997200c9984d11a">&#9670;&#160;</a></span>pins_other_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pins_other_version </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>whether that older record is not known to be of the version installed, so that a check of the files is due </p>
+<p>PRE: uri is not NULL. POST: 1 only when pins_older gives a day. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">uri</td><td>the plugin's uri </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 for the record of another version, or of a version the store or the plugin does not state; else 0 </dd></dl>
+
+</div>
+</div>
 <a id="ab00f60f62205016ea7c6c74b204e9fbc" name="ab00f60f62205016ea7c6c74b204e9fbc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab00f60f62205016ea7c6c74b204e9fbc">&#9670;&#160;</a></span>pins_own_chain()</h2>
 
@@ -970,8 +1031,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>the store's pin of a uri, from the files the format loads for it as they are now </p>
-<p>The files are collected (format-&gt;pin_collect) and hashed, and the qualification store's records of the plugin whose file list is exactly them give the pin (qualcost_pin); it replaces the store's earlier pin of the uri, and no record leaves it none. pins_check does this first; a caller that asks pins_verdict before any pins_check does it itself.</p>
-<p>PRE: format and uri are not NULL. POST: 1 with the store's pin of uri kept (replacing any earlier one) when the store has a record whose file list is exactly the files format-&gt;pin_collect gives; 0 with no store pin of uri kept otherwise.</p>
+<p>The files are collected (format-&gt;pin_collect) and hashed, and the qualification store's records of the plugin whose file list is exactly them give the pin (qualcost_pin). With none, a record of another build of the plugin gives it (qualcost_older_pin), beside the digests of the files installed (pins_older): one of the version installed always, one of another version under first-use only. The pin replaces the store's earlier one of the uri, and no record leaves it none. pins_check does this first; a caller that asks pins_verdict before any pins_check does it itself.</p>
+<p>PRE: format and uri are not NULL. POST: 1 with the store's pin of uri kept (replacing any earlier one) when the store has a record whose file list is exactly the files format-&gt;pin_collect gives, or an older one that is used; 0 with no store pin of uri kept otherwise.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">format</td><td>the plugin's format. </td></tr>
@@ -1164,14 +1225,14 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused. </p>
+<p>Says on stderr that a plugin the qualification store refuses is loaded all the same, and why it was refused; and that a plugin runs by the record of another build of it. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">uri</td><td>the plugin's uri, not NULL, which pins_check admitted </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section post"><dt>Postcondition</dt><dd>nothing is changed; a plugin whose pin carries no refusal, or that the user accepted, writes no line </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing is changed; a plugin whose pin carries no refusal and is of its own files, or that the user accepted, writes no line </dd></dl>
 
 </div>
 </div>

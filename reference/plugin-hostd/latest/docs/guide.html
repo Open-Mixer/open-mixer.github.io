@@ -179,8 +179,15 @@ protocol, same ports, same replies.</li>
 <li>LV2 through omx-clap-host's adapter and CLAP through omx-clap-host,
 side by side. A plugin the host cannot run is refused with a code that
 says why, never handed to another host.</li>
-<li>Audio never passes through the daemon; every worker is a JACK
-client, as in mod-host.</li>
+<li>Every worker is a JACK client, as in mod-host, and no plugin's audio
+passes through the daemon. As mod-host does, it has the client
+<code>mod-monitor</code>, where MOD UI and Zynthian end a pedalboard:
+<code>in_1</code> and <code>in_2</code> go to <code>out_1</code> and
+<code>out_2</code>, and those to the first two outputs of the sound
+card. It is opened when MOD UI connects (its first
+<code>feature_enable processing</code>), or at the first
+<code>connect</code> that names it; with any other controller there is
+no such client.</li>
 <li>A plugin that keeps crashing is singled out and given up on without
 touching its neighbours.</li>
 </ul>
@@ -251,10 +258,22 @@ server:</p>
 </tbody>
 </table>
 <ul>
-<li>It takes ports 5555 and 5556. Where another server's daemon, or a
-mod-host, has them, it takes the next free pair, and its journal
+<li>The session's takes ports 5555 and 5556, or the next free pair where
+another program has them. The machine's takes the first free pair from
+5570 on (<code>-p 0</code>) and leaves 5555 to a mod-host, which stops
+when it does not get it. The journal
 (<code>journalctl --user -u plugin-hostd</code>, or
-<code>journalctl -u plugin-hostd</code>) says which.</li>
+<code>journalctl -u plugin-hostd</code>) says which pair it is when it
+is not 5555.</li>
+<li>A program finds the daemon of its sound server in the claim file,
+whose first line is <code>&lt;process&gt; &lt;command port&gt;</code>:
+<code>/dev/shm/plugin-hostd.&lt;uid&gt;.jack:&lt;server name&gt;</code>
+for a JACK server (<code>default</code> where
+<code>JACK_DEFAULT_SERVER</code> is not set).</li>
+<li>The machine's plays the plugins its JACK service plays: an
+<code>LV2_PATH</code> or <code>CLAP_PATH</code> it is not given is read
+from the environment of the running <code>jackd</code> or
+<code>jackdbus</code> of its own user, and the journal says so.</li>
 <li>It comes back when it dies, and after <code>quit</code>: stop it
 with <code>systemctl</code>. Beside a daemon started by hand it ends
 with status 75 and does not try again.</li>
@@ -731,6 +750,10 @@ pin is checked</td>
 </table>
 <!-- END GENERATED protocol:config -->
 
+<p>A changed ledger that is <code>checkpoint_ms</code> old is written
+once no command came for <code>idle_ms</code>, so a write never falls
+between the commands of a scene; a controller that never pauses gets it
+a second later at most.</p>
 <p>Where plugins are searched is written once, in
 <code>include/plugin-hostd-protocol/search_paths.h</code>. The LV2
 default is Zynthian's own <code>LV2_PATH</code> order
@@ -744,8 +767,10 @@ own folders in <code>lv2_extra</code> (a Zynthian image:
 <code>/zynthian/zynthian-plugins/lv2</code> and the like), searched
 after <code>lv2_path</code>. A setting is taken from the settings file,
 else from its variable (<code>LV2_PATH</code>; <code>CLAP_PATH</code>,
-searched before the CLAP default), else from the default: the file
-wins.</p>
+searched before the CLAP default), else from the default: the file wins.
+Where the variable is not set and the JACK server's process has it, the
+daemon takes the server's; <code>--search-path</code> prints what the
+daemon started in the same place would take.</p>
 <p><code>plugin-hostd --check=&lt;file&gt;</code> reads a settings file
 as the daemon reads it at start, checks it and exits: 0
 (<code>&lt;file&gt;: ok</code>) for a file it starts with, 1 for one it
@@ -1529,21 +1554,23 @@ plugin's next add asks again; one that runs already goes on to its end,
 for the next add. A program that fails, runs too long (30 minutes for
 <code>plugin-qualify-sync</code>, 10 for each of the others) or holds
 too much memory with what it starts (five eighths of the machine's for
-<code>plugin-qualify-sync</code>, a quarter for the others) ends its
-ask: the daemon stops it with every process it started and logs the
-reason, the plugin plays on with its declared groups, and the next ask
-runs. The daemon's end stops the ask that runs the same way. A program
-that is not installed is skipped; with <code>plugin-qualify-sync</code>
-absent no child runs at all and the add answers as before. Meanwhile the
-plugin loads as it does without a store. When the ask ends, the daemon
-reads the entry again: the next <code>remote_pages</code> answer from
-it, and <code>description_changed &lt;uri&gt;</code> on the feedback
-port tells the clients. A key whose ask ended without an entry is not
-asked for again until the daemon restarts or its binary changes. The
-last word of an <code>add</code>, <code>ask</code> or
-<code>no-ask</code>, asks or does not, for that add; with neither the
-daemon asks as the setting <code>ask_unknown</code> says:
-<code>auto</code>, the default, asks when
+<code>plugin-qualify-sync</code>, a quarter for the others; a page
+several of its processes share counts once) is stopped with every
+process it started. The daemon logs
+<code>a program of the ask failed: &lt;reason&gt;</code> and the ask
+goes on with its next program: a description that fails stops neither
+the check nor the generators. The daemon's end stops the ask that runs
+the same way. A program that is not installed is skipped; with
+<code>plugin-qualify-sync</code> absent no child runs at all and the add
+answers as before. Meanwhile the plugin loads as it does without a
+store. When the ask ends, the daemon reads the entry again: the next
+<code>remote_pages</code> answer from it, and
+<code>description_changed &lt;uri&gt;</code> on the feedback port tells
+the clients. A key whose ask ended without an entry is not asked for
+again until the daemon restarts or its binary changes. The last word of
+an <code>add</code>, <code>ask</code> or <code>no-ask</code>, asks or
+does not, for that add; with neither the daemon asks as the setting
+<code>ask_unknown</code> says: <code>auto</code>, the default, asks when
 <code>plugin-qualify-sync</code> is installed and quietly does nothing
 when it is not; <code>1</code> asks as the word <code>ask</code> does,
 so with <code>plugin-qualify-sync</code> absent it logs the reason once;
@@ -3470,14 +3497,25 @@ qualification store's record of the plugin's files or from a
 <code>first-use</code>, the default, records it: the first
 <code>add</code> of a plugin with no pin hashes its files and keeps the
 pin in the pin store (<code>$XDG_STATE_HOME/plugin-hostd/pins</code>). A
-plugin with no verdict is not instantiated in any worker (R-112): the
-<code>add</code> answers, the instance exists and its insert passes dry,
-no worker holds it and none loads its code, until its pin carries a
-verdict or the user chooses with <code>pin_accept</code>. The daemon
-writes one request for its quick check into the qualify spool
-(<code>qualify/</code> in the directory of the pin store: one
-<code>*.request</code> file per plugin, written whole by a temporary
-file renamed over its name, the lines <code>uri &lt;uri&gt;</code> and
+plugin with no verdict is not instantiated in any worker (R-112), unless
+the store holds an older record of it that can be used (<a
+href="verdicts.html">verdicts.md</a>): the <code>add</code> answers, the
+instance exists and its insert passes dry, no worker holds it and none
+loads its code, until its check has ended or the user chooses with
+<code>pin_accept</code>. A check that ends with no verdict, for whatever
+reason (its program failed, was stopped at a limit, is not installed, or
+nobody answered in two minutes), makes the insert live alone, in a
+worker of its own, and stderr says so; so is the plugin's every later
+<code>add</code> placed while the daemon runs, until a verdict lands.
+The two minutes run from the <code>add</code>, also while the checks of
+other plugins run before its own; stderr then says that it was not
+checked yet. Only a check that the plugin crashed keeps the insert
+bypassed, also when that answer comes late: a live insert plays on, and
+the next <code>add</code> is held. The daemon writes one request for its
+quick check into the qualify spool (<code>qualify/</code> in the
+directory of the pin store: one <code>*.request</code> file per plugin,
+written whole by a temporary file renamed over its name, the lines
+<code>uri &lt;uri&gt;</code> and
 <code>file &lt;path&gt; &lt;sha256&gt;</code> for each file hashed) and
 says <code>qualify_requested &lt;uri&gt;</code> once the file is on
 disk, at most once for a plugin until a verdict lands. The daemon runs

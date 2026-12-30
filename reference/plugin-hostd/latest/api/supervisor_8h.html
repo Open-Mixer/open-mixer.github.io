@@ -130,7 +130,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:aaf5332dd0dc6e8be88dd5b1044fec8d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">This daemon's own directory under state_root: its checkpoints and the logs of its workers and scans.  <br /></td></tr>
 <tr class="separator:aaf5332dd0dc6e8be88dd5b1044fec8d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae8c3fd294651337a5094d2f5d9f6689c" id="r_ae8c3fd294651337a5094d2f5d9f6689c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#ae8c3fd294651337a5094d2f5d9f6689c">sup_finish</a> (void)</td></tr>
-<tr class="memdesc:ae8c3fd294651337a5094d2f5d9f6689c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ends every worker and removes the daemon's directory.  <br /></td></tr>
+<tr class="memdesc:ae8c3fd294651337a5094d2f5d9f6689c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ends every worker and removes the daemon's directory; the daemon's own JACK clients stay open (src/main.c).  <br /></td></tr>
 <tr class="separator:ae8c3fd294651337a5094d2f5d9f6689c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaed1741449db98c65b7188c66969ee23" id="r_aaed1741449db98c65b7188c66969ee23"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#aaed1741449db98c65b7188c66969ee23">sup_resp</a> (int code)</td></tr>
 <tr class="memdesc:aaed1741449db98c65b7188c66969ee23"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text "resp \&lt;code\&gt;": a reply line that holds a code alone.  <br /></td></tr>
@@ -165,9 +165,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a97f95c06c3f3810a251f8acd57395ab3" id="r_a97f95c06c3f3810a251f8acd57395ab3"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a97f95c06c3f3810a251f8acd57395ab3">sup_call</a> (int id, const char *line)</td></tr>
 <tr class="memdesc:a97f95c06c3f3810a251f8acd57395ab3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a command that names one instance to its worker.  <br /></td></tr>
 <tr class="separator:a97f95c06c3f3810a251f8acd57395ab3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9e133fd99bd913a2423bd1fde9db6fd3" id="r_a9e133fd99bd913a2423bd1fde9db6fd3"><td class="memItemLeft" align="right" valign="top">pid_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a9e133fd99bd913a2423bd1fde9db6fd3">sup_call_worker</a> (int id)</td></tr>
+<tr class="memdesc:a9e133fd99bd913a2423bd1fde9db6fd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worker a line of the instance goes to now.  <br /></td></tr>
+<tr class="separator:a9e133fd99bd913a2423bd1fde9db6fd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6070baebacf651aa309f162e27f76838" id="r_a6070baebacf651aa309f162e27f76838"><td class="memItemLeft" align="right" valign="top">pid_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a6070baebacf651aa309f162e27f76838">sup_call_send</a> (int id, const char *line)</td></tr>
 <tr class="memdesc:a6070baebacf651aa309f162e27f76838"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first half of a sup_call: the line goes to the instance's worker, and its answer waits for sup_call_answer.  <br /></td></tr>
 <tr class="separator:a6070baebacf651aa309f162e27f76838"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08fc8299e445e403758a9327b5dab209" id="r_a08fc8299e445e403758a9327b5dab209"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a08fc8299e445e403758a9327b5dab209">sup_ahead_go</a> (void)</td></tr>
+<tr class="memdesc:a08fc8299e445e403758a9327b5dab209"><td class="mdescLeft">&#160;</td><td class="mdescRight">The lines sent with sup_call_send and sup_connect_send go to their workers now.  <br /></td></tr>
+<tr class="separator:a08fc8299e445e403758a9327b5dab209"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a606e6956ab33c786886b821bbc511dd7" id="r_a606e6956ab33c786886b821bbc511dd7"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a606e6956ab33c786886b821bbc511dd7">sup_call_answer</a> (int id, const char *line, pid_t sent)</td></tr>
 <tr class="memdesc:a606e6956ab33c786886b821bbc511dd7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The second half: the answer sup_call gives, to the oldest line sent and not answered.  <br /></td></tr>
 <tr class="separator:a606e6956ab33c786886b821bbc511dd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -186,6 +192,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a44cb8667a1786ed53424ee00dfb3674e" id="r_a44cb8667a1786ed53424ee00dfb3674e"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a44cb8667a1786ed53424ee00dfb3674e">sup_connect</a> (const char *verb, const char *line, const char *port_a, const char *port_b)</td></tr>
 <tr class="memdesc:a44cb8667a1786ed53424ee00dfb3674e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a connect or disconnect to the worker of one of the two ports' instances, and keeps it in the ledger.  <br /></td></tr>
 <tr class="separator:a44cb8667a1786ed53424ee00dfb3674e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae8e3d9616f4711f7b254ea23601c83ec" id="r_ae8e3d9616f4711f7b254ea23601c83ec"><td class="memItemLeft" align="right" valign="top">pid_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#ae8e3d9616f4711f7b254ea23601c83ec">sup_connect_worker</a> (const char *verb, const char *line, const char *port_a, const char *port_b)</td></tr>
+<tr class="memdesc:ae8e3d9616f4711f7b254ea23601c83ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">The worker a link goes to now: the first port's when it is up, else the second's.  <br /></td></tr>
+<tr class="separator:ae8e3d9616f4711f7b254ea23601c83ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c96a42cc01d3a34303894a3692dcc05" id="r_a3c96a42cc01d3a34303894a3692dcc05"><td class="memItemLeft" align="right" valign="top">pid_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a3c96a42cc01d3a34303894a3692dcc05">sup_connect_send</a> (const char *verb, const char *line, const char *port_a, const char *port_b)</td></tr>
+<tr class="memdesc:a3c96a42cc01d3a34303894a3692dcc05"><td class="mdescLeft">&#160;</td><td class="mdescRight">The first half of a sup_connect: the line goes to its worker, and its answer waits for sup_connect_answer.  <br /></td></tr>
+<tr class="separator:a3c96a42cc01d3a34303894a3692dcc05"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf97b2d0f30d5286649d4fb03a32539f" id="r_aaf97b2d0f30d5286649d4fb03a32539f"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#aaf97b2d0f30d5286649d4fb03a32539f">sup_connect_answer</a> (const char *verb, const char *line, const char *port_a, const char *port_b, pid_t sent)</td></tr>
+<tr class="memdesc:aaf97b2d0f30d5286649d4fb03a32539f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The second half: the answer sup_connect gives, to the oldest line sent and not answered.  <br /></td></tr>
+<tr class="separator:aaf97b2d0f30d5286649d4fb03a32539f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af1c415b064a3990b553e8e3000e9856e" id="r_af1c415b064a3990b553e8e3000e9856e"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#af1c415b064a3990b553e8e3000e9856e">sup_broadcast</a> (const char *line)</td></tr>
 <tr class="memdesc:af1c415b064a3990b553e8e3000e9856e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a line to every worker that is up.  <br /></td></tr>
 <tr class="separator:af1c415b064a3990b553e8e3000e9856e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -222,9 +237,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a706aa9d739933ebbc2f9833f92f17133" id="r_a706aa9d739933ebbc2f9833f92f17133"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a706aa9d739933ebbc2f9833f92f17133">sup_pin_reload</a> (void)</td></tr>
 <tr class="memdesc:a706aa9d739933ebbc2f9833f92f17133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the pins again from their files and puts them in at once (pin_reload, and the sync's pin_changed).  <br /></td></tr>
 <tr class="separator:a706aa9d739933ebbc2f9833f92f17133"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8c750da7a1004573410c4011b48cf63c" id="r_a8c750da7a1004573410c4011b48cf63c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a8c750da7a1004573410c4011b48cf63c">sup_pins_poll</a> (void)</td></tr>
-<tr class="memdesc:a8c750da7a1004573410c4011b48cf63c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the pins again, as sup_pin_reload, when the qualification store or a pins_dir file changed since they were read.  <br /></td></tr>
-<tr class="separator:a8c750da7a1004573410c4011b48cf63c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8598e8cba522afbd6f0f7e89790b8297" id="r_a8598e8cba522afbd6f0f7e89790b8297"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a8598e8cba522afbd6f0f7e89790b8297">sup_pins_poll</a> (void)</td></tr>
+<tr class="memdesc:a8598e8cba522afbd6f0f7e89790b8297"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the pins again, as sup_pin_reload, when the qualification store or a pins_dir file changed since they were read.  <br /></td></tr>
+<tr class="separator:a8598e8cba522afbd6f0f7e89790b8297"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a30f5c93734c5057b07fe48dbb0a2c35e" id="r_a30f5c93734c5057b07fe48dbb0a2c35e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a30f5c93734c5057b07fe48dbb0a2c35e">sup_check_ended</a> (void)</td></tr>
 <tr class="memdesc:a30f5c93734c5057b07fe48dbb0a2c35e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Looks at the pins as sup_pins_poll does, once each time a check the daemon asked for has ended.  <br /></td></tr>
 <tr class="separator:a30f5c93734c5057b07fe48dbb0a2c35e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -274,9 +289,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 <tr class="memitem:ae2c4fcdecb3f94c031de7d846b531389" id="r_ae2c4fcdecb3f94c031de7d846b531389"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#ae2c4fcdecb3f94c031de7d846b531389">sup_history_clear</a> (const char *uri)</td></tr>
 <tr class="memdesc:ae2c4fcdecb3f94c031de7d846b531389"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears the history lines of one uri or all of them (history_clear).  <br /></td></tr>
 <tr class="separator:ae2c4fcdecb3f94c031de7d846b531389"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7023ec3a2f58c2eb3658fa358940e311" id="r_a7023ec3a2f58c2eb3658fa358940e311"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a7023ec3a2f58c2eb3658fa358940e311">sup_tick</a> (void)</td></tr>
-<tr class="memdesc:a7023ec3a2f58c2eb3658fa358940e311"><td class="mdescLeft">&#160;</td><td class="mdescRight">The idle tick: reap the dead, respawn the due, checkpoint the quiet.  <br /></td></tr>
-<tr class="separator:a7023ec3a2f58c2eb3658fa358940e311"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a910683af24c0cc858c480fb1861ccc88" id="r_a910683af24c0cc858c480fb1861ccc88"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a910683af24c0cc858c480fb1861ccc88">sup_tick</a> (int quiet)</td></tr>
+<tr class="memdesc:a910683af24c0cc858c480fb1861ccc88"><td class="mdescLeft">&#160;</td><td class="mdescRight">The idle tick: reap the dead, respawn the due, checkpoint the quiet.  <br /></td></tr>
+<tr class="separator:a910683af24c0cc858c480fb1861ccc88"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3f21786d94c1df39e61f897279b3b312" id="r_a3f21786d94c1df39e61f897279b3b312"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="supervisor_8h.html#a3f21786d94c1df39e61f897279b3b312">sup_after_reply</a> (int id, const char *verb)</td></tr>
 <tr class="memdesc:a3f21786d94c1df39e61f897279b3b312"><td class="mdescLeft">&#160;</td><td class="mdescRight">Asks for a checkpoint of what a preset or patch just changed, after its reply has gone to the controller.  <br /></td></tr>
 <tr class="separator:a3f21786d94c1df39e61f897279b3b312"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -576,7 +591,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </div><div class="memdoc">
 
 <p>Asks for a checkpoint of what a preset or patch just changed, after its reply has gone to the controller. </p>
-<p>A checkpoint saves every instance of a worker, so a scene that loads one preset after the other gets one for all of them: the tick takes it at the first moment with no other preset or patch for a tick, SAVE_WAIT_MAX_MS after the first at most. Until then the instance's ledger holds the verb. It is asked for when the verb is a preset load or a patch set, the instance is dirty and its worker is up; nothing is done otherwise.</p>
+<p>A checkpoint saves every instance of a worker, so a scene that loads one preset after the other gets one for all of them: the tick takes it at the first moment with no command for a tick, SAVE_WAIT_MAX_MS after the first at most (sup_tick). Until then the instance's ledger holds the verb. It is asked for when the verb is a preset load or a patch set, the instance is dirty and its worker is up; nothing is done otherwise.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">id</td><td>the instance </td></tr>
@@ -586,6 +601,30 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </dl>
 <dl class="section pre"><dt>Precondition</dt><dd>verb is not NULL. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>a state load on a running worker has the time its save waits from. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+
+</div>
+</div>
+<a id="a08fc8299e445e403758a9327b5dab209" name="a08fc8299e445e403758a9327b5dab209"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08fc8299e445e403758a9327b5dab209">&#9670;&#160;</a></span>sup_ahead_go()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sup_ahead_go </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The lines sent with sup_call_send and sup_connect_send go to their workers now. </p>
+<p>To be called before the first of their answers is read, which would wait for the kernel to give the lines up.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>none. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>no worker holds lines back. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -753,6 +792,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the reply, malloc'd </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>line and answered are not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>a line the worker did is kept, or the reply is a memory refusal and answered is 0. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -820,6 +861,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the reply, malloc'd </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>No pointer is NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>seen is NULL when the worker's feedback could not be watched. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -851,7 +894,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </div><div class="memdoc">
 
 <p>The first half of a sup_call: the line goes to the instance's worker, and its answer waits for sup_call_answer. </p>
-<p>Until every line sent this way is answered, in the order they were sent, no other command may go to a worker: the supervisor would read the answer of an earlier line as its own.</p>
+<p>Until every line sent this way is answered, in the order they were sent, no other command may go to a worker: the supervisor would read the answer of an earlier line as its own. For the same reason all of them go to one worker when one of them is a link: a link whose worker died of an earlier line goes to the worker of its other port. The worker has the line once sup_ahead_go was called, with the others sent before it: it is woken once, and what a tick of it does comes after them all.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">id</td><td>the instance </td></tr>
@@ -862,6 +905,36 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 <dl class="section return"><dt>Returns</dt><dd>what sup_call_answer asks for; 0 when the line was not sent, which sup_call then says why </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>line is not NULL. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>nothing is recorded, and no worker was restarted. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+
+</div>
+</div>
+<a id="a9e133fd99bd913a2423bd1fde9db6fd3" name="a9e133fd99bd913a2423bd1fde9db6fd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e133fd99bd913a2423bd1fde9db6fd3">&#9670;&#160;</a></span>sup_call_worker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pid_t sup_call_worker </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>id</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The worker a line of the instance goes to now. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td>the instance </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>its process; 0 when there is no such instance or its worker is not up </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>none. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing was sent. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -988,7 +1061,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 
 <p>Looks at the pins as sup_pins_poll does, once each time a check the daemon asked for has ended. </p>
 <p>Called on every tick: it costs one read of the kernel's list of what landed in the qualify spool, and reads no file while nothing did.</p>
-<p>PRE: none is being promoted. POST: the same; the inserts the new verdict admits are live. </p><dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+<p>PRE: none is being promoted. POST: the same; the inserts the new verdict admits are live, and one that was refused before was tried again. </p><dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
 </div>
@@ -1043,6 +1116,179 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the worker's reply; gave-up or worker-spawn when a port names an instance and no worker of the two is up; invalid-operation when neither names one and no worker is up; worker-spawn when the worker died on the line; a memory refusal when the ledger cannot keep a connect the worker made </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>No argument is NULL. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+
+</div>
+</div>
+<a id="aaf97b2d0f30d5286649d4fb03a32539f" name="aaf97b2d0f30d5286649d4fb03a32539f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf97b2d0f30d5286649d4fb03a32539f">&#9670;&#160;</a></span>sup_connect_answer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * sup_connect_answer </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>verb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>line</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_b</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">pid_t&#160;</td>
+          <td class="paramname"><em>sent</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The second half: the answer sup_connect gives, to the oldest line sent and not answered. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">verb</td><td>the verb of the line </td></tr>
+    <tr><td class="paramname">line</td><td>the line as it was sent </td></tr>
+    <tr><td class="paramname">port_a</td><td>the first port </td></tr>
+    <tr><td class="paramname">port_b</td><td>the second port </td></tr>
+    <tr><td class="paramname">sent</td><td>what sup_connect_send returned </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>as sup_connect; when the worker died of an earlier line, what sup_connect makes of this one </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>No pointer is NULL and sent is above 0. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>as sup_connect. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+
+</div>
+</div>
+<a id="a3c96a42cc01d3a34303894a3692dcc05" name="a3c96a42cc01d3a34303894a3692dcc05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c96a42cc01d3a34303894a3692dcc05">&#9670;&#160;</a></span>sup_connect_send()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pid_t sup_connect_send </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>verb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>line</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The first half of a sup_connect: the line goes to its worker, and its answer waits for sup_connect_answer. </p>
+<p>What sup_call_send says of the lines sent and not answered holds for this one: they are answered in the order they went.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">verb</td><td>the verb of the line </td></tr>
+    <tr><td class="paramname">line</td><td>the whole line </td></tr>
+    <tr><td class="paramname">port_a</td><td>the first port, as "\&lt;client\&gt;:\&lt;port\&gt;" </td></tr>
+    <tr><td class="paramname">port_b</td><td>the second port </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>what sup_connect_answer asks for; 0 when the line was not sent, which sup_connect then says why </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>No argument is NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>no ledger is changed, and no worker was restarted. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+
+</div>
+</div>
+<a id="ae8e3d9616f4711f7b254ea23601c83ec" name="ae8e3d9616f4711f7b254ea23601c83ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8e3d9616f4711f7b254ea23601c83ec">&#9670;&#160;</a></span>sup_connect_worker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pid_t sup_connect_worker </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>verb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>line</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>port_b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The worker a link goes to now: the first port's when it is up, else the second's. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">verb</td><td>the verb of the line </td></tr>
+    <tr><td class="paramname">line</td><td>the whole line </td></tr>
+    <tr><td class="paramname">port_a</td><td>the first port, as "\&lt;client\&gt;:\&lt;port\&gt;" </td></tr>
+    <tr><td class="paramname">port_b</td><td>the second port </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>its process; 0 when no worker takes it </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>No argument is NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing was sent. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -1119,7 +1365,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
       </table>
 </div><div class="memdoc">
 
-<p>Ends every worker and removes the daemon's directory. </p>
+<p>Ends every worker and removes the daemon's directory; the daemon's own JACK clients stay open (src/main.c). </p>
 <p>Each worker with a process is sent SIGTERM, then each is stopped and reaped as proc_stop does; the directory of sup_root is deleted with what it holds; the pins are closed (pins_finish).</p>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
@@ -1283,6 +1529,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>"resp 0 w\&lt;k\&gt; \&lt;pid\&gt; \&lt;state\&gt; \&lt;crashes\&gt; \&lt;quarantined\&gt;"; instance-non-exists for no such instance </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>none. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>the reply is malloc'd; nothing is changed. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -1379,6 +1627,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the answer; invalid-operation when the line is malformed or the verb is not one the instance's format takes; instance-non-exists for an unknown instance; a memory refusal </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>line is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>a line that names no instance is refused. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -1460,6 +1709,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 when the instance's ledger holds the monitor_output entry, else 0, also for an instance that does not exist </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>symbol is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>1 only for an instance with a line in its tail. </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
@@ -1538,14 +1788,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 
 </div>
 </div>
-<a id="a8c750da7a1004573410c4011b48cf63c" name="a8c750da7a1004573410c4011b48cf63c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c750da7a1004573410c4011b48cf63c">&#9670;&#160;</a></span>sup_pins_poll()</h2>
+<a id="a8598e8cba522afbd6f0f7e89790b8297" name="a8598e8cba522afbd6f0f7e89790b8297"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8598e8cba522afbd6f0f7e89790b8297">&#9670;&#160;</a></span>sup_pins_poll()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void sup_pins_poll </td>
+          <td class="memname">int sup_pins_poll </td>
           <td>(</td>
           <td class="paramtype">void&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -1556,7 +1806,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 
 <p>Reads the pins again, as sup_pin_reload, when the qualification store or a pins_dir file changed since they were read. </p>
 <p>Called when a plugin loads (an add, a plan), never by the idle tick (the owner's ruling of 2026-12-03). Nothing is done when pins are not required, and nothing is read while a write of the writer waits; the next load looks again.</p>
-<p>PRE: none. POST: the pins are the ones on disk when they changed and pins are required; otherwise nothing changes. </p><dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+<p>PRE: none. POST: the pins are the ones on disk when they changed and pins are required; otherwise nothing changes. </p><dl class="section return"><dt>Returns</dt><dd>1 when they were read, and the bypassed inserts looked at with them, else 0 </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
 </div>
@@ -2022,7 +2273,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 </div><div class="memdoc">
 
 <p>Removes an instance from its worker and from the ledger. </p>
-<p>A worker that is not up is not asked: the instance leaves the ledger alone. A worker left with no instance is retired.</p>
+<p>A worker that is not up is not asked: the instance leaves the ledger alone. A worker left with no instance is retired: one that answered the removal is asked to end and is not waited for (its JACK clients are closed by then).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">id</td><td>the instance </td></tr>
@@ -2227,8 +2478,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 
 </div>
 </div>
-<a id="a7023ec3a2f58c2eb3658fa358940e311" name="a7023ec3a2f58c2eb3658fa358940e311"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7023ec3a2f58c2eb3658fa358940e311">&#9670;&#160;</a></span>sup_tick()</h2>
+<a id="a910683af24c0cc858c480fb1861ccc88" name="a910683af24c0cc858c480fb1861ccc88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a910683af24c0cc858c480fb1861ccc88">&#9670;&#160;</a></span>sup_tick()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2236,8 +2487,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
         <tr>
           <td class="memname">void sup_tick </td>
           <td>(</td>
-          <td class="paramtype">void&#160;</td>
-          <td class="paramname"></td><td>)</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>quiet</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -2245,7 +2496,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>sup_pins_applied</b> 
 
 <p>The idle tick: reap the dead, respawn the due, checkpoint the quiet. </p>
 <p>Also reads the pins again if they changed, runs the history windows, makes the plans again that are due, gathers the chains that are to rejoin, says a chain that stays forming past its timeout and ends a chain its worker refused.</p>
-<p>PRE: none (the daemon's main thread, as the note says). POST: every dead worker is reaped and every due one respawned or given up; the due plans, gatherings and checkpoints are done; a member its chain's worker refused at a replay runs own. </p><dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
+<p>A checkpoint is the worker's for the time it takes, and the commands of a scene wait for it: a due one is taken when no command came for a tick, SAVE_WAIT_MAX_MS after it was due at most. The ledger holds what it is to save until then.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">quiet</td><td>1 when no command came for a tick; 0 for only the checkpoints that waited SAVE_WAIT_MAX_MS. PRE: none (the daemon's main thread, as the note says). POST: every dead worker is reaped and every due one respawned or given up; the due plans, gatherings and checkpoints are done; a member its chain's worker refused at a replay runs own. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Not thread-safe: the supervisor's state has no lock; call on the daemon's main thread only. </dd></dl>
 
 </div>
 </div>

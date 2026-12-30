@@ -104,6 +104,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_tick</b> 
 <tr class="memitem:ae2d4a7692bd620feb0704365b291761b" id="r_ae2d4a7692bd620feb0704365b291761b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#ae2d4a7692bd620feb0704365b291761b">descriptors_source</a> (const char *uri)</td></tr>
 <tr class="memdesc:ae2d4a7692bd620feb0704365b291761b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the plugin is a source by its descriptor: an instrument, or no audio input of the main role.  <br /></td></tr>
 <tr class="separator:ae2d4a7692bd620feb0704365b291761b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae19a85ed65ef70f8fde0528be4680904" id="r_ae19a85ed65ef70f8fde0528be4680904"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="descriptors_8h.html#ae19a85ed65ef70f8fde0528be4680904">descriptors_version</a> (const char *uri, char *out, size_t size)</td></tr>
+<tr class="memdesc:ae19a85ed65ef70f8fde0528be4680904"><td class="mdescLeft">&#160;</td><td class="mdescRight">The version the plugin's descriptor states (plugin.version), read from the descriptor of its files as they are now.  <br /></td></tr>
+<tr class="separator:ae19a85ed65ef70f8fde0528be4680904"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acea100c5b13aa44d6b3c86d338c577fb" id="r_acea100c5b13aa44d6b3c86d338c577fb"><td class="memItemLeft" align="right" valign="top"><a id="acea100c5b13aa44d6b3c86d338c577fb" name="acea100c5b13aa44d6b3c86d338c577fb"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b> (void)</td></tr>
 <tr class="memdesc:acea100c5b13aa44d6b3c86d338c577fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">stops the scans still running and removes what they were writing; the adds that wait start none <br /></td></tr>
@@ -361,6 +364,53 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>descriptors_finish</b
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 for a source, 0 for a plugin that takes a main audio input, -1 for none known (no descriptor in place yet, an unreadable one, or a plugin whose files cannot be found) </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>uri is not NULL. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>nothing is started or written: no scan, no file. </dd></dl>
+
+</div>
+</div>
+<a id="ae19a85ed65ef70f8fde0528be4680904" name="ae19a85ed65ef70f8fde0528be4680904"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae19a85ed65ef70f8fde0528be4680904">&#9670;&#160;</a></span>descriptors_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int descriptors_version </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>uri</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The version the plugin's descriptor states (plugin.version), read from the descriptor of its files as they are now. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir"></td><td class="paramname">uri</td><td>the plugin as an add names it </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out</td><td>the version, "" when none is known </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">size</td><td>the size of out </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0, or -1 for none known: no descriptor in place yet, or one that states no version </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>uri and out are not NULL, size is not 0. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>nothing is started or written: no scan, no file. </dd></dl>
 
 </div>

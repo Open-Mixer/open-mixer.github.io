@@ -190,10 +190,12 @@ nothing else, and the daemon puts it back. Workers are
 <strong>mod-host</strong>(1) for LV2 plugins and
 <strong>omx-clap-host</strong>(1) for CLAP plugins, each started as
 <strong>-n -p</strong> <em>port</em> <strong>-f</strong> <em>port</em>,
-a feedback port of its own that the daemon reads. Audio never passes
-through the daemon: every worker is a jack client named
+a feedback port of its own that the daemon reads. No plugin's audio
+passes through the daemon: every worker is a jack client named
 <strong>effect_</strong><em>instance</em> as in mod-host, and links are
-made in the graph.</p>
+made in the graph. The daemon opens the client
+<strong>mod-monitor</strong> as mod-host does, when MOD UI connects or a
+connection first names it: its inputs go to its outputs.</p>
 <p>It prints <strong>plugin-hostd ready!</strong> once both ports
 accept. No worker exists until the first <strong>add</strong>.
 <strong>quit</strong> or SIGTERM stops every worker and the daemon.</p>
@@ -214,9 +216,11 @@ named package.</p>
 <dt><strong>-p</strong>,
 <strong>--socket-port</strong>=<em>port</em></dt>
 <dd>
-<p>Command port (default 5555). With neither this option nor
-<strong>-f</strong> given, a daemon that finds the default pair taken
-uses the next free pair, and says so on standard error.</p>
+<p>Command port (default 5555). Without this option a daemon that finds
+the default pair taken uses the next free pair, and says so on standard
+error. 0 is the first free pair from 5570 on, which leaves the default
+pair to a mod-host. Any other port is the one it takes or does not
+start. A port named with <strong>-f</strong> is kept either way.</p>
 </dd>
 <dt><strong>-f</strong>,
 <strong>--feedback-port</strong>=<em>port</em></dt>
@@ -297,6 +301,10 @@ probe writes, in <em>/usr/share/plugin-hostd</em>:
 <em>probe-output.schema.json</em>. The schema of the
 org.openmixer.preset file is omx-clap's domain omx-clap/preset, in
 <em>/usr/share/omx-contract/contract.d/omx-clap/preset/preset.json</em>.</p>
+<p>The daemon of a JACK server has a claim,
+<em>/dev/shm/plugin-hostd.&lt;uid&gt;.jack:&lt;server name&gt;</em>, one
+line with its process and its command port. The name is
+<strong>default</strong> where JACK_DEFAULT_SERVER is not set.</p>
 <h1>DIRECTORIES</h1>
 <p>What the scan of an <strong>add</strong> gathers is state, kept
 across a reboot, in a directory of its own:</p>
@@ -446,6 +454,12 @@ running daemon. The service comes back one second after the daemon ends,
 by <strong>quit</strong> too; only <strong>systemctl stop</strong> stops
 it. It does not try again after status 75 or 78. The journal names the
 command port when it is not the default.</p>
+<p>The machine's service takes the first free pair of ports from 5570 on
+and leaves 5555 to a mod-host. A client finds the port in the daemon's
+claim, see <strong>FILES</strong>. It plays the plugins its JACK service
+plays: a <strong>LV2_PATH</strong> or <strong>CLAP_PATH</strong> it is
+not given is the one in the environment of the running jackd or jackdbus
+of its own user.</p>
 <p>A setting is a drop-in, <strong>systemctl --user edit
 plugin-hostd</strong> or, for the machine's, <strong>systemctl edit
 plugin-hostd</strong>:</p>

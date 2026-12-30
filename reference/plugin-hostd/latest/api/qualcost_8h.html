@@ -121,6 +121,13 @@ Functions</h2></td></tr>
 <tr class="separator:a722612c8f1f6df5710039f29d25d9b9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add68c0cb5060979f20eaab0815404f34" id="r_add68c0cb5060979f20eaab0815404f34"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="qualcost_8h.html#add68c0cb5060979f20eaab0815404f34">qualcost_pin</a> (pqdb *db, const char *format, const char *id, const char *binary, int n, char *const *path, const char(*digest)[65], <a class="el" href="qualcost_8h.html#a7b0a39db49a3940e851dbc98bc5a59d9">qualcost_pin_t</a> *out)</td></tr>
 <tr class="separator:add68c0cb5060979f20eaab0815404f34"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad0a6b0b348d20a64df25159303118bac" id="r_ad0a6b0b348d20a64df25159303118bac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="qualcost_8h.html#ad0a6b0b348d20a64df25159303118bac">qualcost_use_platform_class</a> (const char *klass)</td></tr>
+<tr class="separator:ad0a6b0b348d20a64df25159303118bac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5a5938a5477605a81bb4a137e30547a8" id="r_a5a5938a5477605a81bb4a137e30547a8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="qualcost_8h.html#a5a5938a5477605a81bb4a137e30547a8">qualcost_older_pin</a> (pqdb *db, const char *format, const char *id, const char *version, <a class="el" href="qualcost_8h.html#a7b0a39db49a3940e851dbc98bc5a59d9">qualcost_pin_t</a> *out)</td></tr>
+<tr class="separator:a5a5938a5477605a81bb4a137e30547a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af5cf1e3a30cdc01621cd1c8badc6e18d" id="r_af5cf1e3a30cdc01621cd1c8badc6e18d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="qualcost_8h.html#af5cf1e3a30cdc01621cd1c8badc6e18d">qualcost_code_is_crash</a> (const char *code)</td></tr>
+<tr class="memdesc:af5cf1e3a30cdc01621cd1c8badc6e18d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a reason code of a check says that the plugin crashed.  <br /></td></tr>
+<tr class="separator:af5cf1e3a30cdc01621cd1c8badc6e18d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The declarations of <a class="el" href="qualcost_8h.html" title="The declarations of qualcost.h.">qualcost.h</a>. </p>
@@ -182,7 +189,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>What the store's records of one installed plugin give its pin (docs/pins-from-the-store.md, section 4). </p>
+<p>What the store's records of one installed plugin give its pin (docs/pins-from-the-store.md, section 4). </p><dl class="section invariant"><dt>Invariant</dt><dd><code>other-version-is-no-crash</code>: a pin from the record of another version is never one of a crash. </dd></dl>
 
 </div>
 </div>
@@ -289,6 +296,33 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="af5cf1e3a30cdc01621cd1c8badc6e18d" name="af5cf1e3a30cdc01621cd1c8badc6e18d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5cf1e3a30cdc01621cd1c8badc6e18d">&#9670;&#160;</a></span>qualcost_code_is_crash()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int qualcost_code_is_crash </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>code</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a reason code of a check says that the plugin crashed. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">code</td><td>the code, "probe.crashed" for one, or NULL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 for a crash of the plugin, 0 for every other code and for none </dd></dl>
 
 </div>
 </div>
@@ -440,6 +474,67 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5a5938a5477605a81bb4a137e30547a8" name="a5a5938a5477605a81bb4a137e30547a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a5938a5477605a81bb4a137e30547a8">&#9670;&#160;</a></span>qualcost_older_pin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int qualcost_older_pin </td>
+          <td>(</td>
+          <td class="paramtype">pqdb *&#160;</td>
+          <td class="paramname"><em>db</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>format</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>id</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>version</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="qualcost_8h.html#a7b0a39db49a3940e851dbc98bc5a59d9">qualcost_pin_t</a> *&#160;</td>
+          <td class="paramname"><em>out</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The pin the newest record of a plugin gives, whatever build of it was measured: for a plugin whose files as installed have no record (qualcost_pin says 0). Only a record of the platform class counts, and only the newest: of the version installed when there is one, else of any. Of two measured at one time, the one that asks for more. The order in which the store gives them never decides.</p>
+<p>A record whose measuredAt begins with no day, YYYY-MM-DD, ranks below every one that says its day, of any version, and gives no pin. When it is of the version installed and refuses the plugin, no record that asks for less gives one either, and the log says why; one that went well, or of another version, changes nothing. A record the reader refuses to give is not guessed: no older record gives a pin then.</p>
+<p>A record of the same version (the store's tested_version) gives its pin whole, a crash too, as one of the installed files does; only the layout is unknown, a digest of the files that were measured. A version that the record or the caller does not know, or of zeros alone (0.0, 0.0.0), is no same version.</p>
+<p>A record of another version says how the plugin runs alone and nothing more: isolated for one that was measured, whatever its verdict, and refused with its reason for one past a limit. No own chain, no thread pool, the layout unknown. A record that a crash refuses, or a cause that could not be read, gives no pin. Neither does one of any version with no verdict. A quick check of another build that ended with no figures is not seen: the reader answers for files it is given (pqdb_no_figures_of), and those are not known.</p>
+<p>PRE: with a store and an id: format and out are not NULL. POST: 1 and *out the pin, its measured not empty, and its crashed 0 for another version; or 0 and *out as it was. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">db</td><td>the open store, or NULL for none </td></tr>
+    <tr><td class="paramname">format</td><td>the store's format word: clap or lv2 </td></tr>
+    <tr><td class="paramname">id</td><td>the CLAP id or the LV2 URI, in either spelling of an IRI </td></tr>
+    <tr><td class="paramname">version</td><td>the version installed, as the store writes tested_version; NULL for one not known </td></tr>
+    <tr><td class="paramname">out</td><td>the pin, set when 1 is returned </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when such a record gives a pin, 0 otherwise </dd></dl>
+
+</div>
+</div>
 <a id="a85400583c90db84233afa93d41c5ed6c" name="a85400583c90db84233afa93d41c5ed6c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a85400583c90db84233afa93d41c5ed6c">&#9670;&#160;</a></span>qualcost_open()</h2>
 
@@ -521,7 +616,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The pin the store gives the files of an installed plugin: every record of the plugin (format, id, and for a CLAP the main binary's name) whose file list is exactly these files and digests, read through pqdb_pin_of under QUALCOST_HOST_PROFILE and the history class (qualcost_use_history_class). Of several, the worst verdict stands (refused for a crash over refused over isolated over isolated for real-time faults only, pqdb_own_chain_of, over in-process over none), and the pool word only when every one that gives a verdict other than refused says it. A quick check of exactly these files that ended with no figures (pqdb_no_figures_of) is a refusal, its layout unknown when no record gives one; it is said on stderr, once for the store qualcost_store keeps.</p>
+<p>The pin the store gives the files of an installed plugin: every record of the plugin (format, id, and for a CLAP the main binary's name) from this machine's platform class, or from any when that is not known, whose file list is exactly these files and digests, read through pqdb_pin_of under QUALCOST_HOST_PROFILE and the history class (qualcost_use_history_class). Of several, the worst verdict stands (refused for a crash over refused over isolated over isolated for real-time faults only, pqdb_own_chain_of, over in-process over none), and the pool word only when every one that gives a verdict other than refused says it. A quick check of exactly these files that ended with no figures (pqdb_no_figures_of) is a refusal, its layout unknown when no record gives one; it is said on stderr, once for the store qualcost_store keeps.</p>
 <p>A refused pin says why (reason).</p>
 <p>PRE: with a store, an id and n &gt; 0: format, path, digest and out are not NULL, and both lists hold n entries. POST: 1 and *out the pin, or 0 and *out as it was. From the store qualcost_store keeps, the same as at the first time it was asked, unless the reader refused then. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -536,7 +631,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>1 when a record holds exactly these files and gives a whole pin, 0 otherwise </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>1 when a record holds exactly these files and gives a whole pin, 0 when none does, -1 when none was found and the reader refused a question, so that one may be there </dd></dl>
 
 </div>
 </div>
@@ -722,6 +817,31 @@ Functions</h2></td></tr>
 <p>Where the store is opened from when it is not the installed one: set only by the test build of the daemon (src/main.c, OMX_QUALIFICATION_TEST_STORE), never by a packaged one. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">opener</td><td>opens the store, 0 or the refusal pqdb_open_at answers; NULL puts the installed store back </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad0a6b0b348d20a64df25159303118bac" name="ad0a6b0b348d20a64df25159303118bac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad0a6b0b348d20a64df25159303118bac">&#9670;&#160;</a></span>qualcost_use_platform_class()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void qualcost_use_platform_class </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>klass</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The class of machine an older record must have been measured on (machine_platform).</p>
+<p>PRE: none. POST: the next older record is looked for in this class, whatever was read before. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">klass</td><td>a word of QUALIFICATION_HOST_CLASSES; NULL or "" uses no older record </td></tr>
   </table>
   </dd>
 </dl>
