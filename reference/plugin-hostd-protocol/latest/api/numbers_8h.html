@@ -44,6 +44,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">numbers.h File Reference</div></div>
 </div><!--header-->
@@ -59,6 +60,12 @@ $(function() {
 </div>
 <p><a href="numbers_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a589caf6053a2021c44489a401b1f5aac" id="r_a589caf6053a2021c44489a401b1f5aac"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="numbers_8h.html#a589caf6053a2021c44489a401b1f5aac">PHD_PRINTF_FORMAT</a>(f,  a)&#160;&#160;&#160;__attribute__((format(printf, f, a)))</td></tr>
+<tr class="memdesc:a589caf6053a2021c44489a401b1f5aac"><td class="mdescLeft">&#160;</td><td class="mdescRight">makes the compiler check the arguments of each call against the format at argument <code>f</code>  <br /></td></tr>
+<tr class="separator:a589caf6053a2021c44489a401b1f5aac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aeda126baa2e04e60f0a5549bec440e67" id="r_aeda126baa2e04e60f0a5549bec440e67"><td class="memItemLeft" align="right" valign="top">static double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="numbers_8h.html#aeda126baa2e04e60f0a5549bec440e67">phd_number_read</a> (const char *text, char **end)</td></tr>
@@ -72,7 +79,45 @@ Functions</h2></td></tr>
 <div class="textblock"><p>The numbers of a host's own texts, read and written with a decimal point whatever language the process speaks. </p>
 <p>strtod and snprintf follow the language of the process, and a host runs strangers' plugins in its process: one with a Qt or a GTK window calls setlocale(LC_ALL, ""), and on a desktop with a decimal comma "0.5" is then read as 0 and 0.5 written "0,5" (param_set, param_get, a preset, a state). So a number that the protocol, a file or a state spells is read by phd_number_read and printed by phd_number_print, never by strtod, atof or sscanf, or by a printf with f, e, g or a: tools/numbers-ratchet.py refuses one by file and line, here and in every host that runs it.</p>
 <p>Both give the calling thread the "C" language for one call of the C library, and then its own back. The process keeps its language: a plugin's texts, and a number typed in its window, stay in the user's. The "C" language is an object the C library holds by itself, so neither function makes one, allocates memory or takes a lock. </p>
-</div><h2 class="groupheader">Function Documentation</h2>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a589caf6053a2021c44489a401b1f5aac" name="a589caf6053a2021c44489a401b1f5aac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a589caf6053a2021c44489a401b1f5aac">&#9670;&#160;</a></span>PHD_PRINTF_FORMAT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define PHD_PRINTF_FORMAT</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">f, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">a&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;__attribute__((format(printf, f, a)))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>makes the compiler check the arguments of each call against the format at argument <code>f</code> </p>
+<p>It stands before a declaration, where doxygen (which the Doxyfile tells it is empty) reads the function whole; after the declarator doxygen reads the attribute as a function of its own. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">f</td><td>the position of the format among the arguments, counted from 1. </td></tr>
+    <tr><td class="paramname">a</td><td>the position of the first argument the format takes. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
 <a id="a6ec89d98c48e339d5ec1a943c23157ae" name="a6ec89d98c48e339d5ec1a943c23157ae"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6ec89d98c48e339d5ec1a943c23157ae">&#9670;&#160;</a></span>phd_number_print()</h2>
 
