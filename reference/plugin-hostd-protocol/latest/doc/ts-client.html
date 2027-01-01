@@ -176,7 +176,7 @@ href="client-library.html">client-library.md</a>), so that the console's
 server, a panel's server side and any web surface share one client and
 none writes its own transport or retypes a verb.</p>
 <h2 id="what-it-is">What it is</h2>
-<p>Three things and no more.</p>
+<p>Four things and no more.</p>
 <table>
 <thead>
 <tr class="header">
@@ -212,6 +212,13 @@ answers the points and the marks,
 which plugin-hostd drew with omx-dsp's
 <code>omx_curve_points_marked</code>, a mark each band a feedback
 corrector planted</td>
+</tr>
+<tr class="even">
+<td>the daemon to connect</td>
+<td><code>find()</code></td>
+<td>runs <code>plugin-hostd --find</code> and answers which daemon has
+the sound server, and its ports (<a
+href="#finding-the-daemon">below</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -264,6 +271,71 @@ takes, a control character in an argument) throws the codec's
 <code>ProtocolError</code> before anything is sent. That is a fault of
 the caller's code, not of the connection or the host, and it is not a
 <code>HostdError</code>.</p>
+<h2 id="finding-the-daemon">Finding the daemon</h2>
+<p><code>find()</code> says which plugin-hostd has the sound server,
+PipeWire or JACK, that a client with the same environment would open. It
+is the same function in both languages, with the same words and
+fields:</p>
+<pre><code>await find({ program, env, timeout })        // client.mjs: a promise; timeout in milliseconds, 5000 when absent
+find(program, env, timeout)                  # plugin_hostd_client: blocks; timeout in seconds, 5.0 when absent</code></pre>
+<p><code>program</code> is a path, or a name looked for in the
+<code>PATH</code> of <code>env</code>, and is <code>plugin-hostd</code>
+when absent. <code>env</code> is the program's whole environment, the
+caller's own when absent. The result has <code>status</code>,
+<code>pid</code>, <code>port</code> (the command port),
+<code>feedback</code> (the feedback port) and <code>message</code>; the
+three numbers are <code>null</code> (<code>None</code>) unless the
+status is <code>found</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>status</code></th>
+<th>When</th>
+<th>What a caller does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>found</code></td>
+<td>a daemon has the sound server</td>
+<td>connects <code>port</code> and <code>feedback</code>. A refused
+connection is the same as <code>again</code>: the daemon writes its port
+before it listens</td>
+</tr>
+<tr class="even">
+<td><code>none</code></td>
+<td>no daemon has it</td>
+<td>says so, and asks later</td>
+</tr>
+<tr class="odd">
+<td><code>again</code></td>
+<td>its daemon is starting or ending</td>
+<td>asks again</td>
+</tr>
+<tr class="even">
+<td><code>unsupported</code></td>
+<td>no plugin-hostd with <code>--find</code>: it is missing, may not be
+run, or is older. plugin-hostd has <code>--find</code> from the first
+release after 0.31.0</td>
+<td>says so; asking again changes nothing until one is installed</td>
+</tr>
+<tr class="odd">
+<td><code>error</code></td>
+<td>the program failed, or gave no answer in <code>timeout</code></td>
+<td>shows <code>message</code></td>
+</tr>
+</tbody>
+</table>
+<p>With <code>found</code>, <code>pid</code> is <code>null</code> when
+the daemon's process cannot be seen, as in another container, and
+<code>feedback</code> is <code>null</code> when it has no feedback port,
+which is what <code>connect({ port, feedbackPort: feedback })</code>
+takes. <code>message</code> is then empty or a warning to pass on, such
+as a daemon that is not seen to be of this user. With any other status
+it says why, in the program's words when it gave any.</p>
+<p><code>find()</code> starts no daemon and asks once: when to ask again
+is the caller's. At the time limit the program is killed, and what it
+started with it.</p>
 <h2 id="how-a-line-is-written">How a line is written</h2>
 <p>By the codec, <code>Protocol.encode</code>: the first form of the
 verb whose arguments fit, an <code>int</code> a JavaScript integer, a
@@ -318,6 +390,11 @@ table the client is given is sent, and one the table does not declare is
 refused before anything is sent; the port and the cap are the table's;
 <code>curvePoints</code> sends the words the table declares and reads
 the reply; each error is typed.</li>
+<li><code>tests/find-cases.json</code> holds <code>find()</code> in both
+languages: each case is a stand-in program that is really run and the
+one result both give (<code>tests/find_test.mjs</code> in
+<code>make test-ts-client</code>, <code>tests/find_test.py</code> in
+<code>make test-client</code>).</li>
 <li><code>make test-ts-codec</code> runs the codec on
 <code>clients/fixtures/codec.json</code>, the one file the Python codec
 is tested on too; it is shipped in the npm package as

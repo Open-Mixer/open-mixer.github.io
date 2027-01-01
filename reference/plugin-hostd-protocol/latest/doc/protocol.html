@@ -295,7 +295,7 @@ from <code>protocol/mod-host.json</code>,
 <code>contract.d/host/host.json</code>,
 <code>include/plugin-hostd-protocol/vocabulary.h</code>,
 <code>include/plugin-hostd-protocol/socket.h</code> by
-<code>tools/protocol-table.py</code>; 48 commands of origin mod-host, 32
+<code>tools/protocol-table.py</code>; 48 commands of origin mod-host, 33
 commands of origin plugin-hostd, 16 commands of origin omx-clap, 6
 commands of origin plugin-hostd-protocol, 23 feedback lines.</p>
 <p><code>grammar/plugin-hostd-protocol.abnf</code> is the grammar of a
@@ -2045,6 +2045,22 @@ it (its worker refused it, or its host gives members no ports of their
 own), each <instance>/chain-refused:<code>; it is left out when there is
 none. -902 for a rack that is not a number</td>
 </tr>
+<tr class="even">
+<td><code>controller_set</code></td>
+<td><code>node_group=&lt;word | -&gt;</code></td>
+<td>word</td>
+<td><code>resp 0 &lt;n&gt;</code></td>
+<td>-901 reply.host.memory-allocation; -902
+reply.host.invalid-operation</td>
+<td>0.1.0</td>
+<td>plugin-hostd required</td>
+<td>a setting of the controller: node_group=<word> names the PipeWire
+node group of every worker started from then on, node_group=- names none
+again; a word has from PHD_NODE_GROUP_MIN to PHD_NODE_GROUP_MAX
+characters of PHD_NODE_GROUP_CLASS. No worker is restarted for it: the
+reply is the number of running workers left in the group they had. -902
+for a word that is not one, or a setting that is not node_group=</td>
+</tr>
 </tbody>
 </table>
 <p><code>worker_list</code>:</p>
@@ -2080,6 +2096,9 @@ none. -902 for a rack that is not a number</td>
 <p><code>rack_get</code>:</p>
 <pre><code>&gt; rack_get &lt;rack&gt;
 &lt; resp 0 &lt;placement&gt; &lt;instance&gt;/&lt;request&gt;/&lt;placed&gt;,... [&lt;instance&gt;/&lt;reason&gt;,...]</code></pre>
+<p><code>controller_set</code>:</p>
+<pre><code>&gt; controller_set node_group=&lt;word&gt;
+&lt; resp 0 &lt;n&gt;</code></pre>
 <h3 id="pins-and-qualification">Pins and qualification</h3>
 <p>A path of a pin, and the path of a <code>clap:</code> uri, is written
 percent-encoded (<code>PHD_PIN_PATH_ESCAPE</code>): a separator of
@@ -3926,7 +3945,7 @@ declaration; this file says the shape of the JSON.</td>
 </tr>
 </tbody>
 </table>
-<p>Counts: 48 mod-host commands, 34 same, 9 differs, 5 refused; 42 verbs
+<p>Counts: 48 mod-host commands, 34 same, 9 differs, 5 refused; 43 verbs
 mod-host does not have.</p>
 <h2 id="appendix-mod-hosts-command-reference">Appendix: mod-host's
 command reference</h2>
