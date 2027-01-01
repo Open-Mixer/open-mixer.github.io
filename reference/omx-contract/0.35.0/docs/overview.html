@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>omx-contract: overview</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="omx-contract-overview">omx-contract: overview</h1>
+<ul>
+<li>One declaration per value, validated against a closed schema. This
+package holds the schema, the one tool, and the facts no single package
+owns (<code>data/</code>: the sample rates, the readout rate, the
+parameter scales, the measurement, resource and machine-class words, and
+the whole LV2 and CLAP vocabulary mapped, laid out by <a
+href="data-layout.html">data-layout.md</a>); a package that implements a
+definition ships its own file into the contract directory (<a
+href="contract-dir.html">contract-dir.md</a>): omx-dsp its kernels and
+design constants, omx-clap its hosting limits.</li>
+<li>Renders for C (a header), TypeScript and resolved JSON, each held
+equal to the data by CI.</li>
+<li>A document's shape declared once as a JSON Schema under
+<code>shapes/</code> and rendered to a TypeScript interface, a Python
+<code>TypedDict</code> and the C keys and words, each held equal to the
+schema by CI (<a href="shapes.html">shapes.md</a>).</li>
+<li>Semantic versioning enforced by a check: a change that narrows a
+declaration needs a major bump, one that adds or widens needs a minor
+(<a href="kernel-files.html#what-semver-judges">what the check
+judges</a>).</li>
+</ul>
+<h2 id="the-packages">The packages</h2>
+<p>The development package pulls in omx-contract-data, the files a
+program reads at run time (the contract directory, the schema and the
+resolved json); a program that only reads them at run time requires
+omx-contract-data alone. Every GitHub release also carries the
+<code>npm pack</code> tarball, the RPMs and the debs.</p>
+<h2 id="pinning-a-version">Pinning a version</h2>
+<p>Pin one version and build against its renders instead of keeping a
+copy: the installed package at exactly that version
+(<code>pkg-config --exact-version=&lt;version&gt; omx-contract</code>),
+else the npm tarball, unpacked, and
+<code>omx-contract render --target c --out build/omx-contract/include</code>.</p>
+<h2 id="where-each-subject-is">Where each subject is</h2>
+<ul>
+<li>A kernel's controls and readouts, in their order: the json render of
+the contract directory
+(<code>omx-contract render --target json --installed --out &lt;directory&gt;</code>).</li>
+<li>How a declaration is written: <a
+href="kernel-files.html">kernel-files.md</a>; what a readout is: <a
+href="readouts.html">readouts.md</a>.</li>
+<li>The hosting limits, the refusal codes and the
+<code>clap_host_limits.h</code> rendered from them: <a
+href="hosting.html">hosting.md</a>.</li>
+<li>How an owner's own header is spelled by a <code>render</code> word
+in its file: <a href="render.html">render.md</a>.</li>
+<li>Which data is read at run time by functions and which stays a
+generated code (a proposed spec, no renders yet stopped): <a
+href="runtime-data.html">runtime-data.md</a>.</li>
+<li>The curve kinds a panel draws and the axes each is drawn on are
+omx-dsp's (sorting pass V26).</li>
+<li>How a package installs its own definitions into the contract
+directory, and how a reader reads them: <a
+href="contract-dir.html">contract-dir.md</a>.</li>
+<li>How a plugin, ours or anyone's, is described in the same words
+(controls, ports, instruments, what it needs from a host): <a
+href="descriptors.html">descriptors.md</a>.</li>
+<li>Override files over a scanned descriptor: <a
+href="overrides.html">overrides.md</a>; resource hints: <a
+href="resource-hints.html">resource-hints.md</a>.</li>
+</ul>
+<p>JSON cannot carry an SPDX comment; every data file is covered by
+<code>LICENSE</code>.</p>
+</body>
+</html>

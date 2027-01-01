@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Building omx-contract</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="building-omx-contract">Building omx-contract</h1>
+<p>Needs Node.js 20 or newer and npm for the CLI and the test suite. The
+packages need no node to build, only <code>make</code> and a C compiler
+to check the header, and jansson (<code>jansson-devel</code>,
+<code>libjansson-dev</code>) for the C loader. These binary packages
+come out of one build:</p>
+<table>
+<thead>
+<tr class="header">
+<th>RPM</th>
+<th>deb</th>
+<th>Holds</th>
+<th>Needs at run time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-contract-data (noarch)</td>
+<td>omx-contract-data (Architecture: all)</td>
+<td>what a reader reads at run time:
+<code>/usr/share/omx-contract/contract.d/omx-contract/</code>, the JSON
+Schema, the resolved json render, the vocabulary's schema fragment and
+the resource hints' Turtle</td>
+<td>nothing</td>
+</tr>
+<tr class="even">
+<td>omx-contract-devel</td>
+<td>libomx-contract-dev</td>
+<td>what a build reads: the C render under <code>/usr/include</code>,
+<code>omx-contract.pc</code>, <code>install-contract-dir.sh</code></td>
+<td>omx-contract-data</td>
+</tr>
+<tr class="odd">
+<td>omx-contract</td>
+<td>omx-contract</td>
+<td>the command, its vendored npm packages and its man page</td>
+<td>node, omx-contract-data</td>
+</tr>
+<tr class="even">
+<td>libomx-contract-domain (arch)</td>
+<td>libomx-contract-domain0 (Architecture: any)</td>
+<td>the C loader of a contract domain,
+<code>libomx-contract-domain.so.0</code></td>
+<td>jansson</td>
+</tr>
+<tr class="odd">
+<td>libomx-contract-domain-devel (arch)</td>
+<td>libomx-contract-domain-dev (Architecture: any)</td>
+<td>what a build on the loader reads:
+<code>omx-contract/domain.h</code>, <code>omx-contract/codes.h</code>,
+<code>omx-contract-domain.pc</code>, the ABI list
+<code>abi/libomx-contract-domain.abi</code>, the <code>omx-domain</code>
+command and its man page</td>
+<td>the library at a floor, jansson-devel</td>
+</tr>
+</tbody>
+</table>
+<p>The RPM omx-contract is arch-dependent because one spec builds the
+loader beside it; its content is the command and is the same on every
+architecture. The paths are the ones every release installed, so no
+reader changes. A program that reads the contract directory or the json
+render at run time requires omx-contract-data, never the development
+package; every other owner ships its own directory the same way, in
+<code>&lt;owner&gt;-contract</code>.</p>
+<pre><code>npm ci
+make check                       # the committed C header compiles on its own, warnings as errors
+make doxygen-check [DOXYGEN_BASE=origin/main]   # every public declaration of the installed headers documented, to docs/doxygen-baseline.txt, held to the base&#39;s (needs doxygen)
+make test-c                      # the C domain loader on jansson (needs jansson-devel), with the sanitizers: tests, ABI list, omx-domain
+make test                        # the node suite: schema, semantic checks, goldens, perturbation, semver, round trip
+make install PREFIX=/usr DESTDIR=…   # headers, JSON render, schema, the contract directory and omx-contract.pc
+make install-cli PREFIX=/usr DESTDIR=…   # the omx-contract command, its files under CLIDIR (/usr/lib/omx-contract), its man page</code></pre>
+<p>The tool's tests run over invented kernels
+(<code>test/fixtures/tool-kernels/</code>). omx-contract reads no level
+above it: an owner's data is proven by the owner, against the
+omx-contract it installs (the staged one in a release wave): omx-dsp's
+<code>make contract-dir</code> reads its data back through this reader,
+formatted, and renders it, <code>make units-check</code> holds its units
+to PARAM_UNITS, and its own values are its own tests'
+(<code>make contract-proof</code>,
+<code>make contract-tests</code>).</p>
+<h2 id="the-cli">The CLI</h2>
+<pre><code>npm ci
+node bin/omx-contract.mjs validate                       # schema + semantic checks
+node bin/omx-contract.mjs fmt [--check]                  # the one formatting
+node bin/omx-contract.mjs render --target c|ts|json|lv2 --out &lt;dir&gt; [--check]
+node bin/omx-contract.mjs semver &lt;previous tag&gt;          # exit 1 if the version bump is short; a tag of another major is exit 2</code></pre>
+<p>Exit 0 is a pass, 1 a failure naming file, item and rule, 2 a usage
+or environment error. A change to <code>data/</code> is followed by
+<code>render --target c --out include</code>,
+<code>render --target json --out share/omx-contract</code>,
+<code>render --target lv2 --out share/omx-contract</code> and
+<code>render --target ts --out test/golden/ts</code>; CI holds all four
+to the data.</p>
+<h2 id="layout">Layout</h2>
+<pre><code>data/                        omx-contract&#39;s own definitions, one file per group, edited by hand
+  rates.json
+schema/omx-contract.schema.json   JSON Schema 2020-12: five kinds (scalar, travels, sheet, list, set), closed units, refs, closed derivations
+bin/omx-contract.mjs         the CLI
+man/omx-contract.1           its man page
+man/omx-contract-ratchet.1   the ratchet&#39;s man page
+tools/clone-detect.mjs       omx-clone-detect, the clone detector (docs/clone-detect.md); its readers and classes are in tools/clone-detect/
+man/omx-clone-detect.1       its man page
+vendor/                      the CLI&#39;s runtime dependencies, the npm tarballs package-lock.json pins (test/vendor.test.mjs)
+render/                      the c, ts and json renderers
+include/         the committed c render (what omx-contract-devel installs)
+share/omx-contract/          the committed json render (resolved data, what omx-contract-data installs)
+test/                        schema, semantic checks, goldens, perturbation, semver, round trip
+  fixtures/owners-2.14.0/    omx-clap&#39;s hosting file at its 2.14.0 bytes, less the two codes 3.0.0 removed
+  fixtures/tool-kernels/     invented kernels, primitives and answers: every shape the tool&#39;s tests read and break (no owner&#39;s data)
+  fixtures/package-codes/    omx-clap&#39;s hosting/cost.json as omx-contract held it until 2.20.0: the codes kind&#39;s fixture
+recipes/kernel.recipe.json   what a complete kernel has; an owner&#39;s recipes/answers/ records where each value comes from
+tools/omx-new-kernel.mjs     the kernel wizard and importer; tools/kernel-recipe.mjs the completeness check an owner runs
+                             over its own tree (omx-dsp: make contract-proof, with the round-trip over its definitions)
+packaging/ debian/           omx-contract-data (RPM and deb), the run-time data; omx-contract-devel (RPM) and libomx-contract-dev (deb),
+                             the headers and pc file; omx-contract (RPM and deb), the command</code></pre>
+<p>How a kernel file is written: <a
+href="docs/kernel-files.html">docs/kernel-files.md</a>.</p>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The resource hints: what a plugin declares about its own
+footprint</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1
+id="the-resource-hints-what-a-plugin-declares-about-its-own-footprint">The
+resource hints: what a plugin declares about its own footprint</h1>
+<p>A host plans for every resource of a plugin
+(<code>RESOURCE_KINDS</code>). CLAP and LV2 already carry some of them
+(<code>clap.latency</code>, <code>clap.tail</code>,
+<code>clap.voice-info</code>, <code>clap.scratch-memory/1</code>,
+<code>clap.thread-pool</code>, <code>lv2:latency</code>, the LV2 worker,
+options and buf-size); the rest a plugin states in openmixer's own
+hints, which this contract declares once. A hint is a claim:
+plugin-qualify measures the same resource and a declared figure that the
+measurement does not bear out is a finding.</p>
+<h2 id="the-declaration">The declaration</h2>
+<p><code>RESOURCE_HINTS</code>, a <code>words</code> item of
+plugin-hostd-protocol's <code>resource</code> domain
+(<code>contract.d/resource/resource.json</code>; omx-contract's
+<code>data/resource-profile.json</code> until W12). Each word is one
+hint, in the order that is part of the contract:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Word property</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>word</code></td>
+<td>The hint's name as it is written on the wire.</td>
+</tr>
+<tr class="even">
+<td><code>group</code></td>
+<td>The resource it declares, a word of <code>RESOURCE_KINDS</code> (the
+item's <code>groups</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>figureUnit</code></td>
+<td>The unit of its figure, a word of <code>RESOURCE_UNITS</code> (the
+item's <code>units</code>).</td>
+</tr>
+<tr class="even">
+<td><code>basis</code></td>
+<td>How its figure is known, a word of <code>RESOURCE_BASES</code> (the
+item's <code>bases</code>); a hint is <code>declared</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>from</code></td>
+<td>The CLAP or LV2 terms it is name-compatible with, where there are
+any.</td>
+</tr>
+</tbody>
+</table>
+<p>The item's <code>extension</code> word names the two carriers:
+<code>clap</code>, the extension id, and <code>lv2</code>, the prefix
+and the namespace the properties live in. The schema (3.1.0) takes
+<code>units</code>, <code>bases</code> and <code>extension</code> on a
+words item and <code>figureUnit</code> and <code>basis</code> on a word;
+the validator refuses (rules <code>word-unit</code>,
+<code>word-basis</code>) a unit or basis that is no word of the item
+named, and (rule <code>extension</code>) an extension whose item carries
+no hint.</p>
+<p>The hints: <code>footprint-at-rest</code> and
+<code>footprint-per-voice</code> and <code>shared-load</code> (bytes),
+<code>threads-spawned</code> (count), <code>streams-from-disk</code> and
+<code>opens-sockets</code> (flag), <code>activate-time</code> (ms).</p>
+<h2 id="the-carriers-each-rendered-from-the-declaration">The carriers,
+each rendered from the declaration</h2>
+<p>The carriers render for the package that owns the domain declaring
+the hints (owner ruling 2026-12-21, W12 D2): its
+<code>render --package</code> writes them under its own directory and
+its build commits and installs them. Another package's render and the
+whole read write neither, the domain being read at run time;
+omx-contract's own read writes
+<code>omx-contract/resource_hints.h</code> only for hints its own data
+declares, which since W12 it does not.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Carrier</th>
+<th>File</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CLAP draft <code>org.openmixer.resource-hints.draft/0</code></td>
+<td><code>&lt;plugin-hostd-protocol/resource_hints.h&gt;</code></td>
+<td><code>render --target c --package plugin-hostd-protocol</code></td>
+</tr>
+<tr class="even">
+<td>CLAP factory draft
+<code>org.openmixer.resource-hints-factory.draft/0</code>: the same
+hints by plugin id, before any instance</td>
+<td><code>&lt;plugin-hostd-protocol/resource_hints.h&gt;</code></td>
+<td><code>render --target c --package plugin-hostd-protocol</code></td>
+</tr>
+<tr class="odd">
+<td>LV2 properties in the openmixer namespace</td>
+<td>plugin-hostd-protocol's <code>omx-resource-hints.ttl</code></td>
+<td><code>render --target lv2 --package plugin-hostd-protocol</code></td>
+</tr>
+<tr class="even">
+<td>TypeScript</td>
+<td><code>RESOURCE_HINTS</code> and <code>RESOURCE_HINTS_WORDS</code> in
+the ts module</td>
+<td><code>render --target ts</code></td>
+</tr>
+<tr class="odd">
+<td>JSON</td>
+<td>the item in <code>omx-contract.json</code>, its enum in
+<code>omx-vocabulary.schema.json</code></td>
+<td><code>render --target json</code></td>
+</tr>
+</tbody>
+</table>
+<p>The CLAP header declares the extension id, one bit per hint in the
+order of the declaration (<code>OMX_RESOURCE_HINT_&lt;NAME&gt;</code>),
+and the structure a plugin fills: one member per hint, typed by its unit
+(bytes a <code>uint64_t</code>, a count and a time in milliseconds a
+<code>uint32_t</code>, a flag a <code>bool</code>), and
+<code>declared</code>, the mask of the hints the plugin states (a mask
+name; the word <code>declared</code> of <code>RESOURCE_BASES</code> is
+the hint's basis, how a figure is known, and the two are unrelated). It
+carries the words of the domain beside them,
+<code>OMX_RESOURCE_KINDS_*</code>, <code>OMX_RESOURCE_UNITS_*</code>,
+<code>OMX_RESOURCE_BASES_*</code> and <code>OMX_RESOURCE_HINTS_*</code>
+with their <code>_COUNT</code>, <code>_INIT</code> and <code>X</code>
+table, spelled as a vocabulary header spells them (docs/render.md), so a
+consumer includes one header for the hints. A hint whose bit is clear is
+unknown, never zero: a host reads an unknown resource as unknown, and
+omx-clap's host reads the structure from the plugin's
+<code>get_extension</code>. The header carries no function the plugin
+must export beyond <code>get</code>, and no CLAP code leaves
+omx-clap.</p>
+<p>The Turtle file declares the prefix and one property per hint, with
+its resource, unit and basis, its range, and the LV2 specification term
+it is name-compatible with where <code>from</code> names one. A plugin
+states a hint in the bundle's manifest or its plugin file as a triple of
+that property.</p>
+<h2 id="conformance">Conformance</h2>
+<p><code>test/resource-hints.test.mjs</code> holds each carrier equal to
+the declaration: the header's bit order, member and type per hint, the
+Turtle's property per hint, the ts and JSON words, and the committed
+files to a fresh render. Each carrier has a sabotage in the test: change
+the carrier, watch the check go red.</p>
+</body>
+</html>

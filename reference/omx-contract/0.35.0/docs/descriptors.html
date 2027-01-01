@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Plugin descriptors</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="plugin-descriptors">Plugin descriptors</h1>
+<p>A descriptor file describes one plugin, ours or anyone's: its
+identity, its controls, its ports, whether it is an instrument, what it
+needs from the host and whether it reports latency. A control is the
+kernel file's control (<a href="kernel-files.html">kernel-files.md</a>)
+with a few words more, so a kernel and a plugin are described in one
+language.</p>
+<p>The words are our own. Where LV2 or CLAP already has a word for the
+same fact, the descriptor borrows its name: units from LV2
+<code>units:</code>, meanings from LV2 <code>param:</code> and
+<code>lv2:designation</code>, choice labels from LV2 scale points,
+<code>group</code> from LV2 <code>pg:group</code> and CLAP
+<code>module</code>, the flags from CLAP param flags, note dialects from
+CLAP note ports. Two mappings (CLAP to descriptor, LV2 to descriptor)
+and two generators (descriptor to a CLAP face, descriptor to an LV2
+<code>.ttl</code>) read and write these words; what a format cannot say
+is <code>unknown</code> or an extra.</p>
+<p>The schema (<code>schema/omx-contract.schema.json</code>,
+<code>$defs.descriptor</code>) holds the words;
+<code>omx-contract validate</code> and the contract-directory reader
+hold a file to them. This release adds the words only: no item moves and
+no render changes.</p>
+<h2 id="the-file">The file</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;$schema&quot;</span><span class="fu">:</span> <span class="st">&quot;https://openmixer.org/schema/omx-contract/v0/omx-contract.schema.json&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;origin&quot;</span><span class="fu">:</span> <span class="st">&quot;authored&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;plugin&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;org.example.delay&quot;</span><span class="fu">,</span> <span class="dt">&quot;format&quot;</span><span class="fu">:</span> <span class="st">&quot;clap&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Delay&quot;</span><span class="fu">,</span> <span class="dt">&quot;features&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;audio-effect&quot;</span><span class="ot">]</span> <span class="fu">},</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;controls&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;time&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;meaning&quot;</span><span class="fu">:</span> <span class="st">&quot;delay&quot;</span><span class="fu">,</span> <span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Delay&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;travel&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">2000</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;ms&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="dv">350</span><span class="fu">,</span> <span class="dt">&quot;scale&quot;</span><span class="fu">:</span> <span class="st">&quot;log&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;pingpong&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;toggle&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;ports&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;in&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Input&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;audio&quot;</span><span class="fu">,</span> <span class="dt">&quot;direction&quot;</span><span class="fu">:</span> <span class="st">&quot;in&quot;</span><span class="fu">,</span> <span class="dt">&quot;role&quot;</span><span class="fu">:</span> <span class="st">&quot;main&quot;</span><span class="fu">,</span> <span class="dt">&quot;channels&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">&quot;layout&quot;</span><span class="fu">:</span> <span class="st">&quot;stereo&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;out&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Output&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;audio&quot;</span><span class="fu">,</span> <span class="dt">&quot;direction&quot;</span><span class="fu">:</span> <span class="st">&quot;out&quot;</span><span class="fu">,</span> <span class="dt">&quot;role&quot;</span><span class="fu">:</span> <span class="st">&quot;main&quot;</span><span class="fu">,</span> <span class="dt">&quot;channels&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">&quot;layout&quot;</span><span class="fu">:</span> <span class="st">&quot;stereo&quot;</span> <span class="fu">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;impl&quot;</span><span class="fu">:</span> <span class="st">&quot;src/delay.c#delay_process&quot;</span> <span class="fu">}</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>A file is a descriptor when it carries <code>origin</code>; it then
+declares no item, and only the words below may stand at its top:
+<code>$schema</code>, <code>requires</code>, <code>origin</code>,
+<code>plugin</code>, <code>controls</code>, <code>ports</code>,
+<code>instrument</code>, <code>needs</code>, <code>latency</code>,
+<code>easy</code>, <code>meters</code>, <code>choiceUnits</code>,
+<code>units</code>, <code>integrity</code>, <code>scan</code>,
+<code>extensions</code>, <code>source</code>. Any other key or word is
+<code>contract.file.invalid</code>, never skipped.</p>
+<h2 id="the-words">The words</h2>
+<p>"Existing" is a word the schema already had for kernel files and
+items; "new" is a word this release adds.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Block</th>
+<th>Word</th>
+<th>Meaning</th>
+<th>New / existing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>file</td>
+<td><code>$schema</code>, <code>requires</code></td>
+<td>As every installed file (<a
+href="contract-dir.html">contract-dir.md</a>)</td>
+<td>existing</td>
+</tr>
+<tr class="even">
+<td>file</td>
+<td><code>origin</code></td>
+<td><code>authored</code>, <code>built</code> or <code>scanned</code>
+(below)</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td><code>plugin</code></td>
+<td><code>id</code>, <code>format</code> (<code>clap</code>,
+<code>lv2</code>), <code>uri</code>, <code>name</code>,
+<code>vendor</code>, <code>version</code></td>
+<td>Identity as the plugin states it; <code>id</code> is the CLAP id or
+the LV2 URI</td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td><code>plugin</code></td>
+<td><code>features</code></td>
+<td><code>audio-effect</code>, <code>instrument</code>,
+<code>note-effect</code>, <code>analyzer</code>: CLAP's feature names,
+LV2 classes mapped onto them</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td><code>plugin</code></td>
+<td><code>doc</code></td>
+<td>The plugin's one-line description, one word for both faces: CLAP
+<code>clap_plugin_descriptor.description</code>, LV2
+<code>rdfs:comment</code>. Optional; one line</td>
+<td>new (3.0.0)</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>name</code>, <code>doc</code>, <code>kind</code>,
+<code>ids</code>, <code>labels</code>, <code>values</code>,
+<code>default</code>, <code>count</code>, <code>when</code></td>
+<td>As in kernel files; <code>name</code> is the plugin's own name for
+the control</td>
+<td>existing</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>kind</code>: <code>travel</code>, <code>choice</code></td>
+<td>A continuous or stepped travel; a list of named values</td>
+<td>existing</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>kind</code>: <code>toggle</code>, <code>trigger</code></td>
+<td>On or off (LV2 <code>lv2:toggled</code>); a momentary action (LV2
+<code>pprops:trigger</code>)</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>travel.min</code>, <code>.max</code>, <code>.step</code>,
+<code>.unit</code>, <code>.default</code>, <code>.defaultFrom</code>,
+<code>.scale</code></td>
+<td>Range, unit, scale (an id of <code>PARAM_SCALES</code>) and the
+come-up value</td>
+<td>existing</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>id</code></td>
+<td>The host's handle: the CLAP <code>clap_id</code> (an integer) or the
+LV2 port symbol</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>symbol</code></td>
+<td>The stable name a session keys the control by, beside a CLAP
+<code>clap_id</code>: our authored plugins' parameter-contract symbol,
+so a restore finds the control when ids move. Optional; an LV2 control's
+<code>id</code> is its symbol already</td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>label</code></td>
+<td>The display name, when it differs from <code>name</code></td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>group</code></td>
+<td>A path, outer first: <code>["Filter", "Envelope"]</code>. CLAP
+<code>module</code>, LV2 <code>pg:group</code>, our panel section</td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>meaning</code></td>
+<td>The control's role: what it does, a word of PARAM_MEANINGS (below).
+REQUIRED on every control since 3.22.0 (omx-contract#61); a skin and a
+panel bind by meaning, never by id, and never infer a role from a name
+or a unit</td>
+<td>new; required 3.22.0</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>response</code></td>
+<td>The response of the filter the control sets, a word of
+PARAM_FILTER_RESPONSES (below): <code>highpass</code> on an EQ's low
+edge, <code>lowpass</code> on its high edge. Optional; declared, never
+inferred from a name, so a consumer finds the edges in any language
+(omx-contract#208)</td>
+<td>new (minor)</td>
+</tr>
+<tr class="even">
+<td>control</td>
+<td><code>hidden</code>, <code>readonly</code>,
+<code>automatable</code></td>
+<td>CLAP <code>IS_HIDDEN</code>, <code>IS_READONLY</code>,
+<code>IS_AUTOMATABLE</code>; LV2 <code>pprops:notOnGUI</code>, an output
+control</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td>control</td>
+<td><code>source</code></td>
+<td>The control's own links, in the place of the file's</td>
+<td>existing</td>
+</tr>
+<tr class="even">
+<td><code>travel</code></td>
+<td>units <code>frames</code>, <code>bpm</code>, <code>midiNote</code>,
+<code>LUFS</code>, <code>deg</code>, <code>ratio</code>,
+<code>dBTP</code>, <code>LU</code></td>
+<td>Units a plugin uses that no item does (below)</td>
+<td>new; <code>ratio</code> 3.0.0; <code>dBTP</code> and <code>LU</code>
+for the loudness meters</td>
+</tr>
+<tr class="odd">
+<td><code>travel</code></td>
+<td><code>unit: "unknown"</code>, <code>scale: "unknown"</code></td>
+<td>The plugin states no unit or scale, or one with no word here</td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td><code>ports[]</code></td>
+<td><code>id</code>, <code>name</code>, <code>kind</code>
+(<code>audio</code>, <code>midi</code>, <code>note</code>,
+<code>cv</code>), <code>direction</code> (<code>in</code>,
+<code>out</code>)</td>
+<td>One entry per port, in the plugin's order</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td><code>ports[]</code></td>
+<td><code>role</code> (<code>main</code>, <code>sidechain</code>,
+<code>aux</code>), <code>channels</code>, <code>layout</code>
+(<code>mono</code>, <code>stereo</code>, <code>surround</code>)</td>
+<td>An audio port's layout: CLAP audio ports (<code>IS_MAIN</code>,
+channel count, port type), LV2 <code>pg:</code> groups and
+<code>lv2:isSideChain</code></td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td><code>ports[]</code></td>
+<td><code>dialects</code> (<code>clap</code>, <code>midi</code>,
+<code>midiMpe</code>, <code>midi2</code>)</td>
+<td>What a note port accepts or emits: CLAP's note dialects</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td><code>instrument</code></td>
+<td><code>voices</code>, <code>polyphonic</code></td>
+<td>Present exactly when <code>features</code> holds
+<code>instrument</code>: notes in, audio out. <code>voices</code> only
+when the plugin states it (CLAP voice info)</td>
+<td>new</td>
+</tr>
+<tr class="even">
+<td><code>needs</code></td>
+<td><code>transport</code>, <code>tempo</code>,
+<code>extensions.required</code>, <code>extensions.optional</code></td>
+<td>What the host must give: CLAP host extensions, LV2
+<code>lv2:requiredFeature</code> and <code>lv2:optionalFeature</code>, a
+<code>time:Position</code> input</td>
+<td>new</td>
+</tr>
+<tr class="odd">
+<td><code>latency</code></td>
+<td><code>reports</code>, <code>frames</code>, <code>sweep</code></td>
+<td><code>reports: true</code> when the plugin reports its latency;
+<code>frames</code> only for a constant the plugin defines, never a
+measured figure. <code>sweep: { min, max }</code> for a modulated delay
+(a rotary speaker), which has no single latency: its lag moves inside
+the sweep, for example 5 to 47 frames at 48 kHz, so a host checks a
+measured lag against the declared range, not one figure; the reported
+latency is the sweep's shortest read. <code>min</code> and
+<code>max</code> are each a non-negative integer of frames or a
+<code>{ ref }</code> to a scalar item whose unit is <code>frames</code>
+or <code>ms</code>; a consumer reads an ms value at the running rate,
+rounded to the nearest frame. The unit of a latency ref is honoured, for
+<code>sweep</code> and for <code>frames</code>. A sweep with
+<code>min</code> above <code>max</code> (both integers, or both refs to
+scalars in one unit), a sweep whose ends are in two units (an integer is
+frames, so an integer with an ms ref is mixed), or a latency ref to an
+item that is no scalar in frames or ms, is refused
+(<code>contract.descriptor.latency</code>). A plugin with no sweep
+declares none</td>
+<td>new (minor)</td>
+</tr>
+<tr class="even">
+<td>file</td>
+<td><code>easy</code></td>
+<td>The controls of the plugin's Easy face, in order, at most eight,
+each by its <code>symbol</code>, else its <code>id</code>: what a host
+opens the plugin on, with every control one click away. Optional; never
+in a <code>scanned</code> descriptor, whose scan has nothing to read it
+from. With none, a host's panel layout picks them from the roles
+(omx-panel <code>docs/panel-layout.md</code>)</td>
+<td>new (minor)</td>
+</tr>
+<tr class="odd">
+<td>file</td>
+<td><code>choiceUnits</code></td>
+<td>The unit of a choice's values, declared once by the plugin: an
+object from a choice control's <code>name</code> to a unit, one of the
+descriptor units (<code>dB/oct</code> for a filter slope,
+<code>ratio</code>, <code>Hz</code>, ...), never <code>unknown</code>.
+Readers (the MOD GUI generator, the renderer, a host) read the unit here
+and keep no map of their own. Optional; a choice with no entry carries
+no unit</td>
+<td>new (minor)</td>
+</tr>
+<tr class="even">
+<td>file</td>
+<td><code>units</code></td>
+<td>The plugin's own units, which no unit of PARAM_UNITS is
+(docs/units.md, "Plugin particulars"): an array of
+<code>{ id, symbol, dimension, base, scale, text }</code>,
+<code>id</code> camelCase, <code>dimension</code> a word of
+PARAM_UNIT_DIMENSIONS, <code>base</code> and <code>scale</code> its
+conversion onto a unit, <code>text</code> its name by language. A custom
+unit has no wire code: the extension reports it as <code>none</code>.
+One whose <code>id</code> or <code>symbol</code> is the id or the symbol
+of a PARAM_UNITS unit (<code>dBu</code>, <code>%</code>), or of another
+of its own units, is refused
+(<code>contract.descriptor.unit-duplicate</code>). Optional</td>
+<td>new (minor)</td>
+</tr>
+<tr class="odd">
+<td><code>meters[]</code></td>
+<td><code>id</code>, <code>symbol</code>, <code>name</code>,
+<code>doc</code>, <code>kind</code> (<code>gain-reduction</code>,
+<code>level</code>), <code>channels</code>, <code>unit</code>,
+<code>min</code>, <code>max</code>, <code>scale</code>,
+<code>measurement</code>, <code>held</code>, <code>clip</code>,
+<code>group</code>, <code>source</code></td>
+<td>A value the plugin publishes while it runs, which a host draws and
+never writes: CLAP <code>clap.meters/1</code> (<code>id</code> the meter
+id, <code>symbol</code> its <code>clap_meter_info.name</code>), LV2
+output control ports. <code>symbol</code> is what a host reads it by:
+the LV2 port's symbol and the output symbol omx-clap-core derives from
+the CLAP name; a meter of more than one channel has one per channel,
+<code>&lt;symbol&gt;_&lt;channel&gt;</code> from 0. <code>min</code>,
+<code>max</code> and <code>scale</code> are the display range and scale,
+a kernel readout's (<a href="readouts.html">readouts.md</a>) when
+<code>source.from</code> links one. Optional, in the plugin's order; no
+two meters share an id or a symbol, and no meter answers to a control's
+symbol. The kinds (METER_KINDS of the <code>meter</code> domain,
+contract.d/meter/meter.json) are what is measured: <code>level</code> in
+<code>dBFS</code>, <code>dBTP</code>, <code>LUFS</code> or
+<code>LU</code>, <code>gain-reduction</code> in <code>dB</code>.
+<code>measurement</code>: what is measured, a word of METER_MEASUREMENTS
+(the same domain, the ONE meter word list, operator ruling 2026-12-04),
+<code>peak</code>, <code>rms</code>, <code>vu</code> or <code>ppm</code>
+(dBFS), <code>true-peak</code> (dBTP), <code>lufs-m</code>,
+<code>lufs-s</code>, <code>lufs-i</code> (LUFS) or <code>lra</code> (LU)
+for a level, <code>gain-reduction</code> for a gain reduction; optional.
+The schema's enums are renders of the domain (tools/unit-enum.mjs); no
+consumer keeps a list of these words. <code>held</code>: the plugin
+keeps the block value until the host reads it (a foreign plugin that
+holds nothing is <code>false</code>, its meter unheld).
+<code>clip</code>: a level meter carries a sticky clip word latched by
+the reader, <code>false</code> declares it absent; only a level in
+<code>dBFS</code> or <code>dBTP</code> says <code>true</code>, and a
+gain reduction has none. Both are optional booleans</td>
+<td>new (minor); <code>held</code>, <code>clip</code> new (minor);
+<code>rms</code>, <code>vu</code>, <code>ppm</code> new (minor)</td>
+</tr>
+<tr class="even">
+<td><code>integrity</code></td>
+<td><code>version</code>, <code>commit</code></td>
+<td>The source the descriptor was generated from: <code>version</code>
+the plugin's own (<code>plugin.version</code>), <code>commit</code> the
+full 40-hex commit its release tag names, stamped at build. A host that
+links the plugin's table matches the build it links by
+<code>commit</code>, as it matches the plugin's RT verdicts. It names no
+binary: a descriptor package serves every architecture, the shipped
+binary is the stripped one, and a host that links the table never runs
+the binary. Optional; both keys required when it stands</td>
+<td>new (minor), 3.14.0</td>
+</tr>
+<tr class="odd">
+<td><code>scan</code></td>
+<td><code>scanner</code>, <code>version</code></td>
+<td>The scanner that wrote a <code>scanned</code> descriptor:
+<code>scanner</code> its name, <code>version</code> its own, the two
+words <code>omx-clap-scan</code> prints as the preamble of its
+<code>--json</code> run
+(<code>{"scanner": "omx-clap-scan", "version": "0.42.3", ...}</code>),
+read from the scanner, never typed. The file name keys the binary,
+<code>scan</code> keys the scanner: a consumer that holds descriptors
+(plugin-hostd's lookup) treats a file whose <code>scan</code> is not the
+installed scanner's, or that has none (the shape before the word), as
+absent and rescans on the next add, so a descriptor a broken scanner
+wrote never outlives the scanner's fix (plugin-hostd#506: a 0.42.2 scan
+wrote OB-Xf with no controls, 0.42.3 fixed the scan, the host kept
+serving the old file). Only on an <code>origin: scanned</code>
+descriptor; an authored or built file is its owner's build, named by
+<code>integrity</code>, and a <code>scan</code> on one is refused by the
+schema. It is <code>scan</code>, not omx-panel's <code>made_by</code>:
+that is a label for a person, read by no rule. Optional; both keys
+required when it stands</td>
+<td>new (minor), 0.31.0</td>
+</tr>
+<tr class="even">
+<td><code>extensions</code></td>
+<td><code>clap</code>, <code>lv2</code>: each
+<code>{ &lt;source field&gt;: &lt;value&gt; }</code></td>
+<td>The extension bag: a format's facts no word of ours carries, carried
+verbatim (below)</td>
+<td>new (3.0.0)</td>
+</tr>
+<tr class="odd">
+<td><code>source</code></td>
+<td><code>from</code>, <code>impl</code>, <code>at</code></td>
+<td>As in <a href="contract-dir.html">contract-dir.md</a>; for a scan,
+links into the <code>.ttl</code> or the CLAP binary</td>
+<td>existing</td>
+</tr>
+</tbody>
+</table>
+<p>Never in a descriptor: measured latency per rate, CPU cost,
+stability, real-time safety, verdicts. They are measurements of one
+machine and belong to a qualification record, which no descriptor
+carries.</p>
+<h3 id="what-each-kind-carries">What each kind carries</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>kind</code></th>
+<th>Carries</th>
+<th>Leaves out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>travel</code></td>
+<td><code>travel</code>, with <code>unit</code> and <code>scale</code>
+always stated</td>
+<td><code>ids</code>, <code>labels</code>, <code>values</code></td>
+</tr>
+<tr class="even">
+<td><code>choice</code></td>
+<td><code>ids</code>; optionally <code>labels</code> (one per id),
+<code>values</code> (one number per id: the value the plugin reads for
+it) and a <code>default</code> among the ids</td>
+<td><code>travel</code></td>
+</tr>
+<tr class="odd">
+<td><code>toggle</code></td>
+<td>optionally a boolean <code>default</code></td>
+<td><code>travel</code>, <code>ids</code></td>
+</tr>
+<tr class="even">
+<td><code>trigger</code></td>
+<td>nothing more: a trigger has no state, so no
+<code>default</code></td>
+<td><code>travel</code>, <code>ids</code>, <code>default</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-scanned-clap-parameters-kind">A scanned CLAP parameter's
+kind</h3>
+<p>CLAP states no kind: a parameter has a range, a default, flags and,
+for an enumeration, a text per value. A describing host (plugin-hostd's
+<code>describe</code>, the console's catalog of a scanned descriptor)
+reads the kind from them by one rule, stated here and held by the
+vectors below; no host keeps a rule of its own.</p>
+<ul>
+<li>The parameter's <strong>scale</strong> is the merged word: its
+contract entry's <code>scale</code> when it has one
+(<code>org.openmixer.param-contract/1</code>), else <code>stepped</code>
+when <code>CLAP_PARAM_IS_STEPPED</code> is set, else the flag's absence,
+a continuous travel. The contract entry wins over the raw flag both
+ways.</li>
+<li>A parameter flagged <code>CLAP_PARAM_IS_ENUM</code>, or one with
+value texts, is a <code>choice</code>, whatever its range.</li>
+<li>Else a parameter whose scale is stepped, whose <code>min</code> is 0
+and <code>max</code> is 1, and whose step is 1 (the contract entry's
+<code>step</code> when it states one; CLAP's stepped means integer
+positions, so one is implied) is a <strong><code>toggle</code></strong>:
+CLAP states a boolean in no other way, and a plugin that draws it as a
+switch is right to. Its <code>default</code> is <code>true</code> when
+the parameter's default is at least 0.5, the nearer of its two
+positions.</li>
+<li>Else it is a <code>travel</code>, with the merged scale word: a
+stepped 0..2, a stepped 1..2, a continuous 0..1, and a stepped 0..1
+whose contract step is 0.25 (five positions, not two) all stay
+travels.</li>
+</ul>
+<p><code>share/omx-contract/clap-kind-vectors.json</code> holds the
+vectors: per case the inputs (the flags, the range, the default, the
+contract entry or none, whether value texts exist) and the kind and
+default a host must read. The C reader (plugin-hostd
+<code>src/describe.c</code>) and the console's TypeScript one are held
+to this one file by their own tests; neither restates the table. It is
+no declaration: not loaded, rendered or installed in the contract
+directory.</p>
+<h3 id="units">Units</h3>
+<p>The unit list is a words item (3.21.0, behaviour-core decision 3):
+<code>PARAM_UNITS</code> of the <code>param</code> domain
+(<code>contract.d/param/param.json</code>), one word per unit, each its
+symbol as written (<code>dB</code>, <code>ms</code>, <code>""</code>,
+<code>dB/oct</code>), in the order the schema lists them. The schema's
+<code>$defs.unit</code> enum is rendered from it
+(<code>render --check</code> holds the committed schema to it), so a
+unit is added in one place. <code>descriptorUnit</code> keeps its
+plugin-only units beside it.</p>
+<p>A descriptor's <code>travel.unit</code> is a unit of the item list
+(<code>dB dBFS ms s min Hz oct cents st %</code>, <code>""</code> and,
+since 3.1.0, <code>dB/oct</code>, a slope such as a key filter's tilt,
+for which LV2 has no unit, since 3.7.0 <code>LUFS</code>, a loudness,
+and <code>dB/s</code>, a gain change per second, and since 3.21.0
+<code>coef</code>, a coefficient, the plain multiplier, which replaces
+<code>x</code> (omx-contract#167)), one of the six below, or
+<code>unknown</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Unit</th>
+<th>Taken from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>frames</code></td>
+<td>LV2 <code>units:frame</code>, whose symbol is
+<code>frames</code></td>
+</tr>
+<tr class="even">
+<td><code>bpm</code></td>
+<td>LV2 <code>units:bpm</code> (its symbol is <code>BPM</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>midiNote</code></td>
+<td>LV2 <code>units:midiNote</code> (its symbol is
+<code>note</code>)</td>
+</tr>
+<tr class="even">
+<td><code>LUFS</code></td>
+<td>No LV2 unit: loudness, ITU-R BS.1770. Also an item unit since
+3.7.0</td>
+</tr>
+<tr class="odd">
+<td><code>deg</code></td>
+<td>LV2 <code>units:degree</code>, whose symbol is <code>deg</code></td>
+</tr>
+<tr class="even">
+<td><code>ratio</code></td>
+<td>No LV2 unit: a ratio <code>n:1</code>, a compressor's or a
+de-esser's (<code>""</code> says no unit, and an LV2 face writes none
+for it, so a scan could not tell the two apart)</td>
+</tr>
+<tr class="odd">
+<td><code>unknown</code></td>
+<td>The plugin states no unit (every CLAP parameter; an LV2 port without
+<code>units:unit</code>), or one with no word here; the LV2 unit stays
+in <code>source</code></td>
+</tr>
+</tbody>
+</table>
+<p>The item list is the units the items use; these seven are for
+descriptors, <code>LUFS</code> also being an item unit since 3.7.0.</p>
+<h3 id="scales">Scales</h3>
+<p><code>travel.scale</code> is an id of <code>PARAM_SCALES</code>
+(<code>linear</code>, <code>log</code>, <code>stepped</code>) or
+<code>unknown</code>: the plugin states none.</p>
+<h3 id="meanings">Meanings</h3>
+<p>A control's <code>meaning</code> is its ROLE, and it is declared,
+never inferred (ruling R1 of 2026-11-24 on omx-contract#61: declare,
+don't infer). Two controls can look alike to a consumer (a band's
+bandwidth in octaves and its Q, both plain numbers on one EQ band), and
+a consumer that guessed a role from a word in a name or from a unit
+guessed wrong (omx-panel's band grouping took the bandwidth as the Q).
+So:</p>
+<ul>
+<li><code>meaning</code> is REQUIRED on every control of every
+descriptor (schema 3.22.0). An <code>authored</code> descriptor states a
+word of the list (never <code>unknown</code>,
+<code>contract.descriptor.unknown-authored</code>); a <code>built</code>
+or <code>scanned</code> one writes the word the plugin states, or
+<code>unknown</code>.</li>
+<li>The words are a closed words item of omx-contract's
+<code>param</code> domain, <code>PARAM_MEANINGS</code>
+(<code>contract.d/param/param.json</code>), in the order below; the
+schema's <code>$defs.meaning</code> enum is its render
+(<code>tools/unit-enum.mjs</code>, held by its <code>--check</code>), so
+a meaning is added in one place, a schema minor.</li>
+<li>A consumer reads the declared word. A control whose meaning is
+<code>unknown</code> has no role: it is shown by its <code>group</code>
+and <code>name</code> and bound to nothing. No consumer falls back to a
+name, a unit or a position to find a role.</li>
+</ul>
+<p>The list was seeded from the roles our plugin panels bind. Where
+LV2's <code>param:</code> vocabulary or <code>lv2:designation</code> has
+the term, the meaning carries its name.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Meaning</th>
+<th>LV2 term</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gain</code>, <code>threshold</code>, <code>ratio</code>,
+<code>attack</code>, <code>release</code>, <code>hold</code>,
+<code>decay</code>, <code>frequency</code>,
+<code>cutoffFrequency</code>, <code>resonance</code>,
+<code>bypass</code></td>
+<td><code>param:</code> of the same name</td>
+</tr>
+<tr class="even">
+<td><code>wetDryRatio</code> (the mix of a wet and a dry signal)</td>
+<td><code>param:wetDryRatio</code></td>
+</tr>
+<tr class="odd">
+<td><code>delay</code> (a delay time)</td>
+<td><code>param:delay</code></td>
+</tr>
+<tr class="even">
+<td><code>enabled</code> (on when the control is on; the inverse of
+<code>bypass</code>)</td>
+<td><code>lv2:enabled</code></td>
+</tr>
+<tr class="odd">
+<td><code>range</code>, <code>knee</code>, <code>hysteresis</code>,
+<code>makeup</code>, <code>lookahead</code>, <code>ceiling</code>,
+<code>output</code>, <code>q</code>, <code>bandwidth</code> (a band's
+width, in octaves; <code>q</code> is its quality factor, since 3.22.0),
+<code>slope</code>, <code>width</code>, <code>drive</code>,
+<code>tone</code>, <code>rate</code>, <code>depth</code>,
+<code>feedback</code>, <code>spread</code>, <code>predelay</code>,
+<code>size</code>, <code>damping</code>, <code>lowCut</code>,
+<code>highCut</code>, <code>shift</code>, <code>fine</code>,
+<code>sync</code>, <code>division</code>, <code>listen</code>,
+<code>shape</code>, <code>model</code>, <code>algorithm</code>,
+<code>mode</code>, <code>type</code>, <code>pingpong</code></td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>amount</code> (how strongly a process acts),
+<code>number</code> (voices, taps, bands or stages),
+<code>balance</code> (a pan, or one part's level against another's),
+<code>link</code> (a channel link), <code>solo</code> (one part heard
+alone; <code>listen</code> is the side signal), <code>order</code> (a
+chain's stage order), <code>acceleration</code> (how fast a moving part
+changes speed), <code>dispersion</code> (how far frequencies spread
+apart in time, a spring's chirp), <code>window</code> (how long a
+stretch of signal is read or turned at once), <code>position</code> (an
+element's place in its chain's run order, sorted with its siblings' by
+position and then declared index: omx-plugins
+<code>docs/chain-order-positions.md</code>)</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>unknown</code></td>
+<td>The plugin states no meaning</td>
+</tr>
+</tbody>
+</table>
+<p>An authored control whose role has no word in the list waits for its
+word (a new meaning is a schema minor); it never leaves
+<code>meaning</code> out. One word per meaning, no synonyms:
+<code>on</code> is <code>enabled</code> and <code>speed</code> is
+<code>rate</code>, so neither is a meaning, and the validator names the
+word to use when a file writes one. <code>shape</code>,
+<code>model</code>, <code>algorithm</code>, <code>mode</code> and
+<code>type</code> (a choice of which one) and <code>pingpong</code> (a
+delay's bounce) came with 3.7.0. The nine words of the row above
+<code>unknown</code> were added in 3.22.0 for roles omx-plugins'
+authored controls play and no word named (#221).</p>
+<h3 id="filter-responses">Filter responses</h3>
+<p>A control's <code>response</code> states the response of the filter
+it sets: what shape the filter has, where a <code>meaning</code> says
+what the control does. It is how a consumer finds an EQ's edges:
+omx-panel opens an EQ's matrix with its high-pass and closes it with its
+low-pass, and a plugin that names its edges in another language, or by a
+word no list holds, is found by the word it states here, never by a word
+in a control's name (omx-contract#208, omx-panel#97).</p>
+<ul>
+<li><code>response</code> is optional, on a control of any kind. An
+<code>authored</code> descriptor states it on every control of a filter
+whose response is fixed (an edge's on switch, frequency and slope all
+state its response); a <code>built</code> or <code>scanned</code> one
+states it only where its format says it, and leaves it out otherwise.
+There is no <code>unknown</code>: a control that states none has
+none.</li>
+<li>A control whose shape a choice picks (an EQ band's type) states
+none: its response is the choice's value.</li>
+<li>The words are a closed words item of omx-contract's
+<code>param</code> domain, <code>PARAM_FILTER_RESPONSES</code>
+(<code>contract.d/param/param.json</code>), in the order below; the
+schema's <code>$defs.filterResponse</code> enum is its render
+(<code>tools/unit-enum.mjs</code>, held by its <code>--check</code>), so
+a word is added in one place, a schema minor.</li>
+<li>The words are the section kinds omx-dsp's EQ design builds: its
+<code>omx_eq_kind</code> reads each word's code from this item's render
+(<code>OMX_PARAM_FILTER_RESPONSES(X)</code>), so a code is the integer a
+kernel reads and is never moved. The list lives here only; omx-dsp types
+it nowhere and its own check refuses a copy. A word outside the list
+(<code>hpf</code>, <code>bell</code>, <code>highPass</code>) is
+<code>contract.file.invalid</code>, and the refusal names the field and
+the words.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Response</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>peaking</code></td>
+<td>A bell: a boost or a cut around a centre frequency</td>
+</tr>
+<tr class="even">
+<td><code>lowShelf</code>, <code>highShelf</code></td>
+<td>A boost or a cut of everything below, or above, a corner
+frequency</td>
+</tr>
+<tr class="odd">
+<td><code>highpass</code></td>
+<td>Passes what is above its cutoff: an EQ's low edge</td>
+</tr>
+<tr class="even">
+<td><code>lowpass</code></td>
+<td>Passes what is below its cutoff: an EQ's high edge</td>
+</tr>
+<tr class="odd">
+<td><code>notch</code></td>
+<td>A narrow null at its centre frequency</td>
+</tr>
+<tr class="even">
+<td><code>bandpass</code></td>
+<td>Passes a band around its centre frequency</td>
+</tr>
+<tr class="odd">
+<td><code>allpass1</code>, <code>allpass2</code></td>
+<td>A first- and a second-order all-pass: unity gain, the phase
+turned</td>
+</tr>
+</tbody>
+</table>
+<p><code>examples/descriptors/authored-omx-eq8.json</code> states
+<code>highpass</code> on the controls of omx-eq8's <code>HPF</code>
+group and <code>lowpass</code> on those of its <code>LPF</code> group,
+and none on its bands.</p>
+<h3 id="plugin-features">Plugin features</h3>
+<p><code>plugin.features</code> holds the four words
+<code>audio-effect</code>, <code>instrument</code>,
+<code>note-effect</code> and <code>analyzer</code>. Every CLAP plugin
+feature (<code>clap/plugin-features.h</code>, 39 in clap 1.2.10) and
+every LV2 plugin class (lv2core, <code>lv2:*Plugin</code>) is mapped
+onto one of them, or onto <code>other</code> for what fits none, in five
+items of plugin-db's <code>plugin-feature</code> domain (sorting pass
+V24): <code>PLUGIN_FEATURE_AUDIO_EFFECT</code>,
+<code>_INSTRUMENT</code>, <code>_NOTE_EFFECT</code>,
+<code>_ANALYZER</code> and <code>_OTHER</code>. A word of an item is the
+source term (<code>clap.reverb</code>, <code>lv2.Allpass</code>) and its
+<code>from</code> the format's term. A kind of effect (a compressor, a
+reverb, a filter) is an <code>audio-effect</code>; the kind itself stays
+in the extension bag as the source states it. <code>other</code> is a
+table target, never a word of <code>plugin.features</code>: a feature or
+class mapped to it, and one no row names, is not written in
+<code>features</code>. The instrument rule stands: only a plugin that
+takes notes is an <code>instrument</code>, so a LV2 generator or
+oscillator is <code>other</code>. plugin-db's test holds the items to
+the terms: every feature and class has exactly one row.</p>
+<h3 id="the-extension-bag">The extension bag</h3>
+<p><code>extensions</code> holds, per format (<code>clap</code>,
+<code>lv2</code>), the facts of that format no word of ours carries,
+each under its source field and carried verbatim:
+<code>{ "clap": { "clap_plugin_descriptor.features": ["delay", "stereo"] }, "lv2": { "rdf:type": "lv2:CompressorPlugin" } }</code>.
+An <code>authored</code> descriptor may carry the extras its faces write
+(CLAP's open features, the LV2 class); a <code>scanned</code> one
+carries what its format map classes <code>extension</code>. A reader
+never reads a bag value as a word: a fact that has a word is written in
+the word, never in the bag.</p>
+<p>The corrections a person or a measurement makes to a scanned
+descriptor are an override file, applied by one function (<a
+href="overrides.html">overrides.md</a>).</p>
+<h2 id="the-format-maps">The format maps</h2>
+<p>A <code>formatMap</code> item is one format's mapping table
+(<code>PLUGIN_HOSTD_CLAP_MAP</code>, <code>PLUGIN_HOSTD_LV2_MAP</code>,
+which plugin-hostd installs): how each field a scan of that format reads
+becomes a descriptor, and, read backwards, how a generator writes a face
+from one. Its <code>rows</code> are keyed by the source field, as the
+format names it: an LV2 CURIE (<code>units:unit</code>), a CLAP struct
+field (<code>clap_param_info.min_value</code>), an element of a struct's
+fixed array by its index
+(<code>omx_clap_panel_display.meter_ids[0]</code>, as omx-clap-scan's
+field dump names it). Each row has exactly one class:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>Carries</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>word</code></td>
+<td><code>{ word, transform, values? | factor? }</code></td>
+<td>The descriptor word it becomes
+(<code>controls[].travel.unit</code>), the name of the transform that
+converts it (one of the closed list of the module that applies the map:
+plugin-hostd's <code>TRANSFORMS(X)</code>), and that transform's data:
+<code>values</code>, a map read forwards and backwards, or
+<code>factor</code>, a number. Never code.</td>
+</tr>
+<tr class="even">
+<td><code>extension</code></td>
+<td><code>true</code></td>
+<td>Carried verbatim into the descriptor's
+<code>extensions.&lt;format&gt;.&lt;field&gt;</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>dropped</code></td>
+<td><code>{ ruling }</code></td>
+<td>Left out, by the ruling it names (a spec path and section, or the
+term's <code>out-of-scope</code> ruling).</td>
+</tr>
+</tbody>
+</table>
+<p>Each row names what it covers, one of two: <code>term</code>, a term
+of a format file (<code>LV2_UNITS_TERMS#unit</code>,
+docs/data-layout.md), of the map's format; or <code>from</code>, a link
+to the header or the specification line of a field no terms file lists
+(the CLAP struct fields, <code>rdfs:comment</code>,
+<code>doap:name</code>). <code>validate</code> refuses (rule
+<code>map-term</code>) a <code>term</code> that is no term of a terms
+item, or a term of another format. The coverage test of the package that
+installs the map holds every field mapped once; the tool names no
+field.</p>
+<p>In a domain, a map is an item of <code>"x-kind": "map"</code>
+(docs/contract-dir.md, "Domains"): one row per source field, its class
+and its cover under their <code>x-</code> names, rebuilt by
+<code>render --with-domain</code> as this item.</p>
+<h2 id="the-three-origins">The three origins</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Origin</th>
+<th>What</th>
+<th>Made by</th>
+<th>Lives in</th>
+<th>Its links</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>authored</code></td>
+<td>Our kernels and plugins: meaning, units, scale, come-up values</td>
+<td>The owner, when the item is created</td>
+<td>the contract directory, shipped by the owner</td>
+<td>at least one <code>impl</code> into the owner's tree</td>
+</tr>
+<tr class="even">
+<td><code>built</code></td>
+<td>A plugin we build whose parameter list lives only in its code (a
+ported or wrapped plugin)</td>
+<td>The owner's build, from a scan of its built binary; the extras
+authored on top</td>
+<td>the contract directory, shipped by the owner</td>
+<td><code>from</code> the built binary</td>
+</tr>
+<tr class="odd">
+<td><code>scanned</code></td>
+<td>Third-party CLAP and LV2 plugins</td>
+<td>A scan on the user's machine, from the plugin's own metadata
+only</td>
+<td>the console's own state directory: never the contract directory,
+never shipped</td>
+<td><code>from</code> the <code>.ttl</code> or the CLAP binary</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An <code>authored</code> descriptor states what a person declared,
+so it never says <code>unknown</code>: a unit, a scale or a meaning of
+<code>unknown</code> in it is refused.</li>
+<li>A <code>built</code> or <code>scanned</code> descriptor writes only
+what the plugin states: what it does not state is
+<code>unknown</code>.</li>
+<li>The contract-directory reader refuses a <code>scanned</code>
+descriptor: what a machine found about itself is not a declaration.</li>
+</ul>
+<h2 id="what-validation-refuses">What validation refuses</h2>
+<p>A descriptor is held to the schema first; a word the schema does not
+have is <code>contract.file.invalid</code>. Then the rules a schema
+cannot state, each with its own code in <code>CONTRACT_CODES</code> (the
+<code>contract</code> domain). A refusal names the file, the control or
+port, and the code; the reader refuses the whole read on the first
+one.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>contract.descriptor.origin-source</code></td>
+<td>An <code>authored</code> descriptor with no <code>impl</code> link,
+or a <code>built</code> or <code>scanned</code> one with a control that
+has no <code>from</code> link (its own or the file's).</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.unknown-authored</code></td>
+<td>An <code>authored</code> descriptor with a unit, a scale or a
+meaning of <code>unknown</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.control-duplicate</code></td>
+<td>Two controls with one <code>id</code>, one <code>name</code> or one
+<code>symbol</code>.</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.port-duplicate</code></td>
+<td>Two ports of one kind and direction with one <code>id</code> (CLAP
+numbers audio and note ports, inputs and outputs, apart).</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.range</code></td>
+<td>A travel whose <code>min</code> is above its <code>max</code>, whose
+<code>step</code> is negative, or whose <code>default</code> lies
+outside it.</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.latency</code></td>
+<td>A latency <code>sweep</code> whose <code>min</code> is above its
+<code>max</code> (both integers, or both refs to scalars in one unit),
+whose ends are in two units (an integer is frames), or a latency ref
+(<code>frames</code>, <code>sweep.min</code>, <code>sweep.max</code>) to
+an item that is no scalar in frames or ms.</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.unit-duplicate</code></td>
+<td>A unit of the descriptor's own <code>units</code> whose
+<code>id</code> or <code>symbol</code> is that of a PARAM_UNITS unit, or
+of another of its own units; the detail names the descriptor's unit and
+the unit it repeats.</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.choice</code></td>
+<td>A choice whose <code>default</code> is not one of its ids, or whose
+<code>labels</code> or <code>values</code> are not one per id.</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.scale-undeclared</code></td>
+<td>A scale that is neither an id of <code>PARAM_SCALES</code> nor
+<code>unknown</code>.</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.port-words</code></td>
+<td><code>role</code>, <code>channels</code> or <code>layout</code> on a
+port that is not audio; <code>dialects</code> on a port that is not a
+note port, or a note port without them; a <code>layout</code> its
+<code>channels</code> contradict (<code>mono</code> 1,
+<code>stereo</code> 2, <code>surround</code> more than 2).</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.instrument</code></td>
+<td>An <code>instrument</code> block without the <code>instrument</code>
+feature or the feature without the block; an instrument without a note
+or MIDI input, or without an audio output.</td>
+</tr>
+<tr class="even">
+<td><code>contract.descriptor.when-unresolved</code></td>
+<td>A <code>when</code> whose <code>control</code> names no choice of
+the descriptor, or whose <code>is</code> is not one of that choice's
+ids.</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.integrity</code></td>
+<td>An <code>integrity</code> whose <code>version</code> is not the
+plugin's <code>plugin.version</code>, or on a plugin that states no
+version.</td>
+</tr>
+<tr class="even">
+<td><code>contract.origin.misplaced</code></td>
+<td>A <code>scanned</code> descriptor installed in the contract
+directory.</td>
+</tr>
+<tr class="odd">
+<td><code>contract.descriptor.face-differs</code></td>
+<td>A plugin's built face, scanned as a host scans it, states other than
+its authored descriptor. The reader compares no faces: the owner's face
+check raises it (omx-plugins
+<code>tools/face-descriptor-check.mjs</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Each code has a test that breaks one fixture to raise it and reads
+its value back: <code>test/descriptor.test.mjs</code>, over the example
+files in <code>examples/descriptors/</code>. A code another package
+raises, such as <code>contract.descriptor.face-differs</code>, is named
+instead in <code>test/fixtures/codes-raised-elsewhere.json</code> with
+the code that raises it, and the test holds that list to the registered
+codes.</p>
+</body>
+</html>

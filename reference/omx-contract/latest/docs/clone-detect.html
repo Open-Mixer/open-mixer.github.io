@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The clone detector</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="the-clone-detector">The clone detector</h1>
+<p><code>omx-clone-detect</code> finds the code a repository holds more
+than once. It is <code>tools/clone-detect.mjs</code>, installed by the
+omx-contract package, and one copy serves every repository.</p>
+<p>A <strong>clone</strong> is a run of 30 or more equal tokens at two
+places. Comments are left out, and every string and every number is the
+same token as any other, so a copy with other texts in it is still a
+copy. Names are compared as written: a function of the same shape with
+other names is not a clone.</p>
+<h2 id="what-is-read">What is read</h2>
+<p>The files git lists, in TypeScript, JavaScript, Vue (the scripts and
+the template), C, C++, Python, shell and awk. A clone in Python, shell
+or awk is listed and fails nothing.</p>
+<p>Left out: <code>.d.ts</code> files; files whose first lines say they
+are generated; the folders nobody ships (the list
+<code>omx-contract-ratchet</code> uses: <code>vendor</code>,
+<code>fixtures</code>, <code>build</code> and so on); the folders
+<code>generated</code>, <code>golden</code>, <code>oracle</code>,
+<code>upstream</code>, <code>notes</code> and <code>vectors</code>;
+<code>.fixture.</code> files.</p>
+<p>Product code and test code are two populations, and no clone is told
+between them. A run reads the product; with <code>--tests</code> it
+reads the tests, and only them.</p>
+<h2 id="the-modes">The modes</h2>
+<table>
+<thead>
+<tr class="header">
+<th>call</th>
+<th>what it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>omx-clone-detect</code></td>
+<td>lists the clones by copied text, the one whose cure removes the most
+first; exits 0</td>
+</tr>
+<tr class="even">
+<td><code>omx-clone-detect --check</code></td>
+<td>holds them to the baseline: a clone outside it fails, and so does a
+row that holds no more</td>
+</tr>
+<tr class="odd">
+<td><code>omx-clone-detect --package &lt;dir&gt;</code></td>
+<td>the same, for the clones with a side in
+<code>&lt;dir&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>omx-clone-detect --changed &lt;ref&gt;</code></td>
+<td>fails on a clone outside the baseline with a side on a line changed
+since the merge base with <code>&lt;ref&gt;</code>; works without a
+baseline</td>
+</tr>
+<tr class="odd">
+<td><code>omx-clone-detect --cut &lt;path&gt;</code></td>
+<td>writes a first baseline; refused when the file is there</td>
+</tr>
+<tr class="even">
+<td><code>omx-clone-detect --drain</code></td>
+<td>takes out the rows that hold no more; refused while a clone is
+outside the baseline</td>
+</tr>
+<tr class="odd">
+<td><code>omx-clone-detect --across &lt;dir&gt; &lt;dir&gt;...</code></td>
+<td>lists the clones two repositories share</td>
+</tr>
+<tr class="even">
+<td><code>omx-clone-detect --self-test</code></td>
+<td>judges planted clones and near misses</td>
+</tr>
+</tbody>
+</table>
+<p>In the list, a group whose places all lie inside groups above it is
+only counted. <code>--exclude &lt;glob&gt;</code> leaves paths out and
+<code>--src &lt;glob&gt;</code> reads only some; <code>*</code> stays
+within one folder's name, <code>**</code> crosses folders, and a folder
+means all it holds. A pattern that matches no file is refused, since it
+reads as a rule and does nothing.</p>
+<h2 id="the-baseline">The baseline</h2>
+<p><code>clone-baseline.json</code>, at the top of the repository, holds
+the clones that stood when it was cut. It only shrinks.</p>
+<ul>
+<li><code>regions</code>: a row for each clone. Its identity is the two
+files and <code>contentHash</code>, the hash of the copied tokens. The
+lines are a hint, so an edit above a clone changes nothing.
+<code>verdict</code> and <code>reason</code> are for the reader.</li>
+<li><code>minTokens</code>, <code>scanned</code> and
+<code>exclude</code>: what <code>--min-tokens</code>, <code>--src</code>
+and <code>--exclude</code> say, for every run.</li>
+<li><code>sharedComponents</code>: the Vue components many places share:
+every one of <code>folder</code>, and, where <code>spec</code> names a
+page, those of its <code>shared-components</code> block, each of which
+has a file under <code>among</code>.</li>
+</ul>
+<h2 id="what-is-no-copy">What is no copy</h2>
+<p>Some equal runs are no copy of code. They are counted and never
+listed:</p>
+<table>
+<thead>
+<tr class="header">
+<th>class</th>
+<th>the run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>literal-declaration</code></td>
+<td>a table of literals: no call, no operator, no name as a value; the
+heads <code>ReadonlySet&lt;string&gt; = new Set([</code> and
+<code>Readonly&lt;Record&lt;string, string&gt;&gt; =</code> belong to
+it</td>
+</tr>
+<tr class="even">
+<td><code>c-preprocessor-preamble</code></td>
+<td>the top of a C file: directives, and the paths and names they
+carry</td>
+</tr>
+<tr class="odd">
+<td><code>atom-call</code></td>
+<td>inside the start tag of a shared component: two users of one
+component write the same attributes</td>
+</tr>
+<tr class="even">
+<td><code>prototype-echo</code></td>
+<td>a prototype in <code>x.h</code> and its definition in
+<code>x.c</code></td>
+</tr>
+<tr class="odd">
+<td><code>literal-heavy-enum-map</code></td>
+<td>half its tokens or more are strings and numbers</td>
+</tr>
+<tr class="even">
+<td><code>barrel-reexport-list</code></td>
+<td>two <code>index.ts</code> files that only re-export</td>
+</tr>
+<tr class="odd">
+<td><code>declarative-table-adjacent-rows</code></td>
+<td>a row that stands three times or more in its own file
+(<code>--within-file</code>)</td>
+</tr>
+<tr class="even">
+<td><code>typed-debt-table</code></td>
+<td>part of a <code>const NAME: DebtEntry[]</code> table</td>
+</tr>
+</tbody>
+</table>
+<p>A message reference keeps its key: <code>t('channel.gain')</code> is
+one token with its text, in a script, a template or a bound attribute,
+so two components that show different messages are not equal there. The
+lines that import <code>useI18n</code> are left out, and a
+<code>defineEmits</code> event keeps its name.</p>
+<h2 id="a-repositorys-check">A repository's check</h2>
+<p>A pull request needs one line, in a checkout that has the base's
+history:</p>
+<pre><code>omx-clone-detect --changed &quot;origin/$BASE_REF&quot;</code></pre>
+<p>A repository with a baseline runs
+<code>omx-clone-detect --check</code> over the whole tree as well.</p>
+</body>
+</html>

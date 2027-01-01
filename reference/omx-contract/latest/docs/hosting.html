@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Hosting limits and refusal codes</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="hosting-limits-and-refusal-codes">Hosting limits and refusal
+codes</h1>
+<p>The code that hosts a third-party plugin in a strip (the stage around
+the plugin and the CLAP core under it) reads two kinds of declared fact:
+the numbers it limits itself to, and the codes it names a refusal by.
+Both are declared by the CLAP core, omx-clap, in its own
+<code>data/hosting.json</code>, and installed into the contract
+directory as its package (docs/contract-dir.md); omx-contract holds the
+words they are written in and the tool that renders them. The tool's
+tests read a fixed copy of that file, with its render word, from
+<code>test/fixtures/owners-2.14.0/</code>.</p>
+<h2 id="the-stage-limits">The stage limits</h2>
+<p><code>HOSTED_STAGE_LIMITS</code> is a sheet of numbers: the warm-up
+before a stage is published, the blocks of non-finite output that strike
+it, the level its output is clamped at, the depth of the parameter
+queue, the polls and timeouts of the hand-over between threads, the port
+counts the core accepts, and the caps on a plugin's state, log and
+parameter count. Its optional <code>docs</code> object gives each field
+one line of prose; a field without one has none.</p>
+<p>The numbers whose field name starts with <code>worker</code> belong
+to the LV2 adapter, not to the CLAP core.</p>
+<h2 id="the-refusal-codes">The refusal codes</h2>
+<p><code>HOSTING_CODES</code> is a <code>codes</code> item: the refusals
+the CLAP core returns, each a lowerCamel name, its code (a string
+<code>hosting.&lt;group&gt;.&lt;reason&gt;</code>, all lower case) and
+optionally one line of prose. A code is never reworded: a verdict that
+names it is read by code. A changed code is a MAJOR change, an added one
+MINOR; a removed one is MAJOR outside the development phase and MINOR in
+it, and a code its writers stop writing is removed, never carried
+(docs/data-layout.md).</p>
+<h2 id="every-hosting-code-in-the-core">Every hosting code, in the
+core</h2>
+<p>More than one package writes or reads a hosting code (the qualifier
+in its verdicts, the CLAP core and its LV2 adapter in their refusals,
+the console when it renders them), so every one of them is declared
+once, by the CLAP core: omx-clap's own <code>data/hosting/</code>, one
+file per dimension (<code>HOSTING_STABILITY_CODES</code>,
+<code>HOSTING_RT_SAFETY_CODES</code>,
+<code>HOSTING_TOPOLOGY_CODES</code> and the rest, with
+<code>HOSTING_REALISED_CODES</code> for what the console did with a
+verdict), installed as <code>contract.d/omx-clap/hosting/</code>.
+omx-contract declared them in its own <code>data/hosting/</code> until
+2.20.0; 3.0.0 moved the 16 files to omx-clap byte for byte and holds no
+hosting code. Each code's name is the operator-facing key a consumer
+reads it by, unique across the files. omx-clap renders them with
+<code>omx-contract render --target c|ts --package omx-clap</code>
+(docs/render.md), as <code>omx_clap_vocabulary.h</code> and its ts
+module, with the C names omx-contract's
+<code>omx-contract/vocabulary.h</code> gave them.</p>
+<h2 id="the-render">The render</h2>
+<p>The file's <code>render</code> word (docs/render.md) declares the
+CLAP core's own renders of these two items:
+<code>clap_host_limits.h</code>, one
+<code>CLAP_HOST_&lt;FIELD&gt;</code> define per core number (an integer
+as an unsigned literal, a level in dBFS as a float; the
+<code>worker*</code> fields left out) and one
+<code>CLAP_HOST_CODE_&lt;NAME&gt;</code> define per refusal code, each
+followed by its prose as a <code>///&lt;</code> comment;
+<code>hosted_stage_limits.h</code>, every number as
+<code>OMX_HOSTED_STAGE_&lt;FIELD&gt;</code>, the worker fields included;
+and a TypeScript module of both items. omx-clap renders them with
+<code>omx-contract render --target c|ts --package omx-clap</code> and
+commits them, byte for byte, so it builds on its own and its source is
+public; the render of a whole read writes
+<code>clap_host_limits.h</code> as <code>clap_host_limits.h</code>
+beside <code>omx-contract/numbers.h</code>.</p>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Shapes: a document's type, declared once and rendered to every
+language</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas -->
+
+<h1
+id="shapes-a-documents-type-declared-once-and-rendered-to-every-language">Shapes:
+a document's type, declared once and rendered to every language</h1>
+<p>A declaration says what a VALUE may be (a travel, a limit, a word
+list) and the renders carry the values. A <strong>shape</strong> says
+what a DOCUMENT looks like (the travel a scale law reads, a gesture
+event, a curve request) and the renders carry its TYPE: a TypeScript
+interface, a Python <code>TypedDict</code>, the C keys and words. One
+JSON Schema file per document, owned by the package that owns the
+document, and every language's type of it a render of that file, never
+written by hand (the typed-contracts spec,
+<code>typed-contracts-shared-behaviour.md</code>, §3, ruled by the owner
+on 2026-11-17).</p>
+<h2 id="where-a-shape-lives">Where a shape lives</h2>
+<p><code>shapes/&lt;name&gt;.schema.json</code> in the owner's tree, a
+JSON Schema 2020-12 document. omx-contract's own first shape is
+<code>shapes/travel.schema.json</code>, the travel
+<code>@openmixer/omx-contract/scale</code> and
+<code>omx_contract.scale</code> take (<a
+href="scale-position.html">scale-position.md</a>). The schemas are
+installed under omx-contract's data directory,
+<code>share/omx-contract/shapes/&lt;name&gt;.schema.json</code>
+(<code>pkg-config --variable=datadir omx-contract</code>), for a reader
+that validates a document; a package that owns shapes of its own
+installs them beside its declarations (the next lane, omx-panel's
+gesture shapes, adds that rule to <a
+href="contract-dir.html">contract-dir.md</a>).</p>
+<h2 id="the-rules-a-shape-is-held-to">The rules a shape is held to</h2>
+<p><code>render --shapes</code> refuses a shape that breaks one, by
+file, rule and JSON path, and renders nothing:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>$schema</code></td>
+<td><code>https://json-schema.org/draft/2020-12/schema</code>, the one
+dialect every reader and both generators read.</td>
+</tr>
+<tr class="even">
+<td><code>$id</code></td>
+<td><code>https://openmixer.org/schema/&lt;owner&gt;/&lt;path&gt;.schema.json</code>:
+the name a reader validates against, and <code>&lt;owner&gt;</code> the
+package that publishes the shape. Every render's banner names
+<code>Open-Mixer/&lt;owner&gt;</code> as the source, never the
+generator's repository (#78).</td>
+</tr>
+<tr class="odd">
+<td><code>title</code></td>
+<td>One CapitalisedWord: the type's name in every render
+(<code>Travel</code>).</td>
+</tr>
+<tr class="even">
+<td><code>description</code></td>
+<td>On the root, on every object and on every property: the renders
+carry it as the doc comment, so a type is documented where it is
+declared.</td>
+</tr>
+<tr class="odd">
+<td><code>additionalProperties</code></td>
+<td><code>false</code> on every object: a closed shape names every key,
+and the C X-macro of its keys is complete. The one other object is a
+<strong>map</strong> (#75): an object with no <code>properties</code>
+whose <code>additionalProperties</code> is the schema of every value (a
+<code>$ref</code> to a titled object, or a titled object), keyed by data
+(a code name, a symbol), optionally held by <code>propertyNames</code>.
+A map is a property's value, never the root; it renders as
+<code>{ [key: string]: Value }</code> (ts) and
+<code>Dict[str, Value]</code> (py), and in C as its value's macros
+alone, since its keys are data the C macros cannot name. An object with
+both <code>properties</code> and a schema
+<code>additionalProperties</code> is refused.</td>
+</tr>
+<tr class="even">
+<td><code>titles</code></td>
+<td>Every object, nested ones too, has a title, and no two, in one shape
+or across shapes, spell the same macro stem: each object's macros and
+type are named by it, and one would render over the other.</td>
+</tr>
+<tr class="odd">
+<td><code>identifiers</code></td>
+<td>Every key is a C identifier (<code>[A-Za-z_][A-Za-z0-9_]*</code>): a
+key is an X-macro argument, one token, so no two collide. A key that is
+not one (<code>$comment</code>, <code>--font-ui</code>, as the document
+spells it) names its identifier in its property's <code>x-name</code>
+(<code>"--font-ui": { "x-name": "fontUi", ... }</code>), as a word does
+(#75, the idiom of #76): the C macros read
+<code>X(fontUi, "--font-ui")</code>. The identifier is declared, never
+derived; an <code>x-name</code> on a key that is already an identifier,
+or one that is no identifier, is refused.</td>
+</tr>
+<tr class="even">
+<td><code>patternProperties</code></td>
+<td>Absent: a key set named by a pattern has no key for the C macros to
+name, so it is refused by name, never dropped.</td>
+</tr>
+<tr class="odd">
+<td><code>words</code></td>
+<td>Every <code>enum</code> or <code>const</code> of a property is
+strings: they render as the <code>_WORDS(X)</code> macro,
+<code>X(&lt;identifier&gt;, "&lt;word&gt;")</code> each, and the words
+of a <code>oneOf</code> or <code>anyOf</code> branch join it. A word
+that is a C identifier is its own identifier. A word that is not one
+(<code>-</code>, <code>fbs-fixed</code>, as the wire spells it) is the
+<code>const</code> of a branch that names its identifier in
+<code>x-name</code>
+(<code>{ "const": "fbs-fixed", "x-name": "fbsFixed", "description": "..." }</code>),
+as a domain word names its macro stem; an <code>enum</code> has no place
+for it, so it is refused there. No mangling: the identifier is declared,
+never derived. Two words of one property with one identifier are refused
+(#76).</td>
+</tr>
+<tr class="even">
+<td><code>macros</code></td>
+<td>Every macro the C render defines is defined once: two keys that
+spell one stem (<code>fooBar</code> and <code>foo_bar</code> both give
+<code>..._FOO_BAR_WORDS</code>), or a title and a key, are refused by
+both paths (#72).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-renders">The renders</h2>
+<pre><code>omx-contract render --target ts --shapes --out test/golden/ts        # shapes/&lt;name&gt;.d.ts
+omx-contract render --target py --shapes --out share/omx-contract    # omx_contract_&lt;name&gt;_shape.py
+omx-contract render --target c  --shapes --out include               # omx_&lt;name&gt;_shape.h</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th>Tool</th>
+<th>What it writes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ts</code></td>
+<td><code>json-schema-to-typescript</code>, pinned exactly in
+<code>package.json</code>, its whole dependency tree pinned by
+<code>package-lock.json</code> (<code>npm ci</code>)</td>
+<td>an interface per object, a union for a <code>oneOf</code>, the
+descriptions as JSDoc; published in the npm tarball under
+<code>dist/ts/shapes/</code> and exported as
+<code>@openmixer/omx-contract/shapes/&lt;name&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>py</code></td>
+<td><code>datamodel-code-generator</code>, pinned exactly in
+<code>tools/shapes-requirements.txt</code>, its whole dependency tree in
+<code>tools/shapes-constraints.txt</code>
+(<code>pip install -r tools/shapes-requirements.txt -c tools/shapes-constraints.txt</code>,
+or <code>$OMX_DATAMODEL_CODEGEN</code> naming the command)</td>
+<td>a <code>TypedDict</code> per object, <code>Literal</code> words, the
+descriptions as docstrings; installed as
+<code>omx_contract.shapes.&lt;name&gt;</code> by
+<code>python3-omx-contract</code></td>
+</tr>
+<tr class="odd">
+<td><code>c</code></td>
+<td>this package's own render</td>
+<td>the schema's installed path and <code>$id</code>, and per object its
+keys, its required keys and each enum's words as X-macros
+(<code>OMX_SHAPE_SCALE_TRAVEL_KEYS(X)</code>,
+<code>..._REQUIRED(X)</code>, <code>..._SCALE_WORDS(X)</code>); no
+struct</td>
+</tr>
+</tbody>
+</table>
+<p>C gets no generated struct: no standard generator writes one from
+JSON Schema, and a C reader parses a document by key with the names
+these macros give. Where a C struct is the API of a behaviour, the
+struct is the ABI and the schema is its JSON form, held equal by a
+conformance test in the owner (the spec, §3.2).</p>
+<p>The two generators run only where the owner renders (its CI, a
+release build of the renders) and their output is COMMITTED; a consumer
+reads the committed file and runs no generator, a distribution build
+installs it and needs neither npm nor PyPI. Each generator is held to
+its pin at run time (the installed
+<code>json-schema-to-typescript</code> against
+<code>package.json</code>'s exact version,
+<code>datamodel-codegen --version</code> against the requirements file):
+one that is absent, or not at its pinned version, is refused by both
+names, since a version drift changes the bytes and <code>--check</code>
+would then lie in one direction or the other. The generators' own
+dependencies are not pinned the same way yet (omx-contract#71). The C
+render is held by a compiler in <code>test/shapes.test.mjs</code>: a
+nested object's macros, prose with a quote or a comment close, under
+<code>cc -Werror -fsyntax-only</code>.</p>
+<h2 id="the-drift-check">The drift check</h2>
+<p><code>render --target &lt;t&gt; --shapes --out &lt;dir&gt; --check</code>
+holds the committed files to a fresh render byte for byte and names a
+file that differs, is missing or is extra; CI runs it for the three
+targets beside the declarations' own checks. The plain render's
+<code>--check</code> of the same directory knows the shapes' files and
+does not call them extra. <code>test/shapes.test.mjs</code> is the gate:
+the committed renders equal the render, a hand-edited render is named,
+each rule above has a sabotage arm, and an absent generator is a
+refusal, never a pass.</p>
+</body>
+</html>

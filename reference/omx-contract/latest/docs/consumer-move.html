@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Moving a consumer onto a domain</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="moving-a-consumer-onto-a-domain">Moving a consumer onto a
+domain</h1>
+<p>Recipe: consumer-move Pattern: a repository stops shipping a rendered
+vocabulary and owns, or reads, a domain document at run time through the
+loader Worked example: <a
+href="https://github.com/Open-Mixer/plugin-hostd/pull/167">https://github.com/Open-Mixer/plugin-hostd/pull/167</a>
+Steps: 1 the domain document; 2 the codes header, only for words C
+switches on; 3 delete the vocabulary render; 4 read through the loader;
+5 CLIs and tests: OMX_CONTRACT_PATH; 6 packaging with the installer's
+domain mode; 7 the red-first tests</p>
+<p>This is the recipe for one move: a repository that has its own
+vocabulary, or that read words out of omx-contract, ends up owning a
+domain document (or reading another package's) and reading it at run
+time. The rules it follows are in <a
+href="runtime-data.html">runtime-data.md</a> (the rule, the C loader,
+the codes header), in <a href="contract-dir.html">contract-dir.md</a>
+("Domains") and in <a href="render.html">render.md</a>. This page puts
+them in the order a move takes and gives the commands. The worked
+example is plugin-hostd#167, which reads plugin-qualify's
+<code>qualification</code> domain; its red and fix commits are listed in
+that PR.</p>
+<p>Every move is red first: the tests of step 7 are one commit that
+fails, and the steps 1 to 6 are the commits that turn it green. Nothing
+old is kept: no alias, no shim, no second header. If a move seems to
+need one, it stops and asks the owner.</p>
+<h2 id="1-the-domain-document">1. The domain document</h2>
+<p>Only the owner of the words ships the document. A repository that
+only reads another package's domain skips this step (plugin-hostd#167
+ships none; plugin-qualify owns <code>qualification</code>).</p>
+<p>The document is
+<code>contract.d/&lt;domain&gt;/&lt;last segment&gt;.json</code>
+(<code>contract.d/scan/scan.json</code>,
+<code>contract.d/dsp/kernels/kernels.json</code>) and holds:</p>
+<ul>
+<li><code>"$schema": "https://json-schema.org/draft/2020-12/schema"</code>;</li>
+<li><code>"$id": "https://openmixer.org/contract/&lt;domain&gt;"</code>,
+exactly: it names the directory it sits in;</li>
+<li><code>info</code>: <code>title</code>, <code>version</code> (the
+floor a reader asks for), <code>x-owner</code> (the package), and
+<code>"x-stability": "experimental"</code> (every document of this pass;
+<code>stable</code> only on the owner's word);</li>
+<li>the items in <code>components.schemas</code>, each name starting
+with <code>&lt;DOMAIN&gt;_</code>: the domain in upper snake case with
+its underscore (<code>scan</code> gives <code>SCAN_</code>,
+<code>dsp/kernels</code> gives <code>DSP_KERNELS_</code>). An item
+renamed to get its prefix keeps the rest of its name;</li>
+<li><code>x-from</code> where a word is taken from another domain's
+terms:
+<code>{ "$ref": "https://openmixer.org/contract/&lt;domain&gt;#/components/schemas/&lt;ITEM&gt;", "x-term": "&lt;key&gt;" }</code>;</li>
+<li>the translations beside it in
+<code>contract.d/&lt;domain&gt;/catalogs/&lt;lang&gt;.json</code>.</li>
+</ul>
+<p>A word's <code>description</code> is optional for every reader: the
+schema, <code>validate</code>, the TypeScript reader, and the C loader
+from omx-contract#116 on.</p>
+<p>The document validates against <code>schema/domain.schema.json</code>
+and passes the reader:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omx-contract</span> validate <span class="at">--contract-dir</span> contract.d</span></code></pre></div>
+<p>The document is in the one formatting (omx-contract#119: keys in the
+order of <code>domain.schema.json</code>, words, items and
+<code>x-from</code> entries never reordered):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omx-contract</span> fmt <span class="at">--contract-dir</span> contract.d          <span class="co"># writes the tree</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">omx-contract</span> fmt <span class="at">--check</span> <span class="at">--contract-dir</span> contract.d  <span class="co"># the repository&#39;s own check holds it</span></span></code></pre></div>
+<h2 id="2-the-codes-header-only-for-words-c-switches-on">2. The codes
+header, only for words C switches on</h2>
+<p>An item gets <code>"x-c-codes": true</code> only when C code switches
+on its words: a <code>case</code> label, an array size, a limit of the
+real-time path. <code>"x-c-xmacro": true</code> adds the X-macro, only
+where a table needs it. No other item is marked: C that only passes
+words on as strings (writes them into a record, compares them as text)
+reads them through the loader (step 4) and needs no mark. A domain with
+no marked item has no header.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omx-contract</span> render <span class="at">--target</span> c <span class="at">--package</span> <span class="op">&lt;</span>domain<span class="op">&gt;</span> --contract-dir contract.d <span class="at">--out</span> include/<span class="op">&lt;</span>pkg<span class="op">&gt;</span></span></code></pre></div>
+<p>writes <code>&lt;domain&gt;_codes.h</code> (<code>/</code> becomes
+<code>_</code>), guard <code>OMX_&lt;DOMAIN&gt;_CODES_H</code>, one
+<code>#define OMX_&lt;ITEM&gt;_&lt;WORD&gt; &lt;code&gt;u</code> per
+word and <code>OMX_&lt;ITEM&gt;_COUNT</code>. The header is committed
+and checked with <code>--check</code> in the repository's own check.</p>
+<h2 id="3-delete-the-vocabulary-render">3. Delete the vocabulary
+render</h2>
+<p>Remove every <code>*_vocabulary.h</code> (and any <code>.ts</code>,
+<code>.py</code> or <code>.js</code> render) of the domain, every
+<code>#include</code> of it, its generator, and its lines in the
+Makefile, <code>meson.build</code>, the rpm spec,
+<code>debian/*.install</code> and any <code>check:generated</code> step.
+<code>git grep -n '&lt;domain&gt;_vocabulary'</code> is empty
+afterwards. A file outside the repository that includes it is a stop:
+name it.</p>
+<h2 id="4-read-through-the-loader">4. Read through the loader</h2>
+<p>Words, names, titles, lists and ranges are read once at start-up,
+never in a real-time path:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;omx-contract/domain.h&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>omx_domain <span class="op">*</span>d <span class="op">=</span> omx_domain_open_or_exit<span class="op">(</span><span class="st">&quot;&lt;domain&gt;&quot;</span><span class="op">,</span> <span class="st">&quot;&lt;floor&gt;&quot;</span><span class="op">);</span> <span class="co">/* a daemon: refusal exits 78 */</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* or: omx_domain_open(&quot;&lt;domain&gt;&quot;, &quot;&lt;floor&gt;&quot;, &amp;d, &amp;err), refusing by err.code and err.message */</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>omx_domain_word_info w<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>omx_domain_word<span class="op">(</span>d<span class="op">,</span> <span class="st">&quot;&lt;ITEM&gt;&quot;</span><span class="op">,</span> <span class="st">&quot;&lt;word&gt;&quot;</span><span class="op">,</span> <span class="op">&amp;</span>w<span class="op">);</span>            <span class="co">/* one word */</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> n <span class="op">=</span> omx_domain_word_count<span class="op">(</span>d<span class="op">,</span> <span class="st">&quot;&lt;ITEM&gt;&quot;</span><span class="op">);</span>             <span class="co">/* the list: omx_domain_word_at(d, item, i, &amp;w) */</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>omx_domain_range_info r<span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>omx_domain_range<span class="op">(</span>d<span class="op">,</span> <span class="st">&quot;&lt;ITEM&gt;&quot;</span><span class="op">,</span> <span class="st">&quot;&lt;name&gt;&quot;</span><span class="op">,</span> <span class="op">&amp;</span>r<span class="op">);</span>           <span class="co">/* a range */</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>t <span class="op">=</span> omx_domain_text<span class="op">(</span>d<span class="op">,</span> <span class="st">&quot;&lt;key&gt;&quot;</span><span class="op">,</span> <span class="st">&quot;&lt;lang&gt;&quot;</span><span class="op">);</span>  <span class="co">/* a translated text */</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>omx_domain_close<span class="op">(</span>d<span class="op">);</span></span></code></pre></div>
+<p>A program that opens its domain refuses (exit 78) on an install
+without it, so the read (this step) and the install and requirement
+(step 6) land in the same release. A program links
+<code>libomx-contract-domain</code>
+(<code>pkg-config --cflags --libs omx-contract-domain</code>).
+<code>&lt;floor&gt;</code> is the <code>info.version</code> the code
+needs. TypeScript reads the installed JSON with Ajv 2020 and
+<code>FromSchema&lt;typeof domainSchema&gt;</code>
+(<code>@openmixer/omx-contract/domain-schema</code>); a browser bundle
+is handed the document by the page (<code>init(doc)</code>).</p>
+<h2 id="5-clis-and-tests-omx_contract_path">5. CLIs and tests:
+<code>OMX_CONTRACT_PATH</code></h2>
+<p><code>OMX_CONTRACT_PATH</code> is a <code>:</code> list of
+directories, each standing where the contract directory stands; the
+first that holds the domain wins. Only a command-line program and a test
+harness read it, and they pass the directory to
+<code>omx_domain_open_at(dir, ...)</code>; library code never reads it
+and always calls <code>omx_domain_open</code>. Each CLI says so in one
+line of its <code>--help</code>. A test points the variable at a fixture
+directory or at the owner's <code>contract.d</code>.</p>
+<h2 id="6-packaging">6. Packaging</h2>
+<p>The loader reads
+<code>&lt;contractdir&gt;/&lt;domain&gt;/&lt;last segment&gt;.json</code>
+and its <code>catalogs/</code>, with no schema major and no package
+directory in the path. A domain is installed there by ONE
+implementation, the domain mode of the installer omx-contract ships
+(<code>install-contract-dir.sh --domain</code>, omx-contract#117): it
+copies the domain directory as it is, catalogs included, to
+<code>&lt;contractdir&gt;/&lt;domain&gt;/</code>, and rewrites nothing
+(no <code>$schema</code> rewrite). The domain is the path after the last
+<code>contract.d/</code>. It refuses (exit 1) any file beside
+<code>&lt;last segment&gt;.json</code> and
+<code>catalogs/&lt;lang&gt;.json</code>, and a symlink; a nested domain
+directory (one holding its own <code>&lt;name&gt;.json</code>) is
+skipped, so each domain is installed with its own call. A package writes
+no <code>install -D</code> lines of its own for its domain. The package
+mode of the same script (without <code>--domain</code>) installs a
+package's classic definition files under
+<code>&lt;contractdir&gt;/&lt;package&gt;/</code> and is not for
+domains.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="va">$(</span><span class="ex">pkg-config</span> <span class="at">--variable</span><span class="op">=</span>datadir omx-contract<span class="va">)</span>   <span class="co"># &lt;datadir&gt;/omx-contract</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> <span class="st">&quot;</span><span class="va">$D</span><span class="st">/install-contract-dir.sh&quot;</span> <span class="at">--domain</span> contract.d/<span class="op">&lt;</span>domain<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="va">$DESTDIR$(</span><span class="ex">pkg-config</span> <span class="at">--variable</span><span class="op">=</span>contractdir omx-contract<span class="va">)</span><span class="st">&quot;</span></span></code></pre></div>
+<p>in <code>make install</code>; a repository without a Makefile makes
+the same one-line call from the rpm spec's <code>%install</code> (into
+<code>%{buildroot}</code>) and from <code>debian/rules</code>
+(<code>DESTDIR=debian/tmp</code>), and adds no Makefile for it. The
+domain ships in a <code>&lt;pkg&gt;-contract</code> subpackage,
+uniformly: noarch data in the rpm, the binary package
+<code>&lt;pkg&gt;-contract</code> in debian, never in the main package.
+Its rpm <code>%files</code> names the directory with
+<code>%{omx_contract_dir}/&lt;domain&gt;/</code> (the contract
+directory, which has no schema-major level since the owner ruling of
+2026-11-25; docs/contract-dir.md), and
+<code>debian/&lt;pkg&gt;-contract.install</code> lists the same
+path.</p>
+<p>A reader requires the owner's <code>&lt;pkg&gt;-contract</code> (rpm
+<code>Requires</code>, deb <code>Depends</code>) and omx-contract (the
+loader), with no typed version (the devel wave 2026-11-24: it builds
+against the release installed beside it), at build and run time.
+Requiring the data without the program leaves no cycle (plugin-qualify
+requires <code>plugin-hostd-contract</code>, not plugin-hostd). The
+program still refuses by name (exit 78, naming the domain and the
+directories) when the domain is absent at the moment it needs it, with a
+test arm. A CI that installs omx-contract from a commit pins it by SHA
+until the 3.20.0 tag replaces it.</p>
+<h2 id="7-the-red-first-tests">7. The red-first tests</h2>
+<p>One commit, tests only, failing before the move:</p>
+<ol type="1">
+<li>the document conforms and is in the one formatting:
+<code>$schema</code>, <code>$id</code>, <code>info.x-stability</code>,
+every item prefixed (<code>omx-contract validate</code>,
+<code>omx-contract fmt --check --contract-dir contract.d</code>, and the
+schema with Ajv 2020 where the repository is TypeScript) (owner
+only);</li>
+<li>no <code>*_vocabulary.h</code> of the domain exists or is
+included;</li>
+<li>the words come from the domain read at start-up: a fixture directory
+through the test path with one word changed, and the consumer sees the
+change;</li>
+<li>the codes header holds only the <code>x-c-codes</code> items and is
+the render (<code>--check</code>), or there is none;</li>
+<li>a CLI reads <code>OMX_CONTRACT_PATH</code>, and the library entry
+ignores it (when only a CLI opens the domain, the arm is stated n/a in
+the PR body, with the reason);</li>
+<li>a missing, invalid or too-old domain is refused by name at
+start-up.</li>
+<li>the installed tree is the one the loader reads (owner only):
+<code>make install DESTDIR=&lt;tmp&gt;</code>, then
+<code>omx_domain_open_at("&lt;tmp&gt;&lt;contractdir&gt;", "&lt;domain&gt;", "&lt;floor&gt;", ...)</code>
+opens it and finds a word and a catalog text.</li>
+</ol>
+<p>Each arm is then sabotaged once (uncommitted, restored) and the
+failing line goes in the PR body with the red and the green, and the
+runs.</p>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-23" />
+  <title>omx-contract.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OMX-CONTRACT</h1>
+<p class="date">2026-12-23</p>
+</header>
+<h1>NAME</h1>
+<p>omx-contract - validate, format and render the OpenMixer
+declarations</p>
+<h1>SYNOPSIS</h1>
+<p><strong>omx-contract validate</strong> [<em>input</em>]
+[<strong>--catalogs</strong> <em>dir</em>]<br />
+<strong>omx-contract domain</strong> <strong>check</strong>
+<em>new.json</em> <em>committed.json</em><br />
+<strong>omx-contract fmt</strong> [<strong>--check</strong>]
+[<em>input</em>]<br />
+<strong>omx-contract render</strong> <strong>--target</strong>
+<em>c|ts|json|lv2|md|py</em> <strong>--out</strong> <em>out</em>
+[<strong>--check</strong>] [<strong>--shapes</strong>
+[<strong>--shapes-dir</strong> <em>dir</em>]] [<em>input</em>
+[<strong>--package</strong> <em>name</em>]]<br />
+<strong>omx-contract semver</strong> (<em>previous-tag</em> |
+<strong>--from-dir</strong> <em>data-dir</em>
+<strong>--from-version</strong> <em>x.y.z</em>)
+[<strong>--report</strong>] [<strong>--schema-version</strong>]
+[<strong>--version</strong> <em>x.y.z</em>] [<em>input</em>]<br />
+<strong>omx-contract links</strong> [<strong>--check</strong>]
+[<strong>--root</strong> <em>tree</em>] [<em>input</em>]
+[<strong>--package</strong> <em>name</em>] [<strong>--at</strong>
+<em>package</em>=<em>tree</em>]...
+[<strong>--require-impl</strong>]<br />
+<strong>omx-contract translate</strong> [<strong>--check</strong>]
+[<strong>--lang</strong> <em>xx</em>] [<strong>--owner</strong>
+<em>tree</em> | <em>input</em> <strong>--catalogs</strong>
+<em>catalogs</em> | <strong>--source</strong> <em>file</em>
+<strong>--catalogs</strong> <em>catalogs</em>]
+[<strong>--package</strong> <em>name</em>] [<strong>--model</strong>
+<em>alias</em>] [<strong>--batch</strong> <em>n</em>]<br />
+<strong>omx-contract units</strong> <em>path</em>...
+<strong>--check</strong><br />
+<strong>omx-contract check-names</strong> <em>repo-dir</em>
+[<strong>--module</strong> <em>m</em>] [<strong>--installed</strong>
+<em>include-dir</em>] [<strong>--table</strong>
+<em>modules.json</em>]<br />
+<strong>omx-contract migrate-names</strong> [<strong>--check</strong>]
+<em>repo-dir</em> [<strong>--module</strong> <em>m</em>]
+[<strong>--table</strong> <em>modules.json</em>]<br />
+<strong>omx-contract restated-words</strong> <em>repo-dir</em>
+(<strong>--all</strong> | <strong>--item</strong> <em>NAME</em>...)
+[<strong>--known</strong> <em>n</em>] [<strong>--sabotage</strong>]
+[<strong>--contract-dir</strong> <em>dir</em>]</p>
+<h1>DESCRIPTION</h1>
+<p><strong>omx-contract</strong> reads the OpenMixer declarations, the
+JSON data every knob, range and default is written down in once, checks
+them against their JSON Schema and the rules a schema cannot express,
+and renders them as C headers, a TypeScript module or one resolved JSON
+file.</p>
+<p>The <em>input</em> is the data bundled with the command by default,
+or one of:</p>
+<dl>
+<dt><strong>--data</strong><em> dir</em></dt>
+<dd>
+<p>a data directory;</p>
+</dd>
+<dt><strong>--contract-dir</strong><em> dir</em></dt>
+<dd>
+<p>a contract directory, where each package installs its own
+definitions;</p>
+</dd>
+<dt><strong>--installed</strong></dt>
+<dd>
+<p>the installed contract directory: <strong>$OMX_CONTRACT_PATH</strong>
+if set, else the <em>contractdir</em> that <strong>pkg-config</strong>
+reports for omx-contract.</p>
+</dd>
+</dl>
+<p>A contract directory input takes <strong>--needs</strong><em>
+package</em><strong>@'&gt;=</strong><em>x.y.z'</em> (repeatable) to
+require a package at a release, and <strong>--json</strong> to print a
+refusal as JSON on standard output as well.
+<strong>--with-domain</strong><em> dir</em> (repeatable) joins the
+domain of a <em>&lt;domain&gt;/&lt;name&gt;.json</em> document that is
+not installed to any input.</p>
+<p>A command line is held to the synopsis above: an unknown or misspelt
+option, one given twice, one with no value, a word too many and a file
+or directory that is not there are usage errors (exit 2).</p>
+<h1>COMMANDS</h1>
+<dl>
+<dt><strong>validate</strong></dt>
+<dd>
+<p>Check the input against the schema and the semantic rules.</p>
+</dd>
+<dt><strong>fmt</strong></dt>
+<dd>
+<p>Rewrite the input in the one formatting, or with
+<strong>--check</strong> only report the files that differ.</p>
+</dd>
+<dt><strong>render</strong></dt>
+<dd>
+<p>Write the C, TypeScript, JSON, LV2 (Turtle) or Markdown render of the
+input into <em>dir</em>, or with <strong>--check</strong> compare it
+with what <em>dir</em> already holds. <strong>--target md</strong>
+writes one reference page per domain and per package, and refuses an
+item, a word or a code with no doc, naming each.</p>
+</dd>
+<dt><strong>semver</strong></dt>
+<dd>
+<p>Report whether the version bump covers every change since a previous
+release. The tag is of the tree's own major: one of another major is a
+usage error (exit 2), as it is no previous release of this line. With
+<strong>--schema-version</strong>, whether the version the schema states
+covers its changes since that tag.</p>
+</dd>
+<dt><strong>links</strong></dt>
+<dd>
+<p>Check that each value's source links still name the code they
+cite.</p>
+</dd>
+<dt><strong>translate</strong></dt>
+<dd>
+<p>Make every missing or stale entry of one language's catalog through
+an OpenAI-compatible chat/completions endpoint, named by
+<strong>OMX_TRANSLATE_URL</strong>, <strong>OMX_TRANSLATE_KEY</strong>
+and <strong>OMX_TRANSLATE_MODEL</strong> (or <strong>--model</strong>).
+A model that a router may answer through a provider costing credit (a
+cloud fallback) is refused before any call unless
+<strong>OMX_TRANSLATE_ALLOW_PAID=1</strong> is set. An answer whose
+placeholders are not exactly the source sentence's is refused and the
+run fails; a person's entry is never made again. It refuses to run
+inside a package build. With <strong>--check</strong>, no endpoint is
+used: every language of languages.json must have a catalog, whole, with
+no stale entry and no entry, a person's included, whose placeholders are
+not exactly the source sentence's. With <strong>--source</strong>, the
+source sentences are a file mapping each key to its English sentence and
+its args, for strings that are no contract data (a surface's own).</p>
+</dd>
+<dt><strong>units</strong></dt>
+<dd>
+<p>Check, with <strong>--check</strong>, that every unit the JSON files
+under each <em>path</em> state is a standard symbol of PARAM_UNITS: each
+value of a unit key, each value of a map of units, and each lookup value
+of a map row whose word is a unit word. Which keys and words are
+unit-valued is read from the schema. An owner runs it over its own data
+in its own CI (docs/unit-gate.md). A path that is absent, a file that is
+no JSON, or files that state no unit exit 2.</p>
+</dd>
+<dt><strong>restated-words</strong></dt>
+<dd>
+<p>Refuse a domain's word list written again in a source tree
+(docs/restated-words.md). Each <strong>--item</strong> names a words
+item, and <strong>--all</strong> takes every codes, words, set and verbs
+item, read from the domain documents of <strong>--contract-dir</strong>
+(an installed contract directory), else of this command's own
+contract.d. Over the tree's tracked code and data files (TS, JS, Vue,
+Python, C, JSON; less node_modules, vendor, tests and fixtures, and the
+declarations, written records and renders) it finds a restated list (one
+bracketed group whose own list elements, or in code the keys of a map
+keyed by the words, hold two or more words of an item, each as the word
+or its title) and a respelt word (a hyphenated word written with
+underscores, as a string or a bare key). One line per finding, then the
+count; exit 1 when the count is not <strong>--known</strong> (0 without
+it): a new restatement is red, and so is a fix that leaves the count
+where it was. <strong>--sabotage</strong> plants a copy of the first
+item with two words in a scratch file and is red unless it is found.</p>
+</dd>
+<dt><strong>check-names</strong></dt>
+<dd>
+<p>Hold a source tree to the naming standard (docs/naming.md), its
+modules read from naming/modules.json: every module, omx-contract too,
+installs its headers only under include/&lt;module&gt;/; no word of a
+header's include path repeats; the include guard is the include path,
+uppercased, every other character an underscore; pkg-config files are
+&lt;module&gt;.pc or &lt;module&gt;-&lt;part&gt;.pc and registered;
+every contract directory a tree carries or installs is registered to it.
+The tree's tracked headers under include/, its pc files, its contract.d/
+and what its RPM %files and Debian .install files install are read. The
+module is <strong>--module</strong>, else the table row named like the
+tree's origin. <strong>--installed</strong> holds a staged include root
+to the same rule. One line per name off the rule, then the count per
+rule.</p>
+</dd>
+<dt><strong>migrate-names</strong></dt>
+<dd>
+<p>Apply the naming standard's renames to a source tree in one pass,
+read from the table check-names reads (naming/modules.json: each
+module's migrate row and the renamed packages): in the module's own
+tree, each move by git mv (a plain rename outside git), each include of
+a moved header by what it resolves to, each path naming a moved file,
+the include guard of each installed header from its path, the Cflags of
+its pc files at the include root and each renamed package with its
+upgrade path for one release; in every tree, each old include spelling,
+directory, pkg-config name (where pkg-config is asked for it), package
+name (where packaging names one) and word. History is kept: a spec's
+%changelog, the files the table keeps, and debian/changelog but for its
+source package name. A tree that is no module of the table is a consumer
+and renames what it spells of the others. A second run changes nothing.
+<strong>--check</strong> writes nothing, prints one line per rename it
+would make (&lt;file&gt;: &lt;kind&gt;: &lt;old&gt; -&gt; &lt;new&gt;)
+and the count per kind, and exits 1 when any is left. A table whose
+migration would not be idempotent, or that gives one old spelling to two
+modules, exits 2 before any write.</p>
+</dd>
+</dl>
+<h1>EXIT STATUS</h1>
+<p>0 is a pass, 1 a failure naming what failed, and 2 a usage or
+environment error, which is never a pass. A refusal of the contract
+directory reader prints its contract.* code first on the line.</p>
+<h1>EXAMPLES</h1>
+<p>Render the union of the installed contract directory as JSON:</p>
+<blockquote>
+<p>omx-contract render --target json --out build/contract
+--installed</p>
+</blockquote>
+<h1>SEE ALSO</h1>
+<p><strong>pkg-config</strong>(1)</p>
+<p>https://github.com/Open-Mixer/omx-contract</p>
+</body>
+</html>

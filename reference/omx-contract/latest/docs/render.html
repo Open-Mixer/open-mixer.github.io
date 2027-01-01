@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The render word: an owner's own renders</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-render-word-an-owners-own-renders">The render word: an
+owner's own renders</h1>
+<p>A package that owns definitions commits the C headers and the
+TypeScript module of its own items, held equal to them by
+<code>render --check</code>. How they are framed and spelled is declared
+beside the items, in a file's <code>render</code> word, and the tool
+reads the word. The tool itself names no item: an owner's spelling lives
+in the owner's files and nowhere else.</p>
+<p>A proposed spec, <a href="runtime-data.html">runtime-data.md</a>, has
+most of the renders on this page stop as each domain moves to its owner:
+data is read at run time by functions, and only the codes a compiler
+needs stay generated. Until it is ruled and a domain moves, this page
+describes how that domain is rendered.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;$schema&quot;</span><span class="fu">:</span> <span class="st">&quot;../schema/omx-contract.schema.json&quot;</span><span class="fu">,</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;render&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;c&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-clap/host_limits.h&quot;</span><span class="fu">,</span> <span class="dt">&quot;project&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-clap-host&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;banner&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Rendered from HOSTED_STAGE_LIMITS and HOSTING_CODES of data/hosting.json, ...&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;brief&quot;</span><span class="fu">:</span> <span class="st">&quot;The limits and refusal codes of the hosting code.&quot;</span><span class="fu">,</span> <span class="dt">&quot;includes&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;stddef.h&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;numbers&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;comment&quot;</span><span class="fu">:</span> <span class="st">&quot;the stage and the host: every number the core reads&quot;</span><span class="fu">,</span> <span class="dt">&quot;prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;CLAP_HOST_&quot;</span><span class="fu">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                     <span class="dt">&quot;omit&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;worker*&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;levels&quot;</span><span class="fu">:</span> <span class="st">&quot;*Dbfs&quot;</span> <span class="fu">},</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;codes&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;comment&quot;</span><span class="fu">:</span> <span class="st">&quot;the refusals the core returns&quot;</span><span class="fu">,</span> <span class="dt">&quot;prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;CLAP_HOST_CODE_&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-clap/hosted_stage_limits.h&quot;</span><span class="fu">,</span> <span class="dt">&quot;project&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-clap-host&quot;</span><span class="fu">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;banner&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;...&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;brief&quot;</span><span class="fu">:</span> <span class="st">&quot;The hosted stage&#39;s numbers, as the OMX_HOSTED_STAGE_ names a host reads.&quot;</span><span class="fu">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;scalars&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;comment&quot;</span><span class="fu">:</span> <span class="st">&quot;every number of the stage, sorted by name&quot;</span> <span class="fu">}</span> <span class="fu">}</span> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ts&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;module&quot;</span><span class="fu">:</span> <span class="st">&quot;omx-clap-hosting&quot;</span> <span class="fu">}</span> <span class="fu">},</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;HOSTED_STAGE_LIMITS&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;sheet&quot;</span><span class="fu">,</span> <span class="er">...</span> <span class="fu">},</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;HOSTING_CODES&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;codes&quot;</span><span class="fu">,</span> <span class="er">...</span> <span class="fu">}</span> <span class="fu">}</span></span></code></pre></div>
+<h2 id="a-header">A header</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>header</code></td>
+<td>The header's include path, under the output directory of
+<code>render --package</code>: every owner's under
+<code>&lt;owner&gt;/</code>, omx-contract's under
+<code>omx-contract/</code> too, no word repeated (docs/naming.md). Its
+include guard is that path, uppercased, every other character an
+underscore (<code>omx-clap/host_limits.h</code>:
+<code>OMX_CLAP_HOST_LIMITS_H</code>); no word names a guard.</td>
+</tr>
+<tr class="even">
+<td><code>project</code></td>
+<td>The project its licence block names ("This file is part of
+...").</td>
+</tr>
+<tr class="odd">
+<td><code>banner</code></td>
+<td>The lines of the GENERATED comment after its first line: what the
+file is rendered from, in the owner's words.</td>
+</tr>
+<tr class="even">
+<td><code>brief</code></td>
+<td>The <code>@brief</code> of its <code>@file</code> block.</td>
+</tr>
+<tr class="odd">
+<td><code>includes</code></td>
+<td>System headers it includes, in order. Optional.</td>
+</tr>
+<tr class="even">
+<td><code>scope</code></td>
+<td>Which items its sections read: <code>file</code> (the default), the
+items of the file that declares it; <code>package</code>, every item of
+its package.</td>
+</tr>
+</tbody>
+</table>
+<p>and one section or more, in this order:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>What it renders</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>numbers</code>
+<code>{ comment, prefix, omit?, levels?, table? }</code></td>
+<td>Every sheet: field <code>f</code> as
+<code>&lt;prefix&gt;&lt;F&gt;</code>, <code>F</code> in upper snake
+case; a field matching <code>levels</code> (a glob) is a level, a float
+literal, every other a non-negative integer, an unsigned literal; fields
+matching <code>omit</code> are left out. Each define carries the field's
+<code>docs</code> line as a trailing <code>///&lt;</code> comment. With
+<code>table</code>, the same fields once more as the X-macro
+<code>&lt;table&gt;(X)</code>, one
+<code>X(&lt;value&gt;, "&lt;field&gt;")</code> per field in the sheet's
+order: a consumer that names a value at run time (omx-clap's unit words)
+expands it instead of typing the table again.</td>
+</tr>
+<tr class="even">
+<td><code>codes</code> <code>{ comment, prefix }</code></td>
+<td>Every codes item: code <code>n</code> as
+<code>&lt;prefix&gt;&lt;N&gt;</code>, a string literal, with its
+<code>doc</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>strings</code> <code>{ comment, prefix, table }</code></td>
+<td>Every sheet of strings (every field a string, none nested: the
+schema's <code>$defs.sheetValue</code>), as the X-macro
+<code>&lt;table&gt;(X)</code>, one
+<code>X(&lt;prefix&gt;&lt;F&gt;, "&lt;f&gt;", "&lt;value&gt;")</code>
+per field in the sheet's order, <code>&lt;prefix&gt;&lt;F&gt;</code> the
+very name the <code>numbers</code> section defines for the field
+(<code>F</code> its <code>constCase</code>: <code>dbPerOct</code> is
+<code>DB_PER_OCT</code>) and the value quoted (a standard unit id
+carries <code>-</code>). <code>prefix</code> is the
+<code>numbers.prefix</code> of a sibling header of the package, so the
+first argument is a define that header renders; this header does not
+include it. It refuses by name, naming the header, the item and the
+field, a field the sibling sheet does not name (a field its
+<code>omit</code> leaves out included) and a value that is no
+<code>const</code> of <code>PARAM_UNITS</code> (a key such as
+<code>db</code>, a symbol such as <code>%</code>), and a read that lacks
+the sibling header or <code>PARAM_UNITS</code>. A field of the sibling
+with no row is not refused here: that is the owner's map check (<a
+href="units.html">units.md</a>, question 21). The section reads those
+two items read-only, beside its own file's (<a
+href="units.html">units.md</a>, the render shape). omx-clap's
+<code>omx_param_unit_ids.h</code> (<code>OMX_PARAM_UNIT_IDS(X)</code>,
+the CLAP unit code to the standard id) is its first header;
+test/fixtures/package-strings is the fixture, test/golden/strings its
+golden. In a domain, whose one root <code>x-render</code> is the render
+block of the root's <code>x-file</code> (the units sheet's), the strings
+header takes <code>scope: package</code> to reach the string sheet in
+its own <code>x-file</code>; the units header keeps the default scope
+and meets no string. The scope names no item: every string sheet of the
+package joins the table, so a package that ships a strings header this
+way holds one string sheet (omx-clap's map check holds it to that).</td>
+</tr>
+<tr class="even">
+<td><code>scalars</code> <code>{ comment }</code></td>
+<td>Every number spelled <code>OMX_&lt;macro&gt;</code> as
+<code>omx-contract/numbers.h</code> spells it, sorted by macro.</td>
+</tr>
+<tr class="odd">
+<td><code>limits</code> <code>{ comment? }</code></td>
+<td>Every section of <code>omx-contract/numbers.h</code>, the same
+defines under the same comments: the tables, scalars, lists, sets and
+readouts. With <code>scope: package</code> this is an owner's whole
+header (omx-dsp's <code>omx-dsp/definitions.h</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>A words item's X-macro in <code>omx-contract/vocabulary.h</code> is
+<code>OMX_&lt;ITEM&gt;(X)</code>, except for a name a released sheet
+header defines: the renderer holds that list
+(<code>RELEASED_SHEET_TABLES</code>, today <code>OMX_PARAM_UNITS</code>,
+the code sheet's table in omx-clap's <code>omx_param_units.h</code>),
+and such an item's X-macro is <code>OMX_&lt;ITEM&gt;_WORDS(X)</code>, so
+<code>PARAM_UNITS</code> is <code>OMX_PARAM_UNITS_WORDS(X)</code>. The
+list is fixed, not read from the renders present: the sheet and its
+header moved to omx-clap (V23d), and the name stays the same there
+(omx-contract#151). A words item has no slot to name its macro; the list
+is the rule.</p>
+<p>A glob is a name, its start (<code>worker*</code>), its end
+(<code>*Dbfs</code>) or a part (<code>*Ring*</code>).
+<code>validate</code> refuses (rule <code>render-c</code>) a section
+with nothing to render, a number that is neither a level nor a
+non-negative integer, a prose of more than one line and two files that
+declare one header; the schema refuses an unknown word.</p>
+<h2 id="the-module">The module</h2>
+<p><code>ts.module</code> names the TypeScript module of the file's
+items: <code>&lt;module&gt;.js</code> and
+<code>&lt;module&gt;.d.ts</code>, each item exported under its name with
+its literal type, as the whole ts render writes it; two files naming one
+module are refused.</p>
+<h2 id="rendering">Rendering</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">omx-contract</span> render <span class="at">--target</span> c<span class="kw">|</span><span class="ex">ts</span> <span class="at">--package</span> <span class="op">&lt;</span>owner<span class="op">&gt;</span> --out <span class="op">&lt;</span>dir<span class="op">&gt;</span> <span class="pp">[--</span><span class="ss">check</span><span class="pp">]</span> [--data data <span class="kw">|</span> <span class="ex">--contract-dir</span> <span class="op">&lt;</span>dir<span class="op">&gt;</span>]</span></code></pre></div>
+<p><code>--package</code> renders only that package's headers (c) or
+modules (ts), at their paths under <code>--out</code>;
+<code>--check</code> compares exactly those files, so the owner's other
+files beside them are never reported as extra. Read from a contract
+directory the package is one installed there; read from
+<code>--data</code> the data directory is the owner's own tree and is
+the package named. Every reference resolves over the whole read. The
+json render is the whole read and takes no <code>--package</code>.</p>
+<p>Beside its headers and modules, <code>--package</code> renders the
+package's vocabulary: every codes and words item of its files that carry
+no <code>render</code> word, spelled by kind exactly as the whole read
+spells it (docs/data-layout.md), so a file moves between packages byte
+for byte and its C names do not change. A code is <code>OMX_</code> and
+the code in upper snake case, never its key; a word is
+<code>OMX_&lt;ITEM&gt;_&lt;NAME&gt;</code>, each words item with its
+<code>_COUNT</code> and <code>_INIT</code>. The c target writes
+<code>&lt;package&gt;/vocabulary.h</code> (guard
+<code>&lt;PACKAGE&gt;_VOCABULARY_H</code>, its path: docs/naming.md),
+the ts target <code>&lt;stem&gt;-vocabulary.js</code> and
+<code>.d.ts</code> (each item exported under its name, and
+<code>&lt;ITEM&gt;_WORDS</code>), under <code>--out</code>.
+omx-contract's is <code>omx-contract/vocabulary.h</code>:
+<code>render --target c --package omx-contract --out include</code> is
+<code>omx-contract/vocabulary.h</code> byte for byte, and omx-clap's is
+<code>omx-clap/vocabulary.h</code>, guard
+<code>OMX_CLAP_VOCABULARY_H</code>, so the two include together. A
+package with no such item renders no vocabulary file.</p>
+<p>A set (<code>"kind": "set"</code>) may carry <code>standard</code>
+(3.21.0): the standard unit each id stands for, one PARAM_UNITS const
+(contract.d/param, any group) per id in id order, so an owner keeps its
+own words and names the standard id of each (omx-dsp's CURVE_UNITS:
+<code>hz</code> is <code>Hz</code>, <code>pc</code> is
+<code>percent</code>, <code>coef</code> is <code>coef</code>). A count
+that differs from the ids and a const PARAM_UNITS lacks are refused by
+name (rule <code>set-standard</code>), and the field on any other kind
+by the schema. The json render carries <code>standard</code> on the
+item, the ts render exports <code>&lt;SET&gt;_STANDARD</code>
+(<code>{ &lt;id&gt;: &lt;const&gt; }</code>), and the c render
+<code>static const char *const OMX_&lt;SET&gt;_STANDARD[OMX_&lt;SET&gt;_COUNT]</code>,
+read by enumerator
+(<code>OMX_CURVE_UNITS_STANDARD[OMX_CURVE_UNITS_HZ]</code> is
+<code>"Hz"</code>).</p>
+<p>A set's C enumerator is <code>OMX_&lt;SET&gt;_&lt;ID&gt;</code>, the
+id in upper snake case, except an id that is a PARAM_UNITS const, in any
+set (a unit set such as omx-dsp's METER_UNITS, or a mixed one): its
+enumerator is named from the id's PARAM_UNITS title, the name
+<code>OMX_PARAM_UNITS_&lt;TITLE&gt;</code> already uses, so
+<code>dB</code> is <code>OMX_&lt;SET&gt;_DB</code>, <code>kHz</code>
+<code>_KHZ</code>, <code>dBFS</code> <code>_DBFS</code>,
+<code>dBu</code> <code>_DBU</code>, <code>dBTP</code> <code>_DBTP</code>
+and <code>dBPerOct</code> <code>_DB_PER_OCT</code>, never
+<code>_D_B</code> (ruling of 2026-11-23, omx-contract#206; any dB id,
+the devel wave 2026-11-24). The id stays the wire word.</p>
+<p>A domain (docs/contract-dir.md, "Domains") renders ONE file, its
+codes header, and nothing else (docs/runtime-data.md: its data is read
+at run time). <code>render --target c --package &lt;domain&gt;</code>
+writes <code>&lt;owner&gt;/&lt;domain&gt;_codes.h</code> under the
+domain's owner (its <code>info.x-owner</code>), the words the owner's
+name already says left out (docs/naming.md: omx-panel's
+<code>panel</code> is <code>omx-panel/codes.h</code>,
+plugin-hostd-protocol's <code>probe</code>
+<code>plugin-hostd-protocol/probe_codes.h</code>), guarded by its path
+and installed as <code>&lt;includedir&gt;/&lt;owner&gt;/...</code>;
+omx-contract's <code>contract</code> domain is
+<code>omx-contract/codes.h</code>. In a name a <code>/</code> of the
+domain is an <code>_</code> (<code>dsp/kernels</code>:
+<code>dsp_kernels_codes.h</code>). It holds the items marked
+<code>"x-c-codes": true</code> (docs/contract-dir.md), the whole item,
+and no other. <code>&lt;ITEM&gt;</code> is the item's name in upper
+snake case, and every item name of a domain starts with the domain's
+(<code>DSP_KERNELS_...</code> in <code>dsp/kernels</code>), so the
+domain is never spelled twice:</p>
+<ul>
+<li>per word, in declared order,
+<code>#define OMX_&lt;ITEM&gt;_&lt;WORD&gt; &lt;code&gt;</code>:
+<code>&lt;WORD&gt;</code> the word's title (its key) in upper snake
+case, <code>&lt;code&gt;</code> its <code>x-code</code> as an unsigned
+literal;</li>
+<li>per item, <code>#define OMX_&lt;ITEM&gt;_COUNT &lt;n&gt;</code>, its
+number of words;</li>
+<li>an item ALSO marked <code>"x-c-xmacro": true</code> (ruling 5: C
+uses it as struct fields or enum values) adds the X-macro
+<code>OMX_&lt;ITEM&gt;(X)</code>, one
+<code>X(OMX_&lt;ITEM&gt;_&lt;WORD&gt;, &lt;WORD&gt;)</code> per word in
+declared order.</li>
+</ul>
+<p>For example, the domain <code>panel</code>, its item
+<code>PANEL_FAMILIES</code> marked <code>"x-c-codes": true</code>, and
+its word <code>utility</code> with <code>x-code</code> 12 give
+<code>#define OMX_PANEL_FAMILIES_UTILITY 12u</code> in
+<code>omx-panel/codes.h</code>.</p>
+<p>Nothing else: no <code>_INIT</code>, no <code>_TEXT_EN</code>, no
+<code>_ARGS_*</code>, no word string, no description, no X-macro without
+<code>x-c-xmacro</code>, and no ts or python target. An item without
+<code>x-c-codes</code> renders nothing; a domain with no marked item
+renders no header.</p>
+<p>Every read carries a domain's range items, and its sheet and scalar
+items that carry an <code>x-file</code>, with no flag (a sheet or a
+scalar with no <code>x-file</code> is read at run time only, as below):
+the data read of omx-contract's own domains (TREE_DOMAINS),
+<code>--contract-dir</code> and <code>--installed</code> read each as
+its data form (a range a <code>travels</code> table, one field per
+property with its <code>min</code>, <code>max</code>,
+<code>default</code>, <code>unit</code> and <code>scale</code>; a sheet
+its <code>value</code> and <code>docs</code>; a scalar its
+<code>unit</code>, <code>none</code> for <code>""</code>, and
+<code>value</code>), so every render (c, ts, json) a consumer reads
+holds them. A name a package also declares is refused, or dropped and
+named, as any duplicate is (<code>contract.item.duplicate</code>): one
+name is never declared twice. A sheet, scalar or range whose value has
+no data form (a sheet holding lists of words or prose, as omx-panel's
+gestures sheets do) is read at run time only: the read leaves it out of
+every render and names it (<code>runtimeOnly</code>; the command prints
+one line each), and refuses nothing for it. <code>--with-domain</code>
+is the owner-package rebuild only, below: it is never needed to read a
+domain's items.</p>
+<p>A domain may instead render as its data form does (3.21.0,
+omx-contract#139): there is no second renderer. The owner renders its
+package as it does today, with the domain beside its data:
+<code>render --target c|ts --package &lt;pkg&gt; --data data --with-domain contract.d/&lt;domain&gt;</code>
+rebuilds the data files the domain came from, adds the files still in
+<code>data/</code>, and runs the data reader and the renders unchanged
+on that set. The files come out byte for byte those of the data form but
+for their provenance lines, below (omx-clap's
+<code>omx-clap/host_limits.h</code>,
+<code>omx-clap/hosted_stage_limits.h</code>,
+<code>omx-clap-hosting.{js,d.ts}</code>,
+<code>omx-clap/vocabulary.h</code> and
+<code>omx-clap-vocabulary.{js,d.ts}</code>, the last two also rendering
+its verbs, from <code>contract.d/omx-clap/omx-clap.json</code>). The
+files are those of the data form but for one line per item: a render's
+provenance of an item (the <code>/* ITEM (&lt;path&gt;) */</code> of a
+header, the <code>@see &lt;path&gt;</code> of a ts module, a verb's
+<code>(&lt;path&gt;)</code>) names a domain item's domain document,
+<code>contract.d/&lt;domain&gt;/&lt;leaf&gt;.json</code>, never the
+<code>data/&lt;x-file&gt;</code> the rebuild writes it to, a path that
+exists nowhere; a data item keeps its <code>data/&lt;file&gt;</code>
+(3.21.0). This holds for every form that rebuilds a domain:
+<code>--installed</code> and <code>--contract-dir</code> read the
+document's path off the domain they install, and
+<code>--data data --with-domain</code> off the
+<code>--with-domain</code> directory (before omx-contract#241 that form
+named the <code>data/&lt;x-file&gt;</code> in every provenance line).
+The GENERATED line of a ts module that a domain's root
+<code>x-render</code> frames names the same domain document
+(<code>... from omx-clap's contract.d/hosting/hosting.json, do not edit.</code>),
+never the root's <code>data/&lt;x-file&gt;</code> (omx-contract#218); a
+C header's GENERATED comment is the owner's <code>banner</code> words
+and names no path. A <code>--with-domain</code> directory is named as
+<code>install-contract-dir.sh --domain</code> names it: by its path
+after the last <code>contract.d/</code>
+(<code>contract.d/plugin-hostd/grouping</code> is the domain
+<code>plugin-hostd/grouping</code>). The rebuild, and nothing else:</p>
+<ul>
+<li>an item carries <code>x-file</code>, the data path it came from
+(<code>hosting.json</code>, <code>hosting/clap.json</code>); the items
+of one <code>x-file</code> make that file, in the document's order. An
+item with no <code>x-file</code> is read beside those files, under the
+domain document's own path, and rebuilt into none: <code>validate</code>
+judges it, another item's <code>x-from</code> may name one of its words
+(<code>--with-domain contract.d/term</code> gives
+<code>TERM_KINDS</code>), and no render holds it;</li>
+<li>the root's <code>x-render</code> is the <code>render</code> block of
+the file the root's <code>x-file</code> names
+(<code>hosting.json</code>); the other rebuilt files carry none, so
+which items render themselves and which go to the vocabulary is what it
+is today;</li>
+<li>every item carries <code>x-source</code> (its data
+<code>source</code>, when it had one), <code>x-since</code>,
+<code>description</code> and <code>x-why</code> (its data
+<code>why</code>, when it had one) as today; every rebuilt item starts
+<code>{ "kind", "since", "source", "doc", "why" }</code>, in that
+order;</li>
+<li>an item with <code>"x-kind": "codes"</code> (or no
+<code>x-kind</code>) is the data item
+<code>{ "kind": "codes", ..., "codes" }</code>: each of its
+<code>oneOf</code> words is one code in the written order,
+<code>const</code> the code, <code>x-name</code> its key (the macro
+stem, <code>clapExtensionsNotCovered</code>), then
+<code>description</code> its doc, <code>x-text</code> its English text
+(<code>{ "en": &lt;x-text&gt; }</code>; the other languages are the
+domain's catalogs) and <code>x-args</code> its args;</li>
+<li>an item with <code>"x-kind": "words"</code> is the data item
+<code>{ "kind": "words", ..., "groups", "words" }</code>:
+<code>groups</code> is its <code>x-groups</code>, and each of its
+<code>oneOf</code> words is one word in the written order, keyed by its
+<code>title</code>, as
+<code>{ "word": &lt;const&gt;, "group": &lt;x-group&gt;, "from": [&lt;ITEM&gt;#&lt;x-term&gt;...], "doc", "text", "args" }</code>,
+each key only when the word has it (plugin-db's <code>PLUGIN_DB_*</code>
+words items, which its own renders then read unchanged). The
+<code>x-from</code> of a rebuilt word reaches omx-contract's terms (the
+schema package), the document's own domain, its
+<code>info.x-owner</code> or a package the document declares in
+<code>info.x-requires</code> (docs/contract-dir.md, "Domains"); a
+<code>from</code> into any other package is refused by item, word,
+<code>x-from</code> and package (<code>contract.file.invalid</code>). An
+item with no <code>x-file</code> is never rebuilt, and its
+<code>from</code> is not checked here. A <code>from</code> may name a
+word of a words item as <code>&lt;ITEM&gt;#&lt;title&gt;</code>, as well
+as a term (docs/contract-dir.md, "Domains"); either is written into the
+rebuilt word as it stands, and the read of the contract directory
+resolves it. A from renders nothing in a header: the referencing word
+renders from its own <code>const</code>, <code>title</code> and
+<code>x-text</code>, as a word with a terms reference does (only the LV2
+hints Turtle reads a <code>from</code>, and only a terms one);</li>
+<li>a word's <code>x-symbol</code>, <code>x-uri</code> and
+<code>x-dimension</code> are its <code>symbol</code>, <code>uri</code>
+and <code>dimension</code>, written after <code>word</code>, and an
+item's <code>x-dimensions</code> its <code>dimensions</code>, after
+<code>groups</code> (3.21.0, <code>PARAM_UNITS</code>);</li>
+<li>an item with <code>"x-kind": "set"</code> is the data item
+<code>{ "kind": "set", ..., "ids": [&lt;const&gt;...], "default": &lt;x-default&gt; }</code>
+(3.21.0, <code>PARAM_SCALES</code>);</li>
+<li>an item with <code>"x-kind": "verbs"</code> is the data item
+<code>{ "kind": "verbs", ..., "verbs" }</code>, each verb keyed by its
+<code>title</code> as
+<code>{ "verb": &lt;const&gt;, "format", "reply", "codes", "implementedBy", "since", "doc" }</code>;
+a code's <code>x-resp</code> and <code>x-transient</code> are its
+<code>resp</code> and <code>transient</code>, written after
+<code>code</code> (3.21.0, plugin-hostd-protocol's verbs);</li>
+<li>an item with <code>"x-kind": "terms"</code> is the data item
+<code>{ "kind": "terms", ..., "format", "spec", "version", "deprecated", "terms" }</code>,
+each term keyed by its <code>const</code> as its <code>x-term</code>
+(3.21.0, the LV2 and CLAP terms);</li>
+<li>an item with <code>"x-kind": "map"</code> is the data item
+<code>{ "kind": "formatMap", ..., "format", "rows" }</code>, each row
+keyed by its <code>const</code> as
+<code>{ "term": &lt;x-term&gt;, "from": &lt;x-from&gt;, "word": &lt;x-word&gt;, "extension": &lt;x-extension&gt;, "dropped": &lt;x-dropped&gt;, "doc": &lt;description&gt; }</code>,
+each key only when the row has it (omx-contract#191, plugin-hostd's
+<code>PLUGIN_HOSTD_CLAP_MAP</code> and
+<code>PLUGIN_HOSTD_LV2_MAP</code>; test/domain-map.test.mjs rebuilds
+both byte for byte those of plugin-hostd's data/formats at fac7531, its
+<code>$schema</code> and <code>requires</code> lines aside);</li>
+<li>an item with <code>"x-kind": "scalar"</code> is the data item
+<code>{ "kind": "scalar", ..., "unit": &lt;x-unit&gt;, "value": &lt;x-value&gt; }</code>
+(plugin-db's <code>PLUGIN_DB_PIN_SHA256_HEX_LEN</code>); it has no
+<code>oneOf</code>;</li>
+<li>an item with <code>"x-kind": "sheet"</code> is the data item
+<code>{ "kind": "sheet", ..., "value": &lt;x-value&gt;, "docs": &lt;x-docs&gt; }</code>,
+verbatim; it has no <code>oneOf</code>, so the loader's word lookups do
+not see it.</li>
+</ul>
+<p>A domain that declares <code>info.x-requires</code> gives every file
+it rebuilds a <code>requires</code>, its first key: the declared package
+and domain names in ascending order, no version (the devel wave
+2026-11-24). A domain that declares none rebuilds its files with no
+<code>requires</code>, as before.</p>
+<p>A file both in <code>data/</code> and rebuilt from the domain (one
+<code>x-file</code> path) is refused by name: one source per file.</p>
+<p>The same rebuild serves a render of an installed contract directory:
+<code>render --target c|ts --package &lt;pkg&gt; --installed --with-domain &lt;contractdir&gt;/&lt;domain&gt;</code>
+(or <code>--contract-dir &lt;dir&gt;</code>) rebuilds the domain's data
+files into the installed package its <code>info.x-owner</code> names,
+each at the place that package's own file would have
+(<code>&lt;package&gt;/&lt;x-file&gt;</code>, or the manifest's
+<code>tree</code>), and reads them with the package's installed files;
+the domain directory of that name is then not also read as a domain.
+<code>--with-domain</code> repeats: several domains of one owner (an
+item of one naming an item of the other, the omx-clap <code>host</code>
+and <code>omx-clap</code> domains) rebuild into that one package in one
+read, and a file of one requires the other by its domain name
+(<code>info.x-requires</code>), held to be in the read. An owner whose
+contract is only domains (a domain-only owner, below) need not be
+installed: the render builds the package <code>info.x-owner</code> names
+from its domains alone, at the domain's <code>info.version</code>. A
+consumer that renders another owner's vocabulary from the installed
+directory (the protocol's <code>plugin-db/vocabulary.h</code>) gets the
+bytes the owner's data form gave. Refused by name: an
+<code>info.x-owner</code> that is an installed domain, no package
+(<code>contract.package.absent</code>), a file the package both installs
+and rebuilds (<code>contract.manifest.mismatch</code>), a package
+<code>info.x-requires</code> declares that is not installed
+(<code>contract.package.absent</code>), and a rebuilt word's term that
+the package or domain its <code>x-from</code> names does not declare
+(<code>contract.ref.unresolved</code>,
+<code>contract.ref.undeclared</code>, naming the word, the item and both
+packages). A domain without these words renders as above (index macros
+and <code>_COUNT</code>): <code>scan</code> and every domain today are
+unchanged. The data form stays what it is.</p>
+<p>Byte identity is held by three checks. omx-contract's own test
+converts omx-clap's <code>data/hosting*.json</code> into a domain and
+<code>cmp</code>s the five outputs of the combined read against the pure
+data render, every provenance line of a rebuilt file read with the
+domain document for its <code>data/&lt;x-file&gt;</code> and held to
+name it (a changed <code>x-text</code>, <code>x-value</code> or
+<code>x-file</code> is red). test/domain-kinds.test.mjs holds one item
+of each kind (codes with <code>x-args</code>, words with groups,
+<code>from</code>, args and a catalog in a second language, scalars,
+codes without args and a sheet) to golden data files byte for byte, and
+the c and ts renders of <code>--with-domain</code> to those of the
+golden data, the provenance lines held to the domain document the same
+way. The owner commits the rendered files and runs
+<code>render --check</code> with <code>--with-domain</code> at its own
+build and in its CI (omx-clap: <code>make check-domain</code>), so a
+domain edit that is not re-rendered is red there. The owner commits its
+codes header and runs <code>render --check</code> on it at its own
+build, so a code added to a domain needs no omx-contract release.</p>
+<p><code>--package</code> renders the package's verbs the same way, by
+kind (docs/contract-dir.md "A package's verbs"): every verb of its
+<code>verbs</code> items as <code>&lt;package&gt;/host_verbs.h</code>
+(guarded by its path), omx-clap's <code>omx-clap/host_verbs.h</code>. A
+verb is <code>OMX_VERB_&lt;VERB&gt;</code> and
+<code>OMX_VERB_&lt;VERB&gt;_FMT</code>, spelled alike in every header,
+so the whole read's header and a package's include together; the table
+is <code>&lt;stem&gt;_host_verbs()</code>. A package that declares no
+verb renders no verbs file.</p>
+<p>Two carriers follow their item to the package that declares it (owner
+ruling 2026-12-21, W12 D1 and D2). The rate tail,
+<code>OMX_DECLARED_RATES</code>, <code>OMX_DECLARED_RATE_COUNT</code>
+and <code>omx_declared_rates_multiple_of()</code>, comes after the
+include guard of the first header of <code>OMX_</code> names
+(<code>scalars</code> or <code>limits</code>) that holds
+<code>STANDARD_SAMPLE_RATES</code>, guarded on its own: omx-dsp's
+<code>omx-dsp/definitions.h</code>, and
+<code>omx-contract/numbers.h</code> of a whole read that holds the
+rates. The resource hint carriers are rendered for the package that owns
+the domain declaring the hints:
+<code>--package plugin-hostd-protocol</code> writes
+<code>plugin-hostd-protocol/resource_hints.h</code> (with the words of
+that domain, <code>OMX_RESOURCE_{KINDS,UNITS,BASES,HINTS}_*</code>,
+which no vocabulary header spells) with <code>--target c</code> and
+<code>omx-resource-hints.ttl</code> with <code>--target lv2</code>
+(docs/resource-hints.md); <code>--target lv2</code> with
+<code>--package</code> is a usage refusal for a package that owns no
+hints.</p>
+<p>The render of a whole read (no <code>--package</code>) writes
+<code>omx-contract/numbers.h</code> and, beside it at its own path,
+every declared header that spells no <code>OMX_</code> name (no
+<code>scalars</code>, no <code>limits</code>): the layout omx-contract
+2.14.0 installed. Beside them it writes
+<code>omx-contract/vocabulary.h</code>, and the json render
+<code>omx-vocabulary.schema.json</code>, from every codes and words item
+of a file with no render word (docs/data-layout.md), and
+<code>omx-contract/host_verbs.h</code> when the read declares a verb. An
+owner's items are items like any other, so their <code>OMX_</code>
+defines are in omx-contract/numbers.h of a whole read once, not a second
+time. A define of a package header whose value names another package's
+(a readout's <code>OMX_PARAM_SCALES_*</code> scale) needs that package's
+header included first.</p>
+<h2 id="links">Links</h2>
+<p><code>omx-contract links --check</code> takes a C name a header
+spells as naming its item, as it takes <code>OMX_&lt;NAME&gt;</code>: an
+<code>impl</code> link to a function that reads
+<code>CLAP_HOST_CLAMP_DBFS</code> names
+<code>HOSTED_STAGE_LIMITS</code>; an omitted field is no name of it
+(docs/contract-dir.md).</p>
+<h2 id="documentation">Documentation</h2>
+<p>Every installed header, rendered or hand-written
+(<code>omx-contract/json_write.h</code>), is read by doxygen
+(<code>Doxyfile</code>, <code>make doxygen-check</code>,
+omx-contract#64). A header opens with a <code>@file</code> block whose
+<code>@brief</code> says what it holds: doxygen reads none of a file's
+globals without one, so a header with no <code>@file</code> block is
+refused before doxygen runs. Every public declaration a header spells (a
+define, an enum and each of its members, a struct and each of its
+members, a function and each of its parameters) carries a
+<code>/** */</code> block, spelled from the item that declares it: its
+<code>doc</code>, its <code>unit</code> where it carries one, and the
+version its <code>since</code> names; the comment states the
+declaration's meaning, its units and ranges, since when it is declared,
+and who owns the memory it names. A define's or a function's block
+stands above its line, so the line stays as a reader greps it (a
+function's names each parameter and its return); an enum's or a struct's
+member carries its one line as a trailing <code>///&lt;</code>, as a
+word of the vocabulary does.</p>
+<p>The declarations doxygen reports undocumented are the lines of
+<code>docs/doxygen-baseline.txt</code>, each
+<code>&lt;header&gt;: &lt;text&gt;</code> with no line number, sorted:
+the gate compares doxygen's warnings with that list and refuses a
+warning the list does not carry (a new or renamed public declaration
+must be documented) and a line the warnings no longer carry (a
+declaration documented since is struck from the list in the same
+change). The list only shrinks; a change that adds a line to it against
+its base is refused. With the list empty, every public declaration is
+documented.</p>
+<p><code>make doxygen-check</code> (<code>DOXYGEN_BASE</code>,
+<code>origin/main</code> unless named: the ref whose baseline this one
+must not exceed; an empty one is refused) runs
+<code>tools/doxygen-gate.sh</code>; <code>--list</code> prints the
+current warnings, <code>--update</code> writes them as the baseline only
+when they lower it. The gate refuses, by name, a header that hides code
+from doxygen (<code>@cond</code>), a <code>@file</code> outside a doc
+comment, and a <code>Doxyfile</code> that suppresses what it counts
+(<code>EXCLUDE*</code>, <code>HIDE_UNDOC_*</code>, filters,
+<code>ENABLED_SECTIONS</code>, <code>EXTRACT_ALL</code>, the
+<code>WARN_*</code> keys) or drops a setting it needs, read back through
+<code>doxygen -x</code>. Its limit: a declaration under a preprocessor
+condition false with only <code>CLAP_ABI</code> predefined is not read,
+as a compiler would not read it; the headers carry none. The script
+exits 0 at the baseline, 1 on a finding, 2 when it cannot run;
+<code>make</code> exits 2 on either.</p>
+<h3 id="the-domains-as-a-reference-render---target-md">The domains as a
+reference: <code>render --target md</code></h3>
+<p><code>omx-contract render --target md --out &lt;dir&gt;</code>
+(omx-contract#202, the lane's ruling of 2026-11-24) writes the read's
+vocabularies as human-readable pages, a target of the one
+<code>render</code> command and no second generator: one page per
+domain, <code>&lt;dir&gt;/&lt;domain&gt;.md</code> (a nested domain's
+<code>/</code> read <code>-</code>: <code>dsp-kernels.md</code>), and
+one per package for the items of its classic data files,
+<code>&lt;dir&gt;/&lt;package&gt;.md</code>. It reads the same resolved
+items the json target reads, from <code>--data</code>,
+<code>--installed</code> or <code>--contract-dir</code>
+(<code>--package &lt;p&gt;</code> keeps that package's pages). A page
+gives each item, in name order, its name, kind, <code>since</code> and
+<code>doc</code>, then its <code>source</code> links when it has any
+(one line, <code>Source: impl ...; from ...</code>, each link with its
+own <code>at</code> where it has one; a domain item's
+<code>x-source</code>, omx-contract#215); a words item a table of its
+words (the word, its key, its group, unit symbol or dimension where it
+has one, and its <code>doc</code>), a codes item a table of its codes
+and their <code>doc</code>, a set its ids and default, a list its values
+and unit, a scalar its value and unit, and a sheet a table of its fields
+and values.</p>
+<p>It is also the doc check: an item with no <code>doc</code>, and a
+word or a code with none, is refused by page, item and word, one line
+each, and nothing is written (exit 1). <code>--check</code> holds
+<code>&lt;dir&gt;</code> to a fresh render byte for byte, as every
+target does. <code>make docs-site</code> writes omx-contract's pages
+under <code>$(DOCS_OUT)/domains/</code>; each owner publishes its own
+domains' pages the same way, so a domain is published once, by the
+repository that owns it.</p>
+</body>
+</html>

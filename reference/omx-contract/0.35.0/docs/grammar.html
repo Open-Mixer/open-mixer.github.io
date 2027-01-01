@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The grammar of the contract's text forms</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas -->
+
+<h1 id="the-grammar-of-the-contracts-text-forms">The grammar of the
+contract's text forms</h1>
+<p>What a name, a code, a reference, a version or a number looks like
+when it is written as text is stated once, in <a
+href="../grammar/contract.abnf"><code>grammar/contract.abnf</code></a>
+(RFC 5234, RFC 7405), one production each. Nothing else defines a form:
+a pattern in a schema, a module or a script is the production's own, and
+<code>test/text-form.test.mjs</code> refuses one that is spelled in
+another way.</p>
+<h2 id="how-each-language-holds-a-production">How each language holds a
+production</h2>
+<table>
+<thead>
+<tr class="header">
+<th>where</th>
+<th>how</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TypeScript and the tools</td>
+<td><code>textForm('&lt;production&gt;')</code> of
+<code>src/lib/text-form.mts</code>, the module
+<code>tools/text-form-ts.mjs</code> writes from the grammar;
+<code>--check</code> refuses a module that differs</td>
+</tr>
+<tr class="even">
+<td>the JSON schemas</td>
+<td><code>"pattern"</code> is the production's pattern; the test
+compares each one</td>
+</tr>
+<tr class="odd">
+<td>shell (<code>tools/install-contract-dir.sh</code>,
+<code>tools/previous-tag.sh</code>)</td>
+<td>one variable per form at the top of the script, named as the form
+(<code>DOMAIN_NAME</code>), compared by the test</td>
+</tr>
+<tr class="even">
+<td>C (<code>src/c/omx_domain.c</code>)</td>
+<td>a scanner per form (<code>is_name</code>, <code>is_lang_tag</code>,
+the version reader); the shared verdicts of
+<code>test/fixtures/conformance/cases.json</code> hold it to the same
+answer as TypeScript</td>
+</tr>
+</tbody>
+</table>
+<p>After an edit of the grammar run
+<code>node tools/text-form-ts.mjs</code>, then the tests: they name
+every pattern to change.</p>
+<h2 id="who-reads-which-form">Who reads which form</h2>
+<table>
+<thead>
+<tr class="header">
+<th>production</th>
+<th>read by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name</code>, <code>domain-name</code>, <code>domain-id</code>,
+<code>item-name</code>, <code>item-uri</code></td>
+<td>every reader of a contract directory, in TypeScript, C and shell;
+both schemas</td>
+</tr>
+<tr class="even">
+<td><code>title</code>, <code>key</code>, <code>camel-name</code>,
+<code>unit-id</code>, <code>arg-name</code></td>
+<td>the domain reader and the schemas</td>
+</tr>
+<tr class="odd">
+<td><code>word-id</code>, <code>code</code>, <code>term-id</code>,
+<code>map-row-id</code></td>
+<td>the schemas, and <code>omx-contract validate</code> (rule
+<code>text-form</code>): a word's <code>const</code> is
+<code>code</code> where the item's <code>x-kind</code> is
+<code>codes</code>, <code>term-id</code> where it is <code>terms</code>,
+<code>map-row-id</code> where it is <code>map</code>, and
+<code>word-id</code> everywhere else</td>
+</tr>
+<tr class="even">
+<td><code>qualified-word</code>, <code>catalog-key</code></td>
+<td>the catalogs (<a href="contract-dir.html">contract-dir.md</a>,
+"Domains")</td>
+</tr>
+<tr class="odd">
+<td><code>marked-ref</code></td>
+<td>the description rule <code>description-ref</code> (<a
+href="description-grammar.html">description-grammar.md</a>): the one
+brace a description holds</td>
+</tr>
+<tr class="even">
+<td><code>arg-ref</code></td>
+<td>the sentences (<code>x-text</code>) and their
+<code>x-args</code></td>
+</tr>
+<tr class="odd">
+<td><code>term-link</code></td>
+<td><code>x-term</code> of a map row and the data form's links</td>
+</tr>
+<tr class="even">
+<td><code>version</code>, <code>format-version</code></td>
+<td><code>info.version</code>, <code>x-since</code> of an item and of a
+word, manifests, <code>x-omx-contract</code></td>
+</tr>
+<tr class="odd">
+<td><code>version-floor</code>, <code>floor</code></td>
+<td><code>--needs</code> and an owner's <code>x-requires</code></td>
+</tr>
+<tr class="even">
+<td><code>lang-tag</code></td>
+<td>the file name of a catalog</td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td>the command line</td>
+</tr>
+<tr class="even">
+<td><code>int</code>, <code>float</code>, <code>range</code></td>
+<td>the numbers of the wire protocol, in text</td>
+</tr>
+<tr class="odd">
+<td><code>invariant-line</code></td>
+<td>the doc comment of a C struct that keeps state (<a
+href="contract-ratchet.html">contract-ratchet.md</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>A code has one style, dotted lower case: dots between groups, hyphens
+inside a word. The name of a constant is <code>UPPER_SNAKE</code>, its
+value is not.</p>
+<h2 id="forms-other-owners-keep">Forms other owners keep</h2>
+<p>The wire protocol's messages are plugin-hostd-protocol's
+(<code>grammar/core.abnf</code>), and the console's addresses are its
+path templates. They take the names above for the parts they share, and
+state only what is theirs.</p>
+</body>
+</html>

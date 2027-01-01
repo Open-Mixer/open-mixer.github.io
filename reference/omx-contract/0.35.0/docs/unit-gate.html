@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The unit gate: a recipe for every owner</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-unit-gate-a-recipe-for-every-owner">The unit gate: a recipe
+for every owner</h1>
+<p><code>omx-contract units --check &lt;path&gt;...</code> refuses every
+unit in an owner's own JSON that is not a standard id of
+<code>PARAM_UNITS</code> (the <code>param</code> domain, <a
+href="units.html">units.md</a>). Each owner runs it over its own data in
+its own CI, so a unit with no standard id fails that owner's build and
+not a wave line. It was written for omx-contract#193, the gate for
+decision 2 of plugin-hostd#215 (owner ruling 2026-11-23): lookup values
+are <code>PARAM_UNITS</code> ids, each word's const (the
+<code>x-symbol</code>, <code>%</code> for <code>percent</code>, is
+display only, C2), and each carries the dimension word
+<code>PARAM_UNITS</code> gives it. A unit with no standard id becomes a
+dropped row, never a new spelling.</p>
+<p>Why it exists: chain 3 stopped at line 53 because omx-dsp's
+<code>ROTARY_ACCEL_RANGE</code> still used the unit <code>"x"</code>,
+which omx-contract 3.22.0's schema refuses. The same <code>"x"</code>
+was also in omx-plugins, plugin-db, plugin-hostd and the console, and
+each was found separately, one wave line at a time. Run at each owner,
+the gate finds them all before the wave.</p>
+<h2 id="what-it-holds">What it holds</h2>
+<ul>
+<li><strong>Unit keys.</strong> Any property whose schema in
+<code>schema/omx-contract.schema.json</code> is <code>$defs.unit</code>
+or <code>$defs.descriptorUnit</code>, directly or inside an
+<code>allOf</code> or <code>anyOf</code>. Today that is
+<code>unit</code>, and <code>x-unit</code> in the domain spelling. The
+value must be an id, or <code>unknown</code> (a descriptor's "states no
+unit").</li>
+<li><strong>Maps of units.</strong> Any property whose
+<code>additionalProperties</code> is a unit, today a descriptor's
+<code>choiceUnits</code>. Each value must be an id, and
+<code>unknown</code> is refused.</li>
+<li><strong>Unit lookups.</strong> A map row's <code>word</code> (or
+<code>x-word</code>) whose <code>word</code> path, followed through
+<code>$defs.descriptor</code>, ends at a unit key, today
+<code>controls[].travel.unit</code>. Each value of its
+<code>values</code> must be an id, and <code>unknown</code> is refused.
+<code>validate</code> applies the same check to a format map as rule
+<code>map-unit</code>.</li>
+</ul>
+<p>The checker contains no list of keys, words or ids. The keys and
+words come from walking the schema. The ids come from
+<code>$defs.descriptorUnit</code>, which
+<code>tools/unit-enum.mjs</code> renders from the consts of
+<code>PARAM_UNITS</code>.</p>
+<p>Exit codes:</p>
+<ul>
+<li>0: every unit passes. The last line gives the counts
+(<code>N files, M units, 0 refused</code>).</li>
+<li>1: at least one unit is refused. Each refusal is printed as
+<code>file:line: &lt;JSON pointer&gt;: "&lt;value&gt;" is no PARAM_UNITS standard id</code>.</li>
+<li>2: no path was given, a path is missing, a file is not valid JSON,
+or the files contain no unit at all. A run that checked nothing never
+counts as a pass.</li>
+</ul>
+<h2 id="the-worked-example-omx-dsp">The worked example: omx-dsp</h2>
+<p>omx-dsp's <code>make units-check OMX_CONTRACT=&lt;checkout&gt;</code>
+runs the gate over <code>data</code> and <code>recipes/answers</code>.
+It then puts the old <code>"x"</code> back into a scratch copy of
+<code>data/kernels/rotary.json</code> and requires that copy to be
+refused by <code>file:line</code>, which proves the gate can still see
+the defect. The <code>contract</code> job in
+<code>.github/workflows/ci.yml</code> runs this target after
+<code>make contract-tests</code>, using the omx-contract it fetched at
+<code>OMX_CONTRACT_REF</code>.</p>
+<p>Measured results:</p>
+<table>
+<thead>
+<tr class="header">
+<th>omx-dsp data</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chain-3 head (804cbc9 data)</td>
+<td>rc 0: 100 files, 807 units, 0 refused</td>
+</tr>
+<tr class="even">
+<td>1ed8a2d's <code>rotary.json</code> and recipe</td>
+<td>rc 1: two refusals, <code>data/kernels/rotary.json:106</code> and
+<code>recipes/answers/rotary.json:84</code>, both <code>"x"</code></td>
+</tr>
+</tbody>
+</table>
+<p>A pin below the omx-contract release that carries <code>units</code>
+makes the step exit 2 (<code>unknown command units</code>). Move the pin
+to that release in the same change that adds the step.</p>
+<h2 id="where-each-other-owner-wires-it">Where each other owner wires
+it</h2>
+<p>Each entry gives the place the step goes, at that owner's chain-3
+head, and what the gate reports there today, run with omx-contract
+lane/chain4-omx-contract-193. Each owner adds the step in its own lane,
+with its own red-first proof, as omx-dsp did above. These counts were
+taken while the gate still held the symbols. Since the ids (C2), a
+symbol spelling such as <code>"%"</code>, <code>""</code> or
+<code>"dB/oct"</code> is refused as well; each owner's chain-4
+<code>-c2</code> lane moves its units to the ids.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Owner (head)</th>
+<th>Where</th>
+<th>Paths to check</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-plugins (bcb2d4c8)</td>
+<td><code>.github/workflows/ci.yml:287</code>, beside the descriptor
+step</td>
+<td><code>plugins/*/*.descriptor.json</code></td>
+<td><strong>1 refused</strong>:
+<code>plugins/omx-rotary/omx-rotary.descriptor.json:126</code>
+<code>/controls/4/travel/unit</code> <code>"x"</code>, 591 units in 34
+files. The <code>.decl.json</code> <code>portHints.*.unit</code> values
+are LV2 term spellings (<code>units:db</code>), a format-level
+particular that plugin-db maps, so the gate does not run over them.</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd (8d044c4)</td>
+<td><code>Makefile:290</code>, the <code>check-contract-dir</code>
+target (<code>.github/workflows/ci.yml:169</code>)</td>
+<td><code>contract.d</code></td>
+<td><strong>2 refused</strong>:
+<code>contract.d/plugin-hostd/clap/clap.json:1795</code> and
+<code>contract.d/plugin-hostd/lv2/lv2.json:2073</code>, the lookups
+<code>coef</code> and <code>units:coef</code> to <code>"x"</code> (V23d,
+omx-contract#170)</td>
+</tr>
+<tr class="odd">
+<td>plugin-db (365b21d)</td>
+<td><code>.github/workflows/ci.yml:59</code>, beside the omx-contract
+install</td>
+<td><code>contract.d</code></td>
+<td>0 refused, 1 unit in 10 files. Its <code>LV2_UNIT_IDS</code> consts
+are a set's ids, not unit keys, so its own F1 test
+(<code>tests/lv2_domain_test.py</code>) still holds them.</td>
+</tr>
+<tr class="even">
+<td>omx-panel (5ea3d16)</td>
+<td><code>.github/workflows/ci.yml:44</code>, after the omx-contract
+install, or the <code>check</code> target at
+<code>Makefile:36</code></td>
+<td><code>contract.d examples</code></td>
+<td>0 refused, 93 units in 18 files</td>
+</tr>
+<tr class="odd">
+<td>omx-clap-core (96bd5da5)</td>
+<td><code>.github/workflows/ci.yml:150</code>, after the omx-contract
+install</td>
+<td>none yet</td>
+<td>No unit in <code>data/</code> (exit 2 by design). Its unit code
+table maps codes to ids, and its own test holds that table.</td>
+</tr>
+<tr class="even">
+<td>the console</td>
+<td>its catalog check, in its own repository</td>
+<td>its plugin catalog data</td>
+<td><strong>17742 refused</strong> in 80 files: 537 <code>"x"</code>
+(the rows found at chain 3), plus spellings that are not standard ids
+(<code>bars</code>, <code>beats</code>, <code>semi</code>,
+<code>BPM</code>, <code>ct</code>, <code>note</code>) and 16016
+<code>"G"</code>, which need a ruling on whether that key is a unit at
+all</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-omx-contract-changes-the-list">When omx-contract changes
+the list</h2>
+<p>A unit removed from <code>PARAM_UNITS</code>, or renamed, reaches
+each owner's gate in the omx-contract release that carries the change.
+Before that release, run the gate from the candidate omx-contract over
+each owner's head (the commands in the table above). Do this in the same
+chain: each owner's CI installs the staged omx-contract and runs its
+gate against it.</p>
+</body>
+</html>

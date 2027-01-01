@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The contract ratchet and the checked-condition header</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<h1 id="the-contract-ratchet-and-the-checked-condition-header">The
+contract ratchet and the checked-condition header</h1>
+<p>The house rule: every function a change touches, public or internal,
+has a docstring that states its PRE and POST conditions, and its body
+checks both. On the real-time path the checks go through the forms a
+release build compiles out, so the audio thread never pays. No
+duplicates. omx-contract ships the one tool and the one header that hold
+every OpenMixer repository to it. A repository never keeps a copy of
+either.</p>
+<h2 id="omx-contract-ratchet"><code>omx-contract-ratchet</code></h2>
+<p>Installed by the <code>omx-contract</code> package
+(<code>/usr/bin/omx-contract-ratchet</code>). The source is
+<code>tools/contract-ratchet.mjs</code>.</p>
+<pre><code>omx-contract-ratchet &lt;dir&gt; [--base &lt;ref&gt;] [--check &lt;regex&gt;] [--except &#39;&lt;path&gt;: &lt;reason&gt;&#39;]...
+omx-contract-ratchet --self-test</code></pre>
+<p>It judges only what the branch touches: the diff against
+<code>--base</code>, else <code>$CONTRACT_BASE</code>, else the merge
+base with <code>origin/devel</code> (<code>origin/main</code> where
+there is no devel). The working tree and files not yet added count.
+Existing code is never a debt list. It gets its contract when it is next
+changed.</p>
+<p>One run judges the whole tree under <code>&lt;dir&gt;</code>, every
+language in it. No folder and no language is named, so none can be
+forgotten. One list, the same for every language, says what stays
+out:</p>
+<ul>
+<li>tests: a file under <code>test/</code> or <code>tests/</code>,
+<code>*.test.*</code>, <code>*.spec.*</code>, <code>*.fake.*</code>,
+<code>test_*.py</code>, <code>*_test.py</code>;</li>
+<li>trees nobody ships or nobody here writes: <code>fixtures/</code>,
+<code>__fixtures__/</code>, <code>fuzz/</code>, <code>bench/</code>,
+<code>benchmark/</code>, <code>benchmarks/</code>,
+<code>example/</code>, <code>examples/</code>, <code>vendor/</code>,
+<code>node_modules/</code>, <code>build/</code>, <code>dist/</code>,
+<code>__pycache__/</code>;</li>
+<li>a generated file: one of its first 15 lines begins with a banner
+(after the comment mark, or the key of a JSON text):
+<code>GENERATED by</code>, <code>GENERATED from</code>,
+<code>GENERATED:</code>, <code>Generated by</code>,
+<code>Code generated by</code> or <code>@generated</code>. The words "do
+not edit" and "are GENERATED" inside a sentence mark nothing, so a
+hand-written file that says them is judged.</li>
+</ul>
+<p>A repository leaves out more only by name and with a reason:
+<code>--except 'src/copied: upstream writes it'</code> leaves out that
+file or folder, and each run prints the reason. An exception that names
+no file of the tree is refused, so one that has moved never stays
+behind.</p>
+<p>Every line a run prints starts with the tool's version,
+<code>contract-ratchet &lt;version&gt;</code>, so a log says which rules
+judged it. An older tool refuses this command line (exit 64), so a
+repository whose target uses it cannot be judged by older rules.</p>
+<p>Every function the diff touches is judged, internal ones too. A
+function declared inside another function's body is part of that
+function and is not judged on its own.</p>
+<table>
+<thead>
+<tr class="header">
+<th>language</th>
+<th>a function is judged when</th>
+<th>it must carry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TypeScript, JavaScript
+(<code>.ts .mts .cts .tsx .js .mjs .cjs .jsx</code>, not
+<code>.d.ts</code>; the scripts of a Vue single-file component)</td>
+<td>at the top of the module or of a namespace (<code>Space.f</code>),
+it is a function declaration, or a const or default export that holds a
+function, exported or not; or it is a method, constructor, accessor or
+property that holds a function, of a class or an object literal there
+(<code>Class.member</code>, <code>table.member</code>;
+<code>default</code> where there is no name). An overload signature is
+not a function; its docstring serves the body</td>
+<td>a <code>/** */</code> docstring, <code>PRE:</code> and
+<code>POST:</code> lines, both checked in the body, and, for an exported
+function only, a test file under <code>&lt;dir&gt;</code> naming it</td>
+</tr>
+<tr class="even">
+<td>C (<code>.c .h</code>)</td>
+<td>it is a definition, static or not (a <code>static inline</code> in a
+header too), or a prototype in a header. A static function is its own
+file's</td>
+<td>a doc comment (<code>/** */</code>, <code>/*! */</code> or
+<code>///</code>) on a declaration or the definition with
+<code>PRE:</code> and <code>POST:</code> lines, both checked in the
+definition by an assertion; a prototype with no definition in the
+repository is judged on its docs only</td>
+</tr>
+<tr class="odd">
+<td>Python (<code>.py</code>)</td>
+<td>it is a module-level <code>def</code>, private ones too, or a method
+of a module-level class (named <code>Class.method</code>). An
+<code>@overload</code> stub is not a function</td>
+<td>a docstring with <code>PRE:</code> and <code>POST:</code> lines,
+both checked by an <code>assert</code> or a <code>raise</code></td>
+</tr>
+</tbody>
+</table>
+<p>Of a Vue single-file component the <code>&lt;script&gt;</code>
+elements are read, as TypeScript or JavaScript. A file with no extension
+is read by the program its first line names
+(<code>#!/usr/bin/python3</code>). Shell, C++, awk, assembly and HTML
+have no judge.</p>
+<p>A C file with <code>#if</code> branches is read as its author reads
+it: where the branches each open or close the same brace, one of them
+counts, so what follows the <code>#endif</code> is still at file scope.
+Code under <code>#if 0</code> is no code.</p>
+<p>A file its parser refuses is a finding,
+<code>missing parse (&lt;reason&gt;)</code>, never a pass. In C, that is
+a brace with no partner, when the change is at it or after it.</p>
+<h3 id="what-a-run-says-it-did-not-judge">What a run says it did not
+judge</h3>
+<ul>
+<li>the number of files the one list left out, by folder, and of the
+files in a language with no judge;</li>
+<li>each file the diff changes of a language with no judge, and each of
+a kind the tool does not know (<code>.rs</code>, <code>.go</code>,
+<code>.json</code>), by the ending of the name;</li>
+<li>each generated file the diff changes;</li>
+<li>each place in a judged file that holds changed code no judge reads,
+by its line: a function inside a call or a block of the module
+(<code>on(() =&gt; {})</code>), and the body of a macro that defines a
+function (<code>TEST(name) { }</code>).</li>
+</ul>
+<p>Three things a run does not name: statements at the top of a module,
+which are no function; the text of a C macro; and the template of a Vue
+single-file component.</p>
+<h3 id="the-name-of-a-constant">The name of a constant</h3>
+<p>The name of a constant is <code>UPPER_SNAKE</code>, the
+<code>item-name</code> of <a href="grammar.html">the grammar</a>, in
+every language. Its value is free: the words of a domain stay dotted
+lower case. A constant is a name at file scope that holds a number or a
+text for good:</p>
+<ul>
+<li>TypeScript, JavaScript: a <code>const</code> whose value is a number
+or a text written there. A flag, a table, a function and a computed
+value are none;</li>
+<li>C: a <code>const</code> number, a <code>const</code> text
+(<code>char x[]</code>, <code>char *const x</code>), and a macro whose
+whole value is a number or a text. A pointer that may move, a table and
+a struct are none, and so is a name that begins with
+<code>_</code>;</li>
+<li>Python: a name bound once in the module, to a number or a text. One
+leading <code>_</code> (a private name) is allowed.</li>
+</ul>
+<p>Only a constant the diff touches is judged. The finding is
+<code>CONTRACT &lt;file&gt;:&lt;line&gt; &lt;name&gt;: missing UPPER_SNAKE name</code>.</p>
+<p><code>PRE: none</code> and <code>POST: none</code> need no check. The
+long forms <code>Precondition:</code> and <code>Postcondition:</code>,
+and doxygen's <code>@pre</code>/<code>\pre</code> and
+<code>@post</code>/<code>\post</code>, are the same words.</p>
+<p>A check of a constant condition checks nothing:
+<code>OMXC_INVARIANT(1)</code>, <code>assert(true)</code>,
+<code>if (false) throw</code> and Python's <code>assert True</code>
+serve no condition, no PRE, no POST and no invariant.</p>
+<p>A check serves one condition. In C, a check is <code>assert(</code>,
+or any macro or function whose name carries a PRE, POST, ASSERT,
+REQUIRE, ENSURE or INVARIANT word, or one matching <code>--check</code>.
+A name with a PRE or REQUIRE word serves the PRE (<code>OMXC_PRE</code>,
+omx-dsp's <code>OMX_PRE</code>), one with a POST or ENSURE word the POST
+(<code>OMXC_POST</code>); a neutral one (<code>assert</code>,
+<code>ASSERT</code>, <code>INVARIANT</code>) serves either, but only
+one, so a PRE and a POST need two checks. In TS, a refusal built or
+returned (a call whose name ends in <code>Refusal</code> or begins with
+<code>refuse</code>) and a zod <code>.parse(</code> serve the PRE, a
+call whose name begins with <code>ensure</code> the POST, and a
+<code>throw</code> or an <code>assert</code> either. In Python every
+<code>assert</code> and <code>raise</code> is neutral.</p>
+<h3 id="the-invariant-of-a-struct">The invariant of a struct</h3>
+<p>A C struct the diff touches (its definition or its doc comment) that
+keeps state between calls carries two things:</p>
+<ul>
+<li>in its doc comment, an <code>@invariant</code> line:
+<code>@invariant `cursor-in-ring`: at stays below size.</code>;</li>
+<li>a check of it with an <code>INVARIANT</code> word
+(<code>OMXC_INVARIANT</code>) in a function that takes a pointer to the
+struct.</li>
+</ul>
+<p>Write one check function per struct, and call it at the end of every
+function that writes the struct:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">/** A ring. </span><span class="an">@invariant</span><span class="co"> `cursor-in-ring`: at stays below size. */</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> ring <span class="op">{</span> <span class="dt">unsigned</span> at<span class="op">,</span> size<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> ring_check<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> ring <span class="op">*</span>r<span class="op">)</span> <span class="op">{</span> OMXC_INVARIANT<span class="op">(</span>r<span class="op">-&gt;</span>at <span class="op">&lt;</span> r<span class="op">-&gt;</span>size<span class="op">);</span> <span class="op">}</span></span></code></pre></div>
+<p>The tool derives which structs keep state: some function takes the
+struct by a pointer that is not <code>const</code>, reads a field and
+then writes the same field (<code>r-&gt;at++</code>,
+<code>if (r-&gt;open) r-&gt;open = 0</code>). A struct a function only
+fills is a message, and needs nothing. There is no <code>none</code>: a
+struct of counters states the bound of each. A state the tool cannot see
+is one no such function shows: variables at file scope, a struct that is
+only set in one function and read in another. In a real-time file the
+check is <code>OMXC_RT_INVARIANT</code> (with <code>(void)r;</code>
+before it, for the release build) or omx-dsp's
+<code>OMX_INVARIANT</code>. The finding is
+<code>CONTRACT &lt;file&gt;:&lt;line&gt; struct &lt;name&gt;: missing invariant, checked invariant</code>,
+either part or both. TS and Python have no such rule.</p>
+<h3 id="the-real-time-rule">The real-time rule</h3>
+<p>A C file is on the real-time (audio) path when it carries the comment
+<code>/* omx-contract: real-time */</code> (or
+<code>// omx-contract: real-time</code>) alone on a line, for example
+under its copyright lines; a mention in prose marks nothing. That is the
+one way to mark it; the ratchet never guesses from a function's name. A
+body in a marked file checks only through the forms a release build
+compiles out: <code>OMXC_RT_PRE</code>, <code>OMXC_RT_POST</code> and
+<code>OMXC_RT_INVARIANT</code> of
+<code>&lt;omx-contract/check.h&gt;</code> (nothing in an
+<code>NDEBUG</code> build), or omx-dsp's <code>OMX_PRE</code>,
+<code>OMX_POST</code> and <code>OMX_INVARIANT</code> (compiled by
+<code>OMX_CONTRACTS</code>). Any other check there, a plain
+<code>assert(</code> or an always-on <code>OMXC_PRE</code>, is a finding
+of its own, <code>real-time check (&lt;name&gt;)</code>, and serves no
+condition. Off the real-time path the checks are <code>OMXC_PRE</code>
+and <code>OMXC_POST</code>, which always run. TS and Python have no
+real-time path.</p>
+<p>Exit 0 is green. Exit 1 prints one
+<code>CONTRACT &lt;file&gt;:&lt;line&gt; &lt;name&gt;: missing &lt;what&gt;</code>
+line per function, constant or file. Exit 2 is NOT MEASURED (no base, a
+<code>&lt;dir&gt;</code> git knows no file of, an exception that names
+no file, or a touched file whose reader is missing: typescript for
+TypeScript and JavaScript, python3 for Python) and is never a pass. The
+packages of the command require both readers. The self-test also runs
+over one copy of the tool per arm, each with that arm sabotaged (the
+detector words, the internal scope, the checked POST, the real-time
+mark, the thread rule, the invariant of a struct, the constant
+condition, the name of a constant, the syntax error, the branches of an
+<code>#if</code>, what no judge reads, the whole tree), and every copy
+must go red.</p>
+<p>A repository wires it into the target its CI runs,
+<code>make contract-ratchet</code>, the same two lines everywhere:</p>
+<pre class="make"><code>contract-ratchet:
+    omx-contract-ratchet --self-test
+    omx-contract-ratchet .</code></pre>
+<h3 id="the-thread-rule">The thread rule</h3>
+<p>A check reads the function, not the moment. A condition that reads a
+value another thread may change, through <code>atomic_load</code>,
+<code>atomic_load_explicit</code>, a <code>std::atomic</code> load, or a
+field declared <code>_Atomic</code> / <code>std::atomic</code> /
+<code>atomic_&lt;type&gt;</code> (<code>-&gt;field</code>,
+<code>.field</code>), can be false for a moment in a correct program,
+and then ends it: omx-clap's
+<code>OMXC_POST(!atomic_load(&amp;in-&gt;stage.in_cycle) ...)</code> in
+<code>omx_clap_host_take_role</code> aborted the plugin worker when a
+sound cycle arrived while the stage was held (2026-12-24); it had passed
+this ratchet, a review and a green full check. Such a check is a finding
+of its own,
+<code>this thread's value (atomic read in &lt;name&gt;)</code>, and
+serves no condition. The way out: check the value the function itself
+read (a local), or a field only this thread writes, declared so once at
+its declaration with
+<code>omx-contract: one writer: &lt;thread&gt;</code> (its line or the
+line above): no read of such a field is a finding, which is the great
+majority (a flag a signal handler sets once, a stage's
+<code>in_cycle</code> only its own thread moves), and no list grows with
+them; a name declared once with the mark and once without is shared. A
+read that must be of another thread's value carries
+<code>omx-contract: atomic read: &lt;who may write it then, why the check still holds&gt;</code>
+on its line or the line above, in a comment; a mark with no reason marks
+nothing, so every kept place says why.</p>
+<h2
+id="omx-contractcheckh"><code>&lt;omx-contract/check.h&gt;</code></h2>
+<p>Shipped in the development package with the other headers.</p>
+<ul>
+<li><code>OMXC_PRE(cond)</code> and <code>OMXC_POST(cond)</code> are
+checked in every build. A false condition prints
+<code>contract: PRE failed: &lt;cond&gt; (&lt;file&gt;:&lt;line&gt; &lt;function&gt;)</code>
+and aborts. They are for code outside the audio thread.</li>
+<li><code>OMXC_INVARIANT(cond)</code> is checked in every build too, for
+what always holds between the fields of a struct. It prints
+<code>contract: INVARIANT failed: ...</code>.</li>
+<li><code>OMXC_RT_PRE(cond)</code>, <code>OMXC_RT_POST(cond)</code> and
+<code>OMXC_RT_INVARIANT(cond)</code> are for the real-time path. They
+are checked only in a debug build (<code>NDEBUG</code> undefined, the
+same switch <code>assert()</code> uses). A release build compiles them
+to nothing and never evaluates <code>cond</code>, so the audio thread
+does no extra work.</li>
+<li>Define <code>OMXC_CONTRACT_FAIL(kind, text, file, line, func)</code>
+before the include to replace the abort, for a test that observes a
+violation.</li>
+</ul>
+</body>
+</html>

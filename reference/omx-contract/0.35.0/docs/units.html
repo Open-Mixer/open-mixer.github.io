@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Units: one list, in omx-contract</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="units-one-list-in-omx-contract">Units: one list, in
+omx-contract</h1>
+<p><strong>Status: DESIGN, nothing implemented.</strong> This is the
+units lane of the sorting pass: row 30 of <a
+href="ownership-map.html">ownership-map.md</a>. Vocabulary moves stay
+frozen in releases, so nothing here lands before the release pass is
+over. It follows the owner's ruling of 2026-11-20, which replaced the
+per-producer design.</p>
+<h2 id="the-rule">The rule</h2>
+<ul>
+<li>omx-contract holds ONLY the STANDARD words: the standard units, the
+standard parameter meanings and the unit dimensions.</li>
+<li>Anything PARTICULAR to a level stays at that level, with that
+level's MAPPING to the standard:
+<ul>
+<li>The format levels keep their own spellings and map them to the
+standard unit ids and parameters: plugin-db for LV2 (the unit terms such
+as <code>units:db</code>, <code>lv2:designation</code>, the
+<code>param:</code> spellings), omx-clap-core for CLAP (the unit codes
+of <code>org.openmixer.param-contract/1</code>).</li>
+<li>omx-panel keeps the panel words, the control kinds and the display
+rules.</li>
+<li>A plugin keeps its own custom units and words, in its
+declaration.</li>
+</ul></li>
+<li>Host-level product words stay with the hosts: hosting with
+omx-clap-core; machine, probe and qualification with plugin-hostd.</li>
+</ul>
+<h2 id="the-one-list">The one list</h2>
+<p>The list is <code>PARAM_UNITS</code> of omx-contract's
+<code>param</code> domain (<code>contract.d/param/param.json</code>,
+sorting pass V21 and V23a+b), a words item
+(<code>data/param-contract.json</code> holds the code sheet). It holds
+the 15 units the items use, then the ruled set appended in the table's
+order: each word's <code>x-symbol</code> its symbol, its
+<code>x-dimension</code> a word of <code>PARAM_UNIT_DIMENSIONS</code>
+and its group its scope, a word of <code>PARAM_UNIT_SCOPES</code>
+(<code>tools/unit-enum.mjs</code> renders <code>$defs.unit</code> and
+<code>$defs.descriptorUnit</code> from it). The dimension
+<code>count</code> has the key <code>counted</code>, since
+<code>OMX_PARAM_UNIT_DIMENSIONS_COUNT</code> is the number of words. The
+conversions (<code>base</code>, <code>scale</code>) are not in the
+domain yet. Each word is <code>id</code>, <code>symbol</code>,
+<code>dimension</code>, <code>scope</code> and, on a derived unit, its
+conversion: a <code>base</code> unit and a <code>scale</code> (a value
+in the unit times <code>scale</code> is a value in <code>base</code>). A
+base has no base of its own. A logarithmic unit (<code>dB</code>,
+<code>dBFS</code>, <code>dBu</code>, <code>dBTP</code>,
+<code>LUFS</code>, <code>LU</code>) has no conversion: its offset
+depends on a reference. The list holds no code, no LV2 term and no
+token: those are the format levels' (below). A word's
+<code>x-code</code> is its position in the list, not a wire number:
+readers take the words, and a unit removed shifts the codes after it.
+<code>x</code> was removed (omx-contract#167, coordinator ruling
+2026-11-21): <code>coef</code>, scope <code>param</code>, is the one
+plain multiplier, and a reader that stated <code>x</code> states
+<code>coef</code>, with no alias.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Id</th>
+<th>Symbol</th>
+<th>Dimension</th>
+<th>Conversion (base, scale)</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>none</code></td>
+<td><code>""</code></td>
+<td>none</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>s</code></td>
+<td><code>s</code></td>
+<td>time</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>ms</code></td>
+<td><code>ms</code></td>
+<td>time</td>
+<td><code>s</code>, 0.001</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>min</code></td>
+<td><code>min</code></td>
+<td>time</td>
+<td><code>s</code>, 60</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>bar</code></td>
+<td><code>bar</code></td>
+<td>musical-time</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>beat</code></td>
+<td><code>beat</code></td>
+<td>musical-time</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>frames</code></td>
+<td><code>frames</code></td>
+<td>count</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>m</code></td>
+<td><code>m</code></td>
+<td>length</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>cm</code></td>
+<td><code>cm</code></td>
+<td>length</td>
+<td><code>m</code>, 0.01</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>mm</code></td>
+<td><code>mm</code></td>
+<td>length</td>
+<td><code>m</code>, 0.001</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>km</code></td>
+<td><code>km</code></td>
+<td>length</td>
+<td><code>m</code>, 1000</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>inch</code></td>
+<td><code>inch</code></td>
+<td>length</td>
+<td><code>m</code>, 0.0254</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>mile</code></td>
+<td><code>mile</code></td>
+<td>length</td>
+<td><code>m</code>, 1609.344</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>dB</code></td>
+<td><code>dB</code></td>
+<td>gain</td>
+<td>none (logarithmic)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>percent</code></td>
+<td><code>%</code></td>
+<td>none</td>
+<td><code>coef</code>, 0.01</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>Hz</code></td>
+<td><code>Hz</code></td>
+<td>frequency</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>kHz</code></td>
+<td><code>kHz</code></td>
+<td>frequency</td>
+<td><code>Hz</code>, 1000</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>MHz</code></td>
+<td><code>MHz</code></td>
+<td>frequency</td>
+<td><code>Hz</code>, 1000000</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>bpm</code></td>
+<td><code>bpm</code></td>
+<td>tempo</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>oct</code></td>
+<td><code>oct</code></td>
+<td>pitch</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>cents</code></td>
+<td><code>cents</code></td>
+<td>pitch</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>st</code></td>
+<td><code>st</code></td>
+<td>pitch</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>deg</code></td>
+<td><code>deg</code></td>
+<td>angle</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>midiNote</code></td>
+<td><code>midiNote</code></td>
+<td>pitch</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>dBFS</code></td>
+<td><code>dBFS</code></td>
+<td>level</td>
+<td>none (logarithmic)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>dBu</code></td>
+<td><code>dBu</code></td>
+<td>level</td>
+<td>none (logarithmic)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>ratio</code></td>
+<td><code>ratio</code></td>
+<td>ratio</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>coef</code></td>
+<td><code>coef</code></td>
+<td>none</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>LUFS</code></td>
+<td><code>LUFS</code></td>
+<td>loudness</td>
+<td>none (logarithmic)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>dBPerOct</code></td>
+<td><code>dB/oct</code></td>
+<td>slope</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="odd">
+<td><code>dBPerS</code></td>
+<td><code>dB/s</code></td>
+<td>rate</td>
+<td>none (a base unit)</td>
+<td>param</td>
+</tr>
+<tr class="even">
+<td><code>dBTP</code></td>
+<td><code>dBTP</code></td>
+<td>level</td>
+<td>none (logarithmic)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>LU</code></td>
+<td><code>LU</code></td>
+<td>loudness</td>
+<td>none (logarithmic)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>us</code></td>
+<td><code>us</code></td>
+<td>time</td>
+<td><code>s</code>, 0.000001</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>bytes</code></td>
+<td><code>bytes</code></td>
+<td>information</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>nsPerSample</code></td>
+<td><code>ns/sample</code></td>
+<td>time-per-sample</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="odd">
+<td><code>plainCount</code></td>
+<td><code>count</code></td>
+<td>count</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+<tr class="even">
+<td><code>flag</code></td>
+<td><code>flag</code></td>
+<td>none</td>
+<td>none (a base unit)</td>
+<td>descriptor</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><code>scope</code> defines the render: <code>param</code> is a
+unit of the items' <code>$defs.unit</code> (today's 15, which
+<code>PARAM_UNITS</code> already holds); <code>descriptor</code> is a
+unit only a descriptor's control may state, and goes to
+<code>$defs.descriptorUnit</code> (today's plugin-only units, and the
+units that join: <code>bar</code>, <code>beat</code>, the lengths,
+<code>kHz</code>, <code>MHz</code>, <code>dBu</code>). A descriptor's
+<code>travel.unit</code> takes either scope, or <code>unknown</code>,
+which stays the descriptor format's "states no unit" word, not a unit.
+<code>LUFS</code> is in both lists in 3.20.2; here it is
+<code>param</code>, and a descriptor still takes it. The split is kept
+(Q16, ruled).</p></li>
+<li><p><code>frames</code> is <code>param</code> (omx-contract#164): a
+descriptor's latency refs (<code>latency.frames</code>,
+<code>latency.sweep.min</code> and <code>.max</code>) name a scalar item
+in <code>frames</code> or <code>ms</code>, and a scalar item's unit is a
+word of <code>$defs.unit</code>, so a constant count of frames can be a
+scalar only with <code>frames</code> in that list. It widens the item
+enum by one word (minor); a descriptor's <code>travel.unit</code> takes
+it as before. Its code (its position) does not move.</p></li>
+<li><p><code>bar</code> and <code>beat</code> are counts of a musical
+length (a delay's bar fraction and note denominator). Their length
+depends on the meter, so neither is derived from the other. A transport
+position (a bar number, a beat in a bar) is a position, not a
+unit.</p></li>
+<li><p><code>dBu</code> is decibels relative to 0.7746 V RMS, an
+analogue level. <code>dBV</code> is not added: nothing uses it.</p></li>
+<li><p><code>$defs.unit</code> is the ids (consts) of the
+<code>param</code> words and <code>$defs.descriptorUnit</code> those of
+the <code>descriptor</code> words and <code>unknown</code>, rendered
+from the list (C2, coordinator 2026-11-23, plugin-hostd#215 D1/D2): the
+id is the word a descriptor, an item and a reply carry
+(<code>percent</code>, <code>none</code>, <code>dBPerOct</code>), and a
+word's <code>x-symbol</code> (<code>%</code>, <code>""</code>,
+<code>dB/oct</code>) is how a surface displays it, never a wire word, as
+<code>$defs.unit</code> is today from <code>PARAM_UNITS</code>
+(<code>render --check</code> holds the committed schema to it). A unit
+is added in one place.</p></li>
+<li><p><strong>A unit id is camelCase, and <code>/</code> reads
+<code>Per</code></strong> (coordinator and owner, 2026-11-23): letters
+and digits only, starting with a letter, never <code>-</code>,
+<code>/</code> or a space: <code>dBPerOct</code> for dB/oct,
+<code>dBPerS</code> for dB/s, <code>nsPerSample</code> for ns/sample, as
+<code>midiNote</code> and <code>plainCount</code>. The case of a
+standard symbol is kept (<code>dB</code>, <code>Hz</code>,
+<code>kHz</code>, <code>LUFS</code>). The symbol as written stays the
+word's <code>x-symbol</code>, the display. The domain reader refuses,
+naming it, a unit word (a word carrying <code>x-symbol</code>) whose id
+breaks this. <code>dB-oct</code> and <code>dB-s</code> were renamed
+under it, with no alias.</p></li>
+<li><p>The resource units <code>us</code>, <code>bytes</code>,
+<code>nsPerSample</code>, <code>plainCount</code> and <code>flag</code>
+join the list (coordinator ruling Q6, 2026-11-20). They are host
+resource units, not parameter units, so they have
+<code>descriptor</code> scope: they widen no released item enum. Their
+words stay with plugin-hostd, whose <code>RESOURCE_UNITS</code> name
+these standard ids (map row M8). Dimensions: <code>us</code> is
+<code>time</code>, derived of <code>s</code> by 0.000001.
+<code>bytes</code> is <code>information</code>, a new dimension, not
+<code>count</code>: a size in bytes is a quantity of data, and
+<code>count</code> is a number of things (<code>frames</code>,
+<code>plainCount</code>), so a panel would never offer a conversion
+between the two. <code>nsPerSample</code> is
+<code>time-per-sample</code>, a new dimension, not <code>time</code>: it
+is a cost per sample, and a time dimension would let a reader convert it
+to <code>ms</code> or <code>s</code> as a duration.
+<code>plainCount</code> is <code>count</code>. <code>flag</code> is
+<code>none</code>, a boolean (0 or 1). <code>nsPerSample</code> has no
+base, and neither has any of them but <code>us</code>.</p></li>
+</ul>
+<h3 id="the-dimensions">The dimensions</h3>
+<p><code>CONTRACT_UNIT_DIMENSIONS</code>, a words item of omx-contract's
+<code>contract</code> domain, as <code>PARAM_SCALES</code> is:
+<code>none</code>, <code>time</code>, <code>frequency</code>,
+<code>gain</code>, <code>level</code>, <code>loudness</code>,
+<code>pitch</code>, <code>angle</code>, <code>length</code>,
+<code>tempo</code>, <code>musical-time</code>, <code>count</code>,
+<code>slope</code>, <code>rate</code>, <code>ratio</code>,
+<code>information</code>, <code>time-per-sample</code>. A derived unit
+and its base have the same dimension.</p>
+<h3 id="the-format-levels">The format levels</h3>
+<p>Each format level holds its own spellings and a mapping to the
+standard ids above.</p>
+<ul>
+<li><strong>The code table, omx-clap-core.</strong> Ruled (coordinator,
+2026-11-20; the owner's Q1 answer stands): the unit codes of
+<code>org.openmixer.param-contract/1</code> are the wire encoding of a
+CLAP-level extension, so a CLAP-level particular. 29 tokens, each a wire
+code (0 is no unit, 1 to 24 are the LV2 units one to one, 0x100 (256) up
+a vendor block) mapped to a standard unit id; codes are append-only. A
+descriptor names standard unit ids, never codes: only the extension
+encodes them. It is the released <code>OMX_PARAM_CONTRACT_UNITS</code>
+(3.20.2), rendered to <code>omx_param_units.h</code> and
+<code>omx-contract/numbers.h</code>. It is therefore a move OUT of
+omx-contract, a row of the sorting pass: the sheet and its render go to
+omx-clap-core; each reader (omx-plugins, omx-panel, the console,
+omx-clap-core's own code) switches its read, and its floors, to
+omx-clap-core's contract package; the old sheet in omx-contract is
+removed in the same chain-3 run, before any reader renders (B1, below).
+The PRs are those of the map amendment (the amendment of
+omx-contract#142, being written). Until then the 3.20.2 sheet is what
+the readers read.</li>
+<li><strong>The scale codes, omx-clap-core.</strong> Ruled (coordinator,
+2026-11-20): the param-contract SCALE codes are a CLAP particular like
+the unit codes. They go to omx-clap-core, each code mapped to a word of
+<code>PARAM_SCALES</code>, which stays standard in omx-contract (owner
+answer Q1). This is map row V21b, beside the unit codes.</li>
+<li><strong>LV2, plugin-db.</strong> The LV2 unit terms
+(<code>units:db</code>, <code>units:khz</code>, ...),
+<code>lv2:designation</code> and the <code>param:</code> spellings, each
+mapped to a standard unit id or parameter meaning.
+<code>LV2_UNITS_TERMS</code>, the unit terms, is NOT in plugin-db today
+(a grep of its main finds none): it lived in omx-contract
+(<code>units.json</code> of its lv2 formats directory, removed by the
+sorting pass, V27a), with copies in plugin-hostd and plugin-qualify
+(their lv2 formats file) and omx-formats. It MOVES to plugin-db as new
+data there, and the copies read it from there.</li>
+</ul>
+<p>The token-to-id map of the code table, where they differ:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>Code</th>
+<th>Unit id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>none</code></td>
+<td>0</td>
+<td><code>none</code></td>
+</tr>
+<tr class="even">
+<td><code>s</code> <code>ms</code> <code>min</code></td>
+<td>1 2 3</td>
+<td><code>s</code> <code>ms</code> <code>min</code></td>
+</tr>
+<tr class="odd">
+<td><code>bar</code> <code>beat</code></td>
+<td>4 5</td>
+<td><code>bar</code> <code>beat</code></td>
+</tr>
+<tr class="even">
+<td><code>frame</code></td>
+<td>6</td>
+<td><code>frames</code></td>
+</tr>
+<tr class="odd">
+<td><code>m</code> <code>cm</code> <code>mm</code> <code>km</code>
+<code>inch</code> <code>mile</code></td>
+<td>7 to 12</td>
+<td>the same ids</td>
+</tr>
+<tr class="even">
+<td><code>db</code></td>
+<td>13</td>
+<td><code>dB</code></td>
+</tr>
+<tr class="odd">
+<td><code>pc</code></td>
+<td>14</td>
+<td><code>percent</code></td>
+</tr>
+<tr class="even">
+<td><code>coef</code></td>
+<td>15</td>
+<td><code>coef</code></td>
+</tr>
+<tr class="odd">
+<td><code>hz</code> <code>khz</code> <code>mhz</code></td>
+<td>16 17 18</td>
+<td><code>Hz</code> <code>kHz</code> <code>MHz</code></td>
+</tr>
+<tr class="even">
+<td><code>bpm</code></td>
+<td>19</td>
+<td><code>bpm</code></td>
+</tr>
+<tr class="odd">
+<td><code>oct</code> <code>cent</code> <code>semitone12TET</code></td>
+<td>20 21 22</td>
+<td><code>oct</code> <code>cents</code> <code>st</code></td>
+</tr>
+<tr class="even">
+<td><code>degree</code> <code>midiNote</code></td>
+<td>23 24</td>
+<td><code>deg</code> <code>midiNote</code></td>
+</tr>
+<tr class="odd">
+<td><code>dbfs</code> <code>dbu</code> <code>ratio</code>
+<code>lufs</code></td>
+<td>0x100 (256) 0x101 (257) 0x102 (258) 0x103 (259)</td>
+<td><code>dBFS</code> <code>dBu</code> <code>ratio</code>
+<code>LUFS</code></td>
+</tr>
+<tr class="even">
+<td><code>dboct</code> <code>dbs</code> <code>dbtp</code>
+<code>lu</code></td>
+<td>0x104 (260) 0x105 (261) 0x106 (262) 0x107 (263)</td>
+<td><code>dBPerOct</code> <code>dBPerS</code> <code>dBTP</code>
+<code>LU</code></td>
+</tr>
+</tbody>
+</table>
+<p>The last row is new (owner ruling Q15, 2026-11-20):
+<code>dB/oct</code>, <code>dB/s</code>, <code>dBTP</code> and
+<code>LU</code> take the next omx-clap-core codes, 0x104 (260) up,
+append-only, because our plugins use them. Its tokens are my proposal,
+spelled as the vendor tokens are (lower case). The 3.20.2 sheet has 29
+tokens; the table at its new holder has 33. The five resource units
+carry no code.</p>
+<h2 id="panels">Panels</h2>
+<p>omx-panel's display rules are behaviour over the units above, not
+units: it declares no unit id. A rule shows a value in a larger unit of
+the same dimension: <code>Hz</code> as <code>kHz</code> from 1000 Hz up;
+<code>ms</code> as <code>s</code> and a 0 to 1 <code>coef</code> as
+<code>%</code>, with thresholds that are the panel's to state. The rules
+read the ids, bases and scales of the list (<code>ms</code> to
+<code>s</code> is 0.001, <code>percent</code> to <code>coef</code> is
+0.01: the panel holds no scale of its own); the panel keeps no unit
+table of its own.</p>
+<p>omx-panel defines only the general panel vocabulary, scales and laws,
+never a per-plugin or per-format mapping. The mapping from a particular
+scale or unit to them lives at the particular level: a plugin's custom
+unit, or a format's own scale, maps ITSELF onto the general panel scales
+and laws at its own level: in the plugin's declaration, in plugin-db for
+LV2, in omx-clap-core for CLAP. omx-panel holds only the general panel
+vocabulary and scales.</p>
+<h2 id="plugin-particulars">Plugin particulars</h2>
+<p>A descriptor declares its own units in an optional <code>units</code>
+array of the descriptor (a minor of the descriptor schema):
+<code>id</code>, <code>symbol</code>, <code>dimension</code>, optional
+base and scale, <code>text</code>. A custom unit has no wire code: the
+extension reports it as <code>none</code>. It maps itself onto the
+standard units and the panel's general scales in the same declaration.
+The same custom id may be declared by two plugins (owner answer,
+Q9).</p>
+<p>A custom unit that reuses the id or the symbol of a unit of the list
+is refused. No refusal code exists for it today (the descriptor's
+<code>unit</code> is a closed list, so a custom unit has no place yet).
+Adopted (coordinator, 2026-11-20):
+<code>contract.descriptor.unit-duplicate</code>, naming the descriptor,
+the custom unit and the standard unit it repeats. It joins
+<code>CONTRACT_CODES</code> beside
+<code>contract.descriptor.control-duplicate</code>. It is work in the
+descriptor validator and a sorting-pass item in omx-contract.</p>
+<h2 id="the-proof-for-each-level">The proof for each level</h2>
+<p>One call-level test per particular level: every LV2 term of
+plugin-db, every code of the code table, every display rule of omx-panel
+and every custom unit of a plugin descriptor maps to an id of
+omx-contract's list, and every particular scale of a plugin or format
+parameter maps to a general panel scale or law of omx-panel, or is named
+as that level's particular (listed in that level's own file, with the
+reason). It runs through the public call that reads the list, not
+through a copy. Sabotage: removing a mapped id from the list
+(<code>dBu</code>, say) turns it red, naming the term, code, rule or
+descriptor that mapped it.</p>
+<h2 id="what-this-replaces">What this replaces</h2>
+<ul>
+<li>The split of units by producer (a units item per repository):
+withdrawn by the owner.</li>
+<li>The merged reader and its <code>omx-domain</code> command:
+withdrawn.</li>
+<li>The schema reference to a merged view in place of a list (Q8 is
+moot): withdrawn. The enums are rendered from the list.</li>
+<li>The two-source period and the flag day (Q11, Q12): withdrawn. The
+list stays where it is (the code table's move is its own row), so
+nothing of the list is staged and no consumer switches.</li>
+<li>omx-contract#144 (<code>PARAM_UNITS</code> leaves main) is
+superseded by this ruling: its main change, taking
+<code>PARAM_UNITS</code> and its schema enum render off main, is ruled
+out. Whether it is closed is a coordinator or owner decision, citing the
+one-place ruling. What survives it is carried below. The follow-up of
+the kernels that state <code>min</code>, <code>LUFS</code> and
+<code>dB/s</code> is withdrawn with the split.</li>
+</ul>
+<h2 id="carried-from-144">Carried from #144</h2>
+<p>Carried from #144: the tests of the released code sheet, which it
+restores in <code>test/param-units.test.mjs</code> and which this design
+keeps, over the code table (the tests follow the table to its holder).
+Each has the sabotage arm it has there:</p>
+<ul>
+<li>the codes are the ones omx-plugins shipped (0.15.0), append-only:
+<code>none</code> 0 to <code>midiNote</code> 24, <code>dbfs</code> 0x100
+(256), <code>dbu</code> 0x101 (257), <code>ratio</code> 0x102 (258),
+<code>lufs</code> 0x103 (259); a token added after is above 0x103 (the
+four of Q15 are 0x104 (260) to 0x107 (263));</li>
+<li>the rendered <code>omx_param_units.h</code> has one
+<code>OMX_CLAP_UNIT_</code> define per token and none other, and the
+same tokens as the <code>OMX_PARAM_UNITS(X)</code> table, in order;</li>
+<li>the limits header spells <code>OMX_PARAM_CONTRACT_UNITS_DB</code>
+once, never <code>OMX_OMX_</code>;</li>
+<li>a C reader compiles <code>_Static_assert</code>s on the codes and
+expands <code>OMX_PARAM_UNITS(X)</code> to find a token's word;</li>
+<li>sabotage: a code changed in the data (<code>db</code> set to 99) is
+not the shipped code, and the committed header goes stale.</li>
+</ul>
+<p>Carried from #144: the list of readers of
+<code>OMX_PARAM_CONTRACT_UNITS</code>, which switch to omx-clap-core's
+contract package when the sheet moves: omx-clap-core
+(<code>src/param_contract.h</code>, <code>src/clap_host.h</code>,
+<code>src/omx_clap_ext.h</code>, <code>lv2/clap/lv2_clap.c</code> and
+the omx-clap-host twin); omx-plugins
+(<code>include/omx_param_contract.h</code>,
+<code>tools/param-contract.mjs</code>, <code>Makefile</code>,
+<code>docs/declaration-as-descriptor.md</code>); omx-panel
+(<code>docs/behaviour-core.md</code>, <code>docs/panel-layout.md</code>,
+<code>BUILDING.md</code> and its packaging, docs and build floors only);
+the console.</p>
+<p>Not carried: its new test <code>units-not-owned</code> (it expects no
+<code>PARAM_UNITS</code>, the opposite of this design), its removal of
+<code>PARAM_UNITS</code> from <code>data/primitives.json</code> (the
+sorting pass moved it to the <code>param</code> domain instead), the
+schema <code>symbol</code> field, <code>tools/unit-enum.mjs</code>, the
+catalogs, the ownership files and the goldens. <code>PARAM_UNITS</code>
+stays, and its enum render stays with it. #144 has no unit data fix
+beyond these.</p>
+<h2 id="owner-answers-that-carry-over">Owner answers that carry
+over</h2>
+<ul>
+<li>Q9: two descriptors may declare the same custom unit id.</li>
+<li>Q10: the dimensions are contract format, in omx-contract's
+<code>contract</code> domain.</li>
+<li>Q13: <code>bar</code> and <code>beat</code> are standard units, in
+omx-contract's list.</li>
+<li>Q14: <code>dBu</code> is a standard unit, code 0x101 (257), the
+0.7746 V reference, in omx-contract's list.</li>
+<li>Q6 (coordinator): the five resource units join the list, in the
+units table above, with <code>descriptor</code> scope.</li>
+<li>Q2 (coordinator): the param-contract scale codes are
+omx-clap-core's, mapped to <code>PARAM_SCALES</code> (map row
+V21b).</li>
+</ul>
+<h2
+id="the-standard-unit-id-its-display-spelling-and-the-code-to-id-render">The
+standard unit id, its display spelling and the code-to-id render</h2>
+<p><strong>Status: DESIGN. Ruled: Q-a, Q-b, the render shape, questions
+17 to 22 (the mapping-table kind and S0) and the V23d move (B1, B2, (c))
+with question 23; nothing is open.</strong> It answers the two questions
+of the V23d readers (Open-Mixer/omx-clap#158): which spelling a reader
+writes for a standard unit, and how a C reader gets from a CLAP unit
+code to that spelling. It describes the list as the sorting pass
+releases it, <code>PARAM_UNITS</code> of the <code>param</code> domain
+(<code>contract.d/param/param.json</code>), whose words carry a
+<code>title</code> (the item's key, a macro stem) and a
+<code>const</code> (the word).</p>
+<h3 id="q-a-a-standard-unit-id-is-the-words-const">Q-a: a standard unit
+id is the word's <code>const</code></h3>
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> a standard unit
+id is the <code>const</code> of a <code>PARAM_UNITS</code> word, as
+released: <code>dB</code>, <code>dBFS</code>, <code>Hz</code>,
+<code>kHz</code>, <code>deg</code>, <code>percent</code>,
+<code>dB-oct</code>, <code>dB-s</code>, <code>nsPerSample</code>,
+<code>plainCount</code> and the rest of the list. It is ASCII, stable
+and never re-spelled. <strong>Why:</strong> the <code>const</code> is
+the word the domain format defines as the word (the <code>title</code>
+is only the key a macro is spelled from), the table of this page names
+the ids by it, and the readers that name a standard unit read it
+already: omx-panel's <code>unitIdOf</code> returns the
+<code>const</code>, and plugin-db's <code>LV2_UNIT_IDS</code> maps a
+term to it. None takes a key as an id.</li>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> the display
+spelling of an id is its word's <code>x-symbol</code>: <code>%</code>
+for <code>percent</code>, <code>dB/oct</code> for <code>dB-oct</code>,
+<code>dB/s</code> for <code>dB-s</code>, <code>ns/sample</code> for
+<code>nsPerSample</code>, <code>count</code> for
+<code>plainCount</code>, <code>""</code> for <code>none</code>, and the
+id itself for every other word. <strong>Why:</strong> a symbol carries
+<code>/</code>, <code>%</code> and the empty string, which an id must
+not, so the two are kept apart: the id is what is stored and sent, the
+symbol is what is shown.</li>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> a format level's
+own spellings are that level's, mapped onto the id at that level, and
+never ids: omx-clap's tokens (<code>db</code>, <code>hz</code>,
+<code>degree</code>, <code>dbPerOct</code> in its
+<code>OMX_PARAM_CONTRACT_UNIT_IDS</code> keys, Open-Mixer/omx-clap#171),
+plugin-db's LV2 terms (<code>units:db</code>). <strong>Why:</strong>
+this is the one-place rule of this page (the standard words here, the
+particulars at their level). A lowercase key that happens to name a word
+(<code>db</code>) is a key: the two spellings agree only where key and
+word are equal (<code>ms</code>, <code>st</code>, <code>cents</code>,
+<code>percent</code>), so a reader that took the key would be right by
+accident on those and wrong on twelve.</li>
+</ul>
+<p>The keys and words that differ, as the sorting pass releases them, so
+a mapping that holds keys can be checked by eye:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key (<code>title</code>)</th>
+<th>Id (<code>const</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>db</code> <code>dbfs</code> <code>dbu</code>
+<code>dbtp</code></td>
+<td><code>dB</code> <code>dBFS</code> <code>dBu</code>
+<code>dBTP</code></td>
+</tr>
+<tr class="even">
+<td><code>hz</code> <code>khz</code> <code>mhz</code></td>
+<td><code>Hz</code> <code>kHz</code> <code>MHz</code></td>
+</tr>
+<tr class="odd">
+<td><code>lufs</code> <code>lu</code></td>
+<td><code>LUFS</code> <code>LU</code></td>
+</tr>
+<tr class="even">
+<td><code>dbPerOct</code> <code>dbPerS</code></td>
+<td><code>dB-oct</code> <code>dB-s</code></td>
+</tr>
+<tr class="odd">
+<td><code>degree</code></td>
+<td><code>deg</code></td>
+</tr>
+</tbody>
+</table>
+<p>So the values of omx-clap's <code>OMX_PARAM_CONTRACT_UNIT_IDS</code>
+are ids: <code>db</code> maps to <code>dB</code>, <code>degree</code> to
+<code>deg</code>, <code>dbPerOct</code> to <code>dB-oct</code>, and its
+check holds each value to a <code>const</code> of
+<code>PARAM_UNITS</code>, not to a key. Arm (c) of omx-clap's map check
+uses <code>coef</code>, never <code>x</code>: it runs against #181
+merged with #170 (<code>x</code> removed, <code>coef</code> the one
+plain multiplier), with no fallback to <code>x</code>: #170 lands before
+or with #181 as one chain-3 omx-contract layer, and if #170 slips, #171
+waits with it.</p>
+<h3 id="q-b-the-code-to-id-lookup-is-a-rendered-x-macro">Q-b: the
+code-to-id lookup is a rendered X-macro</h3>
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> the lookup from a
+CLAP unit code to a standard id is RENDERED from the domain, by the
+producer (omx-clap renders it, from the one source, as
+<code>host_verbs.h</code> is rendered), as an X-macro a C reader
+expands. It is never a hand-written decoder. <strong>Why:</strong> a
+decoder typed in C is a second copy of the mapping that nothing holds to
+the domain; a rendered table is held to it by
+<code>render --check</code>, so a code added to the sheet reaches every
+C reader at the next render.</li>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> the protocol's
+<code>param_info</code> text does not change in this pass.
+<strong>Why:</strong> the pass moves words and does not change a wire;
+if a reader truly needs the id in <code>param_info</code>, that is a
+named post-pass issue, not part of this design.</li>
+</ul>
+<h3 id="the-render-shape">The render shape</h3>
+<p>Chosen by the coordinator (2026-11-22) and sent to the reader's
+owner; the interface is fixed, and Open-Mixer/omx-clap#171 builds
+against it.</p>
+<ul>
+<li><p><strong>The codes keep one owner.</strong> A code is a number of
+<code>OMX_PARAM_CONTRACT_UNITS</code>, the numeric wire sheet, and of
+nothing else: there is no second numeric sheet keyed to code. The new
+render spells a code by the name of its define in
+<code>omx_param_units.h</code>, never by its number.</p></li>
+<li><p><strong>A string section.</strong> The render is a
+<code>strings</code> section of an owner's header (docs/render.md): one
+row per field of a string sheet,
+<code>X(&lt;prefix&gt;&lt;FIELD&gt;, "&lt;field&gt;", "&lt;value&gt;")</code>,
+in the sheet's order. The rule for the first argument: it is
+<code>&lt;prefix&gt;</code> followed by the <code>numbers</code>
+section's <code>constCase</code> of the field (an underscore before each
+capital that follows a lower-case letter or a digit, then upper case:
+<code>dbPerOct</code> is <code>DB_PER_OCT</code>,
+<code>semitone12TET</code> is <code>SEMITONE12_TET</code>), so it is the
+very name the units header defines for that field. The value is quoted
+because an id carries <code>-</code> (and a symbol <code>/</code>),
+which no C identifier can.</p></li>
+<li><p><strong>The header.</strong> <code>omx_param_unit_ids.h</code>,
+macro <code>OMX_PARAM_UNIT_IDS(X)</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define OMX_PARAM_UNIT_IDS</span><span class="op">(</span><span class="pp">X</span><span class="op">)</span><span class="pp"> </span><span class="op">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">    X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_NONE</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;none&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;none&quot;</span><span class="op">)</span><span class="pp"> X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_S</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;s&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;s&quot;</span><span class="op">)</span><span class="pp"> </span><span class="op">...</span><span class="pp"> </span><span class="op">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">    X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_DB</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;db&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;dB&quot;</span><span class="op">)</span><span class="pp"> X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_PC</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;pc&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;percent&quot;</span><span class="op">)</span><span class="pp"> </span><span class="op">...</span><span class="pp"> </span><span class="op">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">    X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_DB_PER_OCT</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;dbPerOct&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;dB-oct&quot;</span><span class="op">)</span><span class="pp"> X</span><span class="op">(</span><span class="pp">OMX_CLAP_UNIT_DB_PER_S</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;dbPerS&quot;</span><span class="op">,</span><span class="pp"> </span><span class="st">&quot;dB-s&quot;</span><span class="op">)</span><span class="pp"> </span><span class="op">...</span></span></code></pre></div></li>
+<li><p><strong>The prefix is the units header's.</strong>
+<code>strings.prefix</code> equals <code>numbers.prefix</code> of the
+header that renders <code>OMX_PARAM_CONTRACT_UNITS</code>
+(<code>OMX_CLAP_UNIT_</code>), so the first argument of a row is the
+code define that header already renders. The ids header does not include
+<code>omx_param_units.h</code>; a C reader includes both, and its join
+is the row itself:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;omx-clap/param_units.h&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;omx-clap/param_unit_ids.h&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>unit_id<span class="op">(</span><span class="dt">uint32_t</span> code<span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define X</span><span class="op">(</span><span class="pp">code_define</span><span class="op">,</span><span class="pp"> token</span><span class="op">,</span><span class="pp"> id</span><span class="op">)</span><span class="pp"> </span><span class="cf">if</span><span class="pp"> </span><span class="op">(</span><span class="pp">code </span><span class="op">==</span><span class="pp"> </span><span class="op">(</span><span class="pp">code_define</span><span class="op">))</span><span class="pp"> </span><span class="cf">return</span><span class="pp"> id</span><span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    OMX_PARAM_UNIT_IDS<span class="op">(</span>X<span class="op">)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#undef X</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> NULL<span class="op">;</span> <span class="co">/* a code with no row: the reader&#39;s own refusal */</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></li>
+<li><p><strong>Where the section is declared. Ruling (coordinator,
+2026-11-22, final; measured: package-scope entry, headers byte-equal,
+102 items valid):</strong> the root form, with no item-level
+<code>x-render</code> and no new reader key. One domain document holds
+the units sheet and the ids sheet, each with its own <code>x-file</code>
+(<code>param-contract.json</code>, <code>param-unit-ids.json</code>).
+Its ROOT <code>x-render</code> lists two headers:
+<code>omx_param_units.h</code> (<code>numbers</code>, the default scope,
+<code>file</code>) and <code>omx_param_unit_ids.h</code>
+(<code>strings</code>, with the existing key
+<code>"scope": "package"</code>, which takes the package's string
+sheets, that is <code>OMX_PARAM_CONTRACT_UNIT_IDS</code>).
+<strong>Why:</strong> no item carries an <code>x-render</code> and the
+root form gains no key, so a pass changes no format.
+<strong>Caveat:</strong> <code>scope: package</code> takes every string
+sheet of the package, so any later omx-clap string sheet would join
+<code>OMX_PARAM_UNIT_IDS</code>. omx-contract's render behaves as today
+(every string sheet of the package joins; #181 adds no refusal). The
+refusal is omx-clap's: its map check (arm (r) of
+Open-Mixer/omx-clap#171) reads the root only and refuses a second string
+sheet in the omx-clap package by name, with a sabotage arm.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;x-render&quot;:</span> <span class="fu">{</span> <span class="dt">&quot;c&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;omx_param_units.h&quot;</span><span class="fu">,</span> <span class="dt">&quot;...&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;numbers&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;comment&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;OMX_CLAP_UNIT_&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;OMX_PARAM_UNITS&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;omx_param_unit_ids.h&quot;</span><span class="fu">,</span> <span class="dt">&quot;...&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;scope&quot;</span><span class="fu">:</span> <span class="st">&quot;package&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;strings&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;comment&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;OMX_CLAP_UNIT_&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;OMX_PARAM_UNIT_IDS&quot;</span> <span class="fu">}</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div></li>
+<li><p><strong>The refusals, by name.</strong> The render refuses,
+naming the header, the item and the field:</p>
+<ul>
+<li>a field that the sibling numbers sheet
+(<code>OMX_PARAM_CONTRACT_UNITS</code>, the sheet of the header whose
+<code>numbers.prefix</code> is this section's prefix) does not name: a
+row whose first argument would be no define;</li>
+<li>a value that is not a <code>const</code> of
+<code>PARAM_UNITS</code>: a key (<code>db</code>), a symbol
+(<code>%</code>) or a word the list does not hold.</li>
+</ul>
+<p>A read that lacks the sibling sheet or <code>PARAM_UNITS</code> is
+refused by name too, never rendered without the check.</p></li>
+</ul>
+<p>The code is a follow-up of this page (below, "Where the code
+lands").</p>
+<h3 id="the-mapping-table-of-plugin-hostd-v19-m5-d1-d2">The mapping
+table of plugin-hostd (V19, M5, D1, D2)</h3>
+<p>Open-Mixer/plugin-hostd#215 asks for two things: a domain kind for a
+mapping table, and the unit format of <code>$defs.unit</code>. The
+string section above is NOT that mapping table. It is the C form of one
+mapping, omx-clap's code to id, which #215's rows D1 and D2 read in C
+(<code>param_info</code>'s unit and the scan descriptor's unit), and M5
+names as the source of a lookup. What #215 needs beyond it:</p>
+<ul>
+<li><strong>The maps are <code>formatMap</code> items</strong>
+(<code>PLUGIN_HOSTD_CLAP_MAP</code>, <code>PLUGIN_HOSTD_LV2_MAP</code>
+of plugin-hostd's <code>data/formats/{clap,lv2}.json</code>): rows keyed
+by a source field, each with a term link (<code>term</code>, or
+<code>from</code>), exactly one class (a descriptor <code>word</code>
+with its <code>transform</code> and its <code>values</code> or
+<code>factor</code>, <code>extension</code>, or <code>dropped</code>
+with a <code>ruling</code>) and a <code>doc</code>. A string sheet is
+one flat lookup; a row of a map holds a lookup, among other words. The
+domain format has no kind that rebuilds a <code>formatMap</code> item
+(docs/contract-dir.md).</li>
+<li><strong>A row that names a mapping instead of carrying it</strong>
+(M5): the CLAP unit row today carries its own lookup, token to symbol
+(<code>pc</code> to <code>%</code>, <code>coef</code> to <code>x</code>,
+<code>degree</code> to <code>deg</code>), a copy of omx-clap's mapping
+in other spellings. M5 has it name
+<code>OMX_PARAM_CONTRACT_UNIT_IDS</code> (and the LV2 rows plugin-db's
+<code>LV2_UNIT_IDS</code>, <code>LV2_DESIGNATION_MEANINGS</code>)
+instead. That is a new word of a map row, a reference where
+<code>values</code> stands.</li>
+</ul>
+<p>The kind, as ruled (coordinator, 2026-11-22, questions 17 to 20
+below):</p>
+<ul>
+<li><p><strong><code>"x-kind": "formatMap"</code></strong>, after the
+<code>terms</code> kind: <code>x-format</code> (<code>clap</code> or
+<code>lv2</code>) the item's, and a <code>oneOf</code> of one word per
+row, <code>const</code> and <code>title</code> both the source field
+(which may hold <code>.</code>, <code>:</code> and <code>_</code>) and
+<code>x-code</code> its place. Each field of a row is a word of its own,
+typed by the domain schema (question 17): <code>x-term-ref</code> (the
+data <code>term</code>) or <code>x-link</code> (the data
+<code>from</code>; <code>x-from</code> already names a words item's term
+source), then one class, <code>x-word</code> with
+<code>x-transform</code> and one of <code>x-values</code>,
+<code>x-factor</code> or <code>x-values-from</code>, or
+<code>x-extension: true</code>, or <code>x-dropped</code> (its
+<code>ruling</code>), and <code>description</code> the row's
+<code>doc</code>. A word of any other kind carrying one is refused, as
+for <code>verbs</code>. <code>render --with-domain</code> rebuilds the
+data <code>formatMap</code> item from it, and the runtime readers serve
+the item as words, the words its source fields.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;PLUGIN_HOSTD_CLAP_MAP&quot;:</span> <span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-since&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-kind&quot;</span><span class="fu">:</span> <span class="st">&quot;formatMap&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-file&quot;</span><span class="fu">:</span> <span class="st">&quot;formats/clap.json&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-format&quot;</span><span class="fu">:</span> <span class="st">&quot;clap&quot;</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;oneOf&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;const&quot;</span><span class="fu">:</span> <span class="st">&quot;omx_clap_param_contract_entry.unit&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;omx_clap_param_contract_entry.unit&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-code&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;x-link&quot;</span><span class="fu">:</span> <span class="st">&quot;omx_clap_ext.h#omx_clap_param_contract_entry.unit&quot;</span><span class="fu">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;x-word&quot;</span><span class="fu">:</span> <span class="st">&quot;controls[].travel.unit&quot;</span><span class="fu">,</span> <span class="dt">&quot;x-transform&quot;</span><span class="fu">:</span> <span class="st">&quot;lookup&quot;</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;x-values-from&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;ref&quot;</span><span class="fu">:</span> <span class="st">&quot;OMX_PARAM_CONTRACT_UNIT_IDS&quot;</span> <span class="fu">}</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div></li>
+<li><p><strong><code>x-values-from</code></strong>
+<code>{ "ref": "&lt;ITEM&gt;" }</code>: a sheet of strings of a package
+the document's <code>info.x-requires</code> names. The build refuses, by
+row, a ref that resolves to no item, to an item that is no string sheet,
+or to a package with no floor. The reference lives in the domain source
+only: the rebuilt <code>data/formats/clap.json</code> carries the values
+expanded from the named sheet, so the rebuild is byte for byte today's
+file (question 18).</p></li>
+<li><p><strong>At run time</strong> plugin-hostd's probe resolves the
+CLAP unit lookup through the rendered <code>OMX_PARAM_UNIT_IDS(X)</code>
+in C (question 19, as Q-b says); the runtime readers still serve no
+sheet.</p></li>
+<li><p><strong>LV2</strong> (question 20): plugin-db's
+<code>LV2_UNIT_IDS</code> is its own item, owned by plugin-db, and data
+only: no C header and no <code>strings</code> section. The LV2 rows name
+it with <code>x-values-from</code>.</p></li>
+</ul>
+<h3 id="s0-the-unit-format-of-defsunit">S0: the unit format of
+<code>$defs.unit</code></h3>
+<p>#215 asks that the lookup values become standard unit ids, with "the
+ruled id spelling and the dimension word".</p>
+<ul>
+<li><strong>The spelling is answered by Q-a:</strong> a value is the
+<code>const</code> of a <code>PARAM_UNITS</code> word.</li>
+<li><strong>The dimension word is answered by the list:</strong> a map
+carries no dimension. A reader that needs one reads the id's
+<code>x-dimension</code> in <code>PARAM_UNITS</code>; a dimension copied
+into a map would be a second place for it.</li>
+<li><strong>The enum of the descriptor keeps the symbols in this
+pass</strong> (question 22). <code>$defs.unit</code> and
+<code>$defs.descriptorUnit</code> are the SYMBOLS of the list
+(<code>tools/unit-enum.mjs</code> renders each word's
+<code>x-symbol</code>), so a descriptor's <code>travel.unit</code>
+states <code>%</code>, <code>dB/oct</code>, <code>""</code>. The ids and
+symbols differ on six words: <code>percent</code> (<code>%</code>),
+<code>none</code> (<code>""</code>), <code>dB-oct</code>
+(<code>dB/oct</code>), <code>dB-s</code> (<code>dB/s</code>),
+<code>nsPerSample</code> (<code>ns/sample</code>),
+<code>plainCount</code> (<code>count</code>). Making the enums the ids
+is a descriptor schema change, filed post-pass as #176 ("Descriptor unit
+enums become the standard ids").</li>
+</ul>
+<h3 id="v23d-the-move-of-the-code-sheet">V23d: the move of the code
+sheet</h3>
+<ul>
+<li><strong>B1. Ruling (coordinator, 2026-11-22):</strong>
+omx-contract's removal of <code>OMX_PARAM_CONTRACT_UNITS</code> (and of
+its render, <code>omx_param_units.h</code>), whose sheet moves to
+omx-clap, lands in the SAME chain-3 run, in the omx-contract layer,
+before any reader renders. There is no takeover window, and no rename.
+The render's <code>contract.item.duplicate</code> refusal stays.
+<strong>Why:</strong> a move is one step: the source is removed and the
+importers are updated together. A window in which both packages declare
+the item would be compat machinery, and a rename would give one item a
+second name. <code>contract.item.duplicate</code> then never fires on a
+correct chain, and still catches a chain that forgot the removal. This
+replaces "removed last" for this sheet, here and in row V23 of <a
+href="ownership-map.html">ownership-map.md</a>.</li>
+<li><strong>B2. Ruling (coordinator, 2026-11-22):</strong> the set of
+units the extension serves (the ids that have a code) comes from
+omx-contract, the innermost layer:
+<code>PARAM_UNITS_CLAP_ENCODED</code>, an item of the <code>param</code>
+domain, the ids <code>org.openmixer.param-contract/1</code> encodes.
+omx-clap's map check holds its mapping onto that item.
+<strong>Why:</strong> omx-panel, which needs to know whether a unit can
+be served, keeps reading omx-contract only, so no build-dep cycle
+appears and nothing reads outward to omx-clap. The item is code of the
+chain-3 omx-contract PR, beside the <code>strings</code> section, not of
+this docs PR.
+<ul>
+<li>Its form (question 23, ruled): an <code>"x-kind": "words"</code>
+item copying <code>PARAM_UNITS</code> words by <code>x-from</code>. It
+is not a second group of <code>PARAM_UNITS</code>: a word carries ONE
+<code>x-group</code>, and <code>PARAM_UNITS</code> uses it for its scope
+(docs/contract-dir.md). No group word is added: the item's name says
+which encoding serves the unit.</li>
+</ul></li>
+<li><strong>(c). Ruling (coordinator, 2026-11-22):</strong> the floor
+the readers of Open-Mixer/omx-clap#171 take on omx-clap is the first
+omx-clap release that carries it, the one chain 3 cuts; the chain tool
+names its version, and no page writes a number for it.
+<strong>Why:</strong> the version exists only when chain 3 cuts it, and
+a number written here would be a guess that the chain tool would then
+have to match.</li>
+</ul>
+<h3 id="where-the-code-lands">Where the code lands</h3>
+<p>The code is not small, so it is a follow-up PR, after chain 1 tags,
+on the tagged main: a sheet of strings in the schema
+(<code>sheetValue</code> holds numbers only today) and in the domain
+reader (a sheet's <code>x-value</code> of strings), the
+<code>strings</code> section and its refusals in
+<code>render/c/owner-headers.mjs</code>, which need two items outside
+the header's own file (the sibling sheet and <code>PARAM_UNITS</code>),
+and their tests, red first: a golden <code>omx_param_unit_ids.h</code>,
+and a sabotage arm per refusal (a field the units sheet lacks, a value
+<code>db</code>, a read without <code>PARAM_UNITS</code>). omx-clap then
+gives <code>OMX_PARAM_CONTRACT_UNIT_IDS</code> its own
+<code>x-file</code>, declares the second header in its domain's root
+<code>x-render</code> and renders it (Open-Mixer/omx-clap#171). #171's
+own arms, in its map check: (r) a second string sheet in the omx-clap
+package, refused by name (the check reads the root only), with a
+sabotage arm; and the units header holds only its own numbers rows,
+against the golden.</p>
+<p><code>PARAM_UNITS_CLAP_ENCODED</code> (B2, question 23) is code of
+the same chain-3 omx-contract PR: the <code>"x-kind": "words"</code>
+item in the <code>param</code> domain, red first: the words copy holds
+<code>dB-oct</code> (and <code>dB-s</code>), each word's
+<code>x-from</code> naming its <code>PARAM_UNITS</code> word, before the
+item exists. Its refusals, each a sabotage arm: a word that is no member
+of <code>PARAM_UNITS</code> (<code>word-from</code>), a copied word
+whose <code>x-code</code> differs from its <code>PARAM_UNITS</code>
+word's (<code>word-from-differs</code>), and a served set that is not a
+prefix of <code>PARAM_UNITS</code>, refused by name.</p>
+<h2 id="open-questions-for-the-owner">Open questions for the owner</h2>
+<ol start="15" type="1">
+<li><strong>Codes for <code>dB/oct</code>, <code>dB/s</code>,
+<code>dBTP</code> and <code>LU</code>.</strong> They have no code, so a
+plugin that states one reports 0 (<code>none</code>), as today. Do they
+take the next codes (0x104 (260) up, append-only), or stay without?
+<ul>
+<li><strong>Ruled (coordinator, 2026-11-20):</strong> they take 0x104
+(260) <code>dBPerOct</code>, 0x105 (261) <code>dBPerS</code> (spelled
+<code>dB-oct</code> and <code>dB-s</code> until the camelCase rule
+below), 0x106 (262) <code>dBTP</code>, 0x107 (263) <code>LU</code>, the
+next omx-clap-core codes, because our plugins use them.</li>
+</ul></li>
+<li><strong>Keep the split of <code>$defs.unit</code> and
+<code>$defs.descriptorUnit</code>?</strong> The list's
+<code>scope</code> (<code>param</code> or <code>descriptor</code>)
+defines it for now. The split is a 3.20.2 fact: a descriptor takes both
+lists anyway, so one list of units would do. Keep the split, or drop it
+and render one enum?
+<ul>
+<li><strong>Ruled (coordinator, 2026-11-20):</strong> keep the split.
+The joiners (<code>bar</code>, <code>beat</code>, the lengths,
+<code>kHz</code>, <code>MHz</code>, <code>dBu</code>) have
+<code>descriptor</code> scope, so the released item enum does not
+widen.</li>
+</ul></li>
+</ol>
+<p>From the mapping-table kind and S0 above
+(Open-Mixer/plugin-hostd#215), all ruled; nothing is open:</p>
+<ol start="17" type="1">
+<li><strong>The kind's name and shape.</strong> Is it
+<code>"x-kind": "formatMap"</code> with each row verbatim in
+<code>x-row</code>, as the <code>terms</code> kind keeps a term in
+<code>x-term</code>, or does each field of a row get its own
+<code>x-</code> word?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> one
+<code>x-</code> word per field. <strong>Why:</strong> each field is then
+typed by the domain schema and refused by name, with no opaque copy of a
+row that only the data schema could check.</li>
+</ul></li>
+<li><strong>What the rebuild writes for
+<code>x-values-from</code>.</strong> The reference, or the values
+expanded from the named sheet?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> the expanded
+values, in the rebuilt <code>data/formats/clap.json</code>.
+<strong>Why:</strong> V19 is a pure move, so its output stays byte for
+byte; the reference lives in the domain source only.</li>
+</ul></li>
+<li><strong>How the run time reads the named sheet.</strong> Through the
+rendered <code>OMX_PARAM_UNIT_IDS(X)</code>, or do the C loader and
+<code>openDomainAt</code> start serving string sheets?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> plugin-hostd's
+probe resolves it through the rendered C
+<code>OMX_PARAM_UNIT_IDS(X)</code>. <strong>Why:</strong> that is Q-b:
+the lookup is the rendered X-macro, and the loaders gain no new kind for
+it.</li>
+</ul></li>
+<li><strong>The LV2 side.</strong> plugin-db's <code>LV2_UNIT_IDS</code>
+keys are terms (<code>units:db</code>), which no
+<code>&lt;prefix&gt;&lt;FIELD&gt;</code> define spells. Data only, or a
+section of its own?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong>
+<code>LV2_UNIT_IDS</code> is its own item, owned by plugin-db, and data
+only. <strong>Why:</strong> the producer owns its mapping; no C reader
+needs it, so nothing is rendered for it.</li>
+</ul></li>
+<li><strong>A code with no id.</strong> Should the <code>strings</code>
+section also refuse a field of the units sheet that has no row?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> no; it stays in
+omx-clap's map check (<code>param-units-map-check.py</code>, beside "no
+two codes on one id"). <strong>Why:</strong> one owner for that rule;
+the render does not hold it a second time.</li>
+</ul></li>
+<li><strong>S0: the descriptor's unit enum.</strong> Do
+<code>$defs.unit</code> and <code>$defs.descriptorUnit</code> become the
+ids, or does the descriptor keep the symbol?
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong> keep the symbols
+in this pass; the change to the ids is the post-pass issue #176
+("Descriptor unit enums become the standard ids"), naming the six words
+that differ (<code>percent</code> <code>%</code>, <code>none</code>
+<code>""</code>, <code>dB-oct</code> <code>dB/oct</code>,
+<code>dB-s</code> <code>dB/s</code>, <code>nsPerSample</code>
+<code>ns/sample</code>, <code>plainCount</code> <code>count</code>).
+<strong>Why:</strong> a schema change is not a move, and this pass only
+moves.</li>
+</ul></li>
+</ol>
+<p>From B2 above:</p>
+<ol start="23" type="1">
+<li><strong>The form of the served set,
+<code>PARAM_UNITS_CLAP_ENCODED</code>.</strong> The facts:
+<code>"x-kind": "set"</code> is a domain kind at the chain-1 base
+(<code>WORDS_KINDS</code> of <code>src/lib/domain.mts</code>;
+<code>PARAM_SCALES</code> uses it), not at main. Both set forms refuse
+an id with <code>-</code>: the data set kind
+(<code>schema/omx-contract.schema.json:742-756</code>,
+<code>$defs.set</code>, ids <code>^[A-Za-z0-9]+$</code>) and the domain
+<code>set</code>, which rebuilds into it. So <code>dB-oct</code> and
+<code>dB-s</code>, the mapped ids of codes 260 and 261, fail in either.
+<ul>
+<li><strong>Ruling (coordinator, 2026-11-22):</strong>
+<code>PARAM_UNITS_CLAP_ENCODED</code> is an existing
+<code>"x-kind": "words"</code> item copying <code>PARAM_UNITS</code>
+words by <code>x-from</code>, each keeping its own <code>x-code</code>;
+no format change. <strong>Limit:</strong> a non-prefix of
+<code>PARAM_UNITS</code> is refused by name, and is a new question then.
+<strong>Why:</strong> a move changes no format, and a set cannot hold
+the served ids. The copy holds because the served ids are
+<code>PARAM_UNITS</code> codes 0 to 32, a prefix of the list (against
+#181 merged with #170, the <code>coef</code> token on <code>coef</code>,
+no fallback to <code>x</code>), and a words item's codes are its places,
+so a copied word's place and code agree; <code>validate</code>'s
+<code>word-from</code> and <code>word-from-differs</code> check every
+member.</li>
+<li>Considered and not taken: widening the set id pattern to allow
+<code>-</code> (a format change), and no omx-contract form in this pass
+(the served set staying omx-clap's until a post-pass issue).</li>
+</ul></li>
+</ol>
+</body>
+</html>

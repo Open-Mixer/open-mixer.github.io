@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The data directory: one domain per file, placed by rule</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-data-directory-one-domain-per-file-placed-by-rule">The data
+directory: one domain per file, placed by rule</h1>
+<p><code>data/</code> holds the vocabulary and the facts no single
+package implements. Every file is an item map read by
+<code>lib/data.mjs</code> and validated by the one schema; nothing else
+declares these words. The words are our own, name-compatible with LV2
+and CLAP: a word borrows the name the format already gives it, and the
+format's whole vocabulary is mapped beside them, so a word is there
+before a consumer asks for it.</p>
+<h2 id="the-tree">The tree</h2>
+<pre><code>data/
+  (no declaration file since W12: the standard sample rates and quanta are omx-dsp&#39;s
+   data/primitives/rates.json, the resource profile RESOURCE_* plugin-hostd-protocol&#39;s `resource` domain; the
+   parameter scales and units are the `param` domain, contract.d/param/param.json)
+  (the format terms are their owners&#39; domains: the LV2 terms plugin-db&#39;s `lv2` domain, sorting pass V27a, plugin-db#66;
+   the CLAP terms omx-clap&#39;s `clap` domain, V27b, clap#163, with their inventories and coverage checks)</code></pre>
+<p>The verbs are not here either: each package declares its own, in an
+item of kind <code>verbs</code> (docs/contract-dir.md "A package's
+verbs"); the hosts they name are omx-clap's
+<code>HOSTING_VERB_HOSTS</code> (its
+<code>data/hosting/verb-hosts.json</code>, sorting pass V29). The
+hosting codes are not here. Since 3.0.0 they are omx-clap-core's, one
+file per dimension in its own <code>data/hosting/</code>, installed as
+<code>contract.d/omx-clap/hosting/</code> (docs/hosting.md).</p>
+<h2 id="where-a-new-word-goes">Where a new word goes</h2>
+<table>
+<thead>
+<tr class="header">
+<th>A word that is</th>
+<th>Goes in</th>
+<th>Its item</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a resource a host plans for, its unit, its basis, a budget's
+scope</td>
+<td>plugin-hostd-protocol's <code>resource</code> domain (W12)</td>
+<td><code>RESOURCE_&lt;LIST&gt;</code>, kind <code>words</code></td>
+</tr>
+<tr class="even">
+<td>a host a verb's <code>implementedBy</code> names</td>
+<td>omx-clap's <code>data/hosting/verb-hosts.json</code> (V29)</td>
+<td><code>HOSTING_VERB_HOSTS</code>, kind <code>words</code></td>
+</tr>
+<tr class="odd">
+<td>an LV2 term <code>&lt;spec URI&gt;#&lt;name&gt;</code></td>
+<td>plugin-db's <code>lv2</code> domain (V27a), with its mapping to the
+standard words</td>
+<td><code>LV2_&lt;SPEC&gt;_TERMS</code>, kind <code>terms</code></td>
+</tr>
+<tr class="even">
+<td>a CLAP identifier declared in
+<code>clap/&lt;header&gt;.h</code></td>
+<td>omx-clap's <code>clap</code> domain (V27b), with its mapping to the
+standard words</td>
+<td><code>CLAP_&lt;HEADER&gt;_TERMS</code>, kind <code>terms</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;SPEC&gt;</code> and <code>&lt;HEADER&gt;</code> are the
+file's path below its domain directory in upper snake case
+(<code>ext/draft/scratch-memory</code> is
+<code>EXT_DRAFT_SCRATCH_MEMORY</code>). A file holds the items of its
+domain only: <code>test/data-layout.test.mjs</code> fails on a file
+under <code>hosting/</code>, a codes item (CONTRACT_CODES is the
+<code>contract</code> domain's,
+<code>contract.d/contract/contract.json</code>), an LV2 URI outside the
+file of its specification, a CLAP identifier outside the file of its
+header, and an item whose name is not the one its path gives.</p>
+<h2 id="inside-a-file">Inside a file</h2>
+<ul>
+<li>A code is <code>hosting.&lt;group&gt;...</code>,
+<code>contract.&lt;group&gt;.&lt;reason&gt;</code>,
+<code>reply.&lt;group&gt;.&lt;reason&gt;</code> or
+<code>panel.&lt;group&gt;.&lt;reason&gt;</code> (omx-panel's refusals,
+since 3.12.0), lower case; or, since 3.14.0, a console code as the
+console spells it (owner openmixer): a refusal code in UPPER_SNAKE
+(<code>BAD_TYPE</code>) or a message code in dotted kebab
+(<code>rt.budget</code>) that starts with none of the other families'
+prefixes. The console's catalog (<code>owner</code> openmixer) tells its
+keys from another owner's.</li>
+<li>A <code>codes</code> item's codes are sorted by name; the name is
+the operator-facing key a consumer reads the code by, and the code is
+never reworded. A reply code may carry <code>transient: true</code>
+(since 3.18.0, reply codes only): the refusal says nothing about the
+plugin or the request, and the same request may be taken later; the C
+vocabulary header has <code>&lt;CODE&gt;_TRANSIENT 1</code> for it and
+the TS render the property, so a client asks the property and keeps no
+list of codes (plugin-hostd-protocol#23). A reply code may carry
+<code>leavesNoMark: true</code> (since 3.22.0, reply codes only): the
+refusal leaves no mark on the plugin, no verdict and no history written
+for it, whether or not the same request may pass later (a refused pin);
+the C header has <code>&lt;CODE&gt;_LEAVES_NO_MARK 1</code> and the TS
+render the property. It is a property apart from <code>transient</code>.
+A changed code, or a reply code's changed <code>resp</code>, is a MAJOR
+change, an added one MINOR, a removed one MAJOR outside the development
+phase and MINOR in it (<code>semver</code>, as an item's removal). A
+code its writers stop writing is removed in the next release, never
+carried as retired: there is no backwards compatibility before the first
+public release. The release's changelog names the code that takes its
+place, if any, and every consumer that still read the key moves in its
+own pin bump.</li>
+<li>A code or a word may carry the one sentence a person sees for it,
+written by its owner beside it: <code>text</code>, the source sentence
+in English (<code>{ "en": "..." }</code>, the only language contract
+data holds: any other key is refused by the schema; a translation is the
+owner's catalog), and <code>args</code>, the ordered placeholder names
+it may use, each <code>{name}</code> in the sentence. The validator
+refuses a placeholder outside <code>args</code>
+(<code>code-text-arg</code>, <code>word-text-arg</code>); adding a
+sentence is MINOR, rewording it PATCH, removing it or changing
+<code>args</code> MAJOR. The renders carry it where they carry the code
+or word: <code>omx-contract/vocabulary.h</code>,
+<code>&lt;stem&gt;_vocabulary.h</code> and an owner header's codes
+section as <code>&lt;MACRO&gt;_TEXT_EN</code>,
+<code>&lt;MACRO&gt;_ARGS_COUNT</code> and
+<code>&lt;MACRO&gt;_ARGS_INIT</code>, <code>omx-contract.json</code> and
+the ts render as the entry's <code>text</code> and <code>args</code>,
+and <code>omx-vocabulary.schema.json</code> as <code>x-omx-texts</code>,
+keyed by the code or word. The schema declares the sentence once,
+<code>$defs/sentence</code> and <code>$defs/sentenceArgs</code>. Schema
+3.12.0.</li>
+<li><strong>Catalogs.</strong> A translation is never contract data: an
+owner ships one catalog per language,
+<code>catalogs/&lt;lang&gt;.json</code> in its tree, installed to
+<code>/usr/share/&lt;owner&gt;/catalogs/&lt;lang&gt;.json</code> by its
+rpm and its deb alike (omx-contract's own:
+<code>/usr/share/omx-contract/catalogs/</code>). A catalog is
+<code>{ "kind": "catalog", "lang": "ca", "owner": "&lt;package&gt;", "messages": { "&lt;key&gt;": { "text": "&lt;sentence&gt;", "by": "human" } } }</code>
+(<code>$defs/catalog</code>, which
+<code>catalogs/&lt;lang&gt;.json</code> names as its
+<code>$schema</code>). A key is a code of the owner, bare
+(<code>contract.dir.absent</code>), or a word as
+<code>&lt;ITEM&gt;.&lt;word&gt;</code>
+(<code>PLUGIN_DB_REASONS.no-cell</code>), since one word may belong to
+two items. <code>omx-contract validate</code> reads
+<code>catalogs/</code> beside the data directory and refuses a key that
+is no code or word the owner declares (<code>catalog-key</code>, a word
+key of an item that does not exist included) and a placeholder that is
+not one of that entry's <code>args</code>
+(<code>catalog-placeholders</code>). A domain's own catalogs name the
+item for a code too (docs/contract-dir.md, "Domains"). A key may be
+missing: the surface shows the source sentence. A surface renders
+through <code>@openmixer/omx-contract/catalog</code>:
+<code>loadCatalog(owner, lang)</code>, then
+<code>sentenceOf(catalog, key, text.en)</code> (the catalog's sentence,
+else the source sentence) and <code>fill(sentence, args)</code>;
+<code>catalogProblems</code> and <code>catalogKeys</code> are the
+checks, for an owner that validates its catalogs in its own build. A
+Python surface (Zynthian) reads the same shape with
+<code>share/omx-contract/omx_contract_catalog.py</code>, hand-written
+and installed in <code>share/omx-contract/</code>:
+<code>load_catalog(owner, lang)</code>,
+<code>sentence_of(catalog, key, source)</code> and
+<code>fill(sentence, args)</code>, no schema validation of its own (a
+surface only ever reads an installed catalog;
+<code>validate --catalogs</code> checks one at build time).</li>
+<li><strong>Language packs</strong> (omx-contract#21). An entry of a
+catalog is <code>{ "text", "by": "human" }</code>, a person's entry,
+<code>{ "text", "by": "same", "source" }</code>, a sentence that is the
+same word as the English one it records the hash of (a unit name, not a
+glossary term; kept, never regenerated, stale like any entry when its
+source changes), or
+<code>{ "text", "by": "machine", "model", "source" }</code>, made by
+<code>model</code> from the source sentence whose sha256 (the lowercase
+hex of its UTF-8) is <code>source</code>
+(<code>$defs/catalogEntry</code>, <code>$defs/sourceHash</code>). A
+model's entry whose source sentence no longer hashes to its
+<code>source</code> is stale: both readers skip it and show the source
+sentence (<code>sourceHash</code>, <code>isStale</code>;
+<code>source_hash</code> in Python).
+<code>share/omx-contract/ languages.json</code>
+(<code>$defs/languages</code>, installed by omx-contract-data) lists
+<code>languages</code>, the ones every owner ships a catalog of, and
+<code>test</code>, a non-Latin and a right-to-left language the
+generator makes on demand for the surfaces' rendering tests, never
+shipped. <code>omx-contract translate --lang &lt;xx&gt;</code> makes
+every missing or stale entry of a language through an OpenAI-compatible
+chat/completions endpoint (<code>OMX_TRANSLATE_URL</code>,
+<code>OMX_TRANSLATE_KEY</code>, <code>OMX_TRANSLATE_MODEL</code> or
+<code>--model</code>), in batches (<code>--batch</code>, 40); an answer
+that does not parse is asked again in halves. It spends no credit
+unasked: against a LiteLLM router it reads the model's fallbacks
+(<code>/router/settings</code>) and each group's providers
+(<code>/model_group/info</code>) before any call, and refuses a model
+that may be answered by a provider not running on one's own hardware (a
+cloud fallback) unless <code>OMX_TRANSLATE_ALLOW_PAID=1</code>; a batch
+the router answered through a fallback to any group not proven local is
+refused, and the run is red. An entry's <code>model</code> is the group
+the router answered with (its <code>x-litellm-model-group</code>
+header), else the model the answer names. Each answer passes the
+placeholder gate (exactly the source sentence's placeholders, each one
+of the key's <code>args</code>) or is refused, left out, and the run is
+red. A person's entry is never made again.
+<code>--source &lt;file&gt;</code> reads the source sentences from a
+file instead of contract data (#24):
+<code>{ "&lt;key&gt;": { "text", "args" } }</code>, a key starting with
+<code>_</code> (<code>_generated</code>) being the file's metadata and
+any other key that is no sentence refusing the file by name, so
+<code>--check</code> compares every catalog with the file's whole key
+set, for strings that are no contract data (a surface's own, keyed
+<code>WEB_UI.&lt;domain&gt;.&lt;path&gt;</code>), with
+<code>--catalogs</code> and <code>--package</code>; everything else,
+<code>--check</code> included, is the same.
+<code>--owner &lt;tree&gt;</code> reads the tree's declared code
+locations: its <code>data/</code> and, for an owner whose codes are one
+bare item file, <code>schema/codes.json</code> (kind <code>codes</code>
+at the top, wrapped as <code>&lt;PACKAGE&gt;_CODES</code>, as the
+owners' own gates wrap it). Where a file of the tree's
+<code>data/</code> names packages in <code>requires</code>, each is
+resolved first through <code>$OMX_CONTRACT_PATH</code>, then through the
+installed contract directory (pkg-config), the lookup
+<code>--installed</code> makes, so a reference into a required package
+resolves. A requirement found in neither is refused with
+<code>contract.requires.unresolved</code>, naming the requirement, every
+place looked and the <code>--installed</code> form to use; a tree whose
+catalogs hold keys and whose declared locations hold no code or word is
+refused with <code>contract.owner.codes-unlocated</code>, naming the
+places looked. Neither ever reports a key or a reference undeclared that
+the tree does declare. It runs at an owner's release preparation and its
+catalogs are committed; it refuses to run inside a package build, which
+has no network and must be reproducible.
+<code>omx-contract translate --check</code> is the release gate, with no
+endpoint: a listed language with no catalog, a key a catalog lacks, a
+stale entry, or an entry (a person's too) whose placeholders are not
+exactly the source sentence's, by the rule that refuses a model's
+answer, is red
+(<code>placeholders not in the source: {minuts}; lost: {minutes}</code>).
+Each language is its own package built from the same spec and source:
+<code>&lt;pkg&gt;-langpack-&lt;lang&gt;</code> (rpm,
+<code>Supplements: (&lt;data package&gt; and langpacks-&lt;lang&gt;)</code>)
+and <code>&lt;pkg&gt;-l10n-&lt;lang&gt;</code> (deb), each holding its
+one catalog and requiring the data package at its own version.</li>
+<li>Every word and code <code>data/</code> declares carries its own
+source sentence (omx-contract#2); a word another package declares, in
+its own tree, may still have none until that package's lane adds
+it.</li>
+<li>A <code>words</code> item's words keep their declared order, which
+is part of the contract (a rating's severity, a band's ascent). A word
+may name its <code>group</code>, a word of the item its
+<code>groups</code> names, its <code>x</code> and <code>y</code>, words
+of the item its <code>axes</code> names (an axis word then states its
+<code>unit</code> and <code>scale</code>), and the format terms it is
+name-compatible with
+(<code>from: ["LV2_CORE_TERMS#latency", "CLAP_EXT_LATENCY_TERMS#latency"]</code>);
+each resolves.</li>
+<li>A <code>terms</code> item's terms are sorted by name
+(<code>omx-contract fmt</code> sorts them). The name is the format's
+own: an LV2 term's local name (the specification's own URI after its
+bundle, <code>state.lv2</code>, apart from the term <code>state</code>),
+a CLAP string constant's text less <code>clap.</code>, any other CLAP
+identifier in lowerCamel less <code>CLAP_</code>. Beside the name stands
+the URI or the identifier, so the mapping reads against the format one
+line at a time.</li>
+</ul>
+<h2 id="a-terms-status">A term's status</h2>
+<p>Every term carries one:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Status</th>
+<th>Means</th>
+<th>Carries</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>used</code></td>
+<td>a consumer reads or writes it today</td>
+<td><code>by</code>: the consumers' files,
+<code>&lt;repository&gt;:&lt;path&gt;</code>; the console, whose tree is
+not public, as <code>openmixer:console</code></td>
+</tr>
+<tr class="even">
+<td><code>supported-later</code></td>
+<td>we will support it</td>
+<td><code>issue</code>: the issue that brings it</td>
+</tr>
+<tr class="odd">
+<td><code>out-of-scope</code></td>
+<td>we will not support it</td>
+<td><code>ruling</code>: why, with its source; <code>by</code> may still
+name a consumer that reads it to refuse it</td>
+</tr>
+</tbody>
+</table>
+<p><code>word</code> names the contract's own word a term maps onto
+where the descriptor has one (LV2 <code>units:db</code> is the unit
+<code>dB</code>, CLAP <code>CLAP_NOTE_DIALECT_MIDI_MPE</code> the
+dialect <code>midiMpe</code>). <code>deprecated</code> marks a term the
+format itself deprecates.</p>
+<h2 id="the-inventory">The inventory</h2>
+<p>The inventories of the installed formats and the checks that every
+term of them is mapped are the terms' owners': plugin-db's for LV2
+(<code>tools/lv2_inventory.py</code>,
+<code>tests/lv2_coverage_test.py</code>; V27a) and omx-clap's for CLAP
+(<code>tools/clap_inventory.py</code>,
+<code>tests/clap_inventory_test.py</code>; V27b).</p>
+<h2 id="the-renders">The renders</h2>
+<p>The whole read renders the vocabulary generically, by kind, for the
+items of every file that carries no <code>render</code> word of its own
+(docs/render.md): <code>omx-contract/vocabulary.h</code>, a string
+define per code (<code>OMX_</code> and the code in upper snake case) and
+per word (<code>OMX_&lt;ITEM&gt;_&lt;NAME&gt;</code>) with each words
+item's <code>_COUNT</code> and <code>_INIT</code>;
+<code>omx-vocabulary.schema.json</code>, a JSON Schema fragment with one
+<code>$defs.&lt;ITEM&gt;.enum</code> per codes and words item, for a
+schema that references the words instead of repeating them; and the ts
+module's <code>&lt;ITEM&gt;_WORDS</code>, each words item's words in
+order. A <code>terms</code> item is rendered to JSON and TypeScript
+only.</p>
+</body>
+</html>

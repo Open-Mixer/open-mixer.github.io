@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Kernel files and the JSON render</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="kernel-files-and-the-json-render">Kernel files and the JSON
+render</h1>
+<p>How a declaration is written and what the JSON render carries. The
+schema is <code>schema/omx-contract.schema.json</code>;
+<code>omx-contract validate</code> holds the data to it.</p>
+<h2 id="the-kernel-file">The kernel file</h2>
+<p>A kernel file, <code>data/kernels/&lt;kernel&gt;.json</code>, holds
+four sections that declare items, and the kernel's readouts, and nothing
+else. A sketch, values abridged (the tremolo's controls, a gate table, a
+constant):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;$schema&quot;</span><span class="fu">:</span> <span class="st">&quot;../../schema/omx-contract.schema.json&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;controls&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;rateHz&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;TREMOLO_RATE_RANGE&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;travel&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="fl">0.1</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;Hz&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="dv">5</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;depth&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;travel&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;none&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="fl">0.5</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;mode&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;choice&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;ids&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;tremolo&quot;</span><span class="ot">,</span> <span class="st">&quot;pan&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;labels&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Tremolo&quot;</span><span class="ot">,</span> <span class="st">&quot;Pan&quot;</span><span class="ot">]</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;thresholdDb&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;GATE_LIMITS&quot;</span><span class="fu">,</span> <span class="dt">&quot;travel&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">-80</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;dB&quot;</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;tables&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;GATE_LIMITS&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span> <span class="fu">}</span> <span class="fu">},</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;aggregates&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;TREMOLO_TRAVELS&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;fields&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;rateHz&quot;</span><span class="ot">,</span> <span class="st">&quot;depth&quot;</span><span class="ot">]</span> <span class="fu">}</span> <span class="fu">},</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;constants&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;CHORUS_BASE_MS&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;scalar&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;ms&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="dv">10</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>controls</code>, in order: a <code>travel</code> (one travel)
+or a <code>choice</code> (ordered <code>ids</code>, an optional
+<code>default</code> and <code>labels</code>). Its item name is
+<code>&lt;KERNEL&gt;_&lt;NAME&gt;_RANGE</code> for a travel and
+<code>&lt;KERNEL&gt;_&lt;NAME&gt;S</code> for a choice
+(<code>depth</code> in tremolo.json is <code>TREMOLO_DEPTH_RANGE</code>,
+<code>mode</code> is <code>TREMOLO_MODES</code>); <code>global</code>
+names it when it is anything else. A control with a <code>table</code>
+is one field of that table. <code>"rearms": true</code> marks a control
+whose change re-arms the kernel's state, so it is not a smooth parameter
+(the limiter's <code>lookaheadMs</code>: omx-dsp's limiter face re-arms
+the state and restarts the gain at unity when the look-ahead moves by a
+frame). It is a boolean, only on a control; it is no item, so the C and
+TypeScript renders do not carry it.</li>
+<li>A USE is a control with a <code>global</code> and no
+<code>travel</code> or <code>ids</code>: it takes the item another
+control declares, of its kind, and adds no item (the EQ's
+<code>lpfSlope</code> takes FILTER_SLOPES, which <code>hpfSlope</code>
+declares). The declaring control may be another kernel's, so two kernels
+read ONE declaration and neither carries a copy (glue's
+<code>detectorTopology</code> takes comp's DETECTOR_TOPOLOGY).
+Validation, and the read of a contract directory, refuse a use whose
+item no kernel declares or is not of its kind (a choice takes a set, a
+travel a single travel).</li>
+<li><code>count</code> names the item that counts a control the kernel
+takes once per band: a positive integer scalar (<code>GEQ_BANDS</code>),
+or a sheet whose every variant gives its count as <code>max</code>
+(<code>EQ_BAND_COUNTS.eq8.max</code>), a positive integer, and the count
+it starts with as <code>default</code>, where it states one, a positive
+integer too. In every sheet, a group that states a <code>default</code>
+beside its <code>min</code> or <code>max</code> keeps it inside them
+(rule <code>sheet-default</code>): a strip never starts with more bands
+than it may hold.</li>
+<li><code>of</code> and <code>when</code> mark a travel that is no
+control of its own but the travel the control <code>of</code> names
+reaches while the choice <code>when.control</code> holds
+<code>when.is</code> (the EQ's <code>notchQ</code>: the Q's travel while
+the band is a notch).</li>
+<li>A choice of named ids may carry <code>values</code>, one per id in
+id order, in its <code>unit</code>, <code>null</code> for an id that
+carries none: the drive's <code>hfRolloff</code> ids are
+<code>off</code>, <code>12000</code>, <code>16000</code> and their
+<code>values</code> <code>null</code>, 12000, 16000 Hz. The id stays the
+name a host stores; a kernel reads the number from the value, never from
+the id's spelling. The json render carries <code>values</code> and
+<code>unit</code> on the item, the ts render exports
+<code>&lt;SET&gt;_VALUES</code>
+(<code>{ &lt;id&gt;: value | null }</code>), and the C render
+<code>OMX_&lt;SET&gt;_UNIT</code>,
+<code>OMX_&lt;SET&gt;_&lt;ID&gt;_VALUE</code> and
+<code>omx_&lt;set&gt;_value(id, &amp;out)</code>, which returns 1 and
+writes the value, or returns 0 for an id that carries none.</li>
+<li>A choice's <code>default</code> may be <code>{ "ref": … }</code> to
+the scalar that states it; a boolean names the second id of a two-id
+switch when true, the first when false (the delay's
+<code>pingpong</code> comes up at FX_DELAY_PINGPONG_DEFAULT).</li>
+<li><code>tables</code>: a travels table whose fields are the controls
+that name it, in control order (<code>GATE_LIMITS</code>).</li>
+<li><code>aggregates</code>: a travels table whose fields are references
+to controls declared once above, listed by name.</li>
+<li><code>constants</code>: scalars, lists and sheets, as items. A
+travels table with fields of its own that is no control of the kernel (a
+plugin host's continuous travels of a kernel,
+<code>GATE_CONTINUOUS_TRAVELS</code>) is no constant: it is an item of
+its own file beside the kernels,
+<code>primitives/&lt;item&gt;.json</code>, an item map like
+<code>primitives.json</code>.</li>
+<li><code>readouts</code>, after the controls: the meters the kernel
+reports, in order, each
+<code>{ name, doc, unit, min, max, scale, rateHz }</code>. A readout is
+no item; <code>docs/readouts.md</code> is what each key means and how C
+and TypeScript render it.</li>
+</ul>
+<p>Shapes a kernel file's items take beyond the sketch:</p>
+<ul>
+<li>A travel may carry <code>byKind</code>, a map from a strip kind
+(<code>fxReturn</code>) to the come-up value that kind has instead of
+<code>default</code>; each value lies inside
+<code>min</code>..<code>max</code>. The C render writes each as
+<code>OMX_&lt;ITEM&gt;_BY_KIND_&lt;KIND&gt;</code> (the delay's mix on
+an FX return, <code>OMX_DELAY_MIX_RANGE_BY_KIND_FX_RETURN</code>), the
+JSON render carries the map, and a host with no entry for its kind reads
+<code>default</code>. The name is <code>byKind</code> in the schema and
+in the semver check.</li>
+<li>A <code>scalar</code> is a number or a boolean
+(<code>FX_DELAY_PINGPONG_DEFAULT</code> is a boolean); a choice's
+<code>default</code> may point at one, as above.</li>
+<li>A <code>travels</code> item holds either <code>fields</code> (a
+table of travels, or references to controls declared once) or a single
+<code>travel</code>; the single travel is the item's value
+directly.</li>
+<li>A <code>list</code> of numbers renders to C as a count and an
+initialiser (<code>OMX_&lt;LIST&gt;_COUNT</code>,
+<code>OMX_&lt;LIST&gt;_INIT</code>) unless it carries
+<code>"c": { "render": false }</code>, which keeps it in the JSON and
+TypeScript renders only. No list declared today sets it; it is the way
+to declare a list a C reader has no use for.</li>
+<li>An item has one name and one C spelling. Schema 3.0.0 removed the
+two second names: a list's <code>formerly</code> (a former name kept for
+one release) and an item's <code>c.alias</code> (a travel's second C
+spelling, <code>OMX_&lt;FACT&gt;_&lt;FIELD&gt;_*</code>). A rename is a
+MAJOR of the owner, with its readers moved in the same batch; the schema
+refuses either word.</li>
+<li>The repository commits its renders: <code>include/</code> (C),
+<code>share/omx-contract/</code> (JSON) and <code>test/golden/ts/</code>
+(TypeScript). CI regenerates each with <code>render --check</code> and
+fails on any byte of difference, so a data change and its renders land
+in one commit.</li>
+</ul>
+<p><code>omx-contract validate</code> refuses any other key, a constant
+that is a travel or a set, and a kernel file written as a flat item map
+(the 1.x shape). <code>rates.json</code> stays an item map.</p>
+<h2 id="the-json-renders-kernels">The JSON render's kernels</h2>
+<p>Beside <code>items</code>,
+<code>share/omx-contract/omx-contract.json</code> carries
+<code>kernels</code>: for every kernel file, its controls in the order
+the file declares them. A consumer reads control order and kinds here,
+never from a kernel file.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;kernels&quot;:</span> <span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;limiter&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;controls&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;ceilingDb&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;lookaheadMs&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span><span class="fu">,</span> <span class="dt">&quot;rearms&quot;</span><span class="fu">:</span> <span class="kw">true</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;releaseMs&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span><span class="fu">,</span> <span class="dt">&quot;table&quot;</span><span class="fu">:</span> <span class="st">&quot;LIMITER_LIMITS&quot;</span> <span class="fu">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;tremolo&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;controls&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;rateHz&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;travel&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;TREMOLO_RATE_RANGE&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;mode&quot;</span><span class="fu">,</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;choice&quot;</span><span class="fu">,</span> <span class="dt">&quot;global&quot;</span><span class="fu">:</span> <span class="st">&quot;TREMOLO_MODES&quot;</span> <span class="fu">}</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>kind</code>: <code>travel</code> or <code>choice</code>.</li>
+<li><code>global</code>: the item the control's value lives in:
+<code>items[global].value</code> for a travel or a choice, and
+<code>items[global].value[name]</code> for a field of a table, when
+<code>table</code> (the same item) is present.</li>
+<li><code>rearms</code>: present, and <code>true</code>, only on a
+control that declares it.</li>
+<li><code>count</code>: present on a control taken once per band, the
+item that counts it.</li>
+<li><code>when</code>: on a control another one is <code>of</code>, the
+list <code>{ control, is, global }</code>: while <code>control</code>
+holds <code>is</code>, the control's travel is
+<code>items[global]</code> (the EQ's <code>q</code> reaches
+EQ_NOTCH_Q_RANGE on a notch). A control that is <code>of</code> another
+is not listed on its own. A use is listed like any control, its
+<code>global</code> the item it takes.</li>
+</ul>
+<p>A kernel with no controls (mixmatrix, rta) is listed with an empty
+<code>controls</code>. A kernel that declares readouts carries
+<code>readouts</code> too, in their declared order, every reference
+resolved:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;gate&quot;:</span> <span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;controls&quot;</span><span class="fu">:</span> <span class="ot">[</span> <span class="er">…</span> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;readouts&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;gainReductionDb&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;dB&quot;</span><span class="fu">,</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="dv">-90</span><span class="fu">,</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;scale&quot;</span><span class="fu">:</span> <span class="st">&quot;linear&quot;</span><span class="fu">,</span> <span class="dt">&quot;rateHz&quot;</span><span class="fu">:</span> <span class="dv">50</span> <span class="fu">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="what-semver-judges">What <code>semver</code> judges</h2>
+<p><code>omx-contract semver</code> compares two resolved declarations,
+the data only, and names the bump the difference needs.
+<code>lib/semver.mjs</code> holds the rules, and is the authority where
+this summary is short:</p>
+<ul>
+<li>MAJOR: a field, <code>byKind</code> entry, set's <code>values</code>
+or code removed; a unit or kind changed; a travel narrowed; a default
+added to or removed from a travel or a set; a constant a kernel computes
+with changed (a scalar, a sheet leaf, a derived value, a list member, a
+set id, a value an id carries, a code); a list taken out of the C
+render; a readout removed, renamed or moved, or its unit changed.</li>
+<li>MINOR: an item, field, sheet leaf, list member, set id,
+<code>byKind</code> entry or readout added; a set's <code>values</code>
+added; a travel widened; a default moved (inside its travel, or to
+another id of its set); a step, <code>defaultFrom</code>, scale or
+<code>byKind</code> value changed; a readout's range, scale or rate
+changed.</li>
+<li>PATCH: doc and why text, and a set's labels.</li>
+</ul>
+<p>A verbs item is judged verb by verb (docs/contract-dir.md "A
+package's verbs"): a verb added is MINOR, a verb removed or changed is
+MAJOR, in the development phase too.</p>
+<p>The development phase: while every consumer is one of the OpenMixer
+repositories <code>DEVELOPMENT_PHASE</code> names (omx-clap, omx-dsp,
+omx-plugins, plugin-qualify and the console engine), an item, a readout
+or a code removed is MINOR, and a release whose changes the check finds
+MAJOR passes with a minor bump. The pull request that makes such a
+change says why it is released as a minor. The phase ends, and the rule
+with it, in the release that names the first consumer outside the
+list.</p>
+<p>It does not look at how the renders are produced. Two kinds of change
+are judged by hand, by the reviewer of the pull request that makes them:
+a change to the naming scheme of the rendered symbols
+(<code>OMX_&lt;ITEM&gt;_…</code> in C, the exported constants in
+TypeScript), which breaks every consumer that spells a name and is a
+MAJOR change; and a change to the renderers that leaves every rendered
+byte as it was, which is a PATCH. A renderer change that does alter the
+bytes shows up as a change to the committed renders and is judged by
+what a consumer reads there.</p>
+</body>
+</html>

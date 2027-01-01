@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The position of a scale word</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="the-position-of-a-scale-word">The position of a scale word</h1>
+<p><code>PARAM_SCALES</code> (<code>linear</code>, <code>log</code>,
+<code>stepped</code>) says how a host draws a parameter. This page says
+what each word means as a position <code>p</code>, 0 at the travel's
+<code>min</code> and 1 at its <code>max</code>, so every surface that
+draws or nudges a control agrees. The fader of a level is not here: its
+curve is the desk's.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Position</th>
+<th>Value at <code>p</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>linear</code></td>
+<td><code>(v - min) / (max - min)</code></td>
+<td><code>min + p (max - min)</code></td>
+</tr>
+<tr class="even">
+<td><code>log</code></td>
+<td><code>ln(v / min) / ln(max / min)</code>, over a positive floor</td>
+<td><code>min (max / min)^p</code></td>
+</tr>
+<tr class="odd">
+<td><code>stepped</code></td>
+<td><code>k / (n - 1)</code>, <code>k</code> the step's index,
+<code>n = (max - min) / step + 1</code></td>
+<td>the step nearest <code>p (n - 1)</code></td>
+</tr>
+<tr class="even">
+<td><code>map</code></td>
+<td>the plain value's linear position; the value is linear between the
+points</td>
+<td>linear between the <code>[plain value, quantity]</code> points</td>
+</tr>
+</tbody>
+</table>
+<p>20 Hz to 20 kHz puts 1 kHz at 0.5663. <code>map</code> is the
+override module's table (<code>map.points</code>), not a word of
+<code>PARAM_SCALES</code>; its function names are the same two.</p>
+<p>A log travel over a floor that is not positive has no logarithm: the
+validator drops an override entry that asks for one
+(<code>contract.override.scale-floor</code>) and a consumer serves such
+a travel linear. A word's law is not overridable per control; an
+override may change the word (<code>travel.scale</code>) or give points
+(<code>map</code>), never the law.</p>
+<h2 id="the-library">The library</h2>
+<p><code>@openmixer/omx-contract/scale</code>
+(<code>lib/scale.mjs</code>, with <code>lib/scale.d.mts</code>):</p>
+<ul>
+<li><code>scalePosition(travel, value)</code> and
+<code>scaleValue(travel, p)</code>; <code>travel</code> is
+<code>{ scale, min, max, step? }</code>, or
+<code>{ scale: 'map', points }</code>. Nothing is clamped; the ends are
+exact. A stepped value between steps lands on the nearest step.
+<code>unknown</code> is served linear. Anything else throws
+<code>RangeError</code>.</li>
+</ul>
+<p>A Python surface (Zynthian,
+<code>zyngine/zynthian_position_law.py</code>) reads the same law from
+<code>share/omx-contract/omx_contract_scale.py</code>, hand-written and
+installed in <code>share/omx-contract/</code>: <code>LAWS</code>,
+<code>Law</code>, <code>effective_law(travel)</code>,
+<code>scale_position(travel, value)</code> and
+<code>scale_value(travel, p)</code>, the same shape as
+<code>@openmixer/omx-contract/scale</code>. <code>Law</code> (and
+<code>Law</code> of the JS reader) has one named member per word of
+<code>LAWS</code> (<code>POSITION_LAWS</code>), made from it and never
+listed beside it: a surface that branches on one law writes
+<code>Law.LOG</code>, and a member is the word itself
+(<code>Law.LOG == "log"</code>, a <code>StrEnum</code> in Python,
+omx-contract#46); anything the TypeScript reader throws on, this one
+refuses with <code>ValueError</code>. It is held to the same
+<code>data/scale-vectors.json</code>.</p>
+<p>The library is JS and Python only: the C header and the TypeScript
+render hold data, none of the contract's functions.</p>
+<h2 id="the-vectors">The vectors</h2>
+<p><code>data/scale-vectors.json</code> holds, per law, the travel and
+six rows <code>{ value, p }</code>: the ends, the middle and three
+interior points, computed in 60-digit decimal arithmetic and never by
+the library; the log law has the 1 kHz row beside them. Both directions
+hold within one ulp (relative 2.220446049250313e-16). It is no
+declaration: it is not loaded, rendered or installed in the contract
+directory, and the packages install it as
+<code>share/omx-contract/scale-vectors.json</code>, the file other
+surfaces' twins are held to.</p>
+</body>
+</html>
