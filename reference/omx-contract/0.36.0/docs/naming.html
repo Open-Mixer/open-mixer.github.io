@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The naming standard</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="the-naming-standard">The naming standard</h1>
+<p>Status: RULED by the owner 2026-11-28 ("I want a standard way to be
+decided; omx-contract is the base of all"), refined 2026-12-12; rule 1's
+one exception removed 2026-12-14 ("the rule without exceptions":
+omx-contract's headers sit under <code>include/omx-contract/</code> like
+every module's, below). The table is <code>naming/modules.json</code>;
+<code>omx-contract check-names &lt;repo dir&gt;</code> holds a tree to
+it, and
+<code>omx-contract migrate-names [--check] &lt;repo dir&gt;</code>
+applies its renames (below, "Migrating").</p>
+<p>Every package that installs C headers, a pkg-config file or a
+contract directory is one <strong>module</strong>, named like its
+package. The names it installs follow from that one name, so a consumer
+never has to learn a second spelling.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Repository</th>
+<th>Include directory</th>
+<th>pkg-config</th>
+<th>Contract directories</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-contract (the base)</td>
+<td>omx-contract</td>
+<td>omx-contract/</td>
+<td>omx-contract, omx-contract-domain</td>
+<td>omx-contract, contract, param</td>
+</tr>
+<tr class="even">
+<td>omx-dsp</td>
+<td>omx-dsp</td>
+<td>omx-dsp/</td>
+<td>omx-dsp, omx-dsp-contracts, omx-dsp-tsan</td>
+<td>omx-dsp</td>
+</tr>
+<tr class="odd">
+<td>omx-clap</td>
+<td>omx-clap</td>
+<td>omx-clap/</td>
+<td>omx-clap, omx-clap-lv2</td>
+<td>omx-clap, clap, hosting, omx-clap-scale, omx-param-contract,
+scan</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td>omx-panel</td>
+<td>omx-panel/</td>
+<td>omx-panel-render, omx-panel-ui, omx-panel-window, omx-panel-db</td>
+<td>panel, gestures</td>
+</tr>
+<tr class="odd">
+<td>omx-plugins</td>
+<td>omx-plugins</td>
+<td>omx-plugins/</td>
+<td>omx-plugins</td>
+<td>omx-plugins, omx-plugin-labels</td>
+</tr>
+<tr class="even">
+<td>plugin-db</td>
+<td>plugin-db</td>
+<td>plugin-db/</td>
+<td>plugin-db</td>
+<td>plugin-db, format, lv2, plugin-feature</td>
+</tr>
+<tr class="odd">
+<td>plugin-qualification-db (the qualification db)</td>
+<td>plugin-qualification-db</td>
+<td>plugin-qualification-db/</td>
+<td>plugin-qualification-db</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd</td>
+<td>plugin-hostd</td>
+<td>plugin-hostd/</td>
+<td>plugin-hostd</td>
+<td>plugin-hostd, machine, qualification</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd-protocol</td>
+<td>plugin-hostd-protocol</td>
+<td>plugin-hostd-protocol/</td>
+<td>plugin-hostd-protocol</td>
+<td>plugin-hostd-protocol, estimate, host, hosting-verb, pin, probe</td>
+</tr>
+<tr class="even">
+<td>plugin-qualification (the tool; its commands stay plugin-qualify,
+plugin-qualify-sync)</td>
+<td>plugin-qualification</td>
+<td>none</td>
+<td>none</td>
+<td>qualify</td>
+</tr>
+<tr class="odd">
+<td>diginet (C library)</td>
+<td>libdiginet</td>
+<td>diginet/</td>
+<td>diginet, diginet-transport, diginet-emu</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>mackie (C library)</td>
+<td>libmackie</td>
+<td>mackie/</td>
+<td>mackie</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>surface (C library)</td>
+<td>libsurface</td>
+<td>surface/</td>
+<td>surface, surface-diginet, surface-mackie</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>mod-host</td>
+<td>mod-host</td>
+<td>mod-host/</td>
+<td>mod-host-protocol</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>openmixer</td>
+<td>openmixer</td>
+<td>none</td>
+<td>none</td>
+<td>openmixer</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-rules">The rules</h2>
+<ol type="1">
+<li><strong>Headers.</strong> Every module installs its headers only
+under <code>include/&lt;module&gt;/</code>, a directory no other package
+installs into, and every <code>#include</code> spells that directory:
+<code>&lt;omx-dsp/biquad.h&gt;</code>, never <code>"biquad.h"</code>
+from another tree. There is no exception: the base, omx-contract,
+installs <code>&lt;omx-contract/numbers.h&gt;</code>,
+<code>&lt;omx-contract/domain.h&gt;</code>,
+<code>&lt;omx-contract/vocabulary.h&gt;</code>,
+<code>&lt;omx-contract/codes.h&gt;</code> like any module (owner
+2026-12-14), so one name is its include directory, its pkg-config name
+and its package. No module installs into the include root. In the source
+tree the installed headers sit the same way, under an
+<code>include/&lt;module&gt;/</code> (a subproject may hold its own,
+<code>store/include/omx-panel/</code>).</li>
+<li><strong>No repeated word.</strong> No word of a header's include
+path appears twice. The directory already says whose the file is, so the
+file name says only what it holds: omx-dsp's PRE/POST laws are
+<code>&lt;omx-dsp/laws.h&gt;</code>, never
+<code>&lt;omx-dsp/omx_dsp_laws.h&gt;</code> or
+<code>&lt;omx-dsp/omx_contract.h&gt;</code>. A plural and its singular
+are one word (<code>&lt;omx-plugins/plugin_param.h&gt;</code> repeats),
+and a word spelling two of the path's words run together repeats them
+(<code>&lt;omx-dsp/omxdsp.h&gt;</code>). The base is held the same way:
+<code>&lt;omx-contract/codes.h&gt;</code>, never
+<code>&lt;omx-contract/omx_contract_codes.h&gt;</code>.</li>
+<li><strong>Include guards.</strong> The guard is the include path,
+uppercased, every character that is not a letter or a digit an
+underscore: <code>&lt;omx-contract/numbers.h&gt;</code> is
+<code>OMX_CONTRACT_NUMBERS_H</code>, <code>&lt;omx-dsp/laws.h&gt;</code>
+is <code>OMX_DSP_LAWS_H</code>,
+<code>&lt;plugin-hostd-protocol/verbs.h&gt;</code> is
+<code>PLUGIN_HOSTD_PROTOCOL_VERBS_H</code>. A generated header gets it
+from omx-contract's renderers, which derive it from the path they write;
+no data file names a guard. <code>#pragma once</code> is not a guard of
+this standard. Two modules can no longer collide on a guard: before the
+standard omx-dsp's <code>omxdsp/omx_contract.h</code> and omx-contract's
+own numbers header were both <code>OMX_CONTRACT_H</code>.</li>
+<li><strong>pkg-config.</strong> A module installs
+<code>&lt;module&gt;.pc</code>, and a sub-library
+<code>&lt;module&gt;-&lt;part&gt;.pc</code>
+(<code>omx-dsp-tsan.pc</code>, <code>omx-contract-domain.pc</code>),
+each registered to the module in the table. A shared library is
+<code>lib&lt;module&gt;[-&lt;part&gt;]</code>
+(<code>libomx-dsp-view.so.0</code>,
+<code>libomx-contract-domain.so.0</code>) when the table renames it
+(rule 11); a library file no row renames (<code>libomxdsp.a</code>)
+keeps the ABI's name.</li>
+<li><strong>Contract directories.</strong> Every
+<code>&lt;contractdir&gt;/&lt;dir&gt;/</code> is registered to exactly
+one module in the table: the package's own manifest directory and each
+domain it owns.</li>
+<li><strong>A renamed package carries its upgrade path, for one
+release.</strong> The table's <code>renames</code> names each package
+the standard renamed; the new package's rpm stanza declares
+<code>Obsoletes: &lt;old&gt; &lt; %{version}-%{release}</code> and
+<code>Provides: &lt;old&gt; = %{version}-%{release}</code>, its deb
+stanza <code>Replaces: &lt;old&gt; (&lt;&lt; ${binary:Version})</code>
+and <code>Breaks: &lt;old&gt; (&lt;&lt; ${binary:Version})</code>, each
+with a comment that it goes in the next release (and the entry with it).
+A pc-only rename needs none. A renamed tool (rule 10) keeps no alias:
+its entry says <code>provides: false</code>, so the rpm stanza declares
+<code>Obsoletes</code> only, the deb stanza <code>Replaces</code> and
+<code>Breaks</code>, and neither provides the old name, which
+<code>check-names</code> refuses. The renamed library packages
+(libomx-domain, libomx-domain-devel, libomx-domain0 and
+libomx-domain-dev to libomx-contract-domain*, libomxdsp-view0 to
+libomx-dsp-view0) carry the whole upgrade path; the tool packages
+omx-rt-gate and omx-rta-read, renamed omx-dsp-rt-gate and
+omx-dsp-rta-read, carry <code>Obsoletes</code> only. The renames of this
+wave (owner 2026-11-28): the two sqlite stores speak one word, db
+(<code>lib&lt;X&gt;-db0</code>/<code>-dev</code>, pc
+<code>&lt;X&gt;-db</code>, command <code>&lt;X&gt;-db</code>,
+<code>&lt;X&gt;-db-write</code>, <code>&lt;X&gt;-db-schema</code>, the
+base layer <code>&lt;X&gt;-db-base</code>; the sqlite file names stay):
+omx-panel-store -&gt; omx-panel-db, omx-panel-store-devel -&gt;
+omx-panel-db-devel, libomx-panel-store0/-dev -&gt; libomx-panel-db0/-dev
+(the library libomx-panel-db.so.0), omx-panel-descriptions -&gt;
+omx-panel-db-base, <code>&lt;omx-panel/store.h&gt;</code> -&gt;
+<code>&lt;omx-panel/db.h&gt;</code>; plugin-qualification-records -&gt;
+plugin-qualification-db-base; and plugin-qualify -&gt;
+plugin-qualification (with its language packs, and npm
+@openmixer/plugin-qualify -&gt; @openmixer/plugin-qualification).</li>
+<li><strong>A shared C library.</strong> A module marked
+<code>library</code> is its library's name without <code>lib</code>
+(diginet, mackie, surface) and drives
+<code>include/&lt;module&gt;/</code> and <code>&lt;module&gt;.pc</code>;
+its packages keep the distribution's library naming and are never
+renamed: deb
+<code>lib&lt;module&gt;[-&lt;part&gt;]&lt;soversion&gt;</code> and
+<code>lib&lt;module&gt;[-&lt;part&gt;]-dev</code>, rpm
+<code>lib&lt;module&gt;[-&lt;part&gt;]</code> and
+<code>lib&lt;module&gt;[-&lt;part&gt;]-devel</code>, and the
+repository's other packages <code>&lt;module&gt;-&lt;what&gt;</code>
+(diginet-tools, surface-c24). The repository may keep its
+<code>lib&lt;module&gt;</code> name.</li>
+<li><strong>No shared parent directory.</strong> A module's headers stay
+<code>&lt;module&gt;/file.h</code>, never under a parent the modules
+share (<code>&lt;omx/dsp/laws.h&gt;</code>,
+<code>&lt;omx/clap/host.h&gt;</code>). The include directory is the one
+place a package owns whole: its files list names
+<code>include/&lt;module&gt;/</code> and nothing else installs there, so
+removing the package removes the directory and two packages never split
+one. A shared <code>omx/</code> would belong to every module and to
+none, the package manager would count its owners, and a consumer would
+gain a word that says nothing the module's name does not (rule 2).</li>
+<li><strong>File names use underscores.</strong> The words of a header
+or source file name are joined by underscores
+(<code>&lt;plugin-hostd-protocol/backend.h&gt;</code>,
+<code>host_curve.c</code>); the hyphen belongs to a module, package or
+command name. The include path then reads as the module, then what the
+file holds, and its guard (rule 3) stays one spelling. A file named
+after a command or a package (a man page, a spec, a debhelper file)
+spells that name. <code>check-names</code> refuses an installed header
+whose file name holds a hyphen (<code>naming.header.underscore</code>),
+and the table a header row that would install one.</li>
+<li><strong>Tools are <code>&lt;module&gt;-&lt;what&gt;</code>.</strong>
+A tool's package and its command are one name, the module's then what it
+does: <code>omx-dsp-rt-gate</code>, <code>omx-dsp-rta-read</code>,
+<code>omx-clap-host</code>. A renamed tool keeps no alias: no second
+command, no package named the old way.</li>
+<li><strong>Repositories carry the module name.</strong> A module's
+repository is named like the module (omx-clap, plugin-qualification,
+plugin-qualification-db); a shared C library's may keep
+<code>lib&lt;module&gt;</code> (rule 7). The source package is the
+module's name too (omx-clap's spec and debian/control), and the binary
+packages it builds keep theirs (the tool omx-clap-host).
+<code>check-names</code> refuses a table row whose repository is named
+otherwise.</li>
+</ol>
+<h2 id="the-checker">The checker</h2>
+<p><code>omx-contract check-names &lt;repo dir&gt; [--module &lt;m&gt;] [--installed &lt;includedir&gt;] [--table &lt;modules.json&gt;]</code>
+reads the tree's tracked files: every header under an
+<code>include/</code> segment (test, fixture, vendor and fuzz trees left
+out), every <code>*.pc</code> and <code>*.pc.in</code>, every
+<code>contract.d/&lt;dir&gt;/</code>, and the include, pkgconfig and
+contract-directory paths the RPM spec's <code>%files</code> sections and
+the Debian <code>.install</code> files install. The module is
+<code>--module</code>, else the table row whose repository is the tree's
+origin (or its directory). <code>--installed</code> holds a staged
+include root (a <code>DESTDIR</code> after <code>make install</code>) to
+the same rules, which reaches the headers a build generates. Each name
+off the rule is one line,
+<code>&lt;file&gt;: &lt;rule&gt;: &lt;message&gt;</code>, the rules
+<code>naming.header.place</code>, <code>naming.header.word</code>,
+<code>naming.header.guard</code>, <code>naming.header.underscore</code>,
+<code>naming.pc</code>, <code>naming.contract-dir</code>,
+<code>naming.package-rename</code>, <code>naming.package</code> and
+<code>naming.table</code>, then the count per rule; exit 1 names them, 0
+is a pass, 2 a usage error. A tree that still spells a name a
+<code>repo</code>, <code>libs</code>, <code>tools</code> or
+<code>source</code> row renames (below) is refused by
+<code>naming.repo</code>, <code>naming.library</code>,
+<code>naming.tool</code> or <code>naming.source</code>, one line per
+rename <code>migrate-names</code> would make there.</p>
+<h2 id="before-the-standard-red-first-2026-11-28">Before the standard
+(red first, 2026-11-28)</h2>
+<p><code>check-names</code> over each repository's
+<code>origin/devel</code> (omx-contract at
+<code>lane/omx-contract-h</code>, 69df906), the names off the rule per
+repository and rule (place / word / guard / pc / contract-dir):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Repository</th>
+<th>place</th>
+<th>word</th>
+<th>guard</th>
+<th>pc</th>
+<th>contract-dir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-contract</td>
+<td>18</td>
+<td>0</td>
+<td>7</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>omx-dsp</td>
+<td>135</td>
+<td>5</td>
+<td>133</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>omx-clap-core</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td>12</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>omx-plugins</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>plugin-db</td>
+<td>0</td>
+<td>5</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>plugin-db-qualification</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd-protocol</td>
+<td>15</td>
+<td>2</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>libdiginet</td>
+<td>0</td>
+<td>6</td>
+<td>10</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>openmixer</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>plugin-qualify</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The tracked-file scan undercounts two trees whose installed headers
+sit outside <code>include/</code>: omx-clap-core installs 19 headers
+from <code>src/</code> and <code>lv2/</code> (into two directories,
+<code>omx-clap-host/</code> and <code>omx-clap-lv2/</code>, one of them,
+<code>abi_guard.h</code>, into both), and omx-plugins installs every
+plugin's <code>plugins/&lt;p&gt;/*.h</code> and
+<code>generated/*.h</code> flat into <code>omx-plugins/</code>. Both
+move under <code>include/&lt;module&gt;/</code> with the standard.
+openmixer's one red is its Debian install naming
+<code>contract.d/3/</code>, the schema-major level the contract
+directory dropped (omx-contract 0.23.0).</p>
+<p>libmackie, libsurface and mod-host joined the table on the owner's
+word (2026-11-28): mackie/mackie.h -&gt; mackie/protocol.h,
+mackie_codec.h -&gt; codec.h, libmackie.pc -&gt; mackie.pc;
+surface/surface.h -&gt; surface/device.h, surface_diginet.h -&gt;
+diginet.h, surface_diginet_keys.h -&gt; diginet_keys.h, surface_mackie.h
+-&gt; mackie.h, libsurface*.pc -&gt; surface*.pc; mod-host's installed
+headers move from src/ to include/mod-host/ (host-backend.h -&gt;
+backend.h, host-dispatch.h -&gt; dispatch.h, host-errors.h -&gt;
+errors.h, host-scenario.h -&gt; scenario.h, mod-host.h -&gt; commands.h;
+protocol.h, socket.h, utils.h keep their names), mod-host-protocol.pc's
+Cflags -I${includedir}. The repositories plugin-qualify and
+plugin-db-qualification become plugin-qualification and
+plugin-qualification-db on GitHub (the owner's rename); every reference
+inside the trees already says the new names.</p>
+<h2 id="migrating-migrate-names-omx-contract290">Migrating
+(migrate-names, omx-contract#290)</h2>
+<p>The renames are data too, in the same table: each module's
+<code>migrate</code> row names its header moves (<code>from</code> -&gt;
+<code>to</code>, the include path <code>is</code> and any older spelling
+<code>was</code> a consumer used), its pc files (<code>was</code> -&gt;
+<code>is</code>), a directory renamed whole (<code>dirs</code>;
+<code>omxcontract</code> becomes <code>omx-contract</code>, never the
+include root, which <code>migrate-names</code> refuses), other files,
+and words (a repository, an npm package, a command; a <code>stem</code>
+renames the names it starts too: <code>omx-panel-store-devel</code>,
+<code>libomx-panel-store0</code>). The renamed packages are the
+<code>renames</code> above. <code>keep</code> names the files no
+migration edits: history, the standard's own record of the old names,
+and a file whose job is to spell one (omx-dsp's rt-gate ABI table and
+its sabotage name the C ABI <code>omxdsp</code>, its
+<code>omxdsp_</code> symbols, which no rename touches; omx-panel's
+typed-floor sabotage spells <code>omx-panel-store</code>). After the
+rename, <code>migrate-names</code> refuses (<code>old-name</code>, exit
+1, in both modes) while an old include guard, pkg-config name, library
+or directory still matches as a token, a regex-escaped spelling
+(<code>OMXDSP\_FASTMATH\_H</code>) included, in <code>tools/</code>,
+<code>test/</code> or <code>tests/</code>: a sed or grep pattern is not
+a rewrite it can make. A file under <code>keep</code> is the listed
+intended reference (omx-contract#12). <code>migrate-names</code> derives
+the rest from the rules: every installed header's guard from its path
+(rule 3), Cflags at the include root (rule 1), the upgrade path of each
+renamed package (rule 6), a whole old directory in a packaging line as
+the headers it held, and the source package name in debian/changelog's
+entries.</p>
+<p>Four row kinds rename what is not a header, a pc file or a word:</p>
+<ul>
+<li><code>repo</code> (<code>was</code> -&gt; <code>is</code>, the
+module's <code>repo</code>): a tree still called <code>was</code> is the
+module; every tree's references to the repository change, under a forge
+of the table's <code>forges</code>
+(<code>Open-Mixer/&lt;repo&gt;</code>,
+<code>git.openmixer.org/&lt;repo&gt;</code>, a URL) and as an issue
+reference (<code>&lt;repo&gt;#12</code>), never a longer name that
+starts with it (a helper <code>&lt;repo&gt;.sh</code>, a library).</li>
+<li><code>libs</code> (<code>lib&lt;old&gt;</code> -&gt;
+<code>lib&lt;module&gt;[-&lt;part&gt;]</code>): the library everywhere,
+its files (<code>.so.0</code>, <code>.a</code>), its packages
+(<code>0</code>, <code>-dev</code>, <code>-devel</code>) and its link
+flag (<code>-l&lt;name&gt;</code>), after the pkg-config names, so a pc
+name of the same spelling is the pc row's; in the module's own tree the
+files named after it move (<code>abi/&lt;lib&gt;.abi</code>,
+<code>debian/&lt;lib&gt;0.install</code>).</li>
+<li><code>tools</code> (<code>was</code> -&gt;
+<code>&lt;module&gt;-&lt;what&gt;</code>): the package and the command
+together, everywhere, a debhelper option's (<code>-p&lt;pkg&gt;</code>,
+<code>-N&lt;pkg&gt;</code>) too; in the module's own tree every path
+segment named after it moves. No alias is written.</li>
+<li><code>source</code> (<code>was</code> -&gt; the module's name), in
+the module's own tree: the spec's <code>Name</code> and the spec file,
+debian/control's <code>Source</code> and debian/changelog's entries.
+Every binary package keeps its name: the main package's stanza becomes
+<code>%package -n &lt;was&gt;</code> (with the preamble's Summary and
+the main package's own tags, each with its comment), a relative
+subpackage <code>-n &lt;was&gt;-&lt;sub&gt;</code>, <code>%{name}</code>
+the old name it spelled. A main package's tag inside a preamble
+conditional is named as a conflict, to move by hand.</li>
+</ul>
+<p>The rows of the naming review: repositories omx-clap-core -&gt;
+omx-clap, plugin-qualify -&gt; plugin-qualification,
+plugin-db-qualification -&gt; plugin-qualification-db (the
+<code>lib*</code> repositories stay); libraries libomxdsp-view -&gt;
+libomx-dsp-view (with its version script,
+<code>door/omxdsp-view.map</code> -&gt;
+<code>door/omx-dsp-view.map</code>) and libomx-domain, library and
+packages, -&gt; libomx-contract-domain; omx-clap's source package
+omx-clap-host -&gt; omx-clap, omx-clap-host staying the tool's package;
+omx-dsp's tools omx-rt-gate -&gt; omx-dsp-rt-gate and omx-rta-read -&gt;
+omx-dsp-rta-read; and plugin-hostd-protocol's headers
+<code>host-{backend,dispatch,errors,scenario}.h</code> and
+<code>host_verbs.h</code> -&gt;
+<code>&lt;plugin-hostd-protocol/{backend,dispatch,errors,scenario,verbs}.h&gt;</code>,
+its <code>mod-host.h</code>
+<code>&lt;plugin-hostd-protocol/mod_host.h&gt;</code>.</p>
+<p>One pass, <code>git mv</code> and then one alternation over each text
+file, so nothing written is read again; the table is refused (exit 2,
+nothing written) when a name a migration writes contains one it
+replaces, or when one old spelling belongs to two modules, so a second
+run changes nothing. A tree that is no module of the table
+(plugin-hostd-full) is a consumer: it renames what it spells of the
+others.</p>
+<p>A rewrite never changes a token's syntax class. In code (C,
+JavaScript, TypeScript, Python) a bare identifier is never made a name
+that is not one (an object key <code>omxdsp</code> stays: the string
+<code>'omxdsp'</code> beside it is renamed); a regex-escaped form
+(<code>omxcontract\/</code>) is never edited. Each is listed as
+<code>hand</code>, by <code>--check</code> and by a run alike, and is no
+rename left. A quoted include the tree holds no file of is found on the
+include path, so it is renamed as an angle include is; a whole include
+directory in a packaging line stays whole when every header it held
+stays under it; a path segment (<code>../libdiginet</code>) is never a
+pkg-config name, and a shell list named for pc files
+(<code>for pc in ...</code>) is one. A subpackage renamed to the spec's
+Name (<code>omx-clap-libs</code> -&gt; <code>omx-clap</code>) becomes
+its main package: its tags join the preamble and its sections lose
+<code>-n</code>. A path built in pieces
+(<code>os.path.join(ROOT, "include", "plugin-hostd", "protocol.h")</code>)
+is never edited piece by piece: when the pieces joined name an old
+spelling it is listed as <code>hand</code>. A repository named before a
+path in it (<code>omx-clap-core:lv2/core/x.h</code>) follows its row. A
+whole include directory whose headers move out of it is listed header by
+header, the headers no row moves by the names they kept.</p>
+<p>Dry run, 2026-12-01, over each repository's <code>origin/devel</code>
+(<code>--check</code>, the renames it would make), and over the base
+each <code>lane/naming-standard</code> branch was cut from, migrated and
+compared with that branch: after the migration every tree passes
+<code>check-names</code> and a second <code>--check</code> finds
+nothing. "Differ" counts the files whose bytes are not the hand
+branch's; read by sampling, they are the branches' hand edits beyond
+renaming (render and schema changes in omx-contract, generated guards in
+omx-plugins, reworded prose) and names the hand pass missed (openmixer's
+<code>&lt;host-errors.h&gt;</code>, prose <code>omxdsp/</code> paths),
+never a name the tool left off the standard.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Repository</th>
+<th>renames on devel</th>
+<th>move</th>
+<th>include</th>
+<th>name</th>
+<th>pc</th>
+<th>guard</th>
+<th>package + upgrade path</th>
+<th>differ from the hand branch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>omx-contract</td>
+<td>311</td>
+<td>11</td>
+<td>136</td>
+<td>141</td>
+<td>22</td>
+<td>1</td>
+<td>0</td>
+<td>80</td>
+</tr>
+<tr class="even">
+<td>omx-dsp</td>
+<td>2674</td>
+<td>134</td>
+<td>1104</td>
+<td>1241</td>
+<td>63</td>
+<td>132</td>
+<td>0</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>libdiginet</td>
+<td>333</td>
+<td>9</td>
+<td>77</td>
+<td>210</td>
+<td>29</td>
+<td>8</td>
+<td>0</td>
+<td>18</td>
+</tr>
+<tr class="even">
+<td>libmackie</td>
+<td>150</td>
+<td>3</td>
+<td>22</td>
+<td>110</td>
+<td>14</td>
+<td>1</td>
+<td>0</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>mod-host</td>
+<td>81</td>
+<td>8</td>
+<td>49</td>
+<td>15</td>
+<td>1</td>
+<td>8</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd-protocol</td>
+<td>403</td>
+<td>15</td>
+<td>122</td>
+<td>248</td>
+<td>5</td>
+<td>13</td>
+<td>0</td>
+<td>31</td>
+</tr>
+<tr class="odd">
+<td>plugin-db</td>
+<td>242</td>
+<td>5</td>
+<td>43</td>
+<td>188</td>
+<td>4</td>
+<td>2</td>
+<td>0</td>
+<td>22</td>
+</tr>
+<tr class="even">
+<td>omx-panel</td>
+<td>596</td>
+<td>12</td>
+<td>71</td>
+<td>476</td>
+<td>29</td>
+<td>1</td>
+<td>7</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>omx-clap-core</td>
+<td>538</td>
+<td>19</td>
+<td>217</td>
+<td>274</td>
+<td>18</td>
+<td>10</td>
+<td>0</td>
+<td>23</td>
+</tr>
+<tr class="even">
+<td>libsurface</td>
+<td>256</td>
+<td>7</td>
+<td>47</td>
+<td>147</td>
+<td>54</td>
+<td>1</td>
+<td>0</td>
+<td>16</td>
+</tr>
+<tr class="odd">
+<td>plugin-db-qualification</td>
+<td>134</td>
+<td>2</td>
+<td>1</td>
+<td>114</td>
+<td>12</td>
+<td>0</td>
+<td>5</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td>plugin-hostd</td>
+<td>239</td>
+<td>2</td>
+<td>160</td>
+<td>53</td>
+<td>23</td>
+<td>1</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>omx-plugins</td>
+<td>1919</td>
+<td>85</td>
+<td>825</td>
+<td>810</td>
+<td>188</td>
+<td>11</td>
+<td>0</td>
+<td>173</td>
+</tr>
+<tr class="even">
+<td>plugin-qualify</td>
+<td>188</td>
+<td>18</td>
+<td>34</td>
+<td>87</td>
+<td>7</td>
+<td>0</td>
+<td>42</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd-full</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>openmixer</td>
+<td>1077</td>
+<td>0</td>
+<td>593</td>
+<td>307</td>
+<td>173</td>
+<td>0</td>
+<td>4</td>
+<td>105</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="the-rule-without-exceptions-owner-2026-12-14-omx-contract-0290">The
+rule without exceptions (owner 2026-12-14, omx-contract 0.29.0)</h2>
+<p>Until 0.28.0 rule 1 had one exception: the base installed its headers
+straight into the include root. The owner removed it: omx-contract's
+headers sit under <code>include/omx-contract/</code>, in the source tree
+and installed, and every <code>#include</code> spells that directory.
+Rule 2 drops the words the directory already says:</p>
+<table>
+<thead>
+<tr class="header">
+<th>0.28.0 (and <code>omxcontract/</code> before the standard)</th>
+<th>0.29.0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;omx_contract.h&gt;</code></td>
+<td><code>&lt;omx-contract/numbers.h&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>&lt;omx_contract_codes.h&gt;</code></td>
+<td><code>&lt;omx-contract/codes.h&gt;</code></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;omx_domain.h&gt;</code></td>
+<td><code>&lt;omx-contract/domain.h&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>&lt;omx_check.h&gt;</code></td>
+<td><code>&lt;omx-contract/check.h&gt;</code></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;omx_vocabulary.h&gt;</code></td>
+<td><code>&lt;omx-contract/vocabulary.h&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>&lt;omx_json_write.h&gt;</code></td>
+<td><code>&lt;omx-contract/json_write.h&gt;</code></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;omx_resource_hints.h&gt;</code></td>
+<td><code>&lt;omx-contract/resource_hints.h&gt;</code>,
+<code>&lt;plugin-hostd-protocol/resource_hints.h&gt;</code> since
+W12</td>
+</tr>
+<tr class="even">
+<td><code>&lt;omx_travel_shape.h&gt;</code></td>
+<td><code>&lt;omx-contract/travel_shape.h&gt;</code></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;omx_host_verbs.h&gt;</code> (a whole read's verbs
+render)</td>
+<td><code>&lt;omx-contract/host_verbs.h&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>omx_contract.h</code> was never an umbrella (it includes none
+of the others): it holds the numbers of the contract, every declared
+limit, scalar, list and set and the declared rates, so it is named for
+what it holds, as omx-dsp's <code>omx_contract.h</code> became
+<code>&lt;omx-dsp/laws.h&gt;</code> and libmackie's
+<code>mackie.h</code> <code>&lt;mackie/protocol.h&gt;</code>.
+<code>numbers</code> rather than <code>limits</code>: a consumer that
+still passes <code>-I&lt;includedir&gt;/omx-contract</code> would find a
+<code>limits.h</code> there before the C library's
+<code>&lt;limits.h&gt;</code>. Each guard is the path (rule 3),
+<code>OMX_CONTRACT_NUMBERS_H</code> and so on, written by the renderers
+for the generated headers.</p>
+<p>The table's <code>base</code> key is gone with the exception, and
+<code>check-names</code> refuses it (<code>naming.table</code>): no
+module installs into the include root, so no key can buy that.
+omx-contract stays the base of the modules in the other sense, the one
+every other builds on (it lands first in a wave, below); that needs no
+key. <code>migrate-names</code> refuses a header row that installs at
+the root and a <code>dirs</code> row whose new name is the root. The
+omx-contract <code>migrate</code> rows move a consumer straight from
+both old forms, the root names 0.28.0 shipped and the
+<code>omxcontract/</code> spellings, to the new paths
+(<code>omx-contract migrate-names &lt;consumer tree&gt;</code>); the old
+<code>omxcontract/</code> directory becomes <code>omx-contract/</code>
+as a whole. The packaging follows: the -devel <code>%files</code> glob
+is <code>%{_includedir}/omx-contract/*.h</code> (with the directory),
+the Debian <code>.install</code> lines
+<code>usr/include/omx-contract/&lt;file&gt;.h</code>, and the pc files
+keep <code>Cflags: -I${includedir}</code>.</p>
+<h2 id="landing-one-devel-wave-inside-out">Landing (one devel wave,
+inside out)</h2>
+<p>The wave's first line is migrate-names itself; each repository's line
+is then re-made from devel by it (and the hand edits of its
+<code>lane/naming-standard</code> branch that are not renames, carried
+over), rather than rebased by hand.</p>
+<p>Every move changes what a consumer spells, and no old name stays
+behind (no forwarding header, no alias), so the modules land in one
+devel wave, each after the layers it builds on: omx-contract, omx-dsp,
+plugin-hostd-protocol, plugin-db, omx-panel, omx-clap (omx-clap-core),
+plugin-qualification-db (plugin-db-qualification), plugin-hostd,
+omx-plugins, plugin-qualify, openmixer; diginet (libdiginet) and its
+consumer libsurface beside them. omx-contract and omx-dsp land together:
+omx-dsp's old <code>omxdsp/omx_contract.h</code> and the base's
+<code>&lt;omx_contract.h&gt;</code> shared the guard
+<code>OMX_CONTRACT_H</code>, so a new base beside an old omx-dsp drops
+one of the two headers without a word.</p>
+<p>Each module whose installed names change raises its version as an
+incompatible change: omx-contract (its headers leave omxcontract/, the
+loader's pc is omx-contract-domain, and the schema drops the
+renderHeader <code>guard</code> word, a MAJOR schema change), omx-dsp,
+plugin-hostd-protocol, plugin-db, omx-panel, omx-clap, plugin-hostd,
+omx-plugins and diginet. plugin-qualification-db, plugin-qualify,
+libsurface and openmixer change only what they ask of the others.</p>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Readouts</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="readouts">Readouts</h1>
+<p>A readout is a value a kernel reports while it runs, which a host
+draws and never writes: a meter. A control is what the operator sets; a
+readout is what the operator reads. Both are contract data: a plugin
+generated from the contract declares its meters from the readouts the
+way it declares its parameters from the controls, and the console draws
+the same meter with the same range.</p>
+<h2 id="a-readout-declaration">A readout declaration</h2>
+<p>A kernel file lists its readouts under <code>readouts</code>, after
+its controls, in order:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;readouts&quot;:</span> <span class="ot">[</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;gainReductionDb&quot;</span><span class="fu">,</span> <span class="dt">&quot;doc&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">,</span> <span class="dt">&quot;unit&quot;</span><span class="fu">:</span> <span class="st">&quot;dB&quot;</span><span class="fu">,</span> <span class="dt">&quot;min&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;ref&quot;</span><span class="fu">:</span> <span class="st">&quot;GATE_LIMITS.rangeDb.min&quot;</span> <span class="fu">},</span> <span class="dt">&quot;max&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;scale&quot;</span><span class="fu">:</span> <span class="st">&quot;linear&quot;</span><span class="fu">,</span> <span class="dt">&quot;rateHz&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;ref&quot;</span><span class="fu">:</span> <span class="st">&quot;READOUT_RATE_HZ&quot;</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
+<ul>
+<li><code>name</code>: lowerCamel, unique among the kernel's readouts.
+Its position in the list is its id, as a set's named id is its position:
+a readout is appended, never inserted, so a host's meter id stays the
+same across releases.</li>
+<li><code>doc</code>: what the value measures and its sign.</li>
+<li><code>unit</code>: one of the contract's units. A gain reduction is
+<code>dB</code> with CLAP's sign (0 no reduction, negative the reduction
+applied); a level is <code>dBFS</code>.</li>
+<li><code>min</code>, <code>max</code>: the display range, in the unit,
+<code>min</code> below <code>max</code>. A number or a reference to the
+item that states it, so a range read off a control's travel is stated
+once.</li>
+<li><code>scale</code>: an id of PARAM_SCALES, how a host draws the
+value. It is required: a host never infers a readout's scale. A value in
+dB is drawn <code>linear</code>: the dB is already the logarithm.</li>
+<li><code>rateHz</code>: how often the value is published, in Hz. A
+number or a reference.</li>
+</ul>
+<p>Nothing else. A readout is not an item: it holds no number the kernel
+computes with, only how its output is drawn, so it has no engine value
+to cite and the kernel recipe does not ask for one.</p>
+<h2 id="how-it-renders">How it renders</h2>
+<ul>
+<li>C, in <code>omx-contract/numbers.h</code>, per kernel that declares
+readouts: <code>enum omx_&lt;kernel&gt;_readouts</code> with
+<code>OMX_&lt;KERNEL&gt;_READOUT_&lt;NAME&gt;</code> at its position,
+<code>OMX_&lt;KERNEL&gt;_READOUT_COUNT</code>, and per readout
+<code>_MIN</code> and <code>_MAX</code> (float literals),
+<code>_RATE_HZ</code>, <code>_SCALE</code> (an
+<code>OMX_PARAM_SCALES_*</code> member) and <code>_UNIT</code> (a string
+literal).</li>
+<li>TypeScript: <code>READOUTS</code>, by kernel, each readout
+<code>{ name, doc, unit, min, max, scale, rateHz }</code> with every
+reference resolved, as literal types.</li>
+<li>JSON: the same list as <code>kernels.&lt;kernel&gt;.readouts</code>,
+beside the kernel's controls; a kernel with none carries no
+<code>readouts</code>.</li>
+</ul>
+<p><code>omx-contract semver</code> classifies a change to a readout:
+one appended is MINOR; one removed, renamed or moved, or its unit
+changed, is MAJOR (a removal is MINOR in the development phase, as an
+item's is); its range, scale or rate changed is MINOR; its doc is
+PATCH.</p>
+<h2 id="the-readouts-declared">The readouts declared</h2>
+<p>The gain reduction of the four dynamics kernels: the one meter every
+dynamics plugin carries and every host draws (CLAP's gain adjustment).
+Each display range runs from 0 down to the deepest reduction the
+kernel's own travels allow, read off the travel that bounds it:</p>
+<table>
+<thead>
+<tr class="header">
+<th>kernel</th>
+<th>readout</th>
+<th>min</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gate</td>
+<td><code>gainReductionDb</code></td>
+<td><code>GATE_LIMITS.rangeDb.min</code></td>
+<td>the gate attenuates by its range at most</td>
+</tr>
+<tr class="even">
+<td>deesser</td>
+<td><code>gainReductionDb</code></td>
+<td><code>DEESS_RANGE_RANGE.min</code></td>
+<td>the de-esser reduces by its range at most</td>
+</tr>
+<tr class="odd">
+<td>comp</td>
+<td><code>gainReductionDb</code></td>
+<td><code>COMP_LIMITS.thresholdDb.min</code></td>
+<td>at or below 0 dBFS, <code>(x - T)(1 - 1/R)</code> never exceeds
+<code>-T</code></td>
+</tr>
+<tr class="even">
+<td>limiter</td>
+<td><code>gainReductionDb</code></td>
+<td><code>LIMITER_LIMITS.ceilingDb.min</code></td>
+<td>at or below 0 dBFS, the limiter pulls the peak to its ceiling at
+most</td>
+</tr>
+</tbody>
+</table>
+<p>All four are <code>linear</code> and published at READOUT_RATE_HZ
+(omx-dsp's <code>data/primitives/readout.json</code>, sorting pass V22),
+50 Hz: one value every 20 ms, the rate a host sends a moving meter
+at.</p>
+<p>The graphic EQ declares one more, <code>designClamped</code>: 0 or 1,
+drawn <code>stepped</code>, published at READOUT_RATE_HZ. It is 1 when
+the last design in <code>true</code> mode asked a section for more than
+GEQ_DESIGN_GAIN_MAX_DB and got the ceiling, so a host shows that the
+curve could not be met instead of the solve clamping silently. The
+design step derives it; no host writes it.</p>
+<h2 id="per-band-readouts">Per-band readouts</h2>
+<p>A kernel with bands reports one readout per band, named
+<code>band&lt;n&gt;</code> and the name the one-band readout has with
+its first letter raised: <code>gainReductionDb</code> per band is
+<code>band1GainReductionDb</code>, <code>band2GainReductionDb</code>,
+and so on. The bands are numbered from 1 with no leading zero and
+declared in order, with no gap and side by side (no other readout
+between two bands of one name), so band n's meter id is the first band's
+id plus n - 1, and every band of one name is drawn alike (one unit,
+range, scale and rate), since a host draws them as one row of meters.
+The validator refuses a band 0 or a zero-padded number, a gap, a band
+out of order, a readout between two bands and a band drawn unlike the
+others (<code>readout-band</code>).</p>
+<p>The remaining-FX wave's kernel files declare these in omx-dsp, in
+this grammar:</p>
+<table>
+<thead>
+<tr class="header">
+<th>kernel</th>
+<th>readouts</th>
+<th>unit</th>
+<th>range</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dyneq, the dynamic EQ</td>
+<td><code>band1GainDb</code> … <code>band6GainDb</code></td>
+<td>dB</td>
+<td>the band's dynamic range travel, −24 to +12</td>
+<td>the gain the band's dynamics applies now, both ways: a cut negative,
+a boost positive</td>
+</tr>
+<tr class="even">
+<td>mbcomp, the multiband compressor</td>
+<td><code>band1GainReductionDb</code> …
+<code>band5GainReductionDb</code></td>
+<td>dB</td>
+<td>the band threshold's travel to 0</td>
+<td>each band's gain reduction, CLAP's sign as
+<code>gainReductionDb</code></td>
+</tr>
+<tr class="odd">
+<td>transient, the transient designer</td>
+<td><code>attackGainDb</code>, <code>sustainGainDb</code></td>
+<td>dB</td>
+<td><code>TRANSIENT_LIMITS.attackDb</code> and <code>.sustainDb</code>,
+−24 to +24</td>
+<td>the gain the attack and the sustain stages apply now, both ways</td>
+</tr>
+</tbody>
+</table>
+<p>The multiband's reduction is
+<code>band&lt;n&gt;GainReductionDb</code>, not an abbreviation such as
+<code>band&lt;n&gt;GrDb</code>: it is the compressor's own
+<code>gainReductionDb</code> per band, and one quantity has one
+spelling. All are <code>linear</code> (a dB value is already the
+logarithm) at READOUT_RATE_HZ. The ranges are read off the kernel's own
+travels in its file, never restated here.</p>
+<p>Not declared yet: a level meter (the strip's input and output peak
+are the strip's, not a kernel's) and the analysers (rta, fbs), whose
+output is a spectrum, not a value.</p>
+<h2 id="the-readouts-of-omx-dsp-0280">The readouts of omx-dsp
+0.28.0</h2>
+<p>Declared in omx-dsp's own kernel files (<code>data/kernels/</code>),
+in the grammar above, all <code>linear</code> at READOUT_RATE_HZ. This
+release lists them and adds the two units they and the loudness controls
+need, <code>LUFS</code> and <code>dB/s</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>kernel</th>
+<th>readout</th>
+<th>unit</th>
+<th>range</th>
+<th>what it reads</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>clipper</td>
+<td><code>gainReductionDb</code></td>
+<td>dB</td>
+<td>-60 to 0</td>
+<td>the most the clip took off the block's loudest sample, CLAP's
+sign</td>
+</tr>
+<tr class="even">
+<td>glue</td>
+<td><code>gainReductionDb</code></td>
+<td>dB</td>
+<td>-40 to 0</td>
+<td>the compressor slot's deepest gain of the block, make-up included,
+CLAP's sign</td>
+</tr>
+<tr class="odd">
+<td>upward</td>
+<td><code>gainDb</code></td>
+<td>dB</td>
+<td>0 to <code>UPWARD_RANGE_DB_RANGE.max</code></td>
+<td>what the block's loudest sample rose by</td>
+</tr>
+<tr class="even">
+<td>loudlevel</td>
+<td><code>loudnessLufs</code></td>
+<td>dB until the owner moves it, then LUFS</td>
+<td>-70 to 0</td>
+<td>the loudness the detector reads, before the gain</td>
+</tr>
+<tr class="odd">
+<td>loudlevel</td>
+<td><code>gainDb</code></td>
+<td>dB</td>
+<td>-24 to <code>LOUDLEVEL_RANGE_DB_RANGE.max</code></td>
+<td>the gain applied now</td>
+</tr>
+<tr class="even">
+<td>balancer</td>
+<td><code>band1GainDb</code> … <code>band4GainDb</code></td>
+<td>dB</td>
+<td>-12 to 12</td>
+<td>each band's gain now (the per-band grammar)</td>
+</tr>
+</tbody>
+</table>
+<p><code>LUFS</code> and <code>dB/s</code> are units of the items:
+<code>loudlevel.targetLufs</code> and <code>loudlevel.gateLufs</code>
+state LUFS, <code>loudlevel.speedDbPerS</code> and
+<code>balancer.speedDbPerS</code> state dB/s. A descriptor states
+<code>LUFS</code> as before.</p>
+<h2 id="scale">scale</h2>
+<p>PARAM_SCALES stays and has two readers: EQ_CONTINUOUS_TRAVELS names
+<code>log</code> on the EQ's three frequency travels, and every readout
+names its scale. A kernel's own travels do not name one: the console's
+travels are stepped, and the drawn form of a continuous travel is the
+<code>*_CONTINUOUS_TRAVELS</code> table that carries it.</p>
+</body>
+</html>

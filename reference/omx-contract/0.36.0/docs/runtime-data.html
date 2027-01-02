@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Functions for data, generated constants only for codes</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com> -->
+
+<h1 id="functions-for-data-generated-constants-only-for-codes">Functions
+for data, generated constants only for codes</h1>
+<p>Status: SPEC, and the C loader below is built
+(<code>include/omx-contract/domain.h</code>, <code>src/c/</code>,
+<code>make test-c</code>). The owner has ruled its questions (see
+"Rulings" at the end); nothing else is built until the moves of the
+domains do it. It follows the design direction on omx-contract#81 (the
+comment "functions instead of generators in contracts?") and builds on
+the domain model of docs/contract-dir.md ("Domains").</p>
+<h2 id="the-rule">The rule</h2>
+<p><strong>Data is read at run time by functions. A constant is
+generated only for a code that code branches on.</strong></p>
+<ul>
+<li>A DATUM is anything a program reads and does not branch on at
+compile time: a description, a catalog sentence or its translation, a
+range, a unit, a default, a group, an order, a word list a UI shows, the
+shape a document must have. It lives in the installed domain document,
+<code>&lt;contractdir&gt;/&lt;domain&gt;/&lt;last segment of domain&gt;.json</code>
+and its <code>catalogs/&lt;lang&gt;.json</code> (docs/contract-dir.md),
+and a function reads it.</li>
+<li>A CODE is a value the compiler must see: the enum value a C
+<code>switch</code> branches on, a refusal code a caller compares, a
+struct layout. It is generated into a header, because a
+<code>case</code> label, an array bound or a <code>static_assert</code>
+cannot be read from a file.</li>
+<li>Nothing in the audio thread reads a file, calls a loader function or
+parses JSON. A program reads what it needs once, at start-up, and keeps
+its own copy.</li>
+</ul>
+<p>Why the rule:</p>
+<ul>
+<li>Most generated files, and the byte-identity checks that hold each to
+its data, go away. A render that is not committed cannot drift.</li>
+<li>A contract minor that changes no code needs no regeneration in a
+consumer. The case that shows it: a release settle refused on three
+values that a consumer had compiled in from 3.18, against an installed
+3.19.1. The values were data; had the consumer read them at start-up
+from the installed domain, the installed document would have been the
+only copy and there would have been nothing to refuse.</li>
+<li>A domain's words stay its owner's. A consumer that reads them at run
+time holds no copy of them, so a lower layer cannot hold a higher
+layer's words by accident (the first ruling of omx-contract#81).</li>
+</ul>
+<p><strong>Precedents.</strong> The rule is how other plugin and system
+stacks already work:</p>
+<ul>
+<li>LV2: a host reads each plugin's <code>.ttl</code> at run time, and
+new vocabulary arrives as namespaced extensions.</li>
+<li>PipeWire's SPA: enum ids are compiled constants, and a node's
+<code>PropInfo</code> (names, ranges, defaults) is asked at run
+time.</li>
+<li>D-Bus: introspection answers an object's interfaces from the running
+service.</li>
+<li>Kubernetes custom resources: each group/version publishes an OpenAPI
+schema that clients read rather than compile in.</li>
+</ul>
+<h2 id="where-the-data-comes-from">Where the data comes from</h2>
+<p>The installed contract directory,
+<code>contract.d/&lt;domain&gt;/</code>, the one the reader already
+finds through
+<code>pkg-config --variable=contractdir omx-contract</code>
+(docs/contract-dir.md). A domain is read by name, and its
+<code>info.version</code> is compared to the floor the consumer declares
+(<code>needs</code>). Nothing else is a source: no copy in the
+consumer's tree, no default compiled in. A domain is installed into it
+by
+<code>tools/install-contract-dir.sh --domain contract.d/&lt;domain&gt; &lt;contractdir&gt; &lt;package&gt;</code>
+(the package that owns it, its <code>info.x-owner</code>)
+(docs/contract-dir.md).</p>
+<p>Every domain document carries <code>info.x-stability</code>:
+<code>experimental</code> or <code>stable</code>. This follows
+Kubernetes' alpha, beta and stable API levels and LV2's unstable
+extensions. While the project is in development every domain is
+<code>experimental</code>. A domain becomes <code>stable</code> only at
+a release, when the owner rules on its compatibility; until then its
+shape may change without a compatibility mechanism.</p>
+<p>A missing or invalid installed domain is a LOUD REFUSAL AT START-UP:
+the program exits with a message that names the domain, the place
+looked, and the reason (absent, unreadable, not valid against the schema
+it declares, below the floor). It never continues on a built-in default,
+never reads "what it can", and never retries silently. This is the
+refusal the codes of docs/contract-dir.md already name for a reader
+(<code>contract.dir.absent</code>, <code>contract.file.invalid</code>,
+<code>contract.manifest.invalid</code>); the loader returns them and the
+program turns them into its exit.</p>
+<p>A test points the loader elsewhere through a path argument of a
+separate, test-only entry point (<code>omx_domain_open_at</code>,
+below). A production entry point takes no path and reads no environment
+variable: a stray variable in a service's environment must not change
+which vocabulary it runs on. <code>OMX_CONTRACT_PATH</code> is read only
+by test harnesses and by the command-line tool, which pass it to
+<code>omx_domain_open_at</code>; <code>omx_domain_open</code> never
+reads it. A production program reads the installed path, and when no
+domain is found there it refuses (ruling 2).</p>
+<h2 id="the-c-loader">The C loader</h2>
+<p>A small family in one header, <code>omx-contract/domain.h</code>,
+written by hand and documented like every installed header
+(docs/render.md "Documentation"). The signatures below are the header's,
+shortened; the header carries the full documentation.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> omx_domain omx_domain<span class="op">;</span>            <span class="co">/* an opened, validated domain; opaque */</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">/* A function returns 0, or the value of a CONTRACT_CODES code, a constant of the generated omx-contract/codes.h:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">   OMX_CONTRACT_CODE_DIR_ABSENT, _FILE_NOT_JSON, _FILE_INVALID, _MANIFEST_INVALID, _PACKAGE_TOO_OLD, _ITEM_UNKNOWN,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">   _WORD_UNKNOWN, _INDEX_RANGE. A value is the code&#39;s place in the contract domain&#39;s CONTRACT_CODES, from 1, and never moves. */</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_domain_code<span class="op">(</span><span class="dt">int</span> status<span class="op">);</span>         <span class="co">/* the string of a value, &quot;contract.dir.absent&quot; ...: for a message */</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>code<span class="op">;</span>               <span class="co">/* a code of CONTRACT_CODES, e.g. &quot;contract.dir.absent&quot; */</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                 <span class="dt">char</span> message<span class="op">[</span><span class="dv">256</span><span class="op">];</span> <span class="op">}</span> omx_domain_error<span class="op">;</span>   <span class="co">/* names the domain, the place and the reason */</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>word<span class="op">,</span> <span class="op">*</span>title<span class="op">,</span> <span class="op">*</span>description<span class="op">;</span> <span class="dt">int</span> code<span class="op">;</span> <span class="op">}</span> omx_domain_word_info<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">double</span> min<span class="op">,</span> max<span class="op">,</span> def<span class="op">;</span> <span class="dt">int</span> has_default<span class="op">;</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>unit<span class="op">,</span> <span class="op">*</span>scale<span class="op">;</span> <span class="op">}</span> omx_domain_range_info<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span> <span class="dt">double</span> value<span class="op">;</span> <span class="dt">int</span> is_bool<span class="op">;</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>unit<span class="op">;</span> <span class="op">}</span> omx_domain_scalar_info<span class="op">;</span>   <span class="co">/* 3.21.0 */</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">/* Open &lt;domain&gt; from the installed contract directory and validate it; needs_version is the floor (&quot;1.2.0&quot;) or NULL.</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">   Returns 0 and *out, or a code value and *err (never both). Start-up only. */</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_open<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>domain<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>needs_version<span class="op">,</span> omx_domain <span class="op">**</span>out<span class="op">,</span> omx_domain_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">/* The same from &lt;dir&gt;/&lt;domain&gt;/. </span><span class="al">TEST</span><span class="co"> ONLY: a production binary does not call it. */</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_open_at<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>dir<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>domain<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>needs_version<span class="op">,</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                        omx_domain <span class="op">**</span>out<span class="op">,</span> omx_domain_error <span class="op">*</span>err<span class="op">);</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">/* Open or exit: prints err-&gt;code and err-&gt;message to stderr and exits with status 78 (EX_CONFIG). The start-up of a daemon. */</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>omx_domain <span class="op">*</span>omx_domain_open_or_exit<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>domain<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>needs_version<span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> omx_domain_close<span class="op">(</span>omx_domain <span class="op">*</span>d<span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">/* A word of an item: the word as written, its title (the key), its one-line description (NULL when it has none), its code. */</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_word<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>word<span class="op">,</span> omx_domain_word_info <span class="op">*</span>out<span class="op">);</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_word_count<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">);</span>               <span class="co">/* in declared order; -1: no such item */</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_word_at<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">,</span> <span class="dt">int</span> index<span class="op">,</span> omx_domain_word_info <span class="op">*</span>out<span class="op">);</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co">/* (3.21.0) A word&#39;s group: the `x-group` of its oneOf entry, a string the handle owns; NULL when it has none, or when</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co">   the item or word does not exist. */</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_domain_word_group<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>word<span class="op">);</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co">/* (0.26.0) The document&#39;s info.version as written, and the items it serves (words, range and scalar items) by index in</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co">   document order: what a program that records the version it checked words against, or takes every item of a family</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co">   (all HOSTING_&lt;group&gt;_CODES), reads instead of parsing the document again. NULL and -1 for no handle or an index out of range. */</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_domain_version<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">);</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_item_count<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">);</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_domain_item_at<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">int</span> index<span class="op">);</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co">/* A range, unit and default of a parameter of a range item: min, max, default, unit, scale. */</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_range<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> omx_domain_range_info <span class="op">*</span>out<span class="op">);</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co">/* (3.21.0) The value of a scalar item (x-kind &quot;scalar&quot;): x-value (true and false as 1 and 0, is_bool set) and x-unit.</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co">   contract.item.unknown for no such item, contract.word.unknown for a words or range item, which has no value. */</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>  omx_domain_scalar<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>item<span class="op">,</span> omx_domain_scalar_info <span class="op">*</span>out<span class="op">);</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="co">/* The sentence a person sees for a word (&quot;&lt;ITEM&gt;.&lt;word&gt;&quot;) in &lt;lang&gt;, else the English source sentence. */</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>omx_domain_text<span class="op">(</span><span class="dt">const</span> omx_domain <span class="op">*</span>d<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>key<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>lang<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><strong>Return values.</strong> Every function returns 0 on success,
+and on failure the integer value of a code of
+<code>CONTRACT_CODES</code>, a constant of the generated header
+<code>omx-contract/codes.h</code>
+(<code>OMX_CONTRACT_CODE_ITEM_UNKNOWN</code> and the rest, rendered from
+the <code>contract</code> domain
+(<code>contract.d/contract/contract.json</code>); a value is the code's
+place in that table, and a code is appended, never moved). A program
+compares the constant; <code>omx_domain_code</code> gives the code's
+string for a message. <code>omx_domain_text</code> alone returns NULL:
+when the key is no word of the domain, and when the word has no source
+sentence (no <code>x-text</code>; the catalog's sentence for it is still
+returned in a language the catalog holds).
+<code>omx_domain_word_count</code> returns -1 when there is no such
+item. Opening refuses with the reader's existing codes
+(<code>contract.dir.absent</code>, <code>contract.file.not-json</code>,
+<code>contract.file.invalid</code>,
+<code>contract.manifest.invalid</code> for an <code>$id</code> that is
+not the domain's and for an <code>info</code> without a
+<code>x.y.z</code> version, a non-empty <code>x-owner</code> or an
+<code>x-stability</code> of <code>experimental</code> or
+<code>stable</code>, <code>contract.package.too-old</code> for an
+<code>info.version</code> below the floor), and
+<code>contract.catalog.invalid</code> for a catalog of the domain it
+cannot read. A lookup fails with one of three codes the loader adds to
+<code>CONTRACT_CODES</code>, each with its sentence and its
+translations: <code>contract.item.unknown</code> (no such item in the
+domain), <code>contract.word.unknown</code> (no such word or name in the
+item; an item that has no words has no word) and
+<code>contract.index.range</code> (an index below 0 or at the item's
+count and above). A refused call leaves its output as it was: none of
+them returns a default value.</li>
+<li><strong>What it reads.</strong> A words item is a
+<code>components.schemas</code> entry with a <code>oneOf</code> of
+words, a range item one with <code>properties</code> of named
+parameters, a scalar item one whose <code>x-kind</code> is
+<code>scalar</code> (3.21.0; docs/contract-dir.md, "Domains"); any other
+schema (a sheet) is not served. A word whose <code>x-args</code> are not
+exactly the <code>{placeholders}</code> of its <code>x-text</code>, each
+once, is refused (<code>contract.file.invalid</code>, naming
+<code>x-args</code>), as the TypeScript reader and the build refuse it.
+A domain name is a slash-separated path (<code>dsp/kernels</code>,
+docs/contract-dir.md): the grammar's <code>domain-name</code> (<a
+href="grammar.html">grammar.md</a>), at most
+<code>OMX_DOMAIN_NAME_MAX</code> (255) bytes (a longer name is refused
+as <code>contract.manifest.invalid</code>, and so is a contract
+directory whose paths do not fit the loader's 4096-byte path: it may
+exist, it is not absent); the document is
+<code>&lt;contractdir&gt;/dsp/kernels/kernels.json</code>, named by the
+last segment, and an invalid name is refused with
+<code>contract.file.invalid</code> before any file is read. Open checks
+the structure of what the functions read (the required fields, their
+types, <code>info.version</code> against the floor), so no function
+answers from a document that is not of that shape. The FULL JSON Schema
+validation of a domain is done at package build, by the owner's build
+(Ajv, <code>jsonschema</code>; <code>omx-contract validate</code>),
+never in C: no validator is written or vendored in C (ruling 1). A
+catalog entry is read for its <code>text</code>; a model's entry whose
+source sentence has changed is not recognised as stale (the TypeScript
+and Python readers do), so the C loader shows it until the catalog is
+regenerated.</li>
+<li><strong>Ownership and lifetime.</strong> At open the handle copies
+everything it will return into its own immutable storage, and releases
+the JSON library's document before <code>omx_domain_open</code> returns;
+sharing between threads never rests on the JSON library's internals. A
+<code>const char *</code> and every pointer inside an
+<code>omx_domain_word_info</code> or <code>omx_domain_range_info</code>
+or <code>omx_domain_scalar_info</code> points into that storage, is
+valid from the call until <code>omx_domain_close</code>, is never
+modified and never freed by the caller, and may be shared between
+threads after <code>omx_domain_open</code> returns. A program that needs
+a value after close, or in a thread with a real-time deadline, copies it
+at start-up into storage of its own.</li>
+<li><strong>Never in the audio thread.</strong> The family allocates
+(open parses and validates the document) and looks up by string. The
+header says so in its <code>@file</code> block, and a program calls it
+only from its start-up path. A value the audio thread needs is copied
+into a plain struct of the program's before the thread starts.</li>
+<li><strong>Validation at open.</strong> <code>omx_domain_open</code>
+checks the document before it returns (see "What it reads"), so a
+function never returns a value from a document that is not of the shape
+it reads: <code>$id</code> is the domain's, <code>info.version</code>
+and <code>info.x-owner</code> are there, every word and every range is
+complete, a word is declared once and carries its place in its list as
+<code>x-code</code>, a range has <code>minimum</code> &lt;=
+<code>default</code> &lt;= <code>maximum</code>, a schema has
+<code>oneOf</code> or <code>properties</code> and not both,
+<code>info.x-owner</code> is not empty, no key is written twice, and a
+catalog is a regular file (never a symlink) named by a language tag
+(<code>es</code>, <code>pt-BR</code>); a catalog's <code>lang</code> is
+its file name; a bad catalog (not such a file, a <code>lang</code> that
+is not its file name, not JSON, no <code>messages</code> object, an
+entry without a text, a key twice, a catalog directory that changes
+while it is read) is <code>contract.catalog.invalid</code>, its own
+code, never the document's. A <code>$ref</code> to another domain,
+resolved by <code>$id</code> from the same installed directory, is not
+read yet: a domain document refuses <code>$ref</code> today
+(docs/contract-dir.md, omx-contract#84), and the loader follows when the
+reader does.</li>
+<li><strong>One parser, from the distribution.</strong> The loader reads
+JSON with a library the distributions package (jansson or json-c, both
+on Fedora and Debian); the project writes no JSON parser of its own and
+vendors none (ruling 1). The loader is the only C code that reads a
+domain; a program holds no parser of its own for contract data.</li>
+</ul>
+<h2 id="typescript-and-python">TypeScript and Python</h2>
+<p>No generator for either. The domain document is JSON Schema 2020-12
+data, and each language reads it with a standard tool.</p>
+<ul>
+<li><strong>TypeScript, the reader beside the C loader.</strong>
+<code>openDomainAt(dirs, domain, needs)</code> of
+<code>@openmixer/omx-contract/domain-reader</code>
+(src/lib/domain-reader.mts) is the TypeScript counterpart of
+<code>omx_domain_open_at</code>: it reads the first of <code>dirs</code>
+that holds <code>&lt;domain&gt;/&lt;last segment&gt;.json</code>, checks
+the same structure with the same rules, the same codes and the same
+members in its messages (<code>$id</code>, <code>info</code>,
+<code>x-stability</code>, words and their <code>x-code</code>, ranges, a
+key written twice, catalogs), and returns a handle with
+<code>word(item, word)</code>, <code>words(item)</code>,
+<code>range(item, name)</code> and <code>text(lang, key)</code> for the
+lookups. It is the one TypeScript reader of a domain at run time.
+<strong>One conformance suite</strong> holds the two to each other:
+<code>test/fixtures/conformance/cases.json</code> lists domain
+documents, each a contract directory with its expected verdict
+(<code>ok</code>, or the contract code and the member the message
+names). <code>make test-c</code> runs it through the C loader
+(<code>test/c/conformance_test.c</code>),
+<code>test/domain-conformance.test.mjs</code> through
+<code>openDomainAt</code>, and asserts that the two give the same
+verdict for every case. A case may also carry a <code>build</code>
+verdict: a rule only the build checks (an unknown key, an item without a
+description, a prefix, a stray file) leaves both runtime readers
+<code>ok</code> and is refused by <code>loadContractDir</code>, the full
+schema check.</li>
+<li><strong>TypeScript, the types.</strong> The types come from the
+schema as a TypeScript type,
+<code>FromSchema&lt;typeof schema&gt;</code> (json-schema-to-ts), not
+from a rendered <code>.d.ts</code>. The schema is imported as a typed
+constant from the owner's package at the version floor the consumer
+declares; the consumer keeps no copy of it, and no file is written. At
+run time the installed JSON is loaded and validated with a standard JSON
+Schema validator (Ajv, for example), and its <code>info.version</code>
+is checked to be at least the consumer's need. A missing, invalid or
+too-old document throws at start-up with the same message the C loader
+prints.</li>
+<li><strong>Python.</strong> Load the installed JSON and validate it
+with <code>jsonschema</code> (Draft 2020-12). No <code>TypedDict</code>
+render.</li>
+<li>The catalog readers that already exist
+(<code>@openmixer/omx-contract/catalog</code>,
+<code>omx_contract_catalog.py</code>, docs/data-layout.md) read
+installed JSON at run time and are in the spirit of the rule; they
+stay.</li>
+</ul>
+<h2 id="what-stays-generated-and-why">What stays generated, and why</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Stays generated</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The codes headers: the items marked <code>x-c-codes</code>,
+<code>&lt;domain&gt;_codes.h</code></td>
+<td>A <code>case</code> label needs a compile-time constant. This is the
+one generated artifact of a domain, and it holds codes only: one define
+per word and the item's count, no description, no text, no word list
+(below).</td>
+</tr>
+<tr class="even">
+<td>ABI structs and their layout checks</td>
+<td>A struct is a compile-time layout shared by two binaries; a function
+cannot declare one. The struct stays the ABI and the schema its JSON
+form, held equal by a conformance test in the owner (docs/data-layout.md
+"The renders").</td>
+</tr>
+<tr class="odd">
+<td>The LV2 and MOD GUI files (the Turtle manifests, the GUI
+bundles)</td>
+<td>A build artifact: a host reads them from the installed bundle, not
+from our loader, and they are made once at package build from the
+data.</td>
+</tr>
+<tr class="even">
+<td>Packaging lists (file lists of the rpm and the deb)</td>
+<td>A build artifact of the package build, read by the packaging tool
+before any program of ours runs.</td>
+</tr>
+<tr class="odd">
+<td>The site</td>
+<td>A build artifact: static pages made from the data at release, read
+by a browser, not by our code.</td>
+</tr>
+<tr class="even">
+<td>WebAssembly: the codes only</td>
+<td>The module is built from C, so the codes it switches on are compiled
+in. Its data is not: the module is HANDED the domain document at
+start-up by the page that loads it, since a browser has no installed
+contract directory (ruling 8).</td>
+</tr>
+</tbody>
+</table>
+<p>The test for a new generated file is the rule's: does a compiler, a
+packager or a host other than ours need it before a program of ours
+runs? If not, it is a function.</p>
+<h3 id="the-codes-header">The codes header</h3>
+<p>An item is marked, not guessed: <code>"x-c-codes": true</code> on a
+words item makes the whole item constants (ruling 9). The header holds,
+per marked item, one
+<code>#define OMX_&lt;ITEM&gt;_&lt;WORD&gt; &lt;code&gt;</code> per word
+and <code>#define OMX_&lt;ITEM&gt;_COUNT &lt;n&gt;</code>, nothing else;
+an X-macro only for an item also marked <code>"x-c-xmacro": true</code>
+(ruling 5). Every item name of a domain starts with the domain's, so the
+define never spells it twice. The spelling, and its example, are
+docs/render.md's. A word C needs as a string is read with
+<code>omx_domain_word</code>; its sentence with
+<code>omx_domain_text</code>. A domain with no marked item has no header
+at all.</p>
+<h2 id="other-generated-files">Other generated files</h2>
+<p>The same rule reaches past the contract's own renders: no copy of
+data is committed where it can be built or answered.</p>
+<table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>From now</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The protocol pages (<code>doc/protocol.md</code> of
+plugin-hostd-protocol)</td>
+<td>Built by the site from the protocol JSON
+(<code>protocol/plugin-hostd-protocol.json</code>); no committed page.
+plugin-hostd answers a <code>help</code> verb from its own protocol
+data, so the running host is the reference too.</td>
+</tr>
+<tr class="even">
+<td>The console's reference docs</td>
+<td>Built at site build from the console's sources; no committed copies
+in the site repository.</td>
+</tr>
+<tr class="odd">
+<td>The console's REST API description</td>
+<td>Produced by the console's code from its routes and entities, served
+at <code>/api/openapi.json</code>; no hand-kept or generated OpenAPI
+file.</td>
+</tr>
+</tbody>
+</table>
+<p>These stay generated, as build inputs or test oracles rather than
+data a program reads:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Stays generated</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The dependency lines of the rpm spec and the debian control, from
+<code>packaging/deps.txt</code></td>
+<td>A packaging artifact, read by the packaging tool; one declared list,
+rendered into both.</td>
+</tr>
+<tr class="even">
+<td>Goldens, ABI baselines and recorded fixtures</td>
+<td>Test oracles: a recorded answer the test compares against, committed
+on purpose so a change shows in review.</td>
+</tr>
+<tr class="odd">
+<td>Machine-drafted translations</td>
+<td>Data: a draft a person reviews, stored as the catalog the loader
+reads, not code.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-migration">The migration</h2>
+<p>Each domain moves to its owner (omx-contract#81, docs/contract-dir.md
+"What omx-contract owns"). As it moves, it ships its JSON and its
+catalogs, and <strong>a codes header only, with no other
+render</strong>. omx-contract is left holding the loader, the validator
+and the ownership gate, and the codes header generator.</p>
+<p>The renders of docs/render.md that stop, and what replaces each:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Render that stops</th>
+<th>Replaced by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The words, <code>_COUNT</code>, <code>_INIT</code>,
+<code>_TEXT_EN</code> and <code>_ARGS_*</code> macros of
+<code>omx-contract/vocabulary.h</code> and of each
+<code>&lt;stem&gt;_vocabulary.h</code> /
+<code>omx-panel/&lt;domain&gt;_vocabulary.h</code></td>
+<td>The codes header keeps the values C branches on; the words, counts
+and sentences are read by <code>omx_domain_word</code>,
+<code>omx_domain_word_count</code> and
+<code>omx_domain_text</code>.</td>
+</tr>
+<tr class="even">
+<td><code>omx-vocabulary.schema.json</code>, the resolved JSON fragment
+of the words (<code>x-omx-texts</code> included)</td>
+<td>The domain document itself, which is the installed JSON Schema; a
+schema that references a word references the domain by
+<code>$id</code>.</td>
+</tr>
+<tr class="odd">
+<td>The TypeScript <code>&lt;stem&gt;-vocabulary.js</code> and
+<code>.d.ts</code>, <code>&lt;ITEM&gt;_WORDS</code></td>
+<td>The installed JSON, a standard validator, and
+<code>FromSchema&lt;typeof schema&gt;</code>.</td>
+</tr>
+<tr class="even">
+<td>The <code>numbers</code>, <code>scalars</code>, <code>limits</code>
+and <code>table</code> sections of an owner's headers
+(<code>clap_host_limits.h</code>, <code>omx-contract/numbers.h</code>,
+the <code>&lt;table&gt;(X)</code> X-macros)</td>
+<td><code>omx_domain_range</code> for a range, unit, default or limit
+read at start-up. A number the compiler needs (an array bound, a
+<code>static_assert</code>) is a code: it stays in the codes header.
+Only a limit that sizes an array or a buffer in C, the real-time kind,
+is a code; every other range is read at start-up (ruling 3).</td>
+</tr>
+<tr class="odd">
+<td>The <code>&lt;stem&gt;_host_verbs.h</code> verb tables and
+<code>&lt;stem&gt;_host_verbs()</code></td>
+<td>The verb word, as a code, in the codes header; its arguments, format
+and descriptions are read from the domain: the name and its code are
+code (the switch), the rest is data (ruling 4).</td>
+</tr>
+<tr class="even">
+<td>The shapes renders of docs/shapes.md: the TypeScript interface
+(<code>json-schema-to-typescript</code>) and the Python
+<code>TypedDict</code> (<code>datamodel-code-generator</code>)</td>
+<td><code>FromSchema</code> and <code>jsonschema</code>. The two pinned
+generators, their requirements file and the drift check of
+<code>render --shapes</code> for those targets go. The C key X-macros
+stay only where C uses them as fields or enum values; elsewhere they go
+(ruling 5).</td>
+</tr>
+<tr class="odd">
+<td>The <code>--check</code> byte-identity gates of all the above, in
+each consumer and in the owner</td>
+<td>Nothing: the file they held no longer exists. A codes header keeps
+one <code>render --check</code>, at its owner's build.</td>
+</tr>
+</tbody>
+</table>
+<p>The doxygen baseline (docs/render.md "Documentation") shrinks with
+the headers; the loader header is documented in full and adds no line to
+it. The data of every domain, its <code>info.version</code> and its
+<code>x-owner</code> do not change by this spec.</p>
+<p>A domain that has not moved keeps its current renders until it moves;
+the renders above stop domain by domain, in the same order as the moves
+of omx-contract#81, one change each, red first. A consumer switches in
+the same step as its domain: it drops the include or the module the
+render gave and calls the function. This spec proposes no shim, no dual
+header and no period in which both paths exist; one would need the
+owner's approval, and none is proposed.</p>
+<p><strong>The omx-dsp domains.</strong> omx-dsp publishes a family of
+four domains:</p>
+<ul>
+<li><code>dsp/kernels</code>: every kernel's parameters (names, ranges,
+defaults, units, groups). This is the parameter table of the generic
+face's descriptor (omx-dsp#97), so one document feeds the face,
+omx-panel and the plugins.</li>
+<li><code>dsp/curves</code>: the curve families, their axes and their
+roles.</li>
+<li><code>dsp/rates</code>: the standard rates, quanta and real-time
+targets.</li>
+<li><code>dsp/meters</code>: the readout rates and the meter
+shapes.</li>
+</ul>
+<p>The moves of omx-contract#81 bring omx-contract's curve kinds and
+axes, its rates and its readout rate there. The move also runs the other
+way: the curve origins and the operator EQ band reserve of omx-dsp's
+<code>eq.json</code> move to the console's domain
+<code>console/eq</code> (<code>x-owner: openmixer</code>), since they
+are the console's words, not the kernel's. Under this rule omx-dsp's C
+keeps only the codes it switches on (a buffer-sizing limit among them,
+ruling 3) and reads nothing in the audio thread: a face resolves its
+parameters at start-up.</p>
+<h2 id="panels-and-stored-data">Panels and stored data</h2>
+<ul>
+<li><strong>Panels.</strong> The MOD GUI bundles and the LV2
+<code>.ttl</code> files are made at package build (a host reads them
+from the installed bundle). A panel's colours reach a web surface as CSS
+custom properties read at run time (<code>tokens.css</code>), not as a
+generated module. A panel's description is answered by a function of the
+panel package (<code>omx_panel_describe</code>), not by a committed
+render.</li>
+<li><strong>Qualifications</strong> are stored data, not contract data:
+a SQLite database in two layers, the shipped base and the user's own,
+each row keyed by the plugin binary's SHA-256, so a rebuilt plugin is
+never read with another binary's results.</li>
+<li><strong>The storage rule.</strong> Small documents a person authors
+are JSON (a domain, a catalog, a preset). Data measured at run time is
+SQLite. Neither is turned into code.</li>
+</ul>
+<h2 id="rulings">Rulings</h2>
+<p>The owner's answers to the questions this spec left open
+(2026-11-18):</p>
+<ol type="1">
+<li><strong>The C JSON reader</strong> is a distribution library,
+jansson or json-c (packaged on Fedora and Debian). The project never
+writes or vendors its own.</li>
+<li><strong><code>OMX_CONTRACT_PATH</code></strong> is a test and
+development override only. Production reads the installed path; when no
+domain is found there, the program refuses.</li>
+<li><strong>Codes</strong> are only the limits that size arrays or
+buffers in C, the real-time kind. Every other range is read at
+start-up.</li>
+<li><strong>Verbs.</strong> The name and its code are code (the switch a
+handler dispatches on); the arguments and the descriptions are
+data.</li>
+<li><strong>Shape X-macros</strong> stay only where C uses them as
+fields or enum values; elsewhere they are dropped.</li>
+<li><strong>A refused start-up exits 78</strong> (EX_CONFIG), in every
+program of the project.</li>
+<li><strong>The resolved JSON render</strong> stays a command-line tool
+for viewing and debugging. Its output is never committed.</li>
+<li><strong>WebAssembly</strong> is handed its data at start-up; only
+the codes are built in.</li>
+<li><strong>The codes header</strong> (coordinator, 2026-11-18): an
+ITEM-level mark, <code>"x-c-codes": true</code>, makes the whole item
+constants. The header is one
+<code>#define OMX_&lt;ITEM&gt;_&lt;WORD&gt; &lt;code&gt;</code> per word
+and the item's <code>_COUNT</code>, nothing else: no
+<code>_TEXT_EN</code>, no <code>_ARGS</code>, and no X-macro unless
+ruling 5 applies, marked <code>"x-c-xmacro": true</code>. Every item
+name of a domain starts with the domain's name in upper snake case, and
+a check refuses one that does not.</li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Typed contracts and shared behaviour: one shape source, one
+implementation, bound per runtime</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Copyright (C) 2026 Pau Aliagas -->
+
+<h1
+id="typed-contracts-and-shared-behaviour-one-shape-source-one-implementation-bound-per-runtime">Typed
+contracts and shared behaviour: one shape source, one implementation,
+bound per runtime</h1>
+<p>Status: RULED by the owner. Behaviour (§4, §5; decisions 3, 4, 6 and
+7 of §9), 2026-11-17: one C implementation, bound by ctypes and the
+engine's native door and compiled to WebAssembly for every JavaScript
+runtime; the TypeScript and Python arithmetic go. Shapes (§3; decisions
+1 and 2), 2026-11-17, confirmed 2026-12-22: JSON Schema is the one shape
+source, rendered to every language's types (<a
+href="shapes.html">shapes.md</a>); §3.4 answers what Protobuf and
+TypeSpec would add. A design, no code. It answers the owner's question
+of 2026-11-17: the contracts are the basis of sharing; JSON is standard
+but untyped and carries no behaviour; TypeScript is expressive but one
+language. How does every surface (the console, TypeScript in Node and in
+a browser; Zynthian, Python; the renderer and the engine, C; a MOD GUI
+in a browser) use the SAME contract, with no twins? It evaluates the
+coordinator's proposal (JSON Schema as the one typed source with
+generated types per language; one C implementation of each behaviour,
+bound per runtime; the fixtures as the proof every binding passes) and
+makes it concrete.</p>
+<p><strong>Author:</strong> Pau Aliagas.</p>
+<p><strong>Builds on, and does not reopen:</strong> the owner's decision
+of 2026-11-17 on the console (the console on the shared abstractions:
+served curves, one gesture reference, ownership by gesture; "the
+console's decision" below) and the rulings it rests on: all DSP maths is
+written in C in omx-dsp and TypeScript holds none (the console's ruling
+that DSP results come from C, which excludes a WASM build of omx-dsp
+"unless a client must compute while no console answers it" — the case
+§5.2 below is about); declarations as data, rendered, never copied
+(<code>docs/overview.md</code> here); the vocabulary-owner rule (a word
+is declared by the package that owns it); no backward-compatibility
+machinery while developing (the owner, 2026-11-16). Related issues:
+Open-Mixer/omx-panel#52 (Python constants generated from
+<code>schema/gestures.json</code>), Open-Mixer/omx-contract#46 (named
+members for <code>scale.LAWS</code>), Open-Mixer/omx-contract#66 (one
+owner for a rule, with conformance vectors), Open-Mixer/zynthian-ui#42
+(the drawbar and XY answer the one gesture vocabulary). The console's
+own repository is private: this document states its facts and cites none
+of its files or issues.</p>
+<hr />
+<h2 id="0-the-three-line-gate">0. The three-line gate</h2>
+<ul>
+<li><strong>Which primitive fits?</strong> Two that exist. For shapes:
+omx-contract's render (<code>data/</code> under one JSON Schema,
+rendered to C, TypeScript, Python and JSON, each held equal to the data
+by <code>render --check</code>); it renders VALUES today and is extended
+to render TYPES of documents. For behaviour: the C library bound by its
+runtime, which exists three times already (Zynthian loads libomx_panel's
+renderer with <code>ctypes.CDLL</code>; the console's engine links
+omx-dsp in its native DSP door, a node-gyp addon; the renderer's
+<code>input.c</code> is the gesture arithmetic in C). No new transport,
+no new language.</li>
+<li><strong>Extend the vocabulary, never a local one-off.</strong> A
+document's shape is one JSON Schema file owned by the package that owns
+the document, installed in the contract directory like a declaration;
+the types every language reads are renders of it, never written by hand.
+A behaviour is one C function; a language reads it through a binding,
+never through a port.</li>
+<li><strong>Why isn't X a Y?</strong> Why isn't a TypeScript interface
+the type source? Because Python and C cannot read it, and the console is
+one surface of four. Why isn't a port in each language acceptable when
+the fixtures hold it? Because a port is a twin: §1 counts three gesture
+implementations and two curve implementations, each held by a test that
+measures the drift instead of removing it. Why not Protobuf, TypeSpec or
+CUE? §3.4: each adds a compiler to every build for a language the
+surfaces do not speak, and two of the three produce JSON Schema
+anyway.</li>
+</ul>
+<h2 id="1-what-exists-checked">1. What exists, checked</h2>
+<p>Checked on the checkouts of 2026-11-17: omx-contract 484a3a6,
+omx-panel e622b75, omx-dsp 31aa5fb (0.32.4), plugin-hostd-protocol, the
+console and zynthian-ui at their heads of that day.</p>
+<h3 id="11-shapes-where-a-type-lives-today">1.1 Shapes: where a type
+lives today</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Subject</th>
+<th>Source of truth</th>
+<th>Rendered or generated</th>
+<th>Hand-written twins</th>
+<th>Drift gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The declarations (travels, limits, words, verbs, codes, sheets; 17
+item kinds)</td>
+<td><code>data/*.json</code> here and each owner's files in the contract
+directory, under <code>schema/omx-contract.schema.json</code> (JSON
+Schema 2020-12, 59 KB, closed)</td>
+<td>C headers (<code>include/*.h</code>, the owners' headers, X-macros
+for words), TypeScript (<code>as const</code> values with literal
+types), resolved JSON, LV2 TTL</td>
+<td>none for values</td>
+<td><code>render --check</code> on every target, CI
+<code>handback-render</code></td>
+</tr>
+<tr class="even">
+<td>The scale position law</td>
+<td><code>docs/scale-position.md</code> and
+<code>data/scale-vectors.json</code> (six rows per law, 60-digit
+arithmetic)</td>
+<td>—</td>
+<td><code>src/lib/scale.mts</code> (TS) and
+<code>share/omx-contract/omx_contract_scale.py</code> (Python), both
+held to the vectors within one ulp; no C (the renderer is handed
+positions)</td>
+<td>the vectors</td>
+</tr>
+<tr class="odd">
+<td>A panel description, a skin package</td>
+<td><code>omx-panel/schema/panel.schema.json</code>,
+<code>skin-package.schema.json</code> (JSON Schema 2020-12)</td>
+<td>nothing: ajv validates (<code>lib/validate.mjs</code>); no TS,
+Python or C type</td>
+<td>every reader types the document for itself (the renderer with cJSON,
+Zynthian with dicts, the console with its own interfaces)</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>The gesture vocabulary, its timings and table; the look roles; the
+codes</td>
+<td><code>omx-panel/schema/gestures.json</code>,
+<code>look-roles.json</code>, <code>codes.json</code> (data with
+<code>"schema": 1</code>, no JSON Schema of their own)</td>
+<td><code>renderer/src/look_roles.h</code> from look-roles</td>
+<td>Python restates the words as string literals (omx-panel#52)</td>
+<td><code>omx-panel look --check</code> for roles; none for
+gestures</td>
+</tr>
+<tr class="odd">
+<td>plugin-hostd's protocol (verbs, replies, codes, events)</td>
+<td>the C headers <code>include/plugin-hostd-protocol/surface.h</code>
+and siblings</td>
+<td><code>protocol/plugin-hostd.json</code>,
+<code>plugin-hostd-protocol.json</code>, <code>mod-host.json</code> by
+<code>tools/protocol-gen.c</code> compiled against the header;
+<code>plugin-hostd.schema.json</code></td>
+<td>the verbs are declared a second time, in plugin-hostd-protocol's
+domain <code>plugin-hostd</code>
+(<code>contract.d/plugin-hostd/plugin-hostd.json</code>,
+<code>PLUGIN_HOSTD_PROTOCOL_VERBS</code>, V16), rendered to
+<code>omx-contract/host_verbs.h</code>; each protocol row names its
+<code>declared</code> item</td>
+<td><code>make check-generated</code></td>
+</tr>
+<tr class="even">
+<td>The console's declarations package</td>
+<td>the installed plugin-hostd headers and mod-host.json, the installed
+omx-contract</td>
+<td>a generated protocol module by the console's own C macro-table
+reader (537 lines, with a trap of its own on record: a table argument
+that calls a macro), a generated mod-host module (116 lines), a
+re-render of omx-contract (121)</td>
+<td>the three generators are consumer-side twins of the producers'
+renders</td>
+<td>each generated file checked against its source at build</td>
+</tr>
+</tbody>
+</table>
+<p>What the table says: the one place where shapes are typed once and
+rendered everywhere is omx-contract, and it renders values. The
+DOCUMENTS the surfaces exchange (a panel description, a gesture event
+and its answer, a curve request and its points, a descriptor, a protocol
+reply) have a schema at best and a type in no language but the one that
+happened to write the reader.</p>
+<h3 id="12-behaviour-the-twins-counted">1.2 Behaviour: the twins,
+counted</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Behaviour</th>
+<th>Implementations today</th>
+<th>Held by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gestures (events in, a value in the control's unit, begin and end,
+the word, the refusal)</td>
+<td>JS, the reference: <code>omx-panel/tools/gestures.mjs</code> (356
+lines). C: <code>omx-panel/renderer/src/input.c</code>,
+"tools/gestures.mjs carried to C rule for rule". Python:
+<code>zynthian-ui/zyngine/zynthian_panel_gestures.py</code>, reading
+<code>gestures.json</code>. The console: its own mapping in its
+FX-gesture module and its components (the console's decision, lane F,
+imports the JS reference into the browser)</td>
+<td><code>test/fixtures/gestures/scripts.json</code> (20 scripts):
+<code>test/gestures.test.mjs</code> (JS),
+<code>renderer/test/input.test.mjs</code> (C against the JS),
+zynthian-ui's <code>tests/test_bar_xy_gestures.py</code></td>
+</tr>
+<tr class="even">
+<td>Curve points (an EQ or transfer curve from a kernel's terms)</td>
+<td>C: <code>omx_curve_points</code> in
+<code>omx-dsp/include/omx-dsp/curve.h</code> (846 lines, inline; omx-dsp
+builds static archives, the headers are 32 k lines). TypeScript:
+<code>omx-dsp/ts/src/curve.ts</code>, the twin published as
+<code>@openmixer/omx-dsp</code>, imported by the console's browser (8
+files; the console's decision, part 1, removes them) and by
+<code>omx-panel modgui</code> for the static SVG</td>
+<td><code>ts/test/agreement.test.mjs</code> against the C oracle binary
+<code>ts/oracle/ts-twin-oracle.c</code> within
+<code>test/tolerances.mjs</code>; <code>omx-dsp-copy-check</code>
+refuses a third copy</td>
+</tr>
+<tr class="odd">
+<td>The scale position law</td>
+<td>TS and Python (§1.1)</td>
+<td><code>data/scale-vectors.json</code></td>
+</tr>
+<tr class="even">
+<td>Meter fill, RTA band aggregation, dB conversions</td>
+<td>C in omx-dsp; TS twins in <code>@openmixer/omx-dsp</code>, imported
+by the console's browser (its meter component and spectrum module)</td>
+<td>the same agreement test</td>
+</tr>
+</tbody>
+</table>
+<p>Five behaviours, eleven implementations. Each twin is held to a
+fixture, so the drift is measured, not absent: the curve tolerance file
+exists because two compilers of one formula round differently, and the
+gesture C test exists because a port can miss a rule.</p>
+<h3 id="13-bindings-that-exist">1.3 Bindings that exist</h3>
+<ul>
+<li>Python to C:
+<code>zynthian-ui/zyngine/zynthian_omx_panel_view.py</code> loads
+libomx_panel's renderer with <code>ctypes.CDLL</code>
+(<code>$ZYNTHIAN_OMX_PANEL_RENDER</code> names a file, else the soname)
+and declares every signature by hand.</li>
+<li>Node to C: the console's native package (node-gyp) links omx-dsp,
+omx-clap, omx-plugins and plugin-hostd-protocol; its DSP addon is the
+DSP results door, "TypeScript holds no DSP maths".</li>
+<li>Browser to C: none. The console's browser draws served rows (the
+console's decision); the MOD GUI draws a static SVG computed at
+generation time and reads nothing live.</li>
+</ul>
+<h2 id="2-the-decision-in-one-sentence-each">2. The decision, in one
+sentence each</h2>
+<ol type="1">
+<li><strong>A shape is one JSON Schema 2020-12 file, owned by the
+package that owns the document, and every language's type of it is a
+render of that file; a type written by hand for a shape that has a
+schema is a twin and goes.</strong></li>
+<li><strong>A behaviour is one C function in the package that owns it,
+bound by each runtime (ctypes, N-API where a native build already
+exists, WebAssembly where only a JavaScript engine exists) and ported
+nowhere.</strong></li>
+<li><strong>The fixtures are the contract's proof: the owner ships them
+with the package, and every implementation and every binding passes them
+from the shipped file, never from a copy.</strong></li>
+</ol>
+<h2 id="3-part-1-shapes">3. Part 1: shapes</h2>
+<h3 id="31-the-source">3.1 The source</h3>
+<p>JSON Schema 2020-12, one file per document shape, in the owner's
+<code>shapes/</code> directory
+(<code>shapes/&lt;name&gt;.schema.json</code>, as lane S1 built it:
+<code>docs/shapes.md</code>) and installed for a reader that validates:
+omx-contract's own under its data directory
+(<code>share/omx-contract/shapes/</code>, S1); another owner's in the
+contract directory beside its declarations (a shape is a
+<code>components.schemas</code> entry of its DOMAIN's document,
+<code>&lt;contractdir&gt;/&lt;domain&gt;/&lt;domain&gt;.json</code>, by
+<code>contract-dir.md</code>'s "Domains" (owner ruling 2026-11-17: keyed
+by domain, the owner is <code>info.x-owner</code>, no major in the
+path), so a reader finds a shape the way it finds a declaration — the
+rule lane S2 adds with the first owner that needs it). The schemas that
+exist stay where they are
+(<code>omx-panel/schema/panel.schema.json</code>,
+<code>skin-package.schema.json</code>,
+<code>plugin-hostd-protocol/protocol/plugin-hostd.schema.json</code>)
+and are installed. New ones are written for the documents that have
+none:</p>
+<ul>
+<li>omx-panel: <code>gestures.schema.json</code> (the declaration's own
+shape: timings, words, inputs, table) and
+<code>gesture-io.schema.json</code> (a control member, an event, an
+answer, the refusal codes: the API of §4.1);
+<code>look-roles.schema.json</code>,
+<code>codes.schema.json</code>.</li>
+<li>omx-dsp: <code>curve-io.schema.json</code> (a curve request: kind,
+family, the terms, the extents, the grid; and its answer: points, marks,
+basis, code). It is the JSON form of <code>omx_curve_request_t</code>
+and of the reply of plugin-hostd's <code>curve_points</code> verb, so
+the host, the wasm and the row all speak one shape.</li>
+<li>plugin-hostd-protocol: the replies of the verbs that answer a
+document (today each reply is a line grammar; the schema describes the
+parsed form the clients already build).</li>
+</ul>
+<p>A schema's <code>description</code> strings are the prose the renders
+carry as doc comments, as the renders carry <code>doc</code> and
+<code>why</code> today; a schema without descriptions is refused by the
+render (the doxygen gate of #64 extends to it).</p>
+<h3 id="32-the-renders-per-language-standard-tools-first">3.2 The
+renders, per language, standard tools first</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Language</th>
+<th>Tool</th>
+<th>What it writes</th>
+<th>Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TypeScript</td>
+<td><code>json-schema-to-typescript</code> (npm, the standard one;
+interfaces with JSDoc from <code>description</code>, <code>$ref</code>
+across files, <code>additionalProperties: false</code> honoured)</td>
+<td><code>dist/ts/&lt;name&gt;.d.ts</code> beside the value render,
+exported by the owner's package
+(<code>@openmixer/omx-panel/gestures</code> gains its types;
+<code>@openmixer/omx-dsp</code> its curve types)</td>
+<td>the owner's <code>prepack</code>; the file is committed to
+<code>test/golden/ts</code> and checked like every render</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td><code>datamodel-code-generator</code> (PyPI;
+<code>--output-model-type typing.TypedDict</code>,
+<code>--use-schema-description</code>), a TypedDict per object, a
+<code>Literal</code> per enum; dataclasses only where a reader
+constructs the document</td>
+<td><code>share/&lt;package&gt;/&lt;name&gt;_types.py</code>, installed
+by the Python subpackage (<code>python3-omx-contract</code>, a
+<code>python3-omx-panel</code> that omx-panel#52 asks for)</td>
+<td>the owner's CI; the generated file is committed, so a consumer never
+runs the generator and a distro build needs no PyPI</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>omx-contract's own <code>c</code> target, extended: per schema the
+property names, the enum words and the required set as defines and
+X-macros (the shape omx-contract#52's lane gives words), and the
+schema's installed path as a define for a reader that validates</td>
+<td><code>include/&lt;name&gt;_shape.h</code></td>
+<td>the owner's render, <code>render --check</code></td>
+</tr>
+<tr class="even">
+<td>JSON</td>
+<td>the schema itself, installed; ajv in JS (a dependency here already),
+<code>jsonschema</code> in Python, validated by the reader that
+parses</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>C gets no generated struct. No standard generator writes C structs
+from JSON Schema (quicktype stops at C++; the rest are one-person
+projects), and the C readers that exist read a document with cJSON by
+key and need the KEY NAMES and the WORDS, not a struct. Where a C struct
+is the API (<code>omx_curve_request_t</code>, the gesture event of
+§4.1), the struct is the ABI and the schema is its JSON form; they are
+held equal by one conformance test in the owner (every property of the
+schema is a field of the struct with the same name and kind, read from
+the header's doxygen), the way plugin-hostd holds its JSON to its
+header. That is one hand-written C struct per shape with a mechanical
+gate, stated plainly: C's type is written once, in C, because C is the
+implementation language of §4.</p>
+<p>The generators are pinned by the owner's lockfile (npm) and
+<code>requirements</code> file (PyPI) and run only in the owner's CI;
+the committed output is what consumers read. <code>render --check</code>
+regenerates and compares, so a stale type is a red build, as a stale
+header is today.</p>
+<h3 id="33-migration-in-order">3.3 Migration, in order</h3>
+<ol type="1">
+<li>omx-contract: the shapes facility —
+<code>render --target ts|py|c --shapes</code>, the install rule for
+<code>schema/</code> files in the contract directory, the drift check,
+<code>docs/shapes.md</code>. Nothing else changes; the value renders are
+untouched.</li>
+<li>omx-panel: <code>gestures.schema.json</code>,
+<code>gesture-io.schema.json</code>, the panel and skin schemas
+installed; the TS and Python renders published (closes omx-panel#52 with
+a generated module, as it asks). The console's own interfaces for a
+panel description go when the render lands.</li>
+<li>plugin-hostd-protocol: the reply schemas; the TS render of the
+protocol published with the protocol (it is the generated half of the
+console's decision, lane D, the TS client). The console deletes its two
+protocol generators (653 lines of consumer-side generator) and its
+declarations package re-exports the published renders.</li>
+<li>omx-dsp: <code>curve-io.schema.json</code>; its TS type replaces the
+twin's hand-typed <code>CurveRequest</code> (§5).</li>
+<li>zynthian-ui: imports the Python renders; the restated literals go
+(omx-panel#52's done-when).</li>
+</ol>
+<h3 id="34-why-not-protobuf-typespec-cue">3.4 Why not Protobuf,
+TypeSpec, CUE</h3>
+<ul>
+<li><strong>Protobuf</strong> (protoc with protobuf-c or nanopb, the
+Python and TS plugins): generates real C structs, which is the one thing
+JSON Schema does not. Against: our documents are JSON text on disk, in
+REST rows and in LV2 bundles, and proto3's JSON mapping is a second
+encoding of a second source (<code>.proto</code>) that the OPTIONS rows,
+ajv and the contract directory would have to be re-taught; the console's
+REST OPTIONS already serve JSON Schema-shaped travels. One benefit,
+three new compilers in every build.</li>
+<li><strong>TypeSpec</strong>: a pleasant authoring language whose
+emitters write JSON Schema and OpenAPI. It adds a Node compiler to every
+owner's build to produce the file we would otherwise write by hand, and
+its emitters are its own moving target. Write the JSON Schema.</li>
+<li><strong>CUE</strong>: the strongest typing and validation of the
+three, and it exports JSON Schema and validates data in one Go binary.
+Against: one more language the team does not speak, a Go toolchain on
+every CI, and its JSON Schema export is lossy for the constructs it is
+good at. It fits an organisation whose configuration is the product;
+ours are contracts read by three runtimes.</li>
+<li><strong>JSON Schema 2020-12, proposed</strong>: it is what two
+repositories already use, ajv already validates it, both generators of
+§3.2 are the standard ones for their language, and the schema is itself
+the installed, versioned, licensed data the contract directory
+serves.</li>
+</ul>
+<p>The owner asked (2026-11-17) what Protobuf and TypeSpec add. The
+answer, in one line each: JSON Schema is the CONSUMED format either way
+— the installed file a reader validates against and the generators of
+§3.2 read. TypeSpec adds an authoring layer above it: one source that
+emits committed JSON Schema AND an OpenAPI document, which the console's
+REST entity map (its ~85 entities, their OPTIONS and streams) would gain
+for free; consumers need no compiler, only the owner's CI runs
+<code>tsp compile</code> and commits the output, checked like a render.
+That is a possible LATER step for the console's map alone, after the
+shapes of §3.3 are in place, not a part of this ruling. Protobuf adds a
+binary wire and C structs; it is taken only for a real binary wire need,
+which no surface has.</p>
+<h2 id="4-part-2-behaviour">4. Part 2: behaviour</h2>
+<h3 id="41-gestures-c-is-the-one-implementation">4.1 Gestures: C is the
+one implementation</h3>
+<p>Today's reference is JavaScript (<code>tools/gestures.mjs</code>) and
+the C (<code>input.c</code>) is "carried rule for rule" from it. The
+direction reverses: the gesture arithmetic becomes one C unit in
+omx-panel, <code>renderer/src/gesture.c</code> with
+<code>include/omx-panel/gesture.h</code>, pure (no renderer, no window,
+no I/O; the declaration is handed in as the JSON text of
+<code>gestures.json</code> and parsed with cJSON, as
+<code>input.c</code> does today), exported in libomx_panel's ABI:</p>
+<ul>
+<li><code>omx_gesture_open(const char *gestures_json, const char *settings_json)</code>
+— a context holding the timings and the table; refuses a hold below the
+declared floor (<code>GESTURE_HOLD_BELOW_FLOOR</code>) as
+<code>timingsOf</code> does.</li>
+<li><code>omx_gesture_run(ctx, const char *control_json, const char *events_json, char *answer, size_t cap)</code>
+— a control member and a script of events in, the answer of
+<code>gesture-io.schema.json</code> out, as JSON text. One call shape,
+three runtimes, no struct crosses the boundary: this is what keeps the
+ctypes signatures to three and the wasm glue to nothing. A caller that
+holds a gesture in flight re-runs the script on each event, as the
+console's decision already rules for it ("imported, not ported;
+re-running the script on each event is the price of one
+implementation").</li>
+<li><code>omx_gesture_close(ctx)</code>.</li>
+</ul>
+<p><code>input.c</code> calls <code>gesture.c</code> for the arithmetic
+and keeps only the renderer's mapping (which pointer owns which target).
+<code>tools/gestures.mjs</code> keeps its exported names
+(<code>runGesture</code>, <code>memberOf</code>, <code>timingsOf</code>,
+<code>GESTURE_CODES</code>, <code>GESTURES</code>) and becomes the
+loader of the wasm build of <code>gesture.c</code> (§4.3), so the
+console's lane F imports the same module and changes nothing.
+<code>zynthian_panel_gestures.py</code> becomes the ctypes binding of
+the three calls over the library Zynthian already loads; its own
+arithmetic goes.</p>
+<h3 id="42-the-runtimes">4.2 The runtimes</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Runtime</th>
+<th>Binding</th>
+<th>Why this one</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C (the renderer, the engine, plugin-hostd)</td>
+<td>link the library</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Python (Zynthian, mod-ui where it is ours)</td>
+<td><code>ctypes</code> on the installed shared library, the signatures
+declared once in the generated Python render of §3.2 (a
+<code>_lib.py</code> the owner writes from the header's doxygen with the
+same conformance test as the C struct)</td>
+<td>it is what Zynthian does today for the renderer; no compiler on the
+Pi</td>
+</tr>
+<tr class="odd">
+<td>Node, where a native build exists (the console's engine)</td>
+<td>the N-API addon that exists (<code>pipewire-native</code>), compiled
+with the engine's own compiler: bit-equal to the kernel the engine
+runs</td>
+<td>a second addon or a wasm beside a native door would be the twin
+#1601 ended</td>
+</tr>
+<tr class="even">
+<td>Node, where no native build exists (omx-panel's tools,
+<code>omx-panel modgui</code>) and the browser (the console's page, a
+MOD GUI)</td>
+<td>the SAME C compiled to WebAssembly, loaded by Node's and the
+browser's built-in <code>WebAssembly</code>; one artefact for both</td>
+<td>the only way C runs in a browser; and omx-panel then needs no
+node-gyp</td>
+</tr>
+</tbody>
+</table>
+<p>The rule in one line: native where a native door exists, wasm where
+only a JavaScript engine exists, a port nowhere.</p>
+<h3 id="43-the-wasm-build">4.3 The wasm build</h3>
+<ul>
+<li><strong>Toolchain:</strong> <code>clang --target=wasm32-wasi</code>
+with wasi-libc and <code>lld</code>, all three distribution packages
+(Fedora 45: <code>clang</code> 23.1, <code>lld</code>,
+<code>wasi-libc-devel</code> 34, read from the repository metadata on
+2026-11-22; Debian trixie: <code>clang</code>, <code>lld</code>,
+<code>wasi-libc</code>, to be confirmed by the lane's first build); no
+Emscripten SDK and no download, because a release builds on a stage box
+from the distribution's packages alone (the staged inside-out release
+cadence). Emscripten is rejected for its JavaScript glue and its own
+pinned toolchain. The lane's first step is a red-first build on the
+three distributions; a distribution without wasi-libc is a finding
+reported to the owner, not worked around with a vendored SDK.</li>
+<li><strong>What is compiled:</strong> omx-dsp's curve subset
+(<code>omx_curve.h</code> and the kernels it reaches: the EQ design, the
+transfer-curve closed forms) and omx-panel's <code>gesture.c</code> with
+cJSON. Both are plain C with libm and <code>malloc</code>, which
+wasi-libc provides; <code>omx_curve_points</code> writes into the
+caller's buffers already. No threads, no files, no clock: the gesture's
+time comes from the events.</li>
+<li><strong>Size, estimated and then measured:</strong>
+<code>gesture.c</code> (the arithmetic of a 356-line reference plus
+cJSON's 3 k lines) around 60–100 kB of wasm; the curve subset around
+100–200 kB. The lane records the measured sizes in the owner's
+CHANGELOG. A module of that size loads in a few milliseconds and is
+cached by the browser like any asset.</li>
+<li><strong>Packaging:</strong> the wasm is architecture-independent, so
+it ships in a <code>noarch</code> subpackage
+(<code>omx-panel-wasm</code>, <code>omx-dsp-wasm</code>, under
+<code>/usr/share/&lt;package&gt;/wasm/</code>) and in the npm tarball
+(<code>dist/&lt;name&gt;.wasm</code> beside the loader). A built
+artefact is never committed; the fixtures (§6) are its proof, the
+version is the package's.</li>
+<li><strong>CI:</strong> the owner's CI builds the wasm and runs the
+fixtures through it under <code>node --test</code>, in the same job as
+the native build, so the two are released together or not at all; the
+release job attaches the wasm to the GitHub release as it attaches the
+npm tarball.</li>
+<li><strong>Risks:</strong> (i) libm: wasi-libc's <code>log</code>,
+<code>exp</code> and <code>pow</code> are musl's and may differ from
+glibc's in the last ulp; the fixtures compare values within the declared
+step (gestures) and within <code>tolerances.mjs</code> (curves), and the
+scale vectors within one ulp — a miss is reported with the function and
+the ulps, never absorbed by widening the tolerance without a ruling. The
+tolerance is what today's TS twin is held to; the wasm is the same
+source, so the expectation is zero ulps for the arithmetic and at most
+one for the libm calls. (ii) An exported function that takes a struct
+needs glue; §4.1's JSON-text calls need none, and the curve call gets a
+sibling <code>omx_curve_points_json</code> with the same discipline.
+(iii) A browser without WebAssembly: none that MOD-UI or the console
+support. (iv) The C must stay free of <code>-ffast-math</code>
+reorderings that differ per target; omx-dsp's <code>FASTMATH=off</code>
+build is the one compiled to wasm, and the native oracle is built the
+same way for the agreement test, as it is today.</li>
+</ul>
+<h2 id="5-part-2-applied-to-curves">5. Part 2 applied to curves</h2>
+<h3 id="51-where-a-server-answers">5.1 Where a server answers</h3>
+<p>Decided by the console's decision and not reopened: the console's
+browser draws served rows computed by omx-dsp's C through the DSP
+results door; a hosted plugin's display is served from plugin-hostd's
+<code>curve_points</code> through the client. Zynthian asks plugin-hostd
+the same verb. No wasm there.</p>
+<h3 id="52-where-no-server-answers-the-mod-gui-in-a-browser">5.2 Where
+no server answers: the MOD GUI in a browser</h3>
+<p>A MOD GUI is a bundle (<code>modgui.ttl</code>, <code>modgui/</code>)
+that MOD-UI serves to a browser; the page talks to MOD-UI's own socket,
+and MOD-UI talks to the host (mod-host, or plugin-hostd as its
+superset). Today <code>omx-panel modgui</code> draws the curve once, at
+the come-up values, by the TS twin, as a static polyline; reading live
+"needs the bundle's own <code>modgui:javascript</code>, which this
+generator does not write".</p>
+<p><strong>Can the host answer <code>curve_points</code>
+instead?</strong> Only when the host is plugin-hostd, and only through a
+relay MOD-UI does not have: the page has no socket to the host, MOD-UI
+would need a new endpoint forwarding the verb, and that is a change to
+upstream MOD-UI (the forks keep upstream compatibility until the final
+release; nothing goes upstream before it is proved). A generated GUI
+must also work under stock mod-host, which has no such verb. So:
+<strong>no</strong>, not as the only path, and not as the first.</p>
+<p><strong>Decision:</strong> the MOD GUI's live curve is the wasm of
+§4.3 in the bundle: <code>omx-panel modgui</code> writes a
+<code>modgui:javascript</code> that loads
+<code>modgui/omx-curve.wasm</code>, reads the port values MOD-UI pushes,
+and calls <code>omx_curve_points_json</code> with the same request the
+static SVG was drawn from; the static SVG stays the come-up picture and
+the picture a browser without the script sees. The same wasm, loaded in
+Node, draws the static SVG at generation time, so the TS twin has no
+caller left in omx-panel. Where every bundle carries its own copy,
+<code>omx-modgui-sync</code> writes one bundle per installed plugin
+without a GUI, so a copy per bundle is the module's size times that
+count; the lane measures and chooses between a copy per bundle and one
+file under <code>/usr/share/omx-panel/wasm/</code> linked into each
+bundle, and records the choice. A host relay (plugin-hostd's verb
+through MOD-UI) may be added later for a page that wants the host's own
+numbers; it is not needed for one implementation, because the wasm IS
+the host's implementation.</p>
+<h3 id="53-the-twin-retires">5.3 The twin retires</h3>
+<p><code>@openmixer/omx-dsp</code> (the TypeScript twins and their
+oracle) keeps its name and its exported names and becomes the wasm and
+its loader: <code>curvePoints</code>, <code>meterFill</code>,
+<code>aggregateSpectrumBands</code>, <code>dbToLinearGain</code> and the
+rest call into the module. <code>ts/src/*.ts</code> and
+<code>ts/test/agreement.test.mjs</code> go;
+<code>ts/oracle/ts-twin-oracle.c</code> stays as the native oracle the
+wasm is held to (§6), and <code>omx-dsp-copy-check</code> keeps refusing
+a port. Consumers (the console's browser for meters and spectrum,
+omx-panel) change an import of nothing. the console's decision, part 1,
+removes the curve imports from the console's browser first; what remains
+there after it (meters, spectrum, conversions) is a served row or this
+wasm, decided per row by the same test: does a console answer it?</p>
+<h2 id="6-part-3-the-fixtures-are-the-contract">6. Part 3: the fixtures
+are the contract</h2>
+<ol type="1">
+<li><strong>The owner ships them.</strong> A behaviour's fixtures are
+files in the owner's package, installed under
+<code>/usr/share/&lt;package&gt;/fixtures/</code> and in the npm
+tarball, and exported by name
+(<code>@openmixer/omx-panel/fixtures</code>'s
+<code>GESTURE_SCRIPTS</code>, the console's decision, lane E;
+<code>@openmixer/omx-dsp/fixtures</code>'s <code>CURVE_VECTORS</code>;
+<code>omx-contract</code>'s <code>scale-vectors.json</code> already is
+one). Gestures: <code>test/fixtures/gestures/scripts.json</code> (events
+→ values, begin, end, the word, the refusal). Curves:
+<code>vectors/curve-points.json</code> (terms → points): a closed-form
+oracle computed in high-precision arithmetic as
+<code>scale-vectors.json</code> is, "never by the library", at a handful
+of grid points per kind and family, with its tolerance beside each
+row.</li>
+<li><strong>Every implementation and binding passes them from the
+shipped file.</strong> The C test, the wasm test under
+<code>node --test</code>, the ctypes test under Zynthian's
+<code>tests/</code>, the console's conformance test: each reads the
+installed or imported fixture, never a copy in its own tree; a
+conformance test per consumer refuses a file named
+<code>scripts.json</code> or <code>*-vectors.json</code> that is not the
+import (the <code>.fake.ts</code> lesson: a copy in a test tree is a
+twin that escapes every gate).</li>
+<li><strong>A fixture change is the owner's minor, released
+first.</strong> A new script or vector lands in the owner, every
+binding's suite goes red on the next floor bump, and the binding is
+fixed or the finding is filed; a fixture is never edited in a
+consumer.</li>
+<li><strong>The sabotage arm is part of the fixture.</strong> Each
+fixture set carries at least one script whose expected value a plausible
+wrong implementation would miss (the fine ratio, the palm guard, the
+dead travel; an infinite cut, a non-positive frequency), so a binding
+that answers a constant stays red.</li>
+</ol>
+<h2 id="7-recommendation">7. Recommendation</h2>
+<p>Yes to the coordinator's proposal, with three changes made concrete:
+C gets no generated struct (the struct is the ABI; a conformance test
+holds it to the schema); Node gets no second addon (the engine keeps its
+native door, every other JavaScript loads the wasm); and the MOD GUI
+gets the wasm in the bundle, not a host relay. The order is shapes first
+(they cost nothing at run time and remove the consumer-side generators),
+then gestures (the C exists, the fixtures exist, Zynthian's binding
+exists), then curves (the wasm toolchain proved on the three
+distributions by the gestures lane carries over).</p>
+<h2 id="8-order-as-lanes-each-its-own-issue-and-pr">8. Order, as lanes,
+each its own issue and PR</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Repo</th>
+<th>What</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1</td>
+<td>omx-contract</td>
+<td>the shapes facility of §3.1–3.2: schema install rule,
+<code>render --shapes</code> for ts (json-schema-to-typescript) and py
+(datamodel-code-generator), the C defines, <code>render --check</code>,
+<code>docs/shapes.md</code></td>
+<td>a fixture schema renders three targets held by <code>--check</code>;
+red first: a hand-edited render fails</td>
+</tr>
+<tr class="even">
+<td>S2</td>
+<td>omx-panel</td>
+<td><code>gestures.schema.json</code>,
+<code>gesture-io.schema.json</code>, look-roles and codes schemas; TS
+and Python renders published; omx-panel#52 closed</td>
+<td>zynthian-ui imports the Python module; the console imports the TS
+types</td>
+</tr>
+<tr class="odd">
+<td>S3</td>
+<td>plugin-hostd-protocol</td>
+<td>reply schemas; the TS render published with the protocol (with the
+console's lane D)</td>
+<td>the console deletes its two protocol generators; its declarations
+package re-exports</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>omx-panel</td>
+<td><code>gesture.c</code> and <code>omx-panel/gesture.h</code> of §4.1;
+<code>input.c</code> on it; the C fixture test; the ABI file</td>
+<td>the 20 scripts green from C, red first; <code>gestures.mjs</code>
+still the JS until B2</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>omx-panel</td>
+<td>the wasm build of §4.3 on the three distributions;
+<code>gestures.mjs</code> as the loader; <code>omx-panel-wasm</code>
+noarch; the fixtures through the wasm</td>
+<td>the scripts green through the wasm; the JS arithmetic deleted;
+measured size in the CHANGELOG</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>zynthian-ui</td>
+<td><code>zynthian_panel_gestures.py</code> as ctypes on libomx_panel;
+<code>tests/test_bar_xy_gestures.py</code> on the shipped scripts</td>
+<td>green on the Pi from the installed package; the Python arithmetic
+deleted</td>
+</tr>
+<tr class="odd">
+<td>B4</td>
+<td>omx-dsp</td>
+<td><code>curve-io.schema.json</code> (with S1),
+<code>omx_curve_points_json</code>,
+<code>vectors/curve-points.json</code> with its oracle, the wasm build,
+<code>@openmixer/omx-dsp</code> as the loader; the TS twins deleted</td>
+<td>the vectors green natively and through the wasm;
+<code>agreement.test.mjs</code> replaced by the vectors;
+<code>omx-dsp-wasm</code> noarch</td>
+</tr>
+<tr class="even">
+<td>B5</td>
+<td>omx-panel</td>
+<td><code>omx-panel modgui</code> draws the static SVG by the wasm and
+writes the <code>modgui:javascript</code> of §5.2</td>
+<td>a generated bundle's curve follows a port change in MOD-UI's page;
+the copy-or-link choice recorded</td>
+</tr>
+<tr class="odd">
+<td>B6</td>
+<td>openmixer</td>
+<td>after #660 part 1: the remaining <code>@openmixer/omx-dsp</code>
+imports in the browser, each a row or the wasm</td>
+<td>no TS maths in <code>web-ui</code>; the conformance arm of #660
+extended to the module's exports</td>
+</tr>
+</tbody>
+</table>
+<p>S1 before S2–S3; B1 before B2 before B3 and B5; B4 after B2 (the
+toolchain); B6 last. Each lane is red first against the twin it removes:
+the test that holds the twin today is the test that holds the binding
+tomorrow.</p>
+<h2 id="9-what-the-owner-decides">9. What the owner decides</h2>
+<ol type="1">
+<li>RULED YES (owner, 2026-11-17, confirmed 2026-12-22) — JSON Schema
+2020-12 as the one shape source, written by hand, installed in the
+contract directory (§3.1, §3.4), as the consumed format; TypeSpec
+possibly later as an authoring layer for the console's REST map (§3.4);
+Protobuf only for a real binary wire need.</li>
+<li>RULED YES (owner, 2026-11-17, confirmed 2026-12-22) — The
+generators: <code>json-schema-to-typescript</code> and
+<code>datamodel-code-generator</code> (TypedDict), pinned in the owner
+and their output committed; C gets defines and X-macros, and a
+hand-written struct per API shape held by a conformance test
+(§3.2).</li>
+<li>RULED YES (owner, 2026-11-17) — Gestures: the reference moves from
+JavaScript to C in omx-panel; <code>gestures.mjs</code> is the wasm
+loader; the JS and Python arithmetic are deleted once the wasm and the
+ctypes binding pass the shipped scripts (§4.1).</li>
+<li>RULED YES (owner, 2026-11-17) — Behaviour is C + WebAssembly for ALL
+JavaScript runtimes: distribution <code>clang</code> + wasi-libc +
+<code>lld</code>, no Emscripten; the artefact in a noarch subpackage and
+in the npm tarball, never committed (§4.3).</li>
+<li>Node: the engine keeps its native addon; every other JavaScript, in
+Node or a browser, loads the wasm; no second addon (§4.2). Carried by
+decision 4.</li>
+<li>RULED YES (owner, 2026-11-17) — The MOD GUI's live curve: the wasm
+in the bundle, no MOD-UI relay; the static SVG stays the come-up picture
+(§5.2).</li>
+<li>RULED YES (owner, 2026-11-17) — <code>@openmixer/omx-dsp</code>
+keeps its name and becomes the wasm build and its loader; the TypeScript
+twins go (§5.3).</li>
+<li>The tolerance rule: a wasm-versus-native miss is a reported finding
+with the function and the ulps, never a widened tolerance without a
+ruling (§4.3).</li>
+<li>The lane order and owners of §8.</li>
+</ol>
+</body>
+</html>

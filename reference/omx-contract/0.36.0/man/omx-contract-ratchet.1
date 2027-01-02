@@ -1,0 +1,41 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+.TH OMX-CONTRACT-RATCHET 1 2026-12-23 omx-contract "User Commands"
+.SH NAME
+omx-contract-ratchet \- hold every function a branch touches to its checked contract
+.SH SYNOPSIS
+.B omx-contract-ratchet
+.I dir
+.RB [ \-\-base
+.IR ref ]
+.RB [ \-\-check
+.IR regex ]
+.RB [ \-\-except
+.RI \(aq path :
+.IR reason \(aq]...
+.br
+.B omx-contract-ratchet \-\-self\-test
+.SH DESCRIPTION
+Reads the diff of
+.I dir
+against the base (\fB\-\-base\fR, else $CONTRACT_BASE, else the merge base with origin/devel, origin/main
+where there is no devel) and judges only the functions it touches, internal ones too (static C, non-exported TS, methods, private
+Python): each must carry a docstring with PRE: and POST: lines, both checked in the body (PRE: none and
+POST: none need no check, and a check of a constant condition serves neither). A constant the diff touches is
+UPPER_SNAKE. A file its parser refuses is a finding. A C file carrying the comment \fBomx-contract: real-time\fR checks only through
+OMXC_RT_PRE/OMXC_RT_POST/OMXC_RT_INVARIANT or omx-dsp's OMX_PRE/OMX_POST/OMX_INVARIANT, which a release build compiles out.
+A C struct the diff touches that keeps state between calls carries an @invariant line in its doc comment, and a function
+checks it with OMXC_INVARIANT.
+Existing code is never a debt list.
+.PP
+One run judges the whole tree, TypeScript and JavaScript, C and Python. Tests, fixtures, fuzz, bench, examples, vendored
+and build trees and generated files stay out. \fB\-\-except\fR leaves out one more file or folder, and its reason is
+printed in every run; one that names no file is refused. The scripts of a Vue single-file component are read. Each run says how many files
+stayed out, by folder, how many are in a language with no judge (shell, C++), and names each changed file and each place in
+a changed file that no judge read.
+.PP
+Exit 0 is green, 1 names each function missing its contract, each misnamed constant and each file that does not parse, 2 means not measured and is never a pass, 64 is a wrong command line.
+Each run prints the version of the tool.
+The full rules are in docs/contract-ratchet.md.
+.SH SEE ALSO
+.BR omx-contract (1)

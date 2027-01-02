@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Ownership map of the vocabularies</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="ownership-map-of-the-vocabularies">Ownership map of the
+vocabularies</h1>
+<p><strong>Status: APPROVED</strong> (owner, 2026-11-19), as the plan of
+the sorting pass that follows this release pass. This release pass ships
+every domain where it is (<code>x-since</code> fixes only); nothing
+below is implemented yet.</p>
+<p><strong>A conflict found later.</strong> An inner repository found to
+need an outer one's word is an error, fixed case by case: the word moves
+down, or the reader does. There is no blanket redesign (owner ruling,
+2026-11-19).</p>
+<p>Who owns each vocabulary of the Open-Mixer repositories, in what
+form, which consumers switch to it, and which release carries the
+switch. It settles the 30 conflicts an inventory of every domain
+document, every <code>data/</code> item and every hand copy found on
+2026-11-19, and sorts every vocabulary of that inventory in a pass after
+this release pass. <code>ownership/owned.txt</code> and
+<code>ownership/moving-out.txt</code> keep omx-contract's own list. This
+page is the map across repositories.</p>
+<h2 id="the-five-placement-rules">The five placement rules</h2>
+<ol type="1">
+<li><strong>The level owns, as a domain.</strong> Plugin-level words
+DEFINE a plugin: its format, address, ports, parameters, custom units
+and the CLAP and LV2 spellings. Host-level words are how it is LOADED:
+they belong to whoever USES the plugin, the host (owner principle,
+2026-11-19). The hosting words are omx-clap-core's (the CLAP host) and
+the probe words plugin-hostd's. The machine and qualification words are
+plugin-qualification's: it measures by them and never depends on the
+host (owner ruling, 2026-12-18), and plugin-hostd, which places plugins
+in pools by them, reads the installed domains. A tool that only STORES a
+word's value (plugin-qualification-db) owns none, and reads the
+installed domain like any consumer.</li>
+<li><strong>Inside-out.</strong> An inner repository never reads an
+outer one. A word an inner repository needs moves DOWN to the lowest
+layer that needs it.</li>
+<li><strong>One source.</strong> A vocabulary is declared once. Every
+duplicate is removed in favour of the owner's.</li>
+<li><strong>No hand copies.</strong> A consumer reads the owner's
+installed domain, or a header or module generated from it, never a
+spelled copy.</li>
+<li><strong>omx-contract holds the contract format and the reader
+machinery only</strong>: the schema, its own refusal codes, and
+libomx-contract-domain with <code>openDomainAt</code>, the ONE reader
+every consumer reads downward through; and, by the amendment 2026-11-20,
+the standard words (units, meanings, dimensions). Nothing
+product-specific.</li>
+</ol>
+<p>The layers, inner to outer (owner ruling, 2026-11-19: plugin-qualify
+uses the CLAP host and requires plugin-hostd, so it sits above
+both):</p>
+<ol type="1">
+<li>omx-contract</li>
+<li>omx-dsp</li>
+<li>plugin-db</li>
+<li>plugin-qualification-db (data and its reader)</li>
+<li>plugin-hostd-protocol</li>
+<li>omx-panel</li>
+<li>omx-clap-core</li>
+<li>plugin-hostd</li>
+<li>plugin-qualify</li>
+<li>omx-plugins</li>
+<li>the console</li>
+</ol>
+<p><strong>How rule 2 is read</strong> (owner ruling, 2026-11-19). A
+contract package (<code>&lt;repo&gt;-contract</code>) is leaf data: it
+depends on nothing, and every layer may install it. Reading an installed
+domain, or a header or module generated from it at build time, is not
+"inner reads outer": plugin-qualification-db, at the bottom, checks the
+words of the <code>qualification</code>, <code>probe</code>,
+<code>machine</code> and <code>hosting</code> domains against the
+installed documents, and their owners keep them. Rule 2 governs code and
+build dependencies on another repository's sources, and hand copies;
+only those move.</p>
+<h2 id="the-map">The map</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Conflict</th>
+<th>Owner, form</th>
+<th>Removed / switched</th>
+<th>Line</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>PANEL_*</code> declared in omx-contract
+<code>data/panel.json</code> and omx-panel's <code>panel</code>
+domain</td>
+<td>omx-panel, <code>panel</code> domain</td>
+<td>omx-contract drops <code>data/panel.json</code> and its
+<code>words.json</code> and <code>moving-out.txt</code> entries; the
+console imports omx-panel's generated module</td>
+<td>S6, S11; drop SZ (done: omx-contract removed
+<code>data/panel.json</code> and its <code>words.json</code> and
+<code>moving-out.txt</code> entries, the f45l stop)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>PLUGIN_HOSTD_CLAP_MAP</code> and <code>_LV2_MAP</code> in
+plugin-qualify and plugin-hostd, drifted</td>
+<td>plugin-hostd (it maps the formats it hosts), a
+<code>formats-map</code> domain</td>
+<td>plugin-qualify's <code>data/formats/*</code> copy removed;
+plugin-qualify reads the installed domain</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>plugin-hostd clients in plugin-hostd-protocol and plugin-hostd</td>
+<td>plugin-hostd-protocol (the wire's clients)</td>
+<td>plugin-hostd's <code>clients/</code> removed</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>PANEL_DESCRIBE_CODES</code> as a domain and as
+<code>schema/codes.json</code> in omx-panel</td>
+<td>omx-panel, <code>panel</code> domain, its texts in
+<code>x-text</code></td>
+<td>the codes sheet is rendered from the domain (the domain render on
+omx-contract main); <code>tools/describe.mjs</code> reads the
+domain</td>
+<td>SA, S6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>MACHINE_ARCHES</code> vs
+<code>QUALIFICATION_PACKAGE_ARCHES</code>;
+<code>QUALIFICATION_HOST_CLASSES</code> vs
+<code>_MACHINE_CLASSES</code></td>
+<td>different facts, kept apart, all plugin-qualification's: uname
+arches (<code>machine</code>), package arches and record-set classes
+(<code>qualification</code>)</td>
+<td><code>QUALIFICATION_MACHINE_CLASSES</code> removed if no record or
+code holds its words (none does today)</td>
+<td>S8</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>omx-clap-core <code>src/omx_clap_ext.h</code> spells the panel
+families, widgets, display kinds, sources and placements</td>
+<td>omx-panel, <code>panel</code> domain</td>
+<td>ext.h includes omx-panel's rendered header (panel 6 &lt; clap-core
+7: downward)</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>the console spells panel display kinds, sources, placements and
+families</td>
+<td>omx-panel</td>
+<td>the console imports omx-panel's generated module</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>plugin-hostd-protocol clients copy
+<code>PLUGIN_HOSTD_GROUPING_REASONS</code></td>
+<td>plugin-hostd (it groups the plugins), a <code>grouping</code>
+domain</td>
+<td>the clients' block is generated from the installed domain, not
+copied</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>plugin-hostd-protocol <code>protocol.h</code> spells
+<code>PROBE_OUTCOMES</code>, <code>_REASONS</code>,
+<code>_STEPS</code></td>
+<td>plugin-hostd, <code>probe</code> domain</td>
+<td>protocol.h's copy generated from the installed <code>probe</code>
+domain</td>
+<td>S5</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>qualification words hand-copied: plugin-hostd bench report,
+plugin-qualify benchmark tool, the console's catalog types, a
+plugin-qualification-db provenance template</td>
+<td>plugin-qualification, <code>qualification</code> domain (owner
+ruling, 2026-12-18)</td>
+<td>plugin-hostd holds no copy and reads the installed domain; each hand
+copy reads it or its generated module</td>
+<td>SA, S8, S9 (V5)</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>plugin-qualify and plugin-hostd <code>describe.c</code> spell
+<code>SCAN_FIELD_SCOPES</code></td>
+<td>omx-clap-core, <code>scan</code> domain</td>
+<td>both include the rendered scan header</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>omx-panel's own tools spell its families, widgets, placements and
+display words</td>
+<td>omx-panel</td>
+<td>its tools read its own domain</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>plugin-qualify generates hosting codes from omx-clap-core;
+plugin-hostd-protocol reads <code>HOST_REPLY_CODES</code></td>
+<td>omx-clap-core, <code>hosting</code> domain (this pass, omx-clap#136)
+and a <code>host</code> domain for the reply codes</td>
+<td>consumers read the installed domains</td>
+<td>SA, S7 (hosting); S5 (host replies)</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>plugin-qualify reads <code>PLUGIN_HOSTD_HISTORY_KEYS</code></td>
+<td>plugin-hostd, a <code>history</code> domain</td>
+<td>plugin-qualify reads the installed domain</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>plugin-hostd-protocol reads plugin-hostd's probe and grouping
+words</td>
+<td>plugin-hostd, as rows 8 and 9</td>
+<td>generated from the installed domains (data, rule 2 as read
+above)</td>
+<td>as rows 8 and 9</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>plugin-qualification-db holds <code>machine</code> fixtures and
+reads <code>MACHINE_*</code></td>
+<td>plugin-qualification, <code>machine</code> domain (owner ruling,
+2026-12-18)</td>
+<td>plugin-hostd holds no copy; the fixtures stay test data; the store
+reads the installed domain</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>omx-contract names outer repositories' words (the verb hosts,
+<code>PLUGIN_FEATURE_*</code>, <code>PANEL_*</code>,
+<code>RESOURCE_HINTS</code>)</td>
+<td>each to its producer (rows 1, 19); superseded in part by the
+amendment 2026-11-20 (standard words stay)</td>
+<td>omx-contract drops them (rule 5)</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td><code>machine</code> and <code>probe</code>, read by layers 4 to
+6</td>
+<td><code>machine</code>: plugin-qualification (row 16);
+<code>probe</code>: plugin-hostd (the prober writes it)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>the 24 items of <code>moving-out.txt</code> with no new owner</td>
+<td><code>PLUGIN_FEATURE_*</code> to plugin-db (plugin level);
+<code>RESOURCE_*</code> to plugin-hostd (it places plugins within the
+budgets); rates and <code>CURVE_*</code> to omx-dsp (the kernels' axes
+and rates); the verb hosts to omx-clap's hosting data (V29);
+<code>READOUT_RATE_HZ</code> to omx-dsp (V22, its classic
+<code>data/primitives/readout.json</code>);
+<code>OMX_PARAM_CONTRACT_UNITS</code> with the units lane (row 30);
+superseded in part by the amendment 2026-11-20 (see its table)</td>
+<td>omx-contract drops each as its owner publishes it</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td><code>QUALIFICATION_MACHINE_CLASSES</code> and
+<code>_HOST_CLASSES</code></td>
+<td>plugin-qualification, <code>qualification</code> domain (row
+10)</td>
+<td>as row 5</td>
+<td>S8</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>omx-panel gesture kinds and <code>PANEL_STANDARD_WIDGETS</code>
+share eight words in two forms</td>
+<td>omx-panel, a <code>gestures</code> domain (<code>x-group</code>, on
+omx-contract main)</td>
+<td>the widget item references the gesture words;
+<code>schema/gestures.json</code> rendered from the domain</td>
+<td>SA, S6</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>the console's <code>words.json</code> built from hand TS; the
+console spells other owners' words</td>
+<td>the console for its three items; the rest to rows 6, 7, 10</td>
+<td>the console generates its three from a domain of its own</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td><code>HOSTING_*</code> in omx-clap-core <code>data/</code></td>
+<td>omx-clap-core, <code>hosting</code> domain</td>
+<td><code>data/</code> becomes the domain, byte-identical (omx-clap#136,
+frozen)</td>
+<td>SA, S7</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>host and protocol verbs and reply codes in omx-clap-core's and
+plugin-hostd-protocol's classic data</td>
+<td>omx-clap-core <code>host</code> domain (host side);
+plugin-hostd-protocol's domain <code>plugin-hostd-protocol</code>,
+<code>contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json</code>
+(wire side, V16, protocol#138)</td>
+<td>data items become the two domains</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td><code>PLUGIN_DB_*</code> items in <code>data/</code> beside the
+<code>plugin-db</code> domain</td>
+<td>plugin-db, <code>plugin-db</code> domain</td>
+<td>the 20 items join the domain</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td><code>PLUGIN_HOSTD_GROUPING_*</code>, <code>_HISTORY_KEYS</code> in
+plugin-hostd <code>data/</code></td>
+<td>plugin-hostd, its <code>grouping</code> (row 8) and
+<code>history</code> (row 14) domains</td>
+<td>the data items become the two domains</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td><code>qualify.*</code> (plugin-qualify's own command refusals, not
+plugin words) and <code>panel.*</code> code sheets beside their
+domains</td>
+<td>each domain, texts in <code>x-text</code></td>
+<td>the sheets are rendered from the domains (the render on omx-contract
+main)</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>omx-contract's own classic data (<code>CONTRACT_CODES</code>,
+<code>CURVE_*</code>, <code>PARAM_SCALES</code>, rates,
+<code>RESOURCE_*</code>, the verb hosts,
+<code>PLUGIN_FEATURE_*</code>)</td>
+<td><code>CONTRACT_CODES</code> and <code>PARAM_SCALES</code> stay as
+omx-contract domains (format and cross-cutting); the rest move per row
+19; superseded in part by the amendment 2026-11-20 (see its table)</td>
+<td>migrated to domains</td>
+<td>sorting pass</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>omx-dsp kernels and primitives as <code>data/</code> items</td>
+<td>omx-dsp, a <code>dsp</code> domain</td>
+<td>the data items become the domain</td>
+<td>sorting pass</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>units: <code>PARAM_UNITS</code> (added on main by omx-contract#141,
+never released) and the released <code>OMX_PARAM_CONTRACT_UNITS</code>
+(<code>omx_param_units.h</code>, <code>omx_contract.h</code>; read by
+omx-clap-core <code>param_contract.h</code>, <code>clap_host.h</code>,
+<code>omx_clap_ext.h</code>, <code>lv2_clap.c</code> and omx-plugins
+<code>omx_param_contract.h</code>, <code>param-contract.mjs</code>, per
+omx-contract#144)</td>
+<td>superseded (amendment 2026-11-20): the standard units are ONE list
+in omx-contract (<code>PARAM_UNITS</code>, grown, with dimensions); the
+param-contract code sheet is a CLAP particular at omx-clap-core, mapped
+to it; a plugin's custom units stay in its declaration; no merged units
+view</td>
+<td>superseded: omx-contract#144 is not merged; <code>PARAM_UNITS</code>
+stays; <code>OMX_PARAM_CONTRACT_UNITS</code> moves to omx-clap-core in
+three PRs (amendment, row V23d)</td>
+<td>the amendment 2026-11-20</td>
+</tr>
+</tbody>
+</table>
+<h2 id="this-release-pass">This release pass</h2>
+<p>Nothing of this map. Every domain ships where it is, with
+<code>x-since</code> fixes only. Frozen until the owner approves: the
+<code>qualification</code> move, omx-clap#136 (hosting), the units and
+the panel words. omx-contract 3.21.0 is not cut in this pass.</p>
+<h2 id="the-sorting-pass">The sorting pass</h2>
+<p>After this release pass, every vocabulary of the inventory goes to
+its owner, by the five rules (approved by the owner, 2026-11-19).</p>
+<p><strong>Its lines.</strong> A contract package is leaf data (rule 2
+as read above), so owners publish before readers switch, and the old
+holders drop last:</p>
+<ul>
+<li><strong>S0, omx-contract:</strong> libomx-contract-domain and
+<code>openDomainAt</code> read every installed domain (no merged views:
+the amendment 2026-11-20 keeps the standard units as one list). Every
+switch below goes through it, or through a header or module generated
+from it.</li>
+<li><strong>SA, every owner:</strong> publishes its domains in its
+<code>&lt;repo&gt;-contract</code> package. These are data only, so in
+any order.</li>
+<li><strong>S1 to S11, inside-out by layer:</strong> each repository, in
+its own release, switches its reads to the installed domains, renders
+its sheets from its own domains, and removes its hand copies and
+duplicates.</li>
+<li><strong>SZ, the old holders:</strong> each drops a moved item once
+every reader of it has switched (omx-contract's moved-out items,
+<code>data/panel.json</code> and <code>OMX_PARAM_CONTRACT_UNITS</code>;
+plugin-db's pin verdicts and pools; plugin-qualify's format maps).</li>
+</ul>
+<p>A storer (plugin-qualification-db, plugin-db) owns no plugin or host
+word. It reads the installed domain like any consumer.</p>
+<p><strong>The vocabularies.</strong> These are the inventory's rows,
+about 160 domain and data items. Per item: where it is today, the owner
+and the rule, and what changes: files, packages (which gains or loses),
+consumers, the lines of the pass and the releases that carry them, and
+the risk (what breaks if it goes wrong, and how it is caught). The
+release numbers are the next minor of each repository after this
+pass.</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Vocabulary</th>
+<th>Today</th>
+<th>Level, rule</th>
+<th>Owner, form</th>
+<th>Consumers</th>
+<th>Files that change</th>
+<th>Packages (gains, loses)</th>
+<th>Lines</th>
+<th>Releases</th>
+<th>Risk (what breaks, how it is caught)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>V1</td>
+<td><code>PANEL_FAMILIES</code>, <code>_STANDARD_WIDGETS</code>,
+<code>_WIDGETS</code>, <code>_DISPLAY_KINDS</code>,
+<code>_DISPLAY_SOURCES</code>, <code>_PLACEMENTS</code></td>
+<td>omx-panel <code>panel</code> domain AND omx-contract
+<code>data/panel.json</code></td>
+<td>display, rule 3</td>
+<td>omx-panel, <code>panel</code> domain</td>
+<td>omx-panel tools; omx-clap-core <code>omx_clap_ext.h</code>; the
+console</td>
+<td>omx-contract's <code>data/panel.json</code> copy dropped; ext.h
+includes the rendered header; the console imports the generated
+module</td>
+<td>omx-panel-contract: none (already holds <code>panel</code>);
+omx-contract-contract loses <code>data/panel.json</code></td>
+<td>S6, S7, S11; drop SZ (done: omx-contract removed
+<code>data/panel.json</code> and its <code>words.json</code> and
+<code>moving-out.txt</code> entries, the f45l stop)</td>
+<td>omx-panel 0.16.0 (its tools), omx-clap-core 0.34.0 (ext.h), the
+console's next release; the drop in omx-contract 3.21.0's successor</td>
+<td>a consumer still reading omx-contract's copy breaks at the drop: the
+drop waits until a grep of the consumers finds none, and the console's
+build fails red without it</td>
+</tr>
+<tr class="even">
+<td>V2</td>
+<td><code>PANEL_STORE_CODES</code>, <code>_DESCRIBE_CODES</code>,
+<code>_GROUP_OUTCOMES</code>, <code>_GROUP_REASONS</code>,
+<code>_GROUP_RULES</code></td>
+<td>omx-panel <code>panel</code> domain</td>
+<td>display, rule 1</td>
+<td>omx-panel, <code>panel</code> domain</td>
+<td>omx-panel <code>store.c</code>, <code>describe.mjs</code>,
+<code>group-infer.mjs</code></td>
+<td>its tools read its own domain</td>
+<td>omx-panel-contract: none</td>
+<td>S6</td>
+<td>omx-panel 0.16.0</td>
+<td>a tool reading a misspelled word refuses at run time: omx-panel's
+tests read the domain, not literals</td>
+</tr>
+<tr class="odd">
+<td>V3</td>
+<td><code>panel.*</code> refusal codes sheet</td>
+<td>omx-panel <code>schema/codes.json</code></td>
+<td>display, rule 1</td>
+<td>omx-panel, <code>panel</code> domain texts
+(<code>x-text</code>)</td>
+<td>omx-panel tools, catalogs</td>
+<td>the sheet is rendered from the domain</td>
+<td>omx-panel-contract: <code>schema/codes.json</code> becomes rendered,
+same file</td>
+<td>S6</td>
+<td>omx-panel 0.16.0</td>
+<td>a changed sentence reaches the catalogs: render --check compares the
+rendered header and module byte for byte in the owner's CI</td>
+</tr>
+<tr class="even">
+<td>V4</td>
+<td>gesture kinds (<code>schema/gestures.json</code>)</td>
+<td>omx-panel <code>schema/gestures.json</code></td>
+<td>display, rule 1</td>
+<td>omx-panel, <code>gestures</code> domain</td>
+<td>omx-panel <code>renderer/src/gesture.c</code></td>
+<td>the schema is rendered from the domain; the widget item references
+it (row 21)</td>
+<td>omx-panel-contract gains <code>gestures</code>;
+<code>schema/gestures.json</code> becomes rendered</td>
+<td>SA, S6</td>
+<td>omx-panel 0.16.0</td>
+<td><code>gesture.c</code> loses a kind: render --check compares the
+rendered header and module byte for byte in the owner's CI, and the
+renderer's gesture tests</td>
+</tr>
+<tr class="odd">
+<td>V5</td>
+<td><code>QUALIFICATION_*</code> (40 items, plus the 5 of 1.4.0)</td>
+<td>plugin-qualify <code>qualification</code> domain 1.3.0</td>
+<td>owner ruling, 2026-12-18</td>
+<td>plugin-qualification, <code>qualification</code> domain</td>
+<td>plugin-hostd and its bench report; plugin-qualification
+<code>benchmark.py</code>; the console's catalog types;
+plugin-qualification-db</td>
+<td>the hand copies read the domain</td>
+<td>plugin-qualification-contract holds <code>qualification</code>;
+plugin-hostd-contract does not</td>
+<td>SA, S8; S8, S9, S11</td>
+<td>plugin-qualification and plugin-hostd together</td>
+<td>two packages owning one file: the package that takes the domain
+conflicts with and replaces the plugin-hostd-contract that still shipped
+it (<code>moved:</code> in its packaging/deps.txt); the install-and-sync
+check catches a leftover</td>
+</tr>
+<tr class="even">
+<td>V6</td>
+<td><code>qualify.*</code> codes sheet</td>
+<td>plugin-qualify <code>schema/codes.json</code></td>
+<td>the setter's own command refusals, rule 1</td>
+<td>plugin-qualify, a <code>qualify</code> domain with
+<code>x-text</code></td>
+<td>plugin-qualify <code>descriptors.py</code>,
+<code>text-catalog.ts</code></td>
+<td>the sheet is rendered from the domain</td>
+<td>plugin-qualify's own -contract package gains a <code>qualify</code>
+domain; <code>schema/codes.json</code> becomes rendered</td>
+<td>SA, S9</td>
+<td>plugin-qualify 0.21.0</td>
+<td>a changed refusal sentence: render --check compares the rendered
+header and module byte for byte in the owner's CI</td>
+</tr>
+<tr class="odd">
+<td>V7</td>
+<td><code>MACHINE_*</code> (6)</td>
+<td>plugin-hostd <code>machine</code> domain</td>
+<td>owner ruling, 2026-12-18</td>
+<td>plugin-qualification, <code>machine</code> domain</td>
+<td>plugin-hostd <code>machine.c</code>; plugin-qualification-db</td>
+<td><code>domain_words.h</code> is generated from the domain; the
+store's fixtures stay test data</td>
+<td>plugin-qualification-contract gains <code>machine</code>;
+plugin-hostd-contract loses it</td>
+<td>S4, S8</td>
+<td>plugin-qualification and plugin-hostd together</td>
+<td>a wrong arch or band stored silently: <code>domain_words.h</code> is
+generated and the store's word check refuses an unknown word at
+open</td>
+</tr>
+<tr class="even">
+<td>V8</td>
+<td><code>PROBE_*</code> (4)</td>
+<td>plugin-hostd <code>probe</code> domain</td>
+<td>host, rule 1</td>
+<td>plugin-hostd-protocol for the wire words
+(<code>PROBE_OUTCOMES</code>, <code>_REASONS</code>,
+<code>_STEPS</code>, which <code>protocol.h</code> carries),
+plugin-hostd reads them (no build cycle, no hand table); the rest of
+<code>probe</code> stays plugin-hostd's. Ruled (coordinator,
+2026-11-20)</td>
+<td>plugin-hostd-protocol <code>protocol.h</code>; plugin-hostd probe;
+plugin-qualify probe-judge</td>
+<td>protocol.h's enums are rendered from plugin-hostd-protocol's own
+domain; plugin-hostd and plugin-qualify read it; plugin-hostd's copy of
+the wire words is removed last</td>
+<td>plugin-hostd-protocol-contract gains the wire words;
+plugin-hostd-contract loses them last; plugin-hostd, plugin-qualify and
+plugin-qualification-db floor on plugin-hostd-protocol-contract</td>
+<td>S5, S8, S9</td>
+<td>plugin-hostd-protocol next minor, plugin-hostd 0.21.0,
+plugin-qualify 0.21.0</td>
+<td>a renumbered enum breaks the wire: the generated
+<code>protocol.h</code> keeps the values, checked by protocol's ABI
+test</td>
+</tr>
+<tr class="odd">
+<td>V9</td>
+<td><code>SCAN_DOCUMENTS</code>, <code>SCAN_FIELD_SCOPES</code></td>
+<td>omx-clap-core <code>scan</code> domain</td>
+<td>host, rule 1</td>
+<td>omx-clap-core, <code>scan</code> domain</td>
+<td>plugin-hostd <code>describe.c</code>; plugin-qualify
+<code>native/describe.c</code> (13/14, by hand)</td>
+<td>both include the rendered scan header</td>
+<td>omx-clap-contract: none</td>
+<td>S8, S9</td>
+<td>plugin-hostd 0.21.0, plugin-qualify 0.21.0</td>
+<td>plugin-qualify's copy lacks one scope today: the rendered header
+adds it; the describe tests of both read the header</td>
+</tr>
+<tr class="even">
+<td>V10</td>
+<td><code>PLUGIN_DB_ADDRESS_FORMATS</code></td>
+<td>plugin-db <code>plugin-db</code> domain</td>
+<td>plugin, rule 1</td>
+<td>plugin-db, <code>plugin-db</code> domain</td>
+<td>plugin-db <code>address.c</code>, <code>cli.c</code>,
+<code>collect.c</code></td>
+<td>none</td>
+<td>plugin-db-contract: none</td>
+<td>none</td>
+<td>none: already where proposed</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>V11</td>
+<td><code>PLUGIN_DB_STATES</code>, <code>_REASONS</code>,
+<code>_SOURCES</code>, <code>_ISOLATION_HOSTS</code>,
+<code>_RUNS</code>, <code>_LATENCY</code>, <code>_RECORD*</code>,
+<code>_LAYERS</code>, <code>_FILES</code>, <code>_LAYOUT</code>,
+<code>_BUNDLE_RULES</code>, <code>_BAR</code> (14)</td>
+<td>plugin-db's db file (<code>db.json</code> of its data/)</td>
+<td>plugin, and the store's own layout, rule 1</td>
+<td>plugin-db, <code>plugin-db</code> domain</td>
+<td>plugin-db headers, <code>vocabulary.py</code>,
+<code>store.schema.json</code></td>
+<td>the data items join the domain; <code>vocabulary.py</code> and the
+schema are generated</td>
+<td>plugin-db-contract: the db file's items join the
+<code>plugin-db</code> domain</td>
+<td>SA, S3, after V12 (Ruled (coordinator, 2026-11-20))</td>
+<td>plugin-db next minor</td>
+<td>C and Python read the same names: both are generated, and the store
+schema test fails on a missing word</td>
+</tr>
+<tr class="even">
+<td>V12</td>
+<td><code>PLUGIN_DB_PIN_VERDICTS</code>, <code>_POOLS</code></td>
+<td>plugin-db's pin file (<code>pin.json</code> of its data/)</td>
+<td>host (how a plugin is loaded), rule 1</td>
+<td>plugin-hostd, <code>qualification</code> domain
+(<code>QUALIFICATION_PIN_VERDICTS</code>, pools)</td>
+<td>plugin-db <code>pin.h</code>, fuzz</td>
+<td>plugin-db reads the installed domain; its copy is dropped</td>
+<td>plugin-db-contract loses <code>PIN_VERDICTS</code> and
+<code>POOLS</code>; plugin-hostd-contract holds them</td>
+<td>S3, before V11 and V13 (Ruled (coordinator, 2026-11-20)); drop
+SZ</td>
+<td>plugin-hostd 0.21.0 (holds them), then plugin-db next minor</td>
+<td>pins written today keep their spelling: plugin-db's pin fuzz reads
+stored pins against the domain</td>
+</tr>
+<tr class="odd">
+<td>V13</td>
+<td><code>PLUGIN_DB_PIN_KEYS</code>, <code>_CHANGES</code>,
+<code>_LAYOUT_FORMATS</code>, <code>_PIN_SHA256_HEX_LEN</code></td>
+<td>plugin-db's pin and constants files (<code>pin.json</code>,
+<code>constants.json</code> of its data/)</td>
+<td>the storer's own file format, rule 1</td>
+<td>plugin-db, <code>plugin-db</code> domain</td>
+<td>plugin-db <code>pin.h</code>, fuzz</td>
+<td>the data items join the domain</td>
+<td>plugin-db-contract: the pin and constants files' items join the
+domain</td>
+<td>SA, S3</td>
+<td>plugin-db next minor</td>
+<td>the pin file layout changes if a key is misspelled: the pin
+round-trip test</td>
+</tr>
+<tr class="even">
+<td>V14</td>
+<td><code>HOSTING_*_CODES</code> (16 dimensions),
+<code>HOSTING_IDLE_CODES</code>, <code>_WINDOW_CODES</code>,
+<code>HOSTED_STAGE_LIMITS</code></td>
+<td>omx-clap-core <code>data/hosting*.json</code></td>
+<td>host, rule 1</td>
+<td>omx-clap-core, <code>hosting</code> domain</td>
+<td>plugin-qualify (generated); plugin-hostd-protocol (generated
+header); the console</td>
+<td><code>data/</code> becomes the domain (omx-clap#136, frozen); the
+generators read the domain</td>
+<td>omx-clap-contract: <code>data/hosting*.json</code> become the
+<code>hosting</code> domain</td>
+<td>SA, S7; S5, S9, S11</td>
+<td>omx-clap-core 0.34.0; plugin-hostd-protocol next minor,
+plugin-qualify 0.21.0, the console's next release regenerate</td>
+<td>the generated codes drift: render --check compares the rendered
+header and module byte for byte in the owner's CI (omx-clap#136's
+form)</td>
+</tr>
+<tr class="odd">
+<td>V15</td>
+<td><code>HOST_REPLY_CODES</code> (28), <code>HOST_TRACK_KINDS</code>,
+<code>HOST_EVENTS</code>, <code>OMX_CLAP_CORE_SHARED_VERBS</code>,
+<code>OMX_CLAP_HOST_VERBS</code></td>
+<td>omx-clap-core <code>data/verbs.json</code></td>
+<td>host, rule 1</td>
+<td>omx-clap-core, <code>host</code> domain</td>
+<td>plugin-hostd-protocol <code>reply-words.h</code>, its JSON,
+<code>vocabulary.mjs</code></td>
+<td>the data items become the domain; protocol generates from it</td>
+<td>omx-clap-contract: <code>data/verbs.json</code> becomes a
+<code>host</code> domain</td>
+<td>SA, S5</td>
+<td>omx-clap-core 0.34.0, then plugin-hostd-protocol next minor</td>
+<td>a reply code changes value on the wire: protocol's reply-word test
+reads the domain</td>
+</tr>
+<tr class="even">
+<td>V16</td>
+<td><code>PLUGIN_HOSTD_REPLY_CODES</code>, <code>_VERBS</code>,
+<code>_PROTOCOL_VERBS</code>, <code>_PROTOCOL_EXTENSIONS</code></td>
+<td>plugin-hostd-protocol's classic data (gone with protocol#137)</td>
+<td>wire, rule 1</td>
+<td>plugin-hostd-protocol, the domain
+<code>plugin-hostd-protocol</code>,
+<code>contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json</code>,
+every item named <code>PLUGIN_HOSTD_PROTOCOL_*</code> (ruled 2026-11-23,
+protocol#138, replacing #137)</td>
+<td>plugin-hostd; the clients</td>
+<td>the data items become the domain's items, under the same names</td>
+<td>plugin-hostd-protocol-contract installs
+<code>contract.d/plugin-hostd-protocol/plugin-hostd-protocol.json</code>;
+its classic verbs file is gone</td>
+<td>SA, S5, S8</td>
+<td>plugin-hostd-protocol next minor, then plugin-hostd 0.21.0</td>
+<td>a verb renamed breaks the clients: the clients' codec tests are
+generated from the domain</td>
+</tr>
+<tr class="odd">
+<td>V17</td>
+<td><code>PLUGIN_HOSTD_GROUPING_REASONS</code> (16),
+<code>_REASON_GROUPS</code></td>
+<td>plugin-hostd <code>data/grouping.json</code></td>
+<td>host, rule 1</td>
+<td>plugin-hostd, <code>grouping</code> domain</td>
+<td>plugin-hostd-protocol clients (TypeScript, Python, by hand);
+plugin-hostd clients</td>
+<td>the clients' block is generated; plugin-hostd's
+<code>clients/</code> removed (row 3)</td>
+<td>plugin-hostd-contract gains <code>grouping</code>; plugin-hostd
+loses <code>clients/</code></td>
+<td>SA, S5, S8</td>
+<td>plugin-hostd 0.21.0, then plugin-hostd-protocol next minor</td>
+<td>the two client copies differ today: the generated block replaces
+both, the codec tests compare</td>
+</tr>
+<tr class="even">
+<td>V18</td>
+<td><code>PLUGIN_HOSTD_HISTORY_KEYS</code> (15)</td>
+<td>plugin-hostd <code>data/history.json</code></td>
+<td>host, rule 1</td>
+<td>plugin-hostd, <code>history</code> domain</td>
+<td>plugin-qualify <code>history-file.ts</code></td>
+<td>read from the installed domain</td>
+<td>plugin-hostd-contract gains <code>history</code></td>
+<td>SA, S9</td>
+<td>plugin-hostd 0.21.0, then plugin-qualify 0.21.0</td>
+<td>plugin-qualify reads an unknown key: its history-file test reads the
+installed domain</td>
+</tr>
+<tr class="odd">
+<td>V19</td>
+<td><code>PLUGIN_HOSTD_CLAP_MAP</code>, <code>_LV2_MAP</code></td>
+<td>plugin-hostd AND plugin-qualify <code>data/formats/</code></td>
+<td>host, rule 3</td>
+<td>plugin-hostd, <code>formats-map</code> domain (a host mapping:
+kept). Amendment 2026-11-20: its unit and meaning lookup values read the
+format levels' mappings (M5)</td>
+<td>plugin-hostd; plugin-qualify (its own drifted copy)</td>
+<td>plugin-qualify's <code>data/formats/*</code> dropped</td>
+<td>plugin-hostd-contract gains <code>formats-map</code>;
+plugin-qualify's own -contract package loses
+<code>data/formats/</code></td>
+<td>SA, S9; M5 after F1, F2</td>
+<td>plugin-hostd 0.21.0, then plugin-qualify 0.21.0</td>
+<td>the two copies drifted: the diff is reviewed item by item before the
+drop, and plugin-qualify's format tests read the domain</td>
+</tr>
+<tr class="even">
+<td>V20</td>
+<td><code>CONTRACT_CODES</code> (57)</td>
+<td>omx-contract <code>data/codes.json</code></td>
+<td>contract format, rule 5</td>
+<td>omx-contract, <code>contract</code> domain</td>
+<td><code>omx_contract_codes.h</code> and every reader</td>
+<td>the data item becomes the domain</td>
+<td>omx-contract-contract: <code>data/codes.json</code> becomes the
+<code>contract</code> domain</td>
+<td>S0</td>
+<td>omx-contract 3.21.0</td>
+<td>every reader of a refusal code: render --check compares the rendered
+header and module byte for byte in the owner's CI for
+<code>omx_contract_codes.h</code></td>
+</tr>
+<tr class="odd">
+<td>V21</td>
+<td><code>PARAM_SCALES</code></td>
+<td>omx-contract <code>data/primitives.json</code></td>
+<td>contract format (how a parameter's range is read), rule 5</td>
+<td>omx-contract, a <code>param</code> domain: standard, stays (Ruled
+(coordinator, 2026-11-20), Q1). The CLAP scale codes move to
+omx-clap-core, mapped to it (V21b, Ruled (coordinator, 2026-11-20),
+Q2)</td>
+<td>everyone</td>
+<td>the data item becomes the domain</td>
+<td>omx-contract-contract: <code>PARAM_SCALES</code> joins a
+<code>param</code> domain (amendment); readers floor on
+omx-contract-contract</td>
+<td>S0; M1 (S5); V21b (S7, S10)</td>
+<td>omx-contract 3.21.0</td>
+<td>every parameter reader: render --check compares the rendered header
+and module byte for byte in the owner's CI</td>
+</tr>
+<tr class="even">
+<td>V22</td>
+<td><code>READOUT_RATE_HZ</code></td>
+<td>omx-contract <code>data/primitives.json</code></td>
+<td>DSP: the rate the kernels' readouts are published at (sorting pass
+V22)</td>
+<td>omx-dsp, a classic data item,
+<code>data/primitives/readout.json</code> (V22): the kernels' readouts
+reference it in omx-dsp's own data. omx-panel and the console read the
+rate a readout carries, not an omx-contract word</td>
+<td>the omx-dsp kernels' readout references; omx-panel and the console
+through the kernels' renders</td>
+<td>omx-dsp gains <code>data/primitives/readout.json</code>;
+omx-contract's copy and <code>data/primitives.json</code> removed (this
+pass)</td>
+<td>omx-dsp-contract gains <code>READOUT_RATE_HZ</code>;
+omx-contract-contract loses it</td>
+<td>the sorting pass</td>
+<td>omx-dsp 0.34.0 and omx-contract 3.21.0, in the one chain</td>
+<td>a reader of omx-contract's constant breaks at the drop: the drop
+waits for a grep finding none</td>
+</tr>
+<tr class="odd">
+<td>V23</td>
+<td><code>OMX_PARAM_CONTRACT_UNITS</code> and the schema's
+<code>unit</code>, <code>descriptorUnit</code> and <code>meaning</code>
+enums</td>
+<td>omx-contract <code>data/param-contract.json</code> + schema
+enums</td>
+<td>standard units and meanings (rule 5 as amended); the code sheet a
+CLAP particular</td>
+<td>superseded (amendment 2026-11-20): <code>PARAM_UNITS</code> STAYS as
+the one standard list, grown, each unit with its dimension; the meanings
+stay; <code>OMX_PARAM_CONTRACT_UNITS</code> and
+<code>omx_param_units.h</code> MOVE OUT to omx-clap-core (a CLAP
+particular, mapped to the standard ids); no merged reader</td>
+<td><code>PARAM_UNITS</code>: every unit reader (the schema, omx-panel,
+omx-dsp, omx-plugins, the console). The code sheet: omx-clap-core,
+omx-plugins, omx-panel, plugin-hostd, the console</td>
+<td><code>PARAM_UNITS</code> grows in place, each unit with its
+dimension, and the schema's <code>unit</code> enum stays rendered from
+it; the code sheet moves to omx-clap-core with its mapping and every
+code reader reads it there (amendment, V23d); the hand copies read the
+list (M2 to M7)</td>
+<td>omx-contract-contract keeps <code>PARAM_UNITS</code> (grown);
+omx-clap-contract gains the code sheet and
+<code>omx_param_units.h</code>; omx-contract-contract loses them in the
+same chain-3 step as the move (B1, docs/units.md); each switching
+consumer floors on the package that now holds the word</td>
+<td>S0 (the list grows); S7 (the code sheet gains), S6, S8, S10, S11
+(readers), the old sheet removed in that same step (B1)</td>
+<td>omx-contract 3.21.0 (the grown list), omx-clap's first release
+carrying the code sheet, the one chain 3 cuts (its version named by the
+chain tool, (c)), then omx-dsp 0.34.0, omx-panel 0.16.0, omx-plugins
+next minor, plugin-hostd 0.21.0, the console's next release; the old
+sheet's removal in the same chain-3 run, before any reader renders
+(B1)</td>
+<td>the widest: released <code>omx_param_units.h</code> readers in
+omx-clap-core, plugins and panel; the code sheet moves byte-identical
+with its released tests (append-only codes, one define per token, the
+spelling check, the <code>_Static_assert</code>s, the sabotage), and the
+mapping test is red when a mapped standard id is removed or two codes
+share one</td>
+</tr>
+<tr class="even">
+<td>V24</td>
+<td><code>PLUGIN_FEATURE_AUDIO_EFFECT</code>, <code>_INSTRUMENT</code>,
+<code>_NOTE_EFFECT</code>, <code>_ANALYZER</code>,
+<code>_OTHER</code></td>
+<td>omx-contract's plugin-features file
+(<code>plugin-features.json</code> of its data/)</td>
+<td>plugin, rule 5</td>
+<td>plugin-db, a <code>plugin-feature</code> domain (plugin level, kept
+by the amendment 2026-11-20; R-P open)</td>
+<td>catalogs, the panel</td>
+<td>omx-contract's copy dropped</td>
+<td>plugin-db-contract gains <code>PLUGIN_FEATURE_*</code>;
+omx-contract-contract loses them</td>
+<td>SA, S6, S11; drop SZ</td>
+<td>plugin-db next minor, omx-panel 0.16.0, the console's next release;
+the drop after</td>
+<td>catalog and panel readers break at the drop: grep finding none
+first</td>
+</tr>
+<tr class="odd">
+<td>V25</td>
+<td><code>STANDARD_SAMPLE_RATES</code>, <code>STANDARD_QUANTA</code>,
+<code>RT_HARD_TARGET</code>, <code>ORACLE_FLOOR_RATES</code>,
+<code>ORACLE_FULL_RATES</code></td>
+<td>omx-contract <code>data/rates.json</code></td>
+<td>DSP, rule 5</td>
+<td>split (Ruled (coordinator, 2026-11-20), Q5):
+<code>STANDARD_SAMPLE_RATES</code> and <code>STANDARD_QUANTA</code> are
+standard and STAY in omx-contract; <code>RT_HARD_TARGET</code>,
+<code>ORACLE_FLOOR_RATES</code>, <code>ORACLE_FULL_RATES</code> go to
+omx-dsp, <code>dsp</code> domain</td>
+<td>omx-dsp oracles; the console</td>
+<td>omx-dsp gains the RT and oracle items; omx-contract keeps the two
+standard lists and still derives <code>OMX_DECLARED_RATES</code> from
+its own <code>STANDARD_SAMPLE_RATES</code> (no inner-needs-outer);
+omx-contract's RT and oracle items removed last</td>
+<td>omx-dsp-contract gains <code>RT_HARD_TARGET</code> and
+<code>ORACLE_*</code>; omx-contract-contract keeps
+<code>STANDARD_*</code> and loses the rest last</td>
+<td>SA, S2, S11; the RT and oracle items removed last</td>
+<td>omx-dsp 0.34.0, the console's next release; the drop after</td>
+<td>the oracles change rates silently: the oracle tests read the domain,
+values compared to today's</td>
+</tr>
+<tr class="even">
+<td>V26</td>
+<td><code>CURVE_AXES</code>, <code>CURVE_KINDS</code></td>
+<td>omx-contract's curves file (<code>curves.json</code> of its
+data/)</td>
+<td>DSP, rule 5</td>
+<td>omx-dsp, <code>dsp</code> domain</td>
+<td>omx-dsp; omx-contract's schema, through libomx-contract-domain</td>
+<td>omx-contract's copy dropped</td>
+<td>omx-dsp-contract gains <code>CURVE_*</code>; omx-contract-contract
+loses them</td>
+<td>SA, S2; drop SZ</td>
+<td>omx-dsp 0.34.0; the drop after</td>
+<td>omx-contract's schema reads them through libomx-contract-domain: its
+schema test fails if absent</td>
+</tr>
+<tr class="odd">
+<td>V27</td>
+<td><code>CLAP_*_TERMS</code> (about 50), <code>LV2_*_TERMS</code>
+(about 24)</td>
+<td>omx-contract <code>data/formats/</code></td>
+<td>plugin (the format spellings), rule 5</td>
+<td>superseded in part (amendment 2026-11-20): <code>LV2_*_TERMS</code>
+to plugin-db, an <code>lv2</code> domain, and <code>CLAP_*_TERMS</code>
+to omx-clap-core, a <code>clap</code> domain; each gains its mapping to
+omx-contract's standard ids (F1, F2)</td>
+<td>LV2: plugin-hostd, plugin-qualify, omx-panel (P1, P3), omx-formats,
+the console. CLAP: omx-clap-core, plugin-hostd, omx-plugins</td>
+<td>the <code>term</code> and <code>from</code> references point at
+plugin-db's <code>lv2</code> and omx-clap-core's <code>clap</code>;
+omx-contract's copy removed last</td>
+<td>plugin-db-contract gains <code>lv2</code>; omx-clap-contract gains
+<code>clap</code>; omx-contract-contract loses
+<code>data/formats/</code>; each reader floors on the package that holds
+its terms</td>
+<td>SA (plugin-db, omx-clap-core), S3, S7, S8, S9, S10, S11; the old
+copy removed last</td>
+<td>plugin-db next minor and omx-clap-core 0.34.0, then plugin-hostd
+0.21.0, plugin-qualify 0.21.0, omx-plugins next minor, omx-panel 0.16.0,
+the console's next release; the removal last</td>
+<td>the <code>from</code> references in three repositories: each
+repository's render fails on an unresolved <code>from</code></td>
+</tr>
+<tr class="even">
+<td>V28</td>
+<td><code>RESOURCE_KINDS</code>, <code>_UNITS</code>,
+<code>_BASES</code>, <code>_HINTS</code></td>
+<td>omx-contract <code>data/resource-profile.json</code></td>
+<td>host, rule 5</td>
+<td>plugin-hostd, <code>resource</code> domain (the host words stay);
+its units join the ONE standard list in omx-contract and
+<code>RESOURCE_UNITS</code> names the standard ids (M8, Ruled
+(coordinator, 2026-11-20), Q6)</td>
+<td>plugin-db, plugin-qualify, the hosting code</td>
+<td>omx-contract's copy dropped</td>
+<td>plugin-hostd-contract gains <code>resource</code>;
+omx-contract-contract loses it</td>
+<td>SA, S3, S7, S9; drop SZ</td>
+<td>plugin-hostd 0.21.0, plugin-db next minor, omx-clap-core 0.34.0,
+plugin-qualify 0.21.0; the drop after</td>
+<td>plugin-db holds them in a stored schema: its schema test reads the
+domain</td>
+</tr>
+<tr class="odd">
+<td>V29</td>
+<td>the verb hosts, now <code>HOSTING_VERB_HOSTS</code></td>
+<td>omx-contract's classic data (gone with this change)</td>
+<td>host, rule 1</td>
+<td>omx-clap's <code>HOSTING_VERB_HOSTS</code> in its hosting data,
+<code>data/hosting/verb-hosts.json</code>, installed as
+<code>3/omx-clap/hosting/verb-hosts.json</code> (omx-clap#168 @f0a8c7cd;
+plugin-hostd#217's design, after Q3); the validator and the verbs render
+read it from the read, with no fallback</td>
+<td>plugin-hostd-protocol; omx-clap; omx-contract's verb validator and
+verbs render (through the read)</td>
+<td>omx-contract's copy removed with the move; a read with verbs and no
+<code>HOSTING_VERB_HOSTS</code> is refused by name</td>
+<td>omx-clap-contract gains <code>HOSTING_VERB_HOSTS</code>;
+omx-contract-contract loses its copy; omx-contract tests against a
+fixture of omx-clap's file, never omx-clap</td>
+<td>SA, S8, S5, S7</td>
+<td>chain 2: omx-clap#168 and omx-contract's removal together</td>
+<td>protocol's verb table: its codec tests</td>
+</tr>
+<tr class="even">
+<td>V30</td>
+<td>omx-dsp kernels (43 files) and primitives (15 files:
+<code>INSTRUMENT_FAMILIES</code>, biquad kinds and the rest)</td>
+<td>omx-dsp <code>data/kernels</code>, <code>data/primitives</code></td>
+<td>DSP, rule 1</td>
+<td>omx-dsp, <code>dsp</code> domain</td>
+<td>omx-dsp include and <code>ts/</code>; the console</td>
+<td>the data items become the domain</td>
+<td>omx-dsp-contract: <code>data/kernels</code>,
+<code>data/primitives</code> become the <code>dsp</code> domain</td>
+<td>SA, S2, S11</td>
+<td>omx-dsp 0.34.0, the console's next release</td>
+<td>58 files: render --check compares the rendered header and module
+byte for byte in the owner's CI</td>
+</tr>
+<tr class="odd">
+<td>V31</td>
+<td><code>OMX_PLUGINS_ROLE_MEANINGS</code>,
+<code>OMX_PLUGIN_FACE_IDS</code></td>
+<td>omx-plugins <code>contract/</code></td>
+<td>plugin (the plugins' own declarations), rule 1</td>
+<td>omx-plugins, <code>plugins</code> domain (a plugin's particulars
+mapped to the standard meanings: kept by the amendment 2026-11-20)</td>
+<td>omx-panel (role meanings); omx-plugins faces</td>
+<td>the data items become the domain</td>
+<td>omx-plugins-contract: <code>contract/</code> becomes a
+<code>plugins</code> domain</td>
+<td>SA, S6, S10</td>
+<td>omx-plugins next minor, omx-panel 0.16.0</td>
+<td>omx-panel reads role meanings: its role test reads the domain</td>
+</tr>
+<tr class="even">
+<td>V32</td>
+<td><code>OPENMIXER_CLOCK_REFERENCE_WHY</code>,
+<code>_DRIVER_RING_DISABLED_WHY</code>,
+<code>_RT_HOST_UNRESOLVED_WHY</code></td>
+<td>the console <code>words.json</code> (from hand TS)</td>
+<td>the console's own, rule 1</td>
+<td>the console, a domain of its own</td>
+<td>the console's server and web UI</td>
+<td><code>words.json</code> generated from the domain, not from hand TS
+(row 22)</td>
+<td>the console's package: <code>words.json</code> generated from its
+domain</td>
+<td>S11</td>
+<td>the console's next release</td>
+<td>the server's messages: the console's words test</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rows the owner ruled on (2026-11-19), as
+proposed:</strong></p>
+<ul>
+<li><strong>V24 and V27:</strong> plugin-db owns the plugin level (the
+lowest layer that defines a plugin). Superseded in part by the amendment
+2026-11-20: the CLAP terms go to omx-clap-core.</li>
+<li><strong>V12:</strong> the pin verdicts and pools are host level, so
+plugin-hostd's.</li>
+<li><strong>V21:</strong> <code>PARAM_SCALES</code> is contract
+format.</li>
+<li><strong>V29:</strong> the verb hosts are omx-clap's hosting words,
+<code>HOSTING_VERB_HOSTS</code> (plugin-hostd#217's design; Q3 of
+2026-11-20 had named plugin-hostd).</li>
+</ul>
+<h2 id="amendment-2026-11-20-standard-vocabulary-in-one-place">Amendment
+2026-11-20: standard vocabulary in one place</h2>
+<p><strong>The ruling</strong> (owner, 2026-11-20, with its refinements
+of the same day). It supersedes the per-producer reading of standard
+words (row 30, V23) and every row below that moved a standard word out
+of omx-contract.</p>
+<ul>
+<li><strong>Standard words live in ONE place, omx-contract</strong>, and
+omx-contract holds ONLY them: the standard units (one list, grown from
+<code>PARAM_UNITS</code>: dB, dBFS, dBTP, dBu, LU, LUFS, Hz, kHz, MHz,
+ms, s, min, %, ratio, frames, bpm, bar, beat, the lengths, ...), the
+standard parameter meanings, and the unit dimensions.</li>
+<li><strong>A level's particulars stay at that level, with that level's
+MAPPING to the standard ids.</strong> The LV2 terms
+(<code>units:db</code>, <code>lv2:designation</code>, the
+<code>param:</code> spellings) are plugin-db's; the CLAP terms and the
+CLAP unit codes are omx-clap-core's. The param-contract unit code table
+is the wire encoding of the CLAP-level extension
+<code>org.openmixer.param-contract</code>, so a CLAP particular (ruled
+by the coordinator, 2026-11-20): omx-clap-core keeps it and maps each
+code to a standard unit id. Descriptors name standard unit ids, never
+codes.</li>
+<li><strong>Panels.</strong> omx-panel holds the panel words, control
+kinds and display rules: only the general panel vocabulary and scales. A
+plugin or format with its own scale maps itself onto the general panel
+scales and laws at its own level; omx-panel holds no per-plugin or
+per-format mapping.</li>
+<li><strong>A plugin's particulars</strong> (its custom units and words)
+stay in its own declaration, mapped to the standard ids.</li>
+<li><strong>Host-level product words stay with the hosts</strong> unless
+the owner says otherwise: hosting with omx-clap-core; probe with
+plugin-hostd; machine and qualification with plugin-qualification (owner
+ruling, 2026-12-18).</li>
+<li><strong>Consequences.</strong> No merged units reader, no
+<code>x-units-of</code>, no units flag day. omx-contract#144
+(<code>PARAM_UNITS</code> leaves) is superseded. S0's "merged views (the
+units of row 30)" is dropped from S0.</li>
+</ul>
+<p><strong>How each word is judged.</strong> Standard (any plugin or
+host would use it): omx-contract. A level's particular: that level, with
+its mapping. A host product word: the host. A panel word: omx-panel.
+Where the rule does not settle it, the question went to the owner; every
+one is ruled (see "Rulings"). The contract format tool's own refusal
+codes (<code>CONTRACT_CODES</code>, V20) are omx-contract's own level
+(rule 5), so V20 staying is no exception to "only standard words".</p>
+<p><strong>Packaging follows the read</strong> (the sorting pass's
+packaging arm). Every consumer that switches floors on the contract
+package that now holds the word (Requires/Depends,
+BuildRequires/Build-Depends) in the same PR, and drops the old holder's
+where it no longer reads it. The package per row is in the Package
+column of the tables below.</p>
+<h3 id="the-fates-of-the-rows">The fates of the rows</h3>
+<p>STAYS: the old move out of omx-contract is cancelled. MOVES IN: a
+copy elsewhere is removed and its consumer reads omx-contract. MOVES
+OUT: a level's particular leaves omx-contract for its level. KEPT: the
+row's plan stands.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Word(s)</th>
+<th>Old plan</th>
+<th>New fate</th>
+<th>PRs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>V20</td>
+<td><code>CONTRACT_CODES</code></td>
+<td>omx-contract <code>contract</code> domain</td>
+<td>KEPT, STAYS: the reader's own refusal codes (rule 5). Gains
+<code>contract.descriptor.unit-duplicate</code> (adopted): the
+descriptor validator refuses a plugin's own unit that duplicates a
+standard one (N1)</td>
+<td>V20's 2, then N1</td>
+</tr>
+<tr class="even">
+<td>V21</td>
+<td><code>PARAM_SCALES</code></td>
+<td><code>contract</code> domain (owner, 2026-11-19)</td>
+<td>STAYS, standard, as a <code>param</code> domain item (prefix fits;
+Ruled (coordinator, 2026-11-20), Q1). The protocol's hand copy MOVES IN
+(M1)</td>
+<td>4 (as before)</td>
+</tr>
+<tr class="odd">
+<td>V21b</td>
+<td>the param-contract scale codes (<code>OMX_CLAP_PARAM_SCALES</code>,
+the plugins' <code>OMX_CLAP_SCALE_*</code>)</td>
+<td>omx-contract's <code>PARAM_SCALES</code> positions</td>
+<td>MOVES OUT to omx-clap-core: a CLAP particular like the unit codes
+(Ruled (coordinator, 2026-11-20), Q2), mapped to
+<code>PARAM_SCALES</code> (F2). Shaped like V23d, below</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>V22</td>
+<td><code>READOUT_RATE_HZ</code></td>
+<td>omx-panel</td>
+<td>MOVES OUT to omx-dsp, as the classic
+<code>data/primitives/readout.json</code>: the rate the kernels'
+readouts are published at; omx-panel and the console read it through the
+kernels' renders</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>V23a</td>
+<td><code>PARAM_UNITS</code></td>
+<td>leaves omx-contract (#144), per producer</td>
+<td>STAYS: the one standard list, grown to the ruled set (dBTP, dBu, LU,
+kHz, MHz, frames, bpm, bar, beat, the lengths, degree, midiNote, ratio,
+...) and the resource units (M8). The schema's <code>unit</code> enum
+stays rendered from it</td>
+<td>1 (omx-contract)</td>
+</tr>
+<tr class="even">
+<td>V23b</td>
+<td>unit dimensions</td>
+<td>none</td>
+<td>MOVES IN, new: each standard unit names its dimension (level, gain,
+time, frequency, pitch, tempo, length, angle, ratio, ...), in the same
+PR as V23a</td>
+<td>in V23a</td>
+</tr>
+<tr class="odd">
+<td>V23c</td>
+<td>the schema's <code>meaning</code> enum</td>
+<td>per producer</td>
+<td>STAYS: the standard parameter meanings</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>V23d</td>
+<td><code>OMX_PARAM_CONTRACT_UNITS</code>,
+<code>omx_param_units.h</code> (the 3.20.2 code sheet and its
+render)</td>
+<td>stays until a merged reader</td>
+<td>MOVES OUT to omx-clap-core (a CLAP particular, ruled), mapped code
+to standard id; codes 260 to 263 for dB/oct, dB/s, dBTP and LU are added
+there (ruled, Q15). Three PRs, below</td>
+<td>3 + readers (6 in all)</td>
+</tr>
+<tr class="odd">
+<td>V23e</td>
+<td>the merged units reader, <code>x-units-of</code>, the units flag
+day</td>
+<td>planned</td>
+<td>CANCELLED</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>V23f</td>
+<td>the schema's <code>descriptorUnit</code></td>
+<td>per plugin</td>
+<td>KEPT: a plugin's own unit, in its declaration, mapped to the
+standard ids; refused when it duplicates a standard unit (N1)</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>V24</td>
+<td><code>PLUGIN_FEATURE_*</code></td>
+<td>plugin-db</td>
+<td>KEPT: plugin level (owner, 2026-11-19), not a standard unit, meaning
+or dimension. R-P open (<code>plugin-feature</code>)</td>
+<td>1 (plugin-db), with V27's readers</td>
+</tr>
+<tr class="even">
+<td>V27a</td>
+<td><code>LV2_*_TERMS</code>, including <code>units.json</code> of its
+lv2 formats directory</td>
+<td>plugin-db <code>formats</code></td>
+<td>MOVES OUT to plugin-db, domain <code>lv2</code> (prefix fits), with
+its mapping to the standard ids (F1). The copies in plugin-hostd and
+plugin-qualify switch; omx-formats' module is the source and omx-formats
+folds into plugin-db (O1 to O5)</td>
+<td>below</td>
+</tr>
+<tr class="odd">
+<td>V27b</td>
+<td><code>CLAP_*_TERMS</code></td>
+<td>plugin-db <code>formats</code></td>
+<td>CHANGED: MOVES OUT to omx-clap-core, domain <code>clap</code>
+(prefix fits), with its mapping to the standard ids (F2)</td>
+<td>below</td>
+</tr>
+<tr class="even">
+<td>V25</td>
+<td><code>STANDARD_SAMPLE_RATES</code>, <code>STANDARD_QUANTA</code> /
+<code>RT_HARD_TARGET</code>, <code>ORACLE_*_RATES</code></td>
+<td>omx-dsp</td>
+<td>SPLIT (Ruled (coordinator, 2026-11-20), Q5): the two standard lists
+STAY in omx-contract; the RT target and oracle rates go to omx-dsp</td>
+<td>3 (as before)</td>
+</tr>
+<tr class="odd">
+<td>V26</td>
+<td><code>CURVE_AXES</code>, <code>CURVE_KINDS</code></td>
+<td>omx-dsp</td>
+<td>KEPT (DSP level). The axes' units name the standard unit ids
+(M2)</td>
+<td>3 (as before)</td>
+</tr>
+<tr class="even">
+<td>V28</td>
+<td><code>RESOURCE_*</code></td>
+<td>plugin-hostd</td>
+<td>KEPT: the words stay with plugin-hostd (its MAP ERROR still waits).
+Its units (<code>us</code>, <code>bytes</code>,
+<code>nsPerSample</code>, <code>plainCount</code>, <code>flag</code>,
+with <code>ms</code>, <code>s</code>, <code>frames</code>,
+<code>ratio</code>) join the ONE standard list and
+<code>RESOURCE_UNITS</code> names the standard ids (M8, Ruled
+(coordinator, 2026-11-20), Q6)</td>
+<td>5 (as before)</td>
+</tr>
+<tr class="odd">
+<td>V29</td>
+<td>the verb hosts (<code>HOSTING_VERB_HOSTS</code>)</td>
+<td>omx-clap</td>
+<td>MOVES OUT to omx-clap's hosting data: a host product word
+(plugin-hostd#217's design, after Q3 2026-11-20); keeping it as
+validator vocabulary is withdrawn</td>
+<td>2 (as before)</td>
+</tr>
+<tr class="even">
+<td>V31</td>
+<td><code>OMX_PLUGINS_ROLE_MEANINGS</code>,
+<code>OMX_PLUGIN_FACE_IDS</code></td>
+<td>omx-plugins</td>
+<td>KEPT: a plugin's particulars, mapped to the standard meanings</td>
+<td>3 (as before)</td>
+</tr>
+<tr class="odd">
+<td>V19</td>
+<td><code>PLUGIN_HOSTD_CLAP_MAP</code>, <code>_LV2_MAP</code></td>
+<td>plugin-hostd</td>
+<td>KEPT (a host mapping). Its unit and meaning lookup values read F1
+and F2 (M5). Its omx-panel PR is replaced by P1</td>
+<td>4 (as before)</td>
+</tr>
+<tr class="even">
+<td>V1 to V4</td>
+<td>panel words, codes, sheet, gestures</td>
+<td>omx-panel</td>
+<td>KEPT: panel words</td>
+<td>as before</td>
+</tr>
+<tr class="odd">
+<td>V8</td>
+<td><code>PROBE_OUTCOMES</code>, <code>_REASONS</code>,
+<code>_STEPS</code> (the probe wire words)</td>
+<td>plugin-hostd <code>probe</code></td>
+<td>CHANGED: plugin-hostd-protocol owns the wire words and plugin-hostd
+reads them: no build cycle, no hand table (Ruled (coordinator,
+2026-11-20))</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>V12, V11, V13</td>
+<td>pin verdicts and pools; the plugin-db items</td>
+<td>plugin-hostd; plugin-db</td>
+<td>KEPT; V12 lands BEFORE V11 and V13 (Ruled (coordinator,
+2026-11-20))</td>
+<td>as before</td>
+</tr>
+<tr class="odd">
+<td>V5 to V18 (others)</td>
+<td>qualification, machine, scan, hosting, host, protocol, grouping,
+history words</td>
+<td>their hosts and storers</td>
+<td>KEPT: host and storer words</td>
+<td>as before</td>
+</tr>
+<tr class="even">
+<td>V30, V32</td>
+<td>omx-dsp kernels; the console's own words</td>
+<td>omx-dsp; the console</td>
+<td>KEPT</td>
+<td>as before</td>
+</tr>
+<tr class="odd">
+<td>Z1</td>
+<td>the panel family enum
+(<code>$defs.override.properties.family.enum</code>)</td>
+<td>omx-panel</td>
+<td>MOVED OUT: the override's <code>family</code> is an identifier
+(<code>^[a-z][A-Za-z0-9]*$</code>), and the check that it is a word of
+<code>PANEL_FAMILIES</code> is omx-panel's <code>describe</code> (Ruled
+(coordinator, 2026-11-23), omx-contract#161)</td>
+<td>done</td>
+</tr>
+</tbody>
+</table>
+<p><strong>V23d, the code sheet, in three PRs:</strong></p>
+<ol type="1">
+<li>omx-clap-core gains the sheet (a domain
+<code>omx-param-contract</code>, prefix fits) and its render
+<code>omx_param_units.h</code>, with the mapping of each code to a
+standard unit id and the Q15 codes. The released code-sheet tests follow
+it: append-only codes, one define per token, the spelling check, the C
+<code>_Static_assert</code>s and the sabotage.</li>
+<li>Each reader switches its read, floors on omx-clap-contract and drops
+its omx-contract-contract floor where it no longer reads omx-contract
+(packaging follows the read): omx-clap-core
+<code>param_contract.h</code>, <code>clap_host.h</code>,
+<code>omx_clap_ext.h</code>, <code>lv2/clap/lv2_clap.c</code> and the
+omx-clap-host twin (in PR 1); omx-plugins
+<code>include/omx_param_contract.h</code>,
+<code>tools/param-contract.mjs</code>, its Makefile and docs;
+omx-panel's code-sheet read (P2), docs and floors; the wire's
+<code>param_info</code> unit word (D1); the console.</li>
+<li>omx-contract removes <code>data/param-contract.json</code> and its
+render <code>omx_param_units.h</code> in the SAME chain-3 run, in its
+omx-contract layer, before any reader renders (coordinator ruling B1,
+2026-11-22, docs/units.md: no window in which both serve it, no rename);
+a consumer that includes the old header fails to build, naming it. The
+served set, the ids the extension encodes, stays here as
+<code>PARAM_UNITS_CLAP_ENCODED</code> (B2), derived by
+<code>tools/clap-encoded.mjs</code>.</li>
+</ol>
+<p>The read points (A2): the mapping test is red when a mapped standard
+id is removed, or when two codes map to one id; descriptors carry
+standard unit ids and never a code (D1 to D3); the encoder and decoder
+in omx-clap-core are the only code readers, which the PR proves with a
+grep over every repository.</p>
+<p><strong>V21b, the scale codes, in the same shape:</strong> (1)
+omx-clap-core gains the scale code sheet in its
+<code>omx-param-contract</code> domain, with each code mapped to a
+<code>PARAM_SCALES</code> id (F2), and renders
+<code>OMX_CLAP_PARAM_SCALES</code> from it; its
+<code>param_contract_test.c</code> position checks become the F2 mapping
+test. (2) omx-plugins' <code>OMX_CLAP_SCALE_*</code> enum and its face's
+<code>_Static_assert</code> read omx-clap-core's render and floor on
+omx-clap-contract. (3) LAST, no spelled scale code is left: omx-contract
+never held a scale code sheet, so the last step removes the hand tables
+(<code>omx_clap_ext.h</code>'s spelled X-macro, the plugins' enum) with
+a test red while any is spelled.</p>
+<p><strong>V27a, the LV2 terms, in the same shape:</strong> plugin-db
+gains <code>lv2</code> and its mapping (F1); plugin-hostd's
+<code>term</code> references, plugin-qualify's unit read and the console
+switch (the module itself comes from omx-formats, below); omx-contract
+removes its lv2 formats directory last; each V27a reader floors on
+plugin-db-contract. <strong>V27b</strong> follows it for
+<code>clap</code> at omx-clap-core; its readers floor on
+omx-clap-contract.</p>
+<h3 id="format-level-mappings-new-rows">Format-level mappings (new
+rows)</h3>
+<p>Each mapping row's call-level test, in the three-arm form: (a)
+golden: the level's lookup, called for every term of the mapped groups,
+gives the standard id frozen from today's source; (b) both sources:
+while omx-contract's copy exists, the level's terms equal it, and every
+term either maps to a standard id that exists in omx-contract or is
+named as that level's particular; (c) sabotage: a temporary contract
+directory whose omx-contract lacks one mapped standard id makes the
+lookup refuse, and a term neither mapped nor named particular is
+refused.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Level, item</th>
+<th>Maps</th>
+<th>Lands</th>
+<th>Package (floor)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F1</td>
+<td>plugin-db <code>lv2</code></td>
+<td><code>units:*</code> and the <code>urn:openmixer:unit#</code>
+spellings (Ruled (coordinator, 2026-11-20), Q7) to standard units;
+<code>param:*</code> designations to standard meanings; the port
+properties (logarithmic, integer, toggled) to
+<code>PARAM_SCALES</code></td>
+<td>V27a PR 1</td>
+<td>plugin-db-contract (holds it); its readers floor on it</td>
+</tr>
+<tr class="even">
+<td>F2</td>
+<td>omx-clap-core <code>clap</code> and
+<code>omx-param-contract</code></td>
+<td>each unit code (Q15 included) to a standard unit id; the scale codes
+to <code>PARAM_SCALES</code> (V21b); the parameter flags to scales</td>
+<td>V23d PR 1, V21b PR 1, V27b PR 1</td>
+<td>omx-clap-contract (holds it); its readers floor on it</td>
+</tr>
+<tr class="odd">
+<td>F3</td>
+<td>omx-panel display rules</td>
+<td>none of its own: its role-table units and level units name standard
+ids and dimensions only</td>
+<td>M4</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+<tr class="even">
+<td>F4</td>
+<td>a plugin's custom units (omx-plugins' declarations)</td>
+<td>each declared unit is a standard id or the plugin's own, mapped; a
+duplicate is refused (N1)</td>
+<td>M3</td>
+<td>omx-contract-contract at the release with the grown list (3.21.0);
+omx-clap-contract where a face encodes a code</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="hand-copies-of-standard-words-outside-omx-contract-move-in-rows">Hand
+copies of standard words outside omx-contract (MOVE-IN rows)</h3>
+<p>Each test is in the three-arm form: (a) the consumer's real read =
+golden from today's copy; (b) the copy, while it exists, equals
+omx-contract's item; (c) a temporary contract directory whose
+omx-contract lacks one word makes the call refuse or differ, so
+restoring the copy turns (c) red.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Copy</th>
+<th>Consumer reads</th>
+<th>Call-level test</th>
+<th>Package (floor)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1</td>
+<td>plugin-hostd-protocol <code>protocol.h</code>
+<code>PHD_PARAM_SCALES</code> (V21's PR 3)</td>
+<td><code>PARAM_SCALES</code>, the X-macro rendered from omx-contract;
+the protocol-gen cross-check goes</td>
+<td>the golden test's <code>param_info</code> scale words = golden; (c)
+no <code>log</code> in the temporary item</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+<tr class="even">
+<td>M2</td>
+<td>omx-dsp <code>CURVE_UNITS</code>, <code>METER_UNITS</code> and
+<code>omx_curve.h</code> <code>OMX_CURVE_UNIT_WORDS</code>; the curve
+axes' units</td>
+<td>the standard unit ids (the subsets and their order stay
+omx-dsp's)</td>
+<td>the curve and meter unit words = golden; (c) no <code>dbu</code> in
+<code>PARAM_UNITS</code> refuses the render</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+<tr class="odd">
+<td>M3</td>
+<td>omx-plugins' own <code>dBu</code>, <code>dB/oct</code> and
+<code>ratio</code> (its format tables and generator)</td>
+<td>the standard ids; the <code>urn:openmixer:unit#</code> LV2 spellings
+move to F1 (Ruled (coordinator, 2026-11-20), Q7)</td>
+<td>the declared units of every plugin = golden; (c) no <code>dbu</code>
+refuses the declaration</td>
+<td>omx-contract-contract at the release with the grown list (3.21.0);
+plugin-db-contract for the LV2 spellings</td>
+</tr>
+<tr class="even">
+<td>M4</td>
+<td>omx-panel's role-table unit groups, its level-unit list, its
+slope-unit map</td>
+<td>the standard ids and dimensions (F3)</td>
+<td>the roles' accepted units = golden; (c) no <code>dbu</code> makes a
+dBu threshold refused</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+<tr class="odd">
+<td>M5</td>
+<td>plugin-hostd <code>data/formats/{clap,lv2}.json</code> unit and
+meaning lookup values</td>
+<td>F1 and F2's mappings</td>
+<td>describing the fixtures gives the golden descriptors; (c) no
+<code>db</code> in the standard list refuses</td>
+<td>omx-contract-contract at the release with the grown list (3.21.0);
+plugin-db-contract (F1) and omx-clap-contract (F2); drops the old
+holders' floors where unread</td>
+</tr>
+<tr class="even">
+<td>M6</td>
+<td>plugin-qualify's meaning list in its scan tool</td>
+<td>the standard meanings</td>
+<td>the scan's meanings = golden; (c) a meaning removed is refused</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+<tr class="odd">
+<td>M7</td>
+<td>the console's standard unit list, level-unit set, code-name list,
+standard-to-code map and LV2 symbol table</td>
+<td>the standard list; F2 for codes; F1 for LV2 symbols; the generator
+change lands in the same PR</td>
+<td>its unit conformance tests = golden; (c) as above</td>
+<td>omx-contract-contract at the release with the grown list (3.21.0);
+omx-clap-contract (F2); plugin-db-contract (F1)</td>
+</tr>
+<tr class="even">
+<td>M8</td>
+<td>the resource units of <code>RESOURCE_UNITS</code> (<code>us</code>,
+<code>bytes</code>, <code>nsPerSample</code>, <code>plainCount</code>,
+<code>flag</code>; with <code>ms</code>, <code>s</code>,
+<code>frames</code>, <code>ratio</code>)</td>
+<td>the standard list, which gains the five (V23a);
+<code>RESOURCE_UNITS</code> at plugin-hostd names their ids</td>
+<td>rides V28's plugin-hostd PR: the resource units = golden; (b) each
+is in <code>PARAM_UNITS</code>; (c) no <code>bytes</code> in the
+temporary list refuses</td>
+<td>omx-contract-contract at the release with the grown list
+(3.21.0)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Descriptor and wire fields that hold a code</strong> (they
+move to the standard id, each with its own call-level test): D1, the
+<code>param_info</code> reply's unit word, written from the code's
+token; D2, the scan's descriptor unit, derived from the code's token
+through plugin-hostd's lookup row (it takes F2's decoder); D3, the
+console's stored parameter contract, where it keys a unit by code name.
+The omx-contract descriptor schema and omx-plugins' descriptors already
+carry standard units. Each of D1 to D3 floors on omx-clap-contract (its
+decoder) and drops its read of omx-contract's code sheet.</p>
+<h3
+id="per-plugin-and-per-format-mappings-inside-omx-panel-move-out-rows">Per-plugin
+and per-format mappings inside omx-panel (MOVE-OUT rows)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Table in omx-panel</th>
+<th>Moves to</th>
+<th>Package (floor)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>its LV2 unit table, read from plugin-hostd's LV2 map, and the unit
+tokens derived from it</td>
+<td>plugin-db (F1); omx-panel reads standard ids from the descriptor.
+Replaces V19's omx-panel PR</td>
+<td>plugin-db-contract; drops plugin-hostd-contract where no longer
+read</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>its read of the param-contract code sheet (which units the extension
+serves, the vendor block)</td>
+<td>omx-clap-core (F2), in V23d PR 2</td>
+<td>omx-clap-contract; drops omx-contract-contract's code-sheet
+floor</td>
+</tr>
+<tr class="odd">
+<td>P3</td>
+<td>group inference's <code>lv2:designation</code> table
+(<code>param:*</code> to a group)</td>
+<td>plugin-db (F1) maps the designations to standard meanings; omx-panel
+groups by meaning</td>
+<td>plugin-db-contract</td>
+</tr>
+<tr class="even">
+<td>P4</td>
+<td>the served-widget table (a standard widget to what the CLAP
+extension serves)</td>
+<td>NOT a move-out: panel vocabulary, it STAYS in omx-panel (Ruled
+(coordinator, 2026-11-20), Q8)</td>
+<td>omx-panel's own; no change</td>
+</tr>
+</tbody>
+</table>
+<p>Checked and found holding none: the role table (keyed by panel
+family), meaning inference (name heuristics), the MOD GUI writer and its
+looks, the LV2 complement writer, the skin packages, the worked
+examples, the renderer and the store.</p>
+<h3 id="other-rows">Other rows</h3>
+<ul>
+<li><strong>N1</strong> <code>contract.descriptor.unit-duplicate</code>
+(adopted): a <code>CONTRACT_CODES</code> code and its check in the
+descriptor validator. It lands after V20, which moves
+<code>CONTRACT_CODES</code>.</li>
+</ul>
+<h3 id="r-p-the-domain-prefix-rule">R-P, the domain prefix rule</h3>
+<p>With the standard words in omx-contract, two R-P rows disappear:
+<strong>V21</strong> (<code>PARAM_SCALES</code> in a <code>param</code>
+domain, with <code>PARAM_UNITS</code>, the meanings and the dimensions:
+the prefix fits) and <strong>V27</strong> (<code>lv2</code> at plugin-db
+and <code>clap</code> at omx-clap-core: the prefixes fit). V23d's sheet
+takes a domain <code>omx-param-contract</code>, which fits. R-P still
+decides V15 to V19, V22, V24, V25 (the RT and oracle items), V29 and
+V31; V8's wire words keep <code>probe</code> in
+plugin-hostd-protocol.</p>
+<h3
+id="omx-formats-folds-into-plugin-db-ruled-owner-2026-11-20-q9">omx-formats
+folds into plugin-db (Ruled (owner, 2026-11-20), Q9)</h3>
+<p>omx-formats (unreleased) holds the format term modules. Its modules
+move; omx-formats is archived after the move, and nothing is dropped.
+Each module splits between plugin-db and its particular level:</p>
+<table>
+<thead>
+<tr class="header">
+<th>omx-formats part</th>
+<th>Items</th>
+<th>Goes to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>contract.d/formats/common</code></td>
+<td><code>FORMAT_TERM_KINDS</code>,
+<code>FORMAT_TERM_STATUSES</code></td>
+<td>plugin-db, a <code>format</code> domain (the words every format's
+terms use; omx-clap-core reads them downward)</td>
+</tr>
+<tr class="even">
+<td><code>contract.d/formats/lv2</code></td>
+<td>the 24 <code>LV2_*_TERMS</code>, <code>LV2_UNITS_TERMS</code>
+included</td>
+<td>plugin-db <code>lv2</code> (V27a), with F1</td>
+</tr>
+<tr class="odd">
+<td><code>contract.d/formats/clap</code></td>
+<td>the 58 CLAP term items</td>
+<td>omx-clap-core <code>clap</code> (V27b), with F2</td>
+</tr>
+<tr class="even">
+<td><code>include/omx_formats.h</code>,
+<code>share/omx-formats/omx_formats.py</code>,
+<code>ts/formats.js</code>, <code>ts/formats.d.ts</code></td>
+<td>the renders</td>
+<td>rendered by each new owner for its own items
+(<code>render --check</code> byte for byte per item)</td>
+</tr>
+<tr class="odd">
+<td><code>test/golden/terms.digest</code>,
+<code>tools/terms-digest.mjs</code>, <code>tools/check.sh</code></td>
+<td>the term digest and its checks</td>
+<td>split per module into each new owner's tests</td>
+</tr>
+<tr class="even">
+<td>its open PR on the item prefixes</td>
+<td>the prefix change</td>
+<td>carried into the plugin-db and omx-clap-core move PRs</td>
+</tr>
+<tr class="odd">
+<td>packaging, CI, CHANGELOG, catalogs</td>
+<td>the package <code>omx-formats</code> and
+<code>libomx-formats-dev</code></td>
+<td>retired; the catalogs move with their modules</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Row</th>
+<th>Step</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O1</td>
+<td>plugin-db gains <code>format</code> and <code>lv2</code> from
+omx-formats (V27a PR 1)</td>
+<td>every item and term = golden from omx-formats and from
+omx-contract's lv2 formats directory (<code>lv2</code> of its
+data/formats/); (c) a term removed refuses</td>
+</tr>
+<tr class="even">
+<td>O2</td>
+<td>omx-clap-core gains <code>clap</code> from omx-formats (V27b PR
+1)</td>
+<td>the same, against omx-formats' <code>clap</code> module</td>
+</tr>
+<tr class="odd">
+<td>O3</td>
+<td>the readers switch (V27a/V27b readers); omx-contract stops rendering
+its own <code>omx_formats.h</code> (V27's removal)</td>
+<td>as V27; no reader of omx-formats exists today, which a grep
+proves</td>
+</tr>
+<tr class="even">
+<td>O4</td>
+<td>omx-formats' last PR: a README listing every module, item and file
+above with its new home</td>
+<td>the module-by-module list matches the tree item for item ("nothing
+dropped")</td>
+</tr>
+<tr class="odd">
+<td>O5</td>
+<td>archive omx-formats, LAST</td>
+<td>none: a repository action, after O1 to O4 merge</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rulings">Rulings</h3>
+<p>Every question of this amendment is ruled; none remains open.</p>
+<ul>
+<li><strong>Q1, <code>PARAM_SCALES</code>:</strong> standard; stays in
+omx-contract. Ruled (coordinator, 2026-11-20).</li>
+<li><strong>Q2, the param-contract scale codes:</strong> a CLAP
+particular; they go to omx-clap-core like the unit codes, mapped to the
+standard scales (V21b, F2). Ruled (coordinator, 2026-11-20).</li>
+<li><strong>Q3, the verb hosts:</strong> plugin-hostd (V29). Ruled
+(coordinator, 2026-11-20); the item then went to omx-clap's hosting data
+as <code>HOSTING_VERB_HOSTS</code> (plugin-hostd#217's design).</li>
+<li><strong>Q4, <code>READOUT_RATE_HZ</code>:</strong> SUPERSEDED. It
+was omx-panel, as the display redraw rate, with the DSP ballistics
+staying in omx-dsp (V22), ruled (owner, 2026-11-20). The later ruling
+(coordinator, V22) puts it in omx-dsp, as its classic
+<code>data/primitives/readout.json</code>: the rate the kernels'
+readouts are published at (the V22 rows above).</li>
+<li><strong>Q5, the standard sample rates and quanta:</strong> standard;
+they stay in omx-contract (V25 split). Ruled (coordinator,
+2026-11-20).</li>
+<li><strong>Q6, the resource units:</strong> units; they join the ONE
+standard list (V28 keeps the words, M8). Ruled (coordinator,
+2026-11-20).</li>
+<li><strong>Q7, the <code>urn:openmixer:unit#</code> LV2
+spellings:</strong> format particulars; plugin-db's mapping (F1, M3).
+Ruled (coordinator, 2026-11-20).</li>
+<li><strong>Q8, the served-widget table:</strong> panel vocabulary; it
+stays in omx-panel (P4 is not a move-out). Ruled (coordinator,
+2026-11-20).</li>
+<li><strong>Q9, omx-formats:</strong> folds into plugin-db; archived
+after the move, nothing dropped (O1 to O5). Ruled (owner,
+2026-11-20).</li>
+<li><strong>V8:</strong> the probe wire words belong to
+plugin-hostd-protocol, and plugin-hostd reads them. Ruled (coordinator,
+2026-11-20).</li>
+<li><strong>V12</strong> lands before V11 and V13. Ruled (coordinator,
+2026-11-20).</li>
+</ul>
+</body>
+</html>

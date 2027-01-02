@@ -1,0 +1,79 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+.TH OMX-CLONE-DETECT 1 2026-12-31 omx-contract "User Commands"
+.SH NAME
+omx-clone-detect \- find the code a repository holds more than once
+.SH SYNOPSIS
+.B omx-clone-detect
+.RI [ dir ]
+.RB [ \-\-check " | " \-\-package
+.IR dir " |"
+.B \-\-changed
+.IR ref " |"
+.B \-\-cut
+.IR path " |"
+.BR \-\-drain ]
+.RI [ options ]
+.br
+.B omx-clone-detect \-\-across
+.IR dir " " dir ...
+.br
+.B omx-clone-detect \-\-self\-test
+.SH DESCRIPTION
+Reads the files git lists in the repository of
+.I dir
+(the current one without it) and compares them token by token, comments left out and every string and number
+taken for one. A clone is a run of 30 or more equal tokens at two places. Without a mode the clones are listed,
+the one whose cure removes the most code first.
+.SH OPTIONS
+.TP
+.B \-\-check
+Hold the clones to the baseline: a clone outside it fails, and so does a row that holds no more.
+.TP
+.BI \-\-package " dir"
+The same, for the clones with a side in
+.IR dir .
+.TP
+.BI \-\-changed " ref"
+Fail on each clone outside the baseline with a side on a line changed since the merge base with
+.IR ref .
+A repository without a baseline can run it.
+.TP
+.BI \-\-cut " path"
+Write a first baseline. Refused when the file is there.
+.TP
+.B \-\-drain
+Take the rows that hold no more out of the baseline. Refused while a clone is outside it.
+.TP
+.BI \-\-across " dir dir" ...
+List the clones two repositories share.
+.TP
+.BI \-\-baseline " path"
+The baseline, clone-baseline.json at the top of the repository without it.
+.TP
+.BI \-\-src " glob"
+Read only these paths.
+.TP
+.BI \-\-exclude " glob"
+Leave these paths out.
+.TP
+.B \-\-tests
+Read the test files, and only them.
+.TP
+.B \-\-within\-file
+Pair two places of one file as well.
+.TP
+.BI \-\-min\-tokens " n"
+The shortest run that counts.
+.TP
+.B \-\-json
+Print the list as JSON.
+.TP
+.B \-\-self\-test
+Judge planted clones and near misses in a scratch repository.
+.SH EXIT STATUS
+0 when nothing fails, 1 when something does or the call is wrong.
+.SH SEE ALSO
+.BR omx-contract-ratchet (1)
+.PP
+The full rules are in docs/clone-detect.md.

@@ -1,0 +1,214 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+.TH OMX-CONTRACT 1 2026-12-23 omx-contract "User Commands"
+.SH NAME
+omx-contract \- validate, format and render the OpenMixer declarations
+.SH SYNOPSIS
+.B omx-contract validate
+[\fIinput\fR] [\fB\-\-catalogs\fR \fIdir\fR]
+.br
+.B omx-contract domain
+\fBcheck\fR \fInew.json\fR \fIcommitted.json\fR
+.br
+.B omx-contract fmt
+[\fB\-\-check\fR] [\fIinput\fR]
+.br
+.B omx-contract render
+\fB\-\-target\fR \fIc|ts|json|lv2|md|py\fR \fB\-\-out\fR \fIout\fR [\fB\-\-check\fR] [\fB\-\-shapes\fR [\fB\-\-shapes\-dir\fR \fIdir\fR]] [\fIinput\fR [\fB\-\-package\fR \fIname\fR]]
+.br
+.B omx-contract semver
+(\fIprevious\-tag\fR | \fB\-\-from\-dir\fR \fIdata\-dir\fR \fB\-\-from\-version\fR \fIx.y.z\fR) [\fB\-\-report\fR] [\fB\-\-schema\-version\fR] [\fB\-\-version\fR \fIx.y.z\fR] [\fIinput\fR]
+.br
+.B omx-contract links
+[\fB\-\-check\fR] [\fB\-\-root\fR \fItree\fR] [\fIinput\fR] [\fB\-\-package\fR \fIname\fR] [\fB\-\-at\fR \fIpackage\fR=\fItree\fR]... [\fB\-\-require\-impl\fR]
+.br
+.B omx-contract translate
+[\fB\-\-check\fR] [\fB\-\-lang\fR \fIxx\fR] [\fB\-\-owner\fR \fItree\fR | \fIinput\fR \fB\-\-catalogs\fR \fIcatalogs\fR | \fB\-\-source\fR \fIfile\fR \fB\-\-catalogs\fR \fIcatalogs\fR] [\fB\-\-package\fR \fIname\fR] [\fB\-\-model\fR \fIalias\fR] [\fB\-\-batch\fR \fIn\fR]
+.br
+.B omx-contract units
+\fIpath\fR... \fB\-\-check\fR
+.br
+.B omx-contract check-names
+\fIrepo\-dir\fR [\fB\-\-module\fR \fIm\fR] [\fB\-\-installed\fR \fIinclude\-dir\fR] [\fB\-\-table\fR \fImodules.json\fR]
+.br
+.B omx-contract migrate-names
+[\fB\-\-check\fR] \fIrepo\-dir\fR [\fB\-\-module\fR \fIm\fR] [\fB\-\-table\fR \fImodules.json\fR]
+.br
+.B omx-contract restated-words
+\fIrepo\-dir\fR (\fB\-\-all\fR | \fB\-\-item\fR \fINAME\fR...) [\fB\-\-known\fR \fIn\fR] [\fB\-\-sabotage\fR] [\fB\-\-contract\-dir\fR \fIdir\fR]
+.SH DESCRIPTION
+.B omx-contract
+reads the OpenMixer declarations, the JSON data every knob, range and default
+is written down in once, checks them against their JSON Schema and the rules a
+schema cannot express, and renders them as C headers, a TypeScript module or
+one resolved JSON file.
+.PP
+The
+.I input
+is the data bundled with the command by default, or one of:
+.TP
+.BI \-\-data " dir"
+a data directory;
+.TP
+.BI \-\-contract\-dir " dir"
+a contract directory, where each package installs its own definitions;
+.TP
+.B \-\-installed
+the installed contract directory:
+.B $OMX_CONTRACT_PATH
+if set, else the
+.I contractdir
+that
+.B pkg\-config
+reports for omx-contract.
+.PP
+A contract directory input takes
+.BI \-\-needs " package" @\(aq>= x.y.z\(aq
+(repeatable) to require a package at a release, and
+.B \-\-json
+to print a refusal as JSON on standard output as well.
+.BI \-\-with\-domain " dir"
+(repeatable) joins the domain of a
+.I <domain>/<name>.json
+document that is not installed to any input.
+.PP
+A command line is held to the synopsis above: an unknown or misspelt option, one given twice, one with no value, a word
+too many and a file or directory that is not there are usage errors (exit 2).
+.SH COMMANDS
+.TP
+.B validate
+Check the input against the schema and the semantic rules.
+.TP
+.B fmt
+Rewrite the input in the one formatting, or with
+.B \-\-check
+only report the files that differ.
+.TP
+.B render
+Write the C, TypeScript, JSON, LV2 (Turtle) or Markdown render of the input into
+.IR dir ,
+or with
+.B \-\-check
+compare it with what
+.I dir
+already holds.
+.B \-\-target md
+writes one reference page per domain and per package, and refuses an item, a
+word or a code with no doc, naming each.
+.TP
+.B semver
+Report whether the version bump covers every change since a previous release.
+The tag is of the tree's own major: one of another major is a usage error
+(exit 2), as it is no previous release of this line.
+With
+.BR \-\-schema\-version ,
+whether the version the schema states covers its changes since that tag.
+.TP
+.B links
+Check that each value's source links still name the code they cite.
+.TP
+.B translate
+Make every missing or stale entry of one language's catalog through an
+OpenAI-compatible chat/completions endpoint, named by
+.BR OMX_TRANSLATE_URL ,
+.B OMX_TRANSLATE_KEY
+and
+.B OMX_TRANSLATE_MODEL
+(or
+.BR \-\-model ).
+A model that a router may answer through a provider costing credit (a cloud
+fallback) is refused before any call unless
+.B OMX_TRANSLATE_ALLOW_PAID=1
+is set. An answer whose placeholders are not exactly the source sentence's is refused
+and the run fails; a person's entry is never made again. It refuses to run
+inside a package build. With
+.BR \-\-check ,
+no endpoint is used: every language of languages.json must have a catalog,
+whole, with no stale entry and no entry, a person's included, whose
+placeholders are not exactly the source sentence's. With
+.BR \-\-source ,
+the source sentences are a file mapping each key to its English sentence and
+its args, for strings that are no contract data (a surface's own).
+.TP
+.B units
+Check, with
+.BR \-\-check ,
+that every unit the JSON files under each
+.I path
+state is a standard symbol of PARAM_UNITS: each value of a unit key, each value
+of a map of units, and each lookup value of a map row whose word is a unit word.
+Which keys and words are unit-valued is read from the schema. An owner runs it
+over its own data in its own CI (docs/unit-gate.md). A path that
+is absent, a file that is no JSON, or files that state no unit exit 2.
+.TP
+.B restated-words
+Refuse a domain's word list written again in a source tree (docs/restated-words.md).
+Each
+.B \-\-item
+names a words item, and
+.B \-\-all
+takes every codes, words, set and verbs item, read from the domain documents of
+.B \-\-contract\-dir
+(an installed contract directory), else of this command's own contract.d. Over
+the tree's tracked code and data files (TS, JS, Vue, Python, C, JSON; less
+node_modules, vendor, tests and fixtures, and the declarations, written records
+and renders) it finds a restated list (one bracketed group whose own list
+elements, or in code the keys of a map keyed by the words, hold two or more
+words of an item, each as the word or its title) and a respelt word (a
+hyphenated word written with underscores, as a string or a bare key). One line
+per finding, then the count; exit 1 when the count is not
+.B \-\-known
+(0 without it): a new restatement is red, and so is a fix that leaves the count
+where it was.
+.B \-\-sabotage
+plants a copy of the first item with two words in a scratch file and is red
+unless it is found.
+.TP
+.B check-names
+Hold a source tree to the naming standard (docs/naming.md), its modules read
+from naming/modules.json: every module, omx-contract too, installs its headers
+only under include/<module>/; no word of a
+header's include path repeats; the include guard is the include path,
+uppercased, every other character an underscore; pkg-config files are
+<module>.pc or <module>\-<part>.pc and registered; every contract directory a
+tree carries or installs is registered to it. The tree's tracked headers under
+include/, its pc files, its contract.d/ and what its RPM %files and Debian
+\&.install files install are read. The module is
+.BR \-\-module ,
+else the table row named like the tree's origin.
+.B \-\-installed
+holds a staged include root to the same rule. One line per name off the rule,
+then the count per rule.
+.TP
+.B migrate-names
+Apply the naming standard's renames to a source tree in one pass, read from
+the table check-names reads (naming/modules.json: each module's migrate row
+and the renamed packages): in the module's own tree, each move by git mv
+(a plain rename outside git), each include of a moved header by what it
+resolves to, each path naming a moved file, the include guard of each installed
+header from its path, the Cflags of its pc files at the include root and each
+renamed package with its upgrade path for one release; in every tree, each old
+include spelling, directory, pkg-config name (where pkg-config is asked for
+it), package name (where packaging names one) and word. History is kept: a
+spec's %changelog, the files the table keeps, and debian/changelog but for its
+source package name. A tree that is no module of the table is a consumer and
+renames what it spells of the others. A second run changes nothing.
+.B \-\-check
+writes nothing, prints one line per rename it would make
+(<file>: <kind>: <old> -> <new>) and the count per kind, and exits 1 when any
+is left. A table whose migration would not be idempotent, or that gives one old
+spelling to two modules, exits 2 before any write.
+.SH EXIT STATUS
+0 is a pass, 1 a failure naming what failed, and 2 a usage or environment
+error, which is never a pass. A refusal of the contract directory reader
+prints its contract.* code first on the line.
+.SH EXAMPLES
+Render the union of the installed contract directory as JSON:
+.PP
+.RS
+omx-contract render \-\-target json \-\-out build/contract \-\-installed
+.RE
+.SH SEE ALSO
+.BR pkg\-config (1)
+.PP
+https://github.com/Open-Mixer/omx-contract

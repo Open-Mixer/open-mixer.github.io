@@ -36,6 +36,16 @@ sheet, since 0.1.0. The clock-drift readout: the nominal rate a substream's ppm 
 | `nominalHz` | `48000` |
 | `spanMinS` | `1` |
 
+## CONSOLE_DIAL_PULL
+
+sheet, since 0.5.0. How far one gesture pulls a dial up: the gain's and the trim's cap, a send's cap, and the level a send that is off is brought up from.
+
+| Field | Value |
+|---|---|
+| `gainPullDb` | `12` |
+| `sendPullDb` | `6` |
+| `sendFromOffDb` | `-20` |
+
 ## CONSOLE_DISPLAY_CADENCE
 
 sheet, since 0.1.0. How often the console's web UI redraws or samples what it shows: the signal and operator render budgets, the safety sweep, the strip readout, the analyser panel's loop and the feedback trace's same-event window. A rate of 0 is every animation frame.
@@ -244,6 +254,22 @@ sheet, since 0.4.0. How the studio fits a hand's taps to the notes of a take.
 | Field | Value |
 |---|---|
 | `usualLateMs` | `50` |
+
+## CONSOLE_TAKES_FOLLOW
+
+sheet, since 0.5.0. What the takes that follow the show read from MAIN.
+
+| Field | Value |
+|---|---|
+| `silenceDb` | `-60` |
+
+## CONSOLE_TEMPLATE_HPF
+
+sheet, since 0.5.0. What a preset's low cut may take from the lowest note its source can play.
+
+| Field | Value |
+|---|---|
+| `maxLossDb` | `0.2` |
 
 ## CONSOLE_WARN
 
